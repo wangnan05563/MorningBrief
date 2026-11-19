@@ -217,6 +217,45 @@ async def test_course_relevance_prompt_uses_course_editor(monkeypatch):
     assert "新闻频道内容审核员" not in captured["prompt"]
 
 
+def test_extract_course_enumerations_keeps_three_check_definition():
+    """“三查”是课程高频术语，必须整句注入，防止 LLM 改写成贷款审查/贷款检查。"""
+    content = (
+        "贷款流程通常包括受理、调查、审查、审批。\n\n"
+        "核心是“三查”：贷前调查、贷时审查、贷后检查。\n\n"
+        "贷后检查要跟踪资金用途。"
+    )
+    extracted = rewriter._extract_course_enumerations(content)
+    assert "三查" in extracted
+    assert "贷前调查" in extracted
+    assert "贷时审查" in extracted
+    assert "贷后检查" in extracted
+
+
+def test_extract_course_enumerations_keeps_five_elements_and_caps_two():
+    """“五要素”与“八项权利”都要保留；最多两段，避免提示词无限膨胀。"""
+    content = (
+        "内部控制五要素通常包括控制环境、风险评估、控制活动、信息与沟通、内部监督。\n\n"
+        "消费者通常享有财产安全权、知情权、自主选择权、公平交易权等八项权利。\n\n"
+        "反洗钱通常分为放置、离析、整合三个阶段。"
+    )
+    extracted = rewriter._extract_course_enumerations(content)
+    assert "五要素" in extracted
+    assert "八项权利" in extracted
+    # 只取前两段，第三段“三阶段”不应进入提示词
+    assert "整合三个阶段" not in extracted
+
+
+def test_course_quality_rule_contains_definition_and_qualifier_fidelity():
+    """段级质量规则必须显式约束术语定义与限定词，不能只靠顶层提示词。"""
+    selected = [_m(1, "贷款业务", "银行讲义", content="三查：贷前调查、贷时审查、贷后检查。")]
+    ctx_map = rewriter._build_course_context_map(selected, "银行课程")
+    rule = rewriter._build_course_quality_rule(ctx_map[1])
+    assert "术语定义保真" in rule
+    assert "限定词保真" in rule
+    assert "不得改成“必须、全部、一定”" in rule
+    assert "三查" in rule
+
+
 @pytest.mark.asyncio
 async def test_news_relevance_prompt_keeps_original_role(monkeypatch):
     captured = {}

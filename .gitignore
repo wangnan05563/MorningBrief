@@ -274,3 +274,5 @@ scripts/jmeter_test/full_api/results/*.log
 
 # ---------- 发布说明 ----------
 release-notes-*.md
+# AI 预算运行时记录：每日用量本地累积，会随每次调用变化，不入库
+backend/data/ai_budget.json

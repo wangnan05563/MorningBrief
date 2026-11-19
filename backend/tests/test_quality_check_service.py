@@ -232,21 +232,54 @@ async def test_run_quality_check_success_persists_report(qc_sessionlocal, monkey
 
 @pytest.mark.asyncio
 async def test_run_quality_check_invalid_json_degrades(qc_sessionlocal, monkeypatch, enable_qc):
-    """非法 JSON → skipped，不落库报告，不抛异常（宁可漏审不可阻塞）。"""
+    """连续两次非法 JSON → skipped，且必须明确 passed=False，不能假通过。"""
     async with qc_sessionlocal() as session:
         script_id = await _seed(session)
 
+    calls = []
+
     async def fake_llm(prompt):
+        calls.append(prompt)
         return "这不是 JSON"
     monkeypatch.setattr("app.workflow.llm.rewriter._call_llm", fake_llm)
 
     result = await qc.run_quality_check("wf-test-0001", script_id)
     assert result["quality_check"]["skipped"] is True
     assert result["quality_check"]["skipped_reason"] == "invalid_llm_response"
+    assert result["quality_check"]["passed"] is False
+    assert result["quality_check"]["issue_count"] == 0
+    assert len(calls) == 2
 
     async with qc_sessionlocal() as session:
         script = await session.get(Script, script_id)
         assert script.quality_report is None
+
+
+@pytest.mark.asyncio
+async def test_run_quality_check_invalid_json_recovers_on_retry(
+    qc_sessionlocal, monkeypatch, enable_qc,
+):
+    """第一次非法、第二次合法 → 正常落库，skipped=False。"""
+    async with qc_sessionlocal() as session:
+        script_id = await _seed(session)
+
+    calls = []
+
+    async def fake_llm(prompt):
+        calls.append(prompt)
+        if len(calls) == 1:
+            return "这不是 JSON"
+        return '{"pass": true, "issues": []}'
+    monkeypatch.setattr("app.workflow.llm.rewriter._call_llm", fake_llm)
+
+    result = await qc.run_quality_check("wf-test-0001", script_id)
+    summary = result["quality_check"]
+    assert summary["skipped"] is False
+    assert summary["passed"] is True
+    assert summary["issue_count"] == 0
+    assert len(calls) == 2
+    # 第二次必须带格式纠正提示，避免模型继续输出散文
+    assert "格式纠正" in calls[1]
 
 
 @pytest.mark.asyncio
@@ -261,6 +294,7 @@ async def test_run_quality_check_llm_exception_degrades(qc_sessionlocal, monkeyp
 
     result = await qc.run_quality_check("wf-test-0001", script_id)
     assert result["quality_check"]["skipped"] is True
+    assert result["quality_check"]["passed"] is False
     assert "error" in result["quality_check"]["skipped_reason"]
 
 

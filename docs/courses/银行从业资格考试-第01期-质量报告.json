@@ -1,0 +1,22 @@
+{
+  "channel_id": 14,
+  "channel_name": "银行从业资格考试课堂",
+  "course_title": "银行业法律法规与综合能力：10 讲通关课",
+  "workflow_id": "wf-20261119-0007",
+  "script_id": 98,
+  "segment_count": 12,
+  "total_words": 3588,
+  "estimated_duration_sec": 652,
+  "checked_at": "2026-11-19T18:48:38",
+  "passed": true,
+  "issue_count": 0,
+  "alert_count": 0,
+  "skipped": false,
+  "skipped_reason": null,
+  "issues": [],
+  "course_audit": {
+    "issue_count": 0,
+    "by_type": {},
+    "issues": []
+  }
+}

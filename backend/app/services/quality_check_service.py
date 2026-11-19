@@ -236,10 +236,27 @@ async def run_quality_check(workflow_id: str, script_id: int) -> dict:
 
         parsed = _parse_llm_report(raw or "")
         if parsed is None:
-            # 非法 JSON 降级为「未审核」：宁可漏审不可误杀，也绝不阻塞 tts
-            result["quality_check"].update(skipped=True, skipped_reason="invalid_llm_response")
+            # 非法 JSON 先做一次格式纠正重试：审核输出被截断/裹解释时，
+            # 直接降级会造成 passed=true + skipped=true 的假通过。
+            correction = prompt + (
+                "\n\n## 格式纠正（本次必须遵守）\n"
+                "你上一次的输出不是合法 JSON，程序无法解析。请重新输出且只输出一个 JSON 对象：\n"
+                "- 第一个字符必须是 {，最后一个字符必须是 }；\n"
+                "- 不要输出标题、解释、前言、Markdown 代码块或任何 JSON 之外的文字；\n"
+                "- evidence 不超过 80 字，suggestion 不超过 100 字；\n"
+                "- 字段固定为 pass、issues，issue 字段固定为 seq、issue_type、severity、evidence、suggestion。\n"
+            )
+            raw = await _call_llm(correction)
+            parsed = _parse_llm_report(raw or "")
+
+        if parsed is None:
+            # 两次都非法：明确标记“未审核且未通过”，不能沿用默认 passed=True
+            result["quality_check"].update(
+                passed=False, issue_count=0, alert_count=0,
+                skipped=True, skipped_reason="invalid_llm_response",
+            )
             logger.warning(
-                "质量审核 LLM 返回非法 JSON，降级为未审核 workflow_id={} script_id={} raw[:120]={}",
+                "质量审核 LLM 连续返回非法 JSON，标记为未通过 workflow_id={} script_id={} raw[:120]={}",
                 workflow_id, script_id, (raw or "")[:120],
             )
             return result
@@ -292,7 +309,11 @@ async def run_quality_check(workflow_id: str, script_id: int) -> dict:
         )
         return result
     except Exception as e:
-        # 防御性兜底：审核环节任何异常（含 LLM 网络/预算超限）都不阻断工作流
+        # 防御性兜底：审核环节任何异常（含 LLM 网络/预算超限）都不阻断工作流，
+        # 但必须明确“未审核且未通过”，不能保留默认 passed=True 形成假通过。
         logger.warning("质量审核异常（降级为未审核，不阻断工作流）workflow_id={}: {}", workflow_id, e)
-        result["quality_check"].update(skipped=True, skipped_reason=f"error: {e}")
+        result["quality_check"].update(
+            passed=False, issue_count=0, alert_count=0,
+            skipped=True, skipped_reason=f"error: {e}",
+        )
         return result

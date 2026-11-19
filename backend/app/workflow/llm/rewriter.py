@@ -239,22 +239,37 @@ def _order_course_materials(materials: list[dict], strategy: str) -> list[dict]:
 
 
 def _extract_course_enumerations(content: str) -> str:
-    """抽取素材中带数量的列举段落（如“流程包括五步：…”）。
+    """抽取素材中带数量的列举/定义段落（如“流程包括五步：…”）。
 
-    LLM 在字数压力下容易把“五步”压成“四步/两步”。把素材原句直接注入
-    段级质量规则，比抽象要求“保留数量”更能约束模型逐项保留。
-    只取包含数量的段落，最长 240 字，避免提示词膨胀。
+    LLM 在字数压力下容易把“五步”压成“四步/两步”，也容易把“三查”
+    写成“贷款审查、贷款检查”等错误术语。把素材原句直接注入段级质量
+    规则，比抽象要求“保留数量”更能约束模型逐项保留。
+
+    覆盖两类高频结构：
+    - 数量 + 步/类/层/部分/环节/指标/要素/权利/防线/阶段/原则/措施；
+    - “三查”等以数量词开头的固定术语（后接“是指/包括/分为/：”等定义）。
+    最多取两段、每段 240 字，避免提示词膨胀。
     """
     if not content:
         return ""
+    quantity_pat = re.compile(
+        r"[一二三四五六七八九十两]+"
+        r"(?:步|类|层|部分|个(?:核心)?(?:环节|指标)|查|要素|权利|防线|阶段|"
+        r"原则|措施|手段|工具|类型|方式|渠道|项)"
+    )
+    definition_pat = re.compile(r"(?:是指|包括|分为|即|：|:)")
+    matches: list[str] = []
     for para in re.split(r"\n\s*\n", content):
         text = para.strip()
-        if re.search(
-            r"[一二三四五六七八九十两]+(?:步|类|层|部分|个(?:核心)?(?:环节|指标))",
-            text,
-        ):
-            return text[:240]
-    return ""
+        if not text or not quantity_pat.search(text):
+            continue
+        # 只收带定义/列表的段落，避免把“第一讲”“下一步”等普通叙述收进来
+        if not (definition_pat.search(text) or "、" in text):
+            continue
+        matches.append(text[:240])
+        if len(matches) >= 2:
+            break
+    return "\n".join(matches)
 
 
 def _build_course_context_map(selected: list[dict], course_title: str) -> dict[int, dict]:
@@ -318,8 +333,12 @@ def _build_course_quality_rule(ctx: dict | None) -> str | None:
         "不得合并、省略或改写成更少的步骤；例如素材写“五步”，不得写成“四步”。"
         " 11. 并列项保真：不得把标题或素材中的修饰词自行提炼成新的并列指标、分类或结论；"
         "所有并列项必须是素材原文明确列出的。"
-        " 12. 开场句式：同一篇内“大家有没有想过/你是否想过/有没有想过”类套问最多 1 次，"
-        "且不得连续两段使用相同开场句式。"
+        " 12. 开场句式：禁止使用“大家有没有想过/你是否想过/你有没有想过”等套问句开头；"
+        "每段开头用陈述句、具体业务场景或本讲核心问题直接切入，且不得连续两段使用相同开场句式。"
+        " 14. 术语定义保真：素材中以“是指/包括/分为/即/：”给出的定义和列表必须原样保留，"
+        "不得改词、换序、合并或省略；例如“三查”必须写成“贷前调查、贷时审查、贷后检查”。"
+        " 15. 限定词保真：素材中的“按规定、通常、一般、可以、以……为准”等限定必须保留，"
+        "不得改成“必须、全部、一定”等绝对化表述。"
     )
     if ctx.get("enumeration"):
         rule += (
@@ -694,6 +713,12 @@ DEFAULT_TARGET_DURATION_SEC = 600
 # 会在 3s 内产生 30 次调用尝试，全部被 check_budget 拦截
 # 3 并发：10 条分 4 批，每批约 3s，总耗时约 12s，且不会超出频率预算
 _LLM_CONCURRENCY_LIMIT = 3
+
+# 课程频道专用节流：课程必须逐章完整，任何一章 429/失败都会触发整轮补救，
+# 3 并发在免费额度下容易连续触发 429。课程改为单并发 + 调用间隔，牺牲
+# 一些总耗时换取章节完整性与可重跑稳定性。新闻/讲书频道仍用上面的 3 并发。
+_COURSE_LLM_CONCURRENCY_LIMIT = 1
+_COURSE_LLM_CALL_GAP_SEC = 3.0
 
 # 字数硬约束重试命中率累计指标（自进程启动以来累计，重启清零）
 # 用于运维评估 P2-2 改进效果：触发率反映 LLM 字数缩水严重程度，
@@ -2482,7 +2507,12 @@ async def rewrite(workflow_id: str, date_str: str, channel_id: int = None) -> di
     # 限制并发数避免瞬间打爆 LLM API 频率限制（AI_BUDGET_RATE_LIMIT_PER_MIN=20）
     # 无 Semaphore 时 10 条并发 + tenacity 重试会在 3s 内产生 30 次调用尝试，
     # 远超 20 次/分钟的频率预算，导致全部被 check_budget 拦截
-    semaphore = asyncio.Semaphore(_LLM_CONCURRENCY_LIMIT)
+    # 课程频道额外降为单并发 + 调用间隔：免费额度对突发并发极敏感，缺章代价高
+    is_course_channel = channel_type in _COURSE_CHANNEL_TYPES
+    llm_concurrency = (
+        _COURSE_LLM_CONCURRENCY_LIMIT if is_course_channel else _LLM_CONCURRENCY_LIMIT
+    )
+    semaphore = asyncio.Semaphore(llm_concurrency)
 
     # 账号级错误（余额不足/鉴权失败）快速中止（T00582）：一条素材命中 402/401/403
     # 即停止剩余改写——这类错误重试与逐条重放均无意义，只会把同一个 402 打满
@@ -2545,6 +2575,9 @@ async def rewrite(workflow_id: str, date_str: str, channel_id: int = None) -> di
         if abort_event.is_set():
             raise LLMAccountError("账号级错误已触发中止，本素材未尝试改写")
         async with semaphore:
+            # 课程频道逐章串行，并留出调用间隔，避免免费额度下的突发 429
+            if is_course_channel:
+                await asyncio.sleep(_COURSE_LLM_CALL_GAP_SEC)
             # 按 seq 号从 style_library 轮换选取开场白/过渡词/同义词提示
             style_hint = get_style_hint(channel_id_for_style, style_seq, total_for_style, channel_type)
             return await _rewrite_one(
