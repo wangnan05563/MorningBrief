@@ -233,9 +233,11 @@ if ($Dev -and $Exe) {
 }
 
 $mode = $null
-$exeExists = Test-Path $ExePath
-$venvExists = Test-Path $VenvPython
-$launcherExists = Test-Path $LauncherPy
+$exeExists = Test-Path -LiteralPath $ExePath
+# VenvPython 在未找到任何 venv 时为 $null，Test-Path 不能接收空 Path（会抛 ParameterBindingValidationException）
+$venvExists = $false
+if ($VenvPython) { $venvExists = Test-Path -LiteralPath $VenvPython }
+$launcherExists = Test-Path -LiteralPath $LauncherPy
 
 if ($Exe) {
     # 强制 exe 模式
