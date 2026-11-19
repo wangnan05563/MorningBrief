@@ -935,6 +935,10 @@ class WorkflowScheduler:
                     )
             for record in keep_records:
                 if not record.result:
+                    # 手动触发时 skip_crawl=true，crawl 步骤会成功但 result 为空；
+                    # 后续 rewrite 依赖素材表而非 crawl result，允许该步骤空结果。
+                    if record.step_name == WorkflowStepName.crawl.value:
+                        continue
                     raise ParamError(
                         f"步骤 {record.step_name} 缺少 result，无法断点续跑"
                     )

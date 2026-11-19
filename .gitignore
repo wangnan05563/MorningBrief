@@ -140,6 +140,8 @@ docs/*.jpeg
 docs/report.html
 docs/report.json
 docs/trace.json
+# 课程文稿配套音频为生成产物，改由发布通道分发，不入库
+docs/courses/*.mp3
 
 # ═══════════════════════════════════════════
 # FFmpeg 相关

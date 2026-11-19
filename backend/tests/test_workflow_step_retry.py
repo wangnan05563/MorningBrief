@@ -137,6 +137,50 @@ async def test_retry_tts_rejects_missing_rewrite_output(db_session, monkeypatch)
 
 
 @pytest.mark.asyncio
+async def test_retry_tts_allows_empty_crawl_result_for_manual_trigger(
+    db_session, monkeypatch,
+):
+    """手动触发 skip_crawl=true 时 crawl 成功但 result 为空，不应阻断断点续跑。"""
+    _patch_scheduler_session(monkeypatch, db_session)
+    scheduler = WorkflowScheduler()
+    await _add_workflow(db_session)
+    await _add_step(
+        db_session, "wf-original", WorkflowStepName.crawl,
+        WorkflowStepStatus.success, None,
+    )
+    await _add_step(
+        db_session, "wf-original", WorkflowStepName.rewrite,
+        WorkflowStepStatus.success, {"script_id": 42},
+    )
+    await _add_step(
+        db_session, "wf-original", WorkflowStepName.quality_check,
+        WorkflowStepStatus.success,
+        {"quality_check": {"passed": True, "issue_count": 0, "alert_count": 0,
+                            "skipped": False, "skipped_reason": None}},
+    )
+    await _add_step(
+        db_session, "wf-original", WorkflowStepName.tts,
+        WorkflowStepStatus.failed,
+    )
+
+    class _FakeQueue:
+        async def put(self, item):
+            pass
+    monkeypatch.setattr(scheduler, "_queue", _FakeQueue())
+
+    returned_id = await scheduler.retry_workflow("wf-original", "tts", "admin")
+
+    assert returned_id == "wf-original"
+    steps = (await db_session.execute(
+        select(WorkflowStep).where(WorkflowStep.workflow_id == "wf-original")
+        .order_by(WorkflowStep.id)
+    )).scalars().all()
+    assert [step.step_name for step in steps] == [
+        "crawl", "rewrite", "quality_check",
+    ]
+
+
+@pytest.mark.asyncio
 async def test_resumed_tts_workflow_restores_rewrite_context(db_session, monkeypatch):
     _patch_scheduler_session(monkeypatch, db_session)
     scheduler = WorkflowScheduler()
