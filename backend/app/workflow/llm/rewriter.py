@@ -238,6 +238,25 @@ def _order_course_materials(materials: list[dict], strategy: str) -> list[dict]:
     )
 
 
+def _extract_course_enumerations(content: str) -> str:
+    """抽取素材中带数量的列举段落（如“流程包括五步：…”）。
+
+    LLM 在字数压力下容易把“五步”压成“四步/两步”。把素材原句直接注入
+    段级质量规则，比抽象要求“保留数量”更能约束模型逐项保留。
+    只取包含数量的段落，最长 240 字，避免提示词膨胀。
+    """
+    if not content:
+        return ""
+    for para in re.split(r"\n\s*\n", content):
+        text = para.strip()
+        if re.search(
+            r"[一二三四五六七八九十两]+(?:步|类|层|部分|个(?:核心)?(?:环节|指标))",
+            text,
+        ):
+            return text[:240]
+    return ""
+
+
 def _build_course_context_map(selected: list[dict], course_title: str) -> dict[int, dict]:
     """为每个选中素材生成本节课在全课中的位置上下文（供段级质量约束）。"""
     outline = "；".join(
@@ -260,6 +279,7 @@ def _build_course_context_map(selected: list[dict], course_title: str) -> dict[i
             ),
             "is_first": i == 0,
             "is_last": i == total - 1,
+            "enumeration": _extract_course_enumerations(m.get("content") or ""),
         }
     return ctx_map
 
@@ -280,8 +300,9 @@ def _build_course_quality_rule(ctx: dict | None) -> str | None:
         "抽象概念必须配一个生活化类比或例子。"
         "5. 统一讲师口吻，禁止新闻播报腔：不得出现“据悉、记者、报道、本报讯、"
         "通讯员、本文、这篇文章、专访”等词。"
-        "6. 本节必须自洽：禁止“上节讲过、下节再讲、待会再说、后面会讲”等"
-        "依赖其它段落的空指代；承上只用一句话概括，不展开。"
+        "6. 本节必须自洽：除第 8/9 条明确要求的单句承接、单句引出外，"
+        "禁止“上节讲过、下节再讲、待会再说、后面会讲”等依赖其它段落展开的空指代；"
+        "承上只用一句话概括，不重复其内容。"
         "7. 不得编造素材外的事实、数字、人名、年份；例子与数据必须能在本节素材中找到依据。"
     )
     if ctx["prev_title"]:
@@ -292,6 +313,20 @@ def _build_course_quality_rule(ctx: dict | None) -> str | None:
         rule += f" 9. 下一讲是《{ctx['next_title']}》，结尾用一句话引出，不提前展开其内容。"
     else:
         rule += " 9. 本节是课程收尾：结尾用三到五句话总结全课要点，形成完整闭环。"
+    rule += (
+        " 10. 列举保真：素材明确给出“几步/几类/几层/几个指标”的，必须保留原数量与顺序，"
+        "不得合并、省略或改写成更少的步骤；例如素材写“五步”，不得写成“四步”。"
+        " 11. 并列项保真：不得把标题或素材中的修饰词自行提炼成新的并列指标、分类或结论；"
+        "所有并列项必须是素材原文明确列出的。"
+        " 12. 开场句式：同一篇内“大家有没有想过/你是否想过/有没有想过”类套问最多 1 次，"
+        "且不得连续两段使用相同开场句式。"
+    )
+    if ctx.get("enumeration"):
+        rule += (
+            f" 13. 本节素材明确列举：『{ctx['enumeration']}』。"
+            "正文必须逐项保留其中的名称与数量，不得合并、省略、改写成更少步骤，"
+            "也不得用素材未出现的术语重新解释。"
+        )
     return rule
 
 
@@ -555,8 +590,8 @@ async def _build_audiobook_quality_rule(channel_id: int | None, book_title: str)
         return rule + title_line + f" 9. 本书作者是“{author}”，凡需提及作者只能写“{author}”，严禁写成他人。"
     return rule + title_line + " 9. 若书籍素材未提供作者信息，则全文不要擅自编造作者姓名。"
 
-# 提示词文件内容缓存（模块加载后不变，避免每次改写重复读盘）
-_PROMPT_FILE_CACHE: dict[str, str] = {}
+# 提示词文件内容缓存（按 mtime 失效：提示词调优后无需重启服务即可下一轮生效）
+_PROMPT_FILE_CACHE: dict[str, tuple[int, str]] = {}
 
 # 频道级时长保底的安全范围（与 _get_target_duration_sec 的全局 clamp 保持一致，
 # 防运营误配极端值导致字数反算失真；30 分钟=1800s 为上限）
@@ -565,13 +600,20 @@ _MAX_CHANNEL_DURATION = 1800
 
 
 def _load_prompt_file(filename: str) -> str:
-    """读取 prompts 目录下提示词文件内容（带模块级缓存）。
+    """读取 prompts 目录下提示词文件内容（带 mtime 缓存）。
 
     文件名非法或文件缺失时抛 FileNotFoundError，由调用方兜底（降级默认模板）。
+    以 mtime_ns 作为缓存键：运营/开发在同一进程内调整提示词后，下一轮改写
+    自动读取新内容，不必重启服务；文件未变时仍只读一次盘。
     """
-    if filename not in _PROMPT_FILE_CACHE:
-        _PROMPT_FILE_CACHE[filename] = (PROMPTS_DIR / filename).read_text(encoding="utf-8")
-    return _PROMPT_FILE_CACHE[filename]
+    path = PROMPTS_DIR / filename
+    mtime_ns = path.stat().st_mtime_ns
+    cached = _PROMPT_FILE_CACHE.get(filename)
+    if cached is not None and cached[0] == mtime_ns:
+        return cached[1]
+    content = path.read_text(encoding="utf-8")
+    _PROMPT_FILE_CACHE[filename] = (mtime_ns, content)
+    return content
 
 
 def _safe_load_prompt_file(filename: str, default: str | None = None) -> str | None:
@@ -794,7 +836,18 @@ _JSON_FORMAT_SUFFIX = """
 - 不要编造未在原文出现的事实、数字、引语
 """
 
+# JSON 解析失败后的格式纠正后缀：部分模型会把改写稿直接输出为散文，
+# 导致整段被丢弃、课程章节缺失。仅在首次解析失败时追加一次，要求模型
+# 只回 JSON；不改变正常路径的开销。
+_JSON_CORRECTION_SUFFIX = """
 
+## 格式纠正（本次必须遵守）
+你上一次的输出不是合法 JSON，程序无法解析。请重新输出且只输出一个 JSON 对象：
+- 第一个字符必须是 {{，最后一个字符必须是 }}；
+- 不要输出标题、解释、前言、Markdown 代码块或任何 JSON 之外的文字；
+- content 字段中的换行必须转义为 \\n，双引号必须转义为 \\"；
+- 字段固定为 title、content、estimated_duration、source_url。
+"""
 # 思考问题后缀：频道开启 enable_thinking_question 时追加到 prompt 末尾
 # 作为"补充要求"动态注入（独立于 rewrite.txt 的 9 条改写要求），关闭时不追加
 _THINKING_QUESTION_SUFFIX = """
@@ -1376,29 +1429,36 @@ async def _rewrite_one(  # NOSONAR S3776: 双层过滤改写主逻辑，职责�
             f"LLM 返回空 content（可能被限流或审核拒绝），prompt 长度={len(prompt)}"
         )
 
-    # LLM 偶尔会输出 Markdown 代码块包裹，剥离后再解析
-    text = raw.strip()
-    if text.startswith("```"):
-        # 去掉首尾 ``` 行，兼容 ```json 与 ``` 两种写法
-        lines = text.splitlines()
-        if lines[0].startswith("```"):
-            lines = lines[1:]
-        if lines and lines[-1].startswith("```"):
-            lines = lines[:-1]
-        text = "\n".join(lines).strip()
-
+    # LLM 偶尔会输出 Markdown 代码块包裹，或把改写稿直接输出成散文。
+    # 统一走 _parse_llm_response（严格 + 宽松两级），失败时追加格式纠正后缀
+    # 重试一次：单条素材因格式失败被丢弃会导致课程缺章、前后承接断链。
     try:
-        data = json.loads(text)
-    except json.JSONDecodeError as e:
-        # JSON 解析失败视为不可重试错误，记录原始响应便于排查
-        # 把 raw 前 300 字存入错误消息，使 failure_details 能直接展示
-        logger.error(
-            "LLM 响应 JSON 解析失败 material_id={} raw_len={} raw_preview={}",
-            material["id"], len(raw), raw[:300],
+        data = _parse_llm_response(raw, material["id"])
+    except LLMContentError as first_err:
+        logger.warning(
+            "LLM 响应格式异常，追加JSON纠正提示重试 material_id={}: {}",
+            material["id"], str(first_err)[:160],
         )
+        try:
+            retry_raw = await _call_llm(prompt + _JSON_CORRECTION_SUFFIX)
+            data = _parse_llm_response(retry_raw, material["id"])
+        except Exception as retry_err:  # noqa: BLE001 — 保留首次错误用于定位
+            logger.error(
+                "JSON格式纠正重试仍失败 material_id={} 首次={} 重试={}",
+                material["id"], str(first_err)[:200], str(retry_err)[:200],
+            )
+            raise LLMContentError(
+                f"JSON 解析失败且格式纠正重试无效: {first_err}"
+            ) from retry_err
+
+    if not isinstance(data, dict):
         raise LLMContentError(
-            f"JSON 解析失败: {e}，raw 前300字: {raw[:300]}"
-        ) from e
+            f"LLM 返回的 JSON 不是对象（实际为 {type(data).__name__}）"
+        )
+    if not str(data.get("content") or "").strip():
+        raise LLMContentError(
+            f"LLM 返回 content 为空 material_id={material['id']}"
+        )
 
     # 防御性清洗 content 字段中残留的 Markdown 标记
     # 关键修复：主解析路径（正常生成 ~95%+ 走这里）此前从未调用 _strip_markdown_residue，
@@ -2356,6 +2416,24 @@ async def rewrite(workflow_id: str, date_str: str, channel_id: int = None) -> di
                 "[课程编排] course 频道 selection_strategy=heat，主题与章节可能跳脱；"
                 "建议改为 outline（按讲文章节顺序选题）"
             )
+        # 课程必须覆盖全部选中章节：默认按目标时长算出的段数（600s≈9 段）
+        # 会截掉第 10 章。课程频道改用“章节数即段数”，每段字数按总字数重新均分；
+        # 否则即使 10 章全部改写成功，4.5 节也会按 target_segments 截断末章。
+        if len(selected) > target_segments:
+            target_segments = len(selected)
+            course_body_words = max(
+                300,
+                _calc_target_words(target_sec, rate_multiplier)
+                - len(INTRO_TEXT) - len(OUTRO_TEXT),
+            )
+            words_per_segment = max(200, int(course_body_words / target_segments))
+            segment_duration = int(
+                words_per_segment / (WORDS_PER_MINUTE * rate_multiplier) * 60
+            )
+            logger.info(
+                "[课程编排] 选中 {} 章，目标段数调整为 {}，每段字数={} 段时长={}s",
+                len(selected), target_segments, words_per_segment, segment_duration,
+            )
 
     # 2.3 AI 相关性筛选：批量判断选题素材是否与频道主题相关
     # 作为关键词过滤的第二道防线，处理关键词无法覆盖的语义相关性
@@ -2536,6 +2614,76 @@ async def rewrite(workflow_id: str, date_str: str, channel_id: int = None) -> di
         else:
             r = _clean_audiobook_segment_content(r, channel_type)
             segments.append({**r, "seq": len(segments) + 1})
+
+    # 4.1 课程章节完整性守卫：并发改写中任何一章失败都会被 return_exceptions 静默跳过，
+    # 只按 effective_min_segments 判断会导致 10 章丢 1 章仍算成功、后续承接全部错位。
+    # 这里先按素材 id 找缺失章节并逐条补救一次；仍缺失则回滚素材状态并显式失败，
+    # 绝不把缺章稿件落库。
+    if channel_type in _COURSE_CHANNEL_TYPES and selected:
+        present_ids = {s.get("material_id") for s in segments}
+        missing = [m for m in selected if m.get("id") not in present_ids]
+        if missing:
+            logger.warning(
+                "[课程编排] 检出 {} 章缺失，逐条补救: {}",
+                len(missing), [m.get("id") for m in missing],
+            )
+            for m in missing:
+                try:
+                    idx = next(
+                        i for i, x in enumerate(selected) if x.get("id") == m.get("id")
+                    )
+                    r = await _rewrite_one_with_limit(m, idx + 1)
+                    r = _clean_audiobook_segment_content(r, channel_type)
+                    segments.append({**r, "seq": len(segments) + 1})
+                    logger.info("[课程编排] 缺失章节补救成功 material_id={}", m.get("id"))
+                except Exception as e:  # noqa: BLE001 — 记录后统一判定
+                    logger.warning(
+                        "[课程编排] 缺失章节补救失败 material_id={}: {}",
+                        m.get("id"), e,
+                    )
+                    failure_details.append({
+                        "material_id": m.get("id"),
+                        "title": (m.get("title") or "")[:50],
+                        "stage": "course_coverage_retry",
+                        "error_type": type(e).__name__,
+                        "error_message": str(e)[:300],
+                    })
+            # 按 selected 的章节顺序重排并重编 seq，避免补救段落在末尾造成乱序
+            order = {m.get("id"): i for i, m in enumerate(selected)}
+            segments.sort(key=lambda s: order.get(s.get("material_id"), len(order)))
+            for i, seg in enumerate(segments, 1):
+                seg["seq"] = i
+
+        present_ids = {s.get("material_id") for s in segments}
+        missing_after = [m for m in selected if m.get("id") not in present_ids]
+        if missing_after:
+            # 回滚素材状态，避免下一次工作流重试时 _fetch_materials 查不到 pending
+            if selected_ids:
+                try:
+                    async with AsyncSessionLocal() as session:
+                        await session.execute(
+                            update(Material)
+                            .where(Material.id.in_(selected_ids))
+                            .values(status=MaterialStatus.pending.value)
+                        )
+                        await session.commit()
+                    logger.warning(
+                        "课程章节缺失，已回滚 {} 条素材状态为 pending workflow_id={}",
+                        len(selected_ids), workflow_id,
+                    )
+                except Exception as rollback_err:  # noqa: BLE001
+                    logger.error(
+                        "回滚素材状态失败 workflow_id={}: {}",
+                        workflow_id, rollback_err,
+                    )
+            missing_desc = "；".join(
+                f"{m.get('id')}《{(m.get('title') or '')[:40]}》"
+                for m in missing_after
+            )
+            raise LLMError(
+                f"课程章节改写缺失 {len(missing_after)}/{len(selected)}：{missing_desc}。"
+                "已重试一次仍失败，为避免缺章落库，本次工作流终止。"
+            )
 
     if len(segments) < effective_min_segments:
         # 错误聚合：若多数失败属同一类型，透传根因异常而非笼统报"段数不足"

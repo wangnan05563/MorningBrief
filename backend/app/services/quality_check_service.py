@@ -87,12 +87,18 @@ async def _resolve_book_anchor(
     return channel_type, book_title, author
 
 
-def _build_material_anchors(materials: dict[int, Material]) -> str:
+def _build_material_anchors(
+    materials: dict[int, Material], channel_type: str | None = None,
+) -> str:
     """素材原文锚点：截断到配置长度。锚点只需支撑事实核对（人名、书名、年份）。
 
-    全文注入会撑爆上下文且稀释审核注意力。
+    全文注入会撑爆上下文且稀释审核注意力。课程稿例外：讲义末尾常带“课后
+    练习”，截断到默认 500 字会让审核员误判为编造练习，因此课程频道放宽到
+    1600 字（单篇讲义通常 700~900 字，可完整覆盖）。
     """
     max_chars = settings.QUALITY_CHECK_ANCHOR_MAX_CHARS
+    if channel_type == "course":
+        max_chars = max(max_chars, 1600)
     anchor_lines = []
     for mid in sorted(materials):
         m = materials[mid]
@@ -129,7 +135,7 @@ async def _load_context(workflow_id: str, script_id: int) -> dict | None:
         "channel_type": channel_type or "news",
         "book_title": book_title or "无（非书籍解读类）",
         "author": author or "未提供（不得编造作者姓名）",
-        "material_anchors": _build_material_anchors(materials),
+        "material_anchors": _build_material_anchors(materials, channel_type),
     }
 
 
