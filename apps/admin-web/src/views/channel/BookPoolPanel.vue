@@ -65,8 +65,17 @@
         </span>
       </el-form-item>
       <el-form-item>
-        <IconButton :loading="previewLoading" :icon="View" label="预览下次生成" desc="预览下次将取哪本书" @click="onPreview" />
-        <IconButton type="warning" plain :icon="RefreshLeft" label="重置进度" desc="重置进度，从书单第一本重新开始" @click="onResetProgress" />
+        <IconButton :loading="previewLoading" :icon="View" label="预览下次生成" inline-text="预览下次生成" desc="预览下次将取哪本书" @click="onPreview" />
+        <IconButton
+          type="warning"
+          plain
+          :icon="RefreshLeft"
+          label="重置进度"
+          inline-text="重置进度"
+          :disabled="!items.length"
+          :desc="items.length ? '重置进度，从书单第一本重新开始' : '书单为空，暂无可重置的进度'"
+          @click="onResetProgress"
+        />
       </el-form-item>
     </el-form>
     <el-alert v-if="preview" :type="previewType" :closable="false" show-icon :title="previewText" />
@@ -75,13 +84,14 @@
     <div class="pool-header">
       <span class="pool-title">书单（顺序即取书顺序）</span>
       <span class="pool-actions">
-        <IconButton type="primary" size="small" :icon="Plus" label="从素材库加入" desc="从素材库按书聚合选择加入书单" @click="openCandidates" />
+        <IconButton type="primary" size="small" :icon="Plus" label="从素材库加入" inline-text="从素材库加入" desc="从素材库按书聚合选择加入书单" @click="openCandidates" />
         <!-- C117：CSV 导入只取第一列书名，且只匹配该频道素材库已入库的 source -->
         <IconButton
           size="small"
           :loading="importing"
           :icon="Upload"
           label="CSV 导入书单"
+          inline-text="CSV 导入"
           desc="CSV 第一列为书名/来源，表头可留；只匹配该频道素材库已有来源，未匹配的会被跳过"
           @click="csvInput?.click()"
         />
@@ -104,11 +114,13 @@
           <el-link type="primary" @click="goMaterial(row)">{{ row.material_id || '-' }}</el-link>
         </template>
       </el-table-column>
-      <el-table-column label="操作" width="230" fixed="right">
+      <el-table-column label="操作" width="260" fixed="right">
         <template #default="{ row, $index }">
-          <IconButton size="small" :disabled="$index === 0" :icon="ArrowUp" label="上移" desc="在书单中上移该条目" @click="onMove(row, 'up')" />
-          <IconButton size="small" :disabled="$index === items.length - 1" :icon="ArrowDown" label="下移" desc="在书单中下移该条目" @click="onMove(row, 'down')" />
-          <IconButton size="small" type="danger" plain :icon="Delete" label="移出" desc="将该书移出书单" @click="onRemove(row)" />
+          <div class="row-actions">
+            <IconButton size="small" :disabled="$index === 0" :icon="ArrowUp" label="上移" inline-text="上移" desc="在书单中上移该条目" @click="onMove(row, 'up')" />
+            <IconButton size="small" :disabled="$index === items.length - 1" :icon="ArrowDown" label="下移" inline-text="下移" desc="在书单中下移该条目" @click="onMove(row, 'down')" />
+            <IconButton size="small" type="danger" plain :icon="Delete" label="移出" inline-text="移出" desc="将该书移出书单" @click="onRemove(row)" />
+          </div>
         </template>
       </el-table-column>
       <template #empty>
@@ -120,7 +132,7 @@
     </el-table>
     <div class="tips">
       整本书以「书」为单位加入书单（章节素材按来源自动聚合）。
-      讲解完一本后进度自动 +1（**在节目发布成功后**推进，失败重跑不会丢书）。
+      讲解完一本后进度自动 +1（<strong>在节目发布成功后</strong>推进，失败重跑不会丢书）。
       新书素材请到「素材录入」上传 EPUB/DOCX 并选择本频道——后端会自动把「来源」写为书名，无需手动维护。
     </div>
 
@@ -137,7 +149,7 @@
           />
         </el-form-item>
         <el-form-item>
-          <IconButton type="primary" :loading="candidatesLoading" :icon="Search" label="搜索" desc="按书名搜索可加入的书籍" @click="onCandidateSearch" />
+          <IconButton type="primary" :loading="candidatesLoading" :icon="Search" label="搜索" inline-text="搜索" desc="按书名搜索可加入的书籍" @click="onCandidateSearch" />
           <!-- T00716：素材库管理入口（增删改查在「素材库管理」页） -->
           <el-link type="primary" style="margin-left: 12px" @click="goLibrary">管理素材 ↗</el-link>
         </el-form-item>
@@ -151,8 +163,10 @@
       >
         <el-table-column type="selection" width="46" :selectable="(row) => !row.in_pool && !row.needs_upload" />
         <el-table-column prop="title" label="书名" min-width="240" show-overflow-tooltip />
-        <el-table-column label="章节" width="90">
-          <template #default="{ row }">{{ row.chapters }} 章（待讲 {{ row.pending_chapters }}）</template>
+        <el-table-column label="章节" width="132">
+          <template #default="{ row }">
+            <span class="chapter-cell">{{ row.chapters }} 章 · 待讲 {{ row.pending_chapters }}</span>
+          </template>
         </el-table-column>
         <el-table-column prop="category" label="分类" width="100" />
         <el-table-column label="状态" width="120">
@@ -172,7 +186,7 @@
       <!-- C84：候选此前固定 page:1、size:50，后端返回的 total 被丢弃，界面既无翻页控件
            也不显示总数——本频道书多于 50 本时，第 51 本起「不存在」，运营会判定素材库里没有这本书。 -->
       <div class="candidate-pager">
-        <span class="candidate-total">本频道共 {{ candidateTotal }} 本书可加入</span>
+        <span class="candidate-total">本频道共 {{ candidateTotal }} 本候选书</span>
         <el-pagination
           v-model:current-page="candidatePage"
           v-model:page-size="candidateSize"
@@ -196,8 +210,8 @@
       <template #footer>
         <div class="dialog-footer">
           <span>已选 {{ selectedCandidates.length }} 本</span>
-          <IconButton :icon="Close" label="取消" desc="关闭弹窗" @click="candidatesVisible = false" />
-          <IconButton type="primary" :disabled="!selectedCandidates.length" :loading="adding" :icon="Check" label="加入书单" desc="将选中的书加入书单" @click="onAddSelected" />
+          <IconButton :icon="Close" label="取消" inline-text="取消" desc="关闭弹窗" @click="candidatesVisible = false" />
+          <IconButton type="primary" :disabled="!selectedCandidates.length" :loading="adding" :icon="Check" label="加入书单" inline-text="加入书单" desc="将选中的书加入书单" @click="onAddSelected" />
         </div>
       </template>
     </el-dialog>
@@ -611,6 +625,10 @@ async function onAddSelected() {
   gap: 12px;
   margin-top: 10px;
 }
+/* 章节列避免「17章（待 / 讲17）」被 90px 列宽拦腰换行；132px 可容纳三位数章数 */
+.chapter-cell {
+  white-space: nowrap;
+}
 .candidate-total {
   font-size: 13px;
   color: var(--el-text-color-secondary);
@@ -644,6 +662,16 @@ async function onAddSelected() {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+/* 操作列 3 个带文字按钮：显式 nowrap + 紧凑间距，避免第 3 个按钮换行把行高从 42 抬到 56 */
+.row-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-wrap: nowrap;
+}
+.row-actions :deep(.el-button + .el-button) {
+  margin-left: 0;
 }
 .csv-import-input {
   display: none;

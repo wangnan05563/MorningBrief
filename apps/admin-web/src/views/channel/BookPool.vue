@@ -15,6 +15,7 @@
           <el-select data-guide="book-pool-channel"
             v-model="channelId"
             placeholder="选择频道"
+            aria-label="选择频道"
             filterable
             style="width: 260px"
             @change="onChannelChange"

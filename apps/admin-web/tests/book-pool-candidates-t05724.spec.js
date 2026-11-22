@@ -73,7 +73,7 @@ test.describe('T05724：素材池候选弹窗必须可见 book_plan 占位书', 
     // 顶部上传引导提示出现（存在待上传书稿）
     await expect(dlg.getByText(/标记为「待上传书稿」的书尚未上传正文/)).toBeVisible()
 
-    // 总数口径：本频道共 2 本书（含占位）
-    await expect(dlg.getByText(/本频道共 2 本书/)).toBeVisible()
+    // 总数口径：本频道共 2 本候选书（含占位；「候选」包含已在书单/待上传，不再声称都可加入）
+    await expect(dlg.getByText(/本频道共 2 本候选书/)).toBeVisible()
   })
 })

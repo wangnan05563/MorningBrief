@@ -1,0 +1,387 @@
+[
+  {
+    "step": "populated-page",
+    "m": {
+      "url": "http://localhost:5181/news/channels/book-pool?channelId=7",
+      "alerts": [
+        "讲书稿模式已开启：内容来自本素材池（按书单顺序逐日取书）\n\n频道书源已停用（配置保留、编辑页中灰显）—— 当前 RSS 源 0 个 / 书籍源 0 个。"
+      ],
+      "scheduleForm": {
+        "x": 244,
+        "y": 232,
+        "w": 1172,
+        "h": 100,
+        "right": 1416,
+        "bottom": 332
+      },
+      "poolHeader": {
+        "x": 244,
+        "y": 340,
+        "w": 1172,
+        "h": 24,
+        "right": 1416,
+        "bottom": 364
+      },
+      "table": {
+        "x": 244,
+        "y": 372,
+        "w": 1172,
+        "h": 165,
+        "right": 1416,
+        "bottom": 537
+      },
+      "header": {
+        "rect": {
+          "x": 244,
+          "y": 372,
+          "w": 1172,
+          "h": 40,
+          "right": 1416,
+          "bottom": 412
+        },
+        "clientWidth": 1172,
+        "scrollWidth": 1172
+      },
+      "body": {
+        "rect": {
+          "x": 244,
+          "y": 412,
+          "w": 1172,
+          "h": 125,
+          "right": 1416,
+          "bottom": 537
+        },
+        "clientWidth": 1172,
+        "scrollWidth": 1172
+      },
+      "headers": [
+        "顺序",
+        "书名",
+        "分类",
+        "素材 ID",
+        "操作"
+      ],
+      "rows": 3,
+      "firstRow": [
+        "1",
+        "A 书：第一章",
+        "文学",
+        "101",
+        "上移\n下移\n移出"
+      ],
+      "rowActions": [
+        {
+          "aria": "上移",
+          "text": "上移",
+          "rect": {
+            "x": 1168,
+            "y": 420,
+            "w": 68,
+            "h": 24,
+            "right": 1236,
+            "bottom": 444
+          },
+          "disabled": true
+        },
+        {
+          "aria": "下移",
+          "text": "下移",
+          "rect": {
+            "x": 1238,
+            "y": 420,
+            "w": 68,
+            "h": 24,
+            "right": 1306,
+            "bottom": 444
+          },
+          "disabled": false
+        },
+        {
+          "aria": "移出",
+          "text": "移出",
+          "rect": {
+            "x": 1308,
+            "y": 420,
+            "w": 68,
+            "h": 24,
+            "right": 1376,
+            "bottom": 444
+          },
+          "disabled": false
+        }
+      ],
+      "buttons": [
+        {
+          "aria": "预览下次生成",
+          "text": "预览下次生成",
+          "rect": {
+            "x": 668,
+            "y": 282,
+            "w": 130,
+            "h": 32,
+            "right": 798,
+            "bottom": 314
+          },
+          "disabled": false
+        },
+        {
+          "aria": "重置进度",
+          "text": "重置进度",
+          "rect": {
+            "x": 810,
+            "y": 282,
+            "w": 104,
+            "h": 32,
+            "right": 914,
+            "bottom": 314
+          },
+          "disabled": false
+        },
+        {
+          "aria": "从素材库加入",
+          "text": "从素材库加入",
+          "rect": {
+            "x": 1178,
+            "y": 340,
+            "w": 120,
+            "h": 24,
+            "right": 1298,
+            "bottom": 364
+          },
+          "disabled": false
+        },
+        {
+          "aria": "CSV 导入书单",
+          "text": "CSV 导入",
+          "rect": {
+            "x": 1318,
+            "y": 340,
+            "w": 98,
+            "h": 24,
+            "right": 1416,
+            "bottom": 364
+          },
+          "disabled": false
+        },
+        {
+          "aria": "上移",
+          "text": "上移",
+          "rect": {
+            "x": 1168,
+            "y": 420,
+            "w": 68,
+            "h": 24,
+            "right": 1236,
+            "bottom": 444
+          },
+          "disabled": true
+        },
+        {
+          "aria": "下移",
+          "text": "下移",
+          "rect": {
+            "x": 1238,
+            "y": 420,
+            "w": 68,
+            "h": 24,
+            "right": 1306,
+            "bottom": 444
+          },
+          "disabled": false
+        },
+        {
+          "aria": "移出",
+          "text": "移出",
+          "rect": {
+            "x": 1308,
+            "y": 420,
+            "w": 68,
+            "h": 24,
+            "right": 1376,
+            "bottom": 444
+          },
+          "disabled": false
+        },
+        {
+          "aria": "上移",
+          "text": "上移",
+          "rect": {
+            "x": 1168,
+            "y": 462,
+            "w": 68,
+            "h": 24,
+            "right": 1236,
+            "bottom": 486
+          },
+          "disabled": false
+        },
+        {
+          "aria": "下移",
+          "text": "下移",
+          "rect": {
+            "x": 1238,
+            "y": 462,
+            "w": 68,
+            "h": 24,
+            "right": 1306,
+            "bottom": 486
+          },
+          "disabled": false
+        },
+        {
+          "aria": "移出",
+          "text": "移出",
+          "rect": {
+            "x": 1308,
+            "y": 462,
+            "w": 68,
+            "h": 24,
+            "right": 1376,
+            "bottom": 486
+          },
+          "disabled": false
+        },
+        {
+          "aria": "上移",
+          "text": "上移",
+          "rect": {
+            "x": 1168,
+            "y": 504,
+            "w": 68,
+            "h": 24,
+            "right": 1236,
+            "bottom": 528
+          },
+          "disabled": false
+        },
+        {
+          "aria": "下移",
+          "text": "下移",
+          "rect": {
+            "x": 1238,
+            "y": 504,
+            "w": 68,
+            "h": 24,
+            "right": 1306,
+            "bottom": 528
+          },
+          "disabled": true
+        },
+        {
+          "aria": "移出",
+          "text": "移出",
+          "rect": {
+            "x": 1308,
+            "y": 504,
+            "w": 68,
+            "h": 24,
+            "right": 1376,
+            "bottom": 528
+          },
+          "disabled": false
+        }
+      ],
+      "tips": "整本书以「书」为单位加入书单（章节素材按来源自动聚合）。 讲解完一本后进度自动 +1（在节目发布成功后推进，失败重跑不会丢书）。 新书素材请到「素材录入」上传 EPUB/DOCX 并选择本频道——后端会自动把「来源」写为书名，无需手动维护。",
+      "preview": ""
+    }
+  },
+  {
+    "step": "preview-after-click",
+    "text": "下次将生成：《B 书：第二章》（书单第 2 本 / 共 3 本）"
+  },
+  {
+    "step": "candidates-populated",
+    "dm": {
+      "rect": {
+        "x": 330,
+        "y": 150,
+        "w": 780,
+        "h": 658
+      },
+      "total": "本频道共 12 本候选书",
+      "footer": "已选 0 本\n取消\n加入书单",
+      "buttons": [
+        {
+          "aria": "关闭此对话框",
+          "text": "",
+          "disabled": false,
+          "rect": {
+            "x": 1062,
+            "y": 150,
+            "w": 48,
+            "h": 48
+          }
+        },
+        {
+          "aria": "搜索",
+          "text": "搜索",
+          "disabled": false,
+          "rect": {
+            "x": 672,
+            "y": 206,
+            "w": 78,
+            "h": 32
+          }
+        },
+        {
+          "aria": "上一页",
+          "text": "",
+          "disabled": true,
+          "rect": {
+            "x": 1006,
+            "y": 646,
+            "w": 24,
+            "h": 24
+          }
+        },
+        {
+          "aria": "下一页",
+          "text": "",
+          "disabled": true,
+          "rect": {
+            "x": 1070,
+            "y": 646,
+            "w": 24,
+            "h": 24
+          }
+        },
+        {
+          "aria": "取消",
+          "text": "取消",
+          "disabled": false,
+          "rect": {
+            "x": 888,
+            "y": 760,
+            "w": 78,
+            "h": 32
+          }
+        },
+        {
+          "aria": "加入书单",
+          "text": "加入书单",
+          "disabled": true,
+          "rect": {
+            "x": 990,
+            "y": 760,
+            "w": 104,
+            "h": 32
+          }
+        }
+      ],
+      "rows": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    }
+  }
+]
