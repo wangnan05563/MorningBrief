@@ -293,7 +293,6 @@
           <el-timeline-item
             v-for="(step, i) in detailTimeline"
             :key="`${step.name}-${i}`"
-            :timestamp="step.started_at ? formatTime(step.finished_at || step.started_at) : ''"
             :type="stepStatusType(step.status)"
           >
             <div class="step-name">{{ enumLabel(WORKFLOW_STEP_NAME, step.name) }}</div>

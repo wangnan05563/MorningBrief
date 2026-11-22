@@ -189,6 +189,11 @@ test.describe('队列管理 UI 评审回归', () => {
     await expect(drawer.locator('.steps-progress')).toContainText('已执行 4 / 6 步')
     await expect(drawer.locator('.step-error')).toContainText('音频服务返回 502')
     await expect(drawer.locator('.step-meta')).toContainText('重试次数 2')
+    // 时间线侧栏时间戳与步骤内容里的起止区间重复；Element Plus 仍会渲染空的时间戳容器，
+    // 因此断言「没有任何可见时间戳文本」，而不是按 DOM 数量断言。
+    const timestampTexts = await drawer.locator('.el-timeline-item__timestamp').allInnerTexts()
+    expect(timestampTexts.filter((text) => text.trim())).toHaveLength(0)
+    await expect(drawer.locator('.step-time')).toHaveCount(4)
     await expect(drawer.getByText('暂无步骤数据')).toHaveCount(0)
   })
 
