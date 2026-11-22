@@ -1,0 +1,139 @@
+{
+  "initial": {
+    "viewport": {
+      "w": 1280,
+      "h": 1000
+    },
+    "document": {
+      "scrollWidth": 1280,
+      "clientWidth": 1280
+    },
+    "table": {
+      "clientWidth": 986,
+      "scrollWidth": 986
+    },
+    "headers": [
+      "名称",
+      "描述",
+      "类型 / 广告",
+      "定时触发",
+      "静音 / BGM",
+      "状态",
+      "展示排序",
+      "操作"
+    ],
+    "rows": 10,
+    "firstRowName": "科技前沿",
+    "total": "共 14 个频道",
+    "page": 1,
+    "paginationVisible": true,
+    "actions": [
+      {
+        "text": "编辑",
+        "x": 985,
+        "y": 197,
+        "w": 54,
+        "h": 24
+      },
+      {
+        "text": "删除",
+        "x": 1055,
+        "y": 197,
+        "w": 54,
+        "h": 24
+      }
+    ]
+  },
+  "filtered": {
+    "keyword": "科技前沿",
+    "viewport": {
+      "w": 1280,
+      "h": 1000
+    },
+    "document": {
+      "scrollWidth": 1280,
+      "clientWidth": 1280
+    },
+    "table": {
+      "clientWidth": 986,
+      "scrollWidth": 986
+    },
+    "headers": [
+      "名称",
+      "描述",
+      "类型 / 广告",
+      "定时触发",
+      "静音 / BGM",
+      "状态",
+      "展示排序",
+      "操作"
+    ],
+    "rows": 1,
+    "firstRowName": "科技前沿",
+    "total": "共 1 个频道",
+    "page": 1,
+    "paginationVisible": true,
+    "actions": [
+      {
+        "text": "编辑",
+        "x": 985,
+        "y": 197,
+        "w": 54,
+        "h": 24
+      },
+      {
+        "text": "删除",
+        "x": 1055,
+        "y": 197,
+        "w": 54,
+        "h": 24
+      }
+    ]
+  },
+  "page2": {
+    "viewport": {
+      "w": 1280,
+      "h": 1000
+    },
+    "document": {
+      "scrollWidth": 1280,
+      "clientWidth": 1280
+    },
+    "table": {
+      "clientWidth": 986,
+      "scrollWidth": 986
+    },
+    "headers": [
+      "名称",
+      "描述",
+      "类型 / 广告",
+      "定时触发",
+      "静音 / BGM",
+      "状态",
+      "展示排序",
+      "操作"
+    ],
+    "rows": 4,
+    "firstRowName": "有声读物·豆瓣书评(自动生成)",
+    "total": "共 14 个频道",
+    "page": 2,
+    "paginationVisible": true,
+    "actions": [
+      {
+        "text": "编辑",
+        "x": 985,
+        "y": 197,
+        "w": 54,
+        "h": 24
+      },
+      {
+        "text": "删除",
+        "x": 1055,
+        "y": 197,
+        "w": 54,
+        "h": 24
+      }
+    ]
+  },
+  "consoleErrors": []
+}

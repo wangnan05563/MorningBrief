@@ -1,7 +1,23 @@
 <template>
   <div data-guide="channels-page" class="page-container channel-management">
-    <!-- 工具栏：新增按钮（仅 admin 可见），标题由顶部导航栏提供 -->
+    <!-- 工具栏：搜索/状态筛选（所有角色可用）+ 新增按钮（仅 admin 可见） -->
     <div class="top-bar">
+      <div class="list-filters">
+        <el-input
+          v-model="keyword"
+          placeholder="搜索频道名称 / 描述 / 类型"
+          aria-label="搜索频道"
+          clearable
+          style="width: 260px"
+        >
+          <template #prefix><el-icon><Search /></el-icon></template>
+        </el-input>
+        <el-select v-model="statusFilter" aria-label="按状态筛选频道" style="width: 140px">
+          <el-option label="全部状态" value="all" />
+          <el-option label="启用" value="active" />
+          <el-option label="停用" value="inactive" />
+        </el-select>
+      </div>
       <IconButton v-if="canOperate" type="primary" :icon="Plus" label="新增频道" desc="新建一个频道" inline-text="新增频道" @click="openCreate" />
     </div>
 
@@ -14,9 +30,9 @@
         :stale="list.length > 0"
         @retry="retryLoadList"
       />
-      <el-table data-guide="channels-table" :data="list" v-loading="loading" stripe>
-        <el-table-column prop="name" label="名称" width="102" show-overflow-tooltip />
-        <el-table-column prop="description" label="描述" width="116" show-overflow-tooltip />
+      <el-table data-guide="channels-table" :data="pagedList" v-loading="loading" stripe>
+        <el-table-column prop="name" label="名称" width="96" show-overflow-tooltip />
+        <el-table-column prop="description" label="描述" width="106" show-overflow-tooltip />
         <!-- UI 评审（2026-11-19）：类型与广告合并，避免 12 列在 1440 下把创建时间挤出视野；C23/T02504：type_label 是运营在表单里填的值，列表必须优先显示它，未填时回落到 channel_type 的字典文案 -->
         <el-table-column label="类型 / 广告" width="124">
           <template #default="{ row }">
@@ -34,7 +50,7 @@
           </template>
         </el-table-column>
         <!-- UI 评审（2026-11-19）：段间静音 + 段间 BGM 合并为音频策略，保留两项信息并让创建时间可见 -->
-        <el-table-column label="静音 / BGM" width="142" show-overflow-tooltip>
+        <el-table-column label="静音 / BGM" width="132" show-overflow-tooltip>
           <template #default="{ row }">
             <span>{{ audioSummary(row) }}</span>
           </template>
@@ -54,28 +70,42 @@
         <el-table-column label="展示排序" width="86" align="center">
           <template #default="{ row }">{{ row.display_order ?? 0 }}</template>
         </el-table-column>
-        <el-table-column label="回溯(天)" width="88" align="center" show-overflow-tooltip>
+        <el-table-column v-if="!compactTable" label="回溯(天)" width="88" align="center" show-overflow-tooltip>
           <template #default="{ row }">
             <span v-if="row.material_lookback_days != null">{{ row.material_lookback_days }}</span>
             <span v-else class="text-muted">继承动态</span>
           </template>
         </el-table-column>
-        <el-table-column label="创建时间" width="170">
+        <el-table-column v-if="!compactTable" label="创建时间" width="170">
           <template #default="{ row }">{{ formatTime(row.created_at) }}</template>
         </el-table-column>
         <!-- T00894：操作列右侧冻结，横向滚动时保持可见 -->
-        <el-table-column v-if="canOperate" label="操作" width="102" fixed="right">
+        <el-table-column v-if="canOperate" label="操作" width="140" fixed="right">
           <template #default="{ row }">
             <div class="row-actions">
-              <IconButton size="small" :icon="Edit" label="编辑" desc="编辑该频道" @click="openEdit(row)" />
-              <IconButton size="small" type="danger" :loading="deletingIds.has(row.id)" :icon="Delete" label="删除" desc="删除该频道" @click="handleDelete(row)" />
+              <IconButton size="small" :icon="Edit" label="编辑" desc="编辑该频道" inline-text="编辑" @click="openEdit(row)" />
+              <IconButton size="small" type="danger" :loading="deletingIds.has(row.id)" :icon="Delete" label="删除" desc="删除该频道" inline-text="删除" @click="handleDelete(row)" />
             </div>
           </template>
         </el-table-column>
         <template #empty>
-          <el-empty v-if="!listError" description="暂无频道，点击右上角「新增频道」创建" :image-size="90" />
+          <el-empty
+            v-if="!listError"
+            :description="keyword.trim() || statusFilter !== 'all' ? '没有匹配的频道，试试清空搜索或切换状态' : '暂无频道，点击右上角「新增频道」创建'"
+            :image-size="90"
+          />
         </template>
       </el-table>
+      <div v-if="!listError && filteredList.length" class="list-footer">
+        <span class="list-total">共 {{ filteredList.length }} 个频道</span>
+        <el-pagination
+          v-model:current-page="page"
+          :page-size="PAGE_SIZE"
+          :total="filteredList.length"
+          layout="prev, pager, next"
+          background
+        />
+      </div>
     </el-card>
 
     <!-- 新增/编辑弹窗：复用同一 Dialog，通过 editing 标志区分 -->
@@ -614,9 +644,9 @@
 
 <script setup>
 defineOptions({ name: 'ChannelManagement' })
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { ElMessage, ElMessageBox } from '../../utils/message'
-import { Plus, VideoPlay, Edit, Delete, View, Refresh, Close, Check } from '@element-plus/icons-vue'
+import { Plus, VideoPlay, Edit, Delete, View, Refresh, Close, Check, Search } from '@element-plus/icons-vue'
 import BookPoolPanel from './BookPoolPanel.vue'
 import ListLoadError from '../../components/ListLoadError.vue'
 import { getScriptMode, setScriptMode } from '../../api/bookPool'
@@ -647,6 +677,41 @@ const canOperate = role === 'admin'
 
 const list = ref([])
 const loading = ref(false)
+// 列表本地检索/过滤/分页：当前真实数据 14 条，不依赖后端新增 query 参数，
+// 频道增长后仍能把表格控制在可读范围；排序与业务字段保持不变。
+const keyword = ref('')
+const statusFilter = ref('all')
+const page = ref(1)
+const PAGE_SIZE = 10
+// 1280 桌面内容区约 987px：el-table 按列声明的 width 计算总宽，单纯 CSS 隐藏列仍会撑出滚动条，
+// 因此按视口条件直接卸载「回溯/创建时间」两列，1440 及以上保持 10 列完整展示。
+const compactTable = ref(false)
+let compactQuery = null
+const syncCompactTable = (event) => {
+  compactTable.value = event.matches
+}
+const filteredList = computed(() => {
+  const q = keyword.value.trim().toLowerCase()
+  return list.value.filter((row) => {
+    const statusOk = statusFilter.value === 'all'
+      || (statusFilter.value === 'active' ? row.is_active === 1 : row.is_active === 0)
+    if (!statusOk) return false
+    if (!q) return true
+    return [row.name, row.description, row.type_label, row.channel_type]
+      .some((value) => String(value || '').toLowerCase().includes(q))
+  })
+})
+const pagedList = computed(() => {
+  const start = (page.value - 1) * PAGE_SIZE
+  return filteredList.value.slice(start, start + PAGE_SIZE)
+})
+watch([keyword, statusFilter], () => {
+  page.value = 1
+})
+watch(filteredList, () => {
+  const maxPage = Math.max(1, Math.ceil(filteredList.value.length / PAGE_SIZE))
+  if (page.value > maxPage) page.value = maxPage
+})
 // T02496（FR-UX-302）：非空即「这次请求没成功」，页面据此显示错误态而非空态
 const listError = ref('')
 const retryingList = ref(false)
@@ -1493,7 +1558,14 @@ async function handleRecommendSources() {
 }
 
 onMounted(() => {
+  compactQuery = window.matchMedia('(max-width: 1366px)')
+  syncCompactTable(compactQuery)
+  compactQuery.addEventListener('change', syncCompactTable)
   loadList()
+})
+
+onBeforeUnmount(() => {
+  compactQuery?.removeEventListener('change', syncCompactTable)
 })
 </script>
 
@@ -1522,10 +1594,32 @@ onMounted(() => {
 .channel-management {
   .top-bar {
     display: flex;
-    justify-content: flex-end;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
     margin-bottom: 16px;
   }
 
+  .list-filters {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .list-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 14px;
+  }
+
+  .list-total {
+    color: $color-text-secondary;
+    font-size: 13px;
+  }
+
+  // 1280/1440 两档列显隐由 compactTable 在模板里卸载列；el-table 的列宽计算不认 CSS display:none。
   .text-muted {
     color: $color-text-secondary;
   }
@@ -1543,6 +1637,12 @@ onMounted(() => {
     align-items: center;
     gap: 4px;
     justify-content: flex-end;
+
+    // 行内两个文字操作按钮，压缩水平内边距让「编辑/删除」都完整落在 140px 列内
+    :deep(.icon-btn) {
+      padding-left: 4px;
+      padding-right: 4px;
+    }
   }
 
   .form-tip {

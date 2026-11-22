@@ -54,6 +54,36 @@ test.describe('频道管理页 UI 评审回归', () => {
     expect(createdHeader.x + createdHeader.width).toBeLessThanOrEqual(tableBox.x + tableBox.width + 1)
   })
 
+  test('搜索、状态筛选与分页可用，1280 视口不再横向滚动', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 1000 })
+    await page.goto('/news/channels')
+
+    const search = page.locator('.list-filters input').first()
+    await expectLong(search).toBeVisible()
+    await search.fill('科技')
+    await expectLong(page.locator('[data-guide="channels-table"] .el-table__row')).toHaveCount(1)
+    await expectLong(page.locator('[data-guide="channels-table"] .el-table__row').first()).toContainText('科技频道')
+
+    await search.fill('不存在的频道')
+    await expectLong(page.getByText('没有匹配的频道，试试清空搜索或切换状态')).toBeVisible()
+    await search.fill('')
+
+    await page.locator('.list-filters .el-select').click()
+    await page.locator('.el-select-dropdown__item:visible').filter({ hasText: '停用' }).click()
+    await expectLong(page.getByText('没有匹配的频道，试试清空搜索或切换状态')).toBeVisible()
+    await page.locator('.list-filters .el-select').click()
+    await page.locator('.el-select-dropdown__item:visible').filter({ hasText: '全部状态' }).click()
+
+    await expectLong(page.locator('.list-total')).toHaveText('共 2 个频道')
+    await expectLong(page.locator('.el-pagination')).toBeVisible()
+
+    const metrics = await page.locator('[data-guide="channels-table"]').evaluate((el) => {
+      const wrap = el.querySelector('.el-scrollbar__wrap') || el.querySelector('.el-table__body-wrapper')
+      return { clientWidth: wrap?.clientWidth || 0, scrollWidth: wrap?.scrollWidth || 0 }
+    })
+    expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth + 1)
+  })
+
   test('弹窗底部按钮有文字，新增态图标操作有先保存解释', async ({ page }) => {
     await page.goto('/news/channels')
     await page.getByRole('button', { name: '新增频道' }).click()
