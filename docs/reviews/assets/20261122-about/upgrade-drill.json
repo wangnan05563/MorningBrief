@@ -1,0 +1,24 @@
+{
+  "date": "2026-11-22",
+  "tag": "1.0.20261117.003",
+  "asset": "MorningBrief-Setup-v1.0.20261117.003.exe",
+  "size_bytes": 159991964,
+  "api_path": {
+    "endpoint": "POST /news/admin/api/v1/about/upgrade",
+    "http_status": 400,
+    "response": "无法从仓库获取最新版本，请稍后重试",
+    "blocker": "GitHub API 403 rate limit exceeded; X-RateLimit-Remaining=0",
+    "rate_limit_reset_local": "2026-11-22T13:29:52+08:00"
+  },
+  "service_probe": {
+    "method": "直接调用 upgrade_service.start_upgrade（真实 release 安装器 URL）",
+    "state_before_abort": "downloading",
+    "percent_before_abort": 3,
+    "downloaded_bytes": 4947712,
+    "throughput_mb_per_sec_approx": 0.05,
+    "projected_full_download_minutes": 50,
+    "installer_launched": false,
+    "app_mode": "dev (is_frozen=False)"
+  },
+  "conclusion": "真实下载已启动并进入 downloading，但当前出口带宽约 0.05 MB/s，完整 153 MB 需约 50 分钟，已中止并清理半包；安装器未启动。API 路径另受 GitHub 403 限流阻塞。"
+}

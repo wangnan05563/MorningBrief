@@ -6,7 +6,10 @@
  * 2. 检查更新六态的可见文案与读屏播报；
  * 3. 元信息接口失败时的页内错误与重试；
  * 4. 开源软件声明的对话框语义、搜索空态与内部滚动；
- * 5. 1024 窄桌面下的版式与按钮宽度。
+ * 5. 1024 窄桌面下的版式与按钮宽度；
+ * 6. 元信息加载骨架；
+ * 7. 768 视口跨端落点；
+ * 8. 页脚免责声明与空搜索显式清空。
  */
 import { test, expect } from '@playwright/test'
 import { setLoginState } from './helpers/mock'
@@ -152,6 +155,12 @@ test.describe('关于页 UI 评审回归', () => {
     await expectReadable(copyBtn(page))
     await expectReadable(checkBtn(page))
 
+    // 免责声明必须直接可见，不能只活在 hover tooltip 里
+    await expect(page.locator('.footer-disclaimer')).toHaveText(
+      '本工具仅供个人研究学习，详见 README 中的「风险免责」',
+    )
+    await expect(page.locator('.footer .el-tooltip__trigger')).toHaveCount(0)
+
     // 从第一个入口开始只按键盘，六个入口都能拿到焦点；开源声明还能回车打开
     await menuItem(page, '帮助文档').focus()
     await expect(menuItem(page, '帮助文档')).toBeFocused()
@@ -257,6 +266,37 @@ test.describe('关于页 UI 评审回归', () => {
     await expect(checkBtn(page, '已是最新')).toBeVisible({ timeout: 10_000 })
   })
 
+  test('元信息未返回时显示骨架，不先闪兜底值', async ({ page }) => {
+    let releaseAbout
+    await page.route(ABOUT_INFO, async (route) => {
+      await new Promise((resolve) => { releaseAbout = resolve })
+      await route.fulfill({ status: 200, json: ok(baseInfo) })
+    })
+    await page.route(CHECK, (route) => route.fulfill({ status: 200, json: ok(remoteCheck()) }))
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await setLoginState(page, 'admin')
+    await page.goto('/about', { waitUntil: 'domcontentloaded' })
+    await expect(page.locator('.about-page')).toBeVisible({ timeout: 30_000 })
+
+    await expect(page.getByTestId('about-brand-skeleton')).toBeVisible()
+    await expect(page.getByTestId('about-meta-skeleton')).toBeVisible()
+    await expect(page.locator('.version-label')).toHaveCount(0)
+
+    releaseAbout()
+    await expect(page.locator('.version-label')).toHaveText('版本：v1.0.20260921.003')
+    await expect(page.getByTestId('about-brand-skeleton')).toHaveCount(0)
+    await expect(page.getByTestId('about-meta-skeleton')).toHaveCount(0)
+  })
+
+  test('768 视口按跨端规则进入移动端，不渲染桌面 About', async ({ page }) => {
+    await page.setViewportSize({ width: 768, height: 900 })
+    await setLoginState(page, 'admin')
+    await page.goto('/about', { waitUntil: 'domcontentloaded' })
+    await expect(page).toHaveURL(/\/news\/m\/home/, { timeout: 30_000 })
+    await expect(page.locator('.about-page')).toHaveCount(0)
+    await expect(page.locator('.m-home')).toBeVisible({ timeout: 30_000 })
+  })
+
   test('元信息接口失败：页内持久说明、兜底值和重试恢复', async ({ page }) => {
     let infoCalls = 0
     await page.route(ABOUT_INFO, (route) => {
@@ -311,8 +351,16 @@ test.describe('关于页 UI 评审回归', () => {
     const empty = page.locator('.license-empty')
     await expect(empty).toBeVisible()
     await expect(empty).toHaveAttribute('role', 'status')
-    await expect(empty).toHaveText('未找到匹配的依赖')
+    await expect(empty).toContainText('未找到匹配的依赖')
     await expect(page.locator('.license-item')).toHaveCount(0)
+
+    // 空态不只报「没找到」，还给一条显式出口，省得用户自己猜怎么恢复
+    const clear = page.getByTestId('license-empty-clear')
+    await expect(clear).toHaveText('清空搜索')
+    await clear.click()
+    await expect(search).toHaveValue('')
+    await expect(page.locator('.license-item')).toHaveCount(47)
+    await expect(empty).toHaveCount(0)
 
     await search.fill('')
     await expect(page.locator('.license-item')).toHaveCount(47)

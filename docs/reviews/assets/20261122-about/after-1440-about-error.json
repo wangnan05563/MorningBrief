@@ -137,9 +137,9 @@
     "x": 430,
     "y": 60,
     "w": 800,
-    "h": 515,
+    "h": 532,
     "right": 1230,
-    "bottom": 575
+    "bottom": 592
   },
   "brand": {
     "x": 454,
@@ -216,7 +216,7 @@
   "console": [
     {
       "type": "error",
-      "text": "加载系统元信息失败 AxiosError: Network Error\n    at XMLHttpRequest.handleError (http://localhost:5181/node_modules/.vite/deps/axios.js?v=11c02f1e:2591:19)\n    at Axios.request (http://localhost:5181/node_modules/.vite/deps/axios.js?v=11c02f1e:3783:43)\n    at async loadAbout (http://localhost:5181/src/views/about/About.vue?t=1795292261654:174:18)"
+      "text": "加载系统元信息失败 AxiosError: Network Error\n    at XMLHttpRequest.handleError (http://localhost:5181/node_modules/.vite/deps/axios.js?v=11c02f1e:2591:19)\n    at Axios.request (http://localhost:5181/node_modules/.vite/deps/axios.js?v=11c02f1e:3783:43)\n    at async loadAbout (http://localhost:5181/src/views/about/About.vue:176:18)"
     },
     {
       "type": "error",

@@ -16,7 +16,11 @@
       <div class="brand-row">
         <!-- Logo：薄荷青渐变 + 首字母 M -->
         <div class="brand-logo" aria-hidden="true">M</div>
-        <div class="brand-info">
+        <!-- 元信息是异步取的真实值：先用骨架占位，避免先闪「版本：--」再跳成真实版本 -->
+        <div v-if="aboutLoading" class="brand-info" data-testid="about-brand-skeleton">
+          <el-skeleton :rows="2" animated />
+        </div>
+        <div v-else class="brand-info">
           <div class="version-row">
             <span class="version-label">版本：{{ info.version }}</span>
             <IconButton :icon="CopyDocument" label="复制版本号" desc="复制完整版本号到剪贴板" inline-text="复制" @click="copyVersion" />
@@ -115,7 +119,8 @@
     <!-- 系统元信息卡：Python 版本 + 平台 + 产品名 -->
     <section class="card-soft meta-card" aria-labelledby="about-meta-heading">
       <h2 id="about-meta-heading" class="sr-only">系统信息</h2>
-      <div class="meta-grid">
+      <el-skeleton v-if="aboutLoading" :rows="2" animated data-testid="about-meta-skeleton" />
+      <div v-else class="meta-grid">
         <div class="meta-item">
           <span class="meta-label">产品</span>
           <span class="meta-value">{{ info.product }}</span>
@@ -159,9 +164,9 @@
 
     <!-- 页脚 -->
     <div class="footer">
-      <el-tooltip content="本工具仅供个人研究学习，详见 README 中的「风险免责」" placement="top" :fallback-placements="['bottom', 'left', 'right']">
-        <span class="footer-text">© {{ year }} MorningBrief · 语音新闻播报平台</span>
-      </el-tooltip>
+      <div class="footer-text">© {{ year }} MorningBrief · 语音新闻播报平台</div>
+      <!-- 免责声明不能只藏在 hover tooltip 里：键盘、触屏和读屏都拿不到 -->
+      <div class="footer-disclaimer">本工具仅供个人研究学习，详见 README 中的「风险免责」</div>
     </div>
 
     <!-- 开源软件声明 Modal -->
@@ -181,7 +186,15 @@
       />
       <div class="license-list">
         <div v-if="filteredLicenses.length === 0" class="license-empty" role="status" aria-live="polite">
-          未找到匹配的依赖
+          <span>未找到匹配的依赖</span>
+          <el-button
+            v-if="licenseSearch.trim()"
+            link
+            type="primary"
+            size="small"
+            data-testid="license-empty-clear"
+            @click="licenseSearch = ''"
+          >清空搜索</el-button>
         </div>
         <div v-for="dep in filteredLicenses" :key="dep.name" class="license-item">
           <a :href="dep.repo" target="_blank" rel="noopener noreferrer" class="license-name">
@@ -227,6 +240,7 @@ const FALLBACK_INFO = {
 
 const info = ref({ ...FALLBACK_INFO })
 const aboutError = ref('')
+const aboutLoading = ref(true)
 
 // 检查更新状态机：idle → loading → (latest | newer | unavailable | error)
 // latest 3s 后自动回 idle；newer/unavailable/error 为终态（unavailable=没能确认，不是没更新）
@@ -356,6 +370,7 @@ const filteredLicenses = computed(() => {
 // 加载系统元信息；失败时 FALLBACK 兜底，不阻塞 UI
 async function loadAbout() {
   aboutError.value = ''
+  aboutLoading.value = true
   try {
     // silent：页内已有持久错误说明与重试，避免再叠一条转瞬即逝的全局 toast
     const data = await getAbout({ silent: true })
@@ -364,6 +379,8 @@ async function loadAbout() {
     // 失败用 FALLBACK，不阻塞列表渲染；错误说明留在页内，不在 toast 消失后失忆
     aboutError.value = '系统元信息加载失败，当前显示为兜底值。请检查后端服务后重试。'
     console.error('加载系统元信息失败', e)
+  } finally {
+    aboutLoading.value = false
   }
 }
 
@@ -850,7 +867,13 @@ onUnmounted(() => {
   .footer-text {
     font-size: 12px;
     color: $color-text-secondary;
-    cursor: help;
+  }
+
+  .footer-disclaimer {
+    margin-top: 4px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: $color-text-secondary;
   }
 }
 
@@ -860,9 +883,17 @@ onUnmounted(() => {
 }
 
 .license-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
   text-align: center;
   padding: 32px;
   color: $color-text-secondary;
+
+  .el-button {
+    margin-left: 0;
+  }
 }
 
 .license-item {

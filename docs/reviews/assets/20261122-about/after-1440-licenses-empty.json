@@ -85,6 +85,17 @@
       "h": 48,
       "x": 1032,
       "y": 135
+    },
+    {
+      "text": "清空搜索",
+      "ariaLabel": null,
+      "color": "rgb(27, 74, 66)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderColor": "rgba(0, 0, 0, 0)",
+      "w": 54,
+      "h": 18,
+      "x": 693,
+      "y": 298
     }
   ],
   "menuItems": [
@@ -189,9 +200,9 @@
     "x": 430,
     "y": 60,
     "w": 800,
-    "h": 649,
+    "h": 666,
     "right": 1230,
-    "bottom": 709
+    "bottom": 726
   },
   "brand": {
     "x": 454,
@@ -245,16 +256,16 @@
     "x": 360,
     "y": 135,
     "w": 720,
-    "h": 240,
+    "h": 266,
     "right": 1080,
-    "bottom": 375,
+    "bottom": 401,
     "inputPlaceholder": "搜索依赖名 / 许可证…",
     "inputAriaLabel": "搜索依赖名或许可证",
     "itemCount": 0,
-    "emptyText": "未找到匹配的依赖",
+    "emptyText": "未找到匹配的依赖\n清空搜索",
     "lastEmptyHasRole": "status",
-    "listClientHeight": 83,
-    "listScrollHeight": 83
+    "listClientHeight": 109,
+    "listScrollHeight": 109
   },
   "statusRegions": [
     {
@@ -269,13 +280,13 @@
     },
     {
       "role": "status",
-      "text": "未找到匹配的依赖",
+      "text": "未找到匹配的依赖\n清空搜索",
       "x": 376,
       "y": 239,
       "w": 688,
-      "h": 83,
+      "h": 109,
       "right": 1064,
-      "bottom": 322
+      "bottom": 348
     }
   ],
   "overflow": {

@@ -178,9 +178,9 @@
     "x": 430,
     "y": 60,
     "w": 800,
-    "h": 649,
+    "h": 666,
     "right": 1230,
-    "bottom": 709
+    "bottom": 726
   },
   "brand": {
     "x": 454,
@@ -245,6 +245,10 @@
     "docClientWidth": 1440
   },
   "console": [
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
     {
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
