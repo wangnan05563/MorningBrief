@@ -2,13 +2,20 @@
   <div data-guide="channel-health-page" class="page-container channel-health-page">
     <!-- 顶部操作区：回溯天数切换（T00811：移除与导航栏重复的页面标题） -->
     <div class="top-bar">
-      <el-radio-group v-model="rangeDays" @change="loadData">
-        <el-radio-button :value="7">近 7 天</el-radio-button>
-        <el-radio-button :value="14">近 14 天</el-radio-button>
-        <el-radio-button :value="30">近 30 天</el-radio-button>
-      </el-radio-group>
+      <div class="range-controls">
+        <el-radio-group v-model="rangeDays" aria-label="统计区间" @change="loadData">
+          <el-radio-button :value="7">近 7 天</el-radio-button>
+          <el-radio-button :value="14">近 14 天</el-radio-button>
+          <el-radio-button :value="30">近 30 天</el-radio-button>
+        </el-radio-group>
+        <!-- 刷新期间保留旧卡片与汇总，用显式状态说明「数字还是上一次的」 -->
+        <span v-if="loading" class="loading-note" role="status">
+          <el-icon class="is-loading"><Loading /></el-icon>
+          更新中…
+        </span>
+      </div>
       <!-- T02508（FR-UX-503）：写明"近 N 天"到底是哪几天，区间直接读后端下发的日期 -->
-      <span v-if="trendWindow" class="window-note">统计区间 {{ trendWindow }}</span>
+      <span v-if="trendWindow" class="window-note" aria-live="polite">统计区间 {{ trendWindow }}</span>
     </div>
 
     <!-- T02626：失败时页内说明 + 重试；已有旧数据时注明是上次成功的数据 -->
@@ -21,7 +28,12 @@
     />
 
     <!-- 汇总卡片：healthy / warning / critical / total。失败且无旧数据时不渲染一排 0 -->
-    <el-row v-if="!healthLoadError || channels.length > 0" :gutter="16" class="summary-row">
+    <el-row
+      v-if="!healthLoadError || channels.length > 0"
+      :gutter="16"
+      class="summary-row"
+      :aria-busy="loading"
+    >
       <el-col v-for="s in summaryCards" :key="s.key" :xs="12" :sm="6">
         <el-card shadow="hover">
           <div class="summary-card" :class="s.cls">
@@ -32,19 +44,33 @@
       </el-col>
     </el-row>
 
-    <!-- 频道卡片网格：每卡片含基础信息 + mini 折线图 -->
-    <div v-loading="loading" class="channel-grid">
+    <!-- 频道卡片网格：每卡片含基础信息 + mini 折线图。
+         切换区间时不再用 v-if 把旧卡片整块撤掉，否则页面会从 1400+px 瞬间塌成 200px。 -->
+    <div
+      class="channel-grid"
+      :class="{ 'is-refreshing': loading && channels.length > 0 }"
+      :aria-busy="loading"
+    >
+      <div v-if="loading && channels.length === 0" class="channel-initial-loading" role="status">
+        <el-icon class="is-loading"><Loading /></el-icon>
+        <span>正在加载频道健康度…</span>
+      </div>
+
       <!-- T02626：失败态不出「暂无频道数据」 -->
       <el-empty v-if="!loading && !healthLoadError && channels.length === 0" data-guide="channel-health-empty" description="暂无频道数据" />
 
-      <el-row v-if="!loading && channels.length > 0" data-guide="channel-health-cards" :gutter="16">
+      <el-row
+        v-if="channels.length > 0"
+        data-guide="channel-health-cards"
+        :gutter="16"
+      >
         <el-col
-          v-for="ch in channels"
+          v-for="ch in sortedChannels"
           :key="ch.channel_id"
           :xs="24"
-          :sm="12"
-          :md="8"
-          :lg="6"
+          :sm="channelSpanSm"
+          :md="channelSpanMd"
+          :lg="channelSpanLg"
         >
           <el-card shadow="hover" class="channel-card">
             <!-- 卡片头：频道名 + 健康徽章 -->
@@ -76,7 +102,13 @@
                   content="本频道配置的 RSS 源条数（channel.rss_sources）；全局源清单与可达性请看「数据分析 → RSS 源状态」"
                   placement="top"
                 >
-                  <div class="metric-label metric-label--hint">本频道已配源（个）</div>
+                  <div
+                    class="metric-label metric-label--hint"
+                    tabindex="0"
+                    aria-label="本频道已配源：本频道配置的 RSS 源条数；全局源清单与可达性请看数据分析中的 RSS 源状态"
+                  >
+                    本频道已配源（个）
+                  </div>
                 </el-tooltip>
                 <div class="metric-value">{{ ch.rss_source_count }}</div>
               </div>
@@ -98,7 +130,11 @@
                   峰值 {{ peakOf(ch) }} {{ countUnit }} · 各卡同标尺（上限 {{ sharedTrendMax }} {{ countUnit }}）
                 </span>
               </div>
-              <div class="trend-canvas">
+              <div
+                class="trend-canvas"
+                :role="ch.daily_trend?.length ? 'img' : undefined"
+                :aria-label="trendAriaLabel(ch)"
+              >
                 <Line
                   v-if="ch.daily_trend && ch.daily_trend.length > 0"
                   :data="buildTrendData(ch.daily_trend, ch.health_status)"
@@ -115,7 +151,8 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
+import { Loading } from '@element-plus/icons-vue'
 import { Line } from 'vue-chartjs'
 // 按需注册 Chart.js 组件，避免一次性引入全量包
 import {
@@ -140,9 +177,18 @@ const channels = ref([])
 const meta = ref({})
 // T02626（FR-UX-302）：三态收敛到 useLoadState。失败时保留上次成功的频道与汇总，
 // 空态只在 ready 且确为空时出现——不再把接口挂了说成「暂无频道数据」。
+// 切换区间时中止上一条请求：旧请求若失败，不应在成功的新页面外再弹一条错误 toast。
+// silent: true 由页内 ListLoadError 统一收口；若按区间并发，旧响应由 useLoadState 的序号门控丢弃。
+let healthAbortController = null
 const healthLoad = useLoadState(
   async () => {
-    const data = await getChannelHealth(rangeDays.value)
+    healthAbortController?.abort()
+    const controller = new AbortController()
+    healthAbortController = controller
+    const data = await getChannelHealth(rangeDays.value, {
+      signal: controller.signal,
+      silent: true,
+    })
     channels.value = data.channels || []
     summary.value = data.summary || { healthy: 0, warning: 0, critical: 0, total: 0 }
     meta.value = data.meta || {}
@@ -161,13 +207,41 @@ const {
 const loading = healthLoad.isLoading
 const countUnit = computed(() => meta.value.count?.display?.unit || '条')
 
+// 首屏还没拿到任何频道时，汇总卡不能先摆一排 0 假装「真的是 0」；
+// 已有一轮数据后再切区间，则保留旧值并靠顶部「更新中…」说明口径。
+const initialLoading = computed(() => loading.value && channels.value.length === 0)
+
 // 汇总卡片配置：cls 用于按状态染色，便于一眼识别整体健康度
 const summaryCards = computed(() => [
-  { key: 'healthy', label: '健康', value: summary.value.healthy, cls: 'is-healthy' },
-  { key: 'warning', label: '警告', value: summary.value.warning, cls: 'is-warning' },
-  { key: 'critical', label: '严重', value: summary.value.critical, cls: 'is-critical' },
-  { key: 'total', label: '频道总数', value: summary.value.total, cls: 'is-total' },
+  { key: 'healthy', label: '健康', value: initialLoading.value ? '—' : summary.value.healthy, cls: 'is-healthy' },
+  { key: 'warning', label: '警告', value: initialLoading.value ? '—' : summary.value.warning, cls: 'is-warning' },
+  { key: 'critical', label: '严重', value: initialLoading.value ? '—' : summary.value.critical, cls: 'is-critical' },
+  { key: 'total', label: '频道总数', value: initialLoading.value ? '—' : summary.value.total, cls: 'is-total' },
 ])
+
+// 异常频道优先：后端按 Channel.id 返回，若不在前端重排，5 个「严重」会被夹在
+// 9 个「警告」中间，首屏只能看到 1 个严重频道。同状态内按区间入库量降序。
+const statusRank = { critical: 0, warning: 1, healthy: 2 }
+const sortedChannels = computed(() =>
+  [...(channels.value || [])].sort((a, b) => {
+    const rankDiff = (statusRank[a.health_status] ?? 3) - (statusRank[b.health_status] ?? 3)
+    if (rankDiff !== 0) return rankDiff
+    const totalDiff = Number(b.range_total || 0) - Number(a.range_total || 0)
+    return totalDiff !== 0 ? totalDiff : a.channel_id - b.channel_id
+  }),
+)
+
+// 频道很少（1~3 个）时让卡片铺满整行；≥4 个维持桌面 4 列 / 中等屏 3 列。
+// 原实现固定 lg=6，新装只有 1 个频道时卡片只占 1/4 宽，右侧空 3/4。
+function spanForCount(count, desktopSpan) {
+  if (count === 1) return 24
+  if (count === 2) return 12
+  if (count === 3) return 8
+  return desktopSpan
+}
+const channelSpanLg = computed(() => spanForCount(channels.value.length, 6))
+const channelSpanMd = computed(() => spanForCount(channels.value.length, 8))
+const channelSpanSm = computed(() => (channels.value.length === 1 ? 24 : 12))
 
 // 统计区间：从后端下发的 daily_trend 取真实日期窗口，不在本地按"今天"倒推——
 // 客户端日期与服务端聚合锚点不一致时，这里宁可显示数据里的区间（T02508 / FR-UX-503）
@@ -201,6 +275,13 @@ function peakOf(ch) {
     if (Number.isFinite(n) && n > max) max = n
   }
   return max
+}
+
+// canvas 本身没有语义；给包裹层一个可读的图名，把区间、峰值与共用上限一并说清。
+function trendAriaLabel(ch) {
+  if (!ch.daily_trend?.length) return `${ch.name}每日入库趋势：暂无数据`
+  const range = trendWindow.value ? `统计区间 ${trendWindow.value}，` : ''
+  return `${ch.name}每日入库趋势，${range}峰值 ${peakOf(ch)} ${countUnit.value}，各频道共用上限 ${sharedTrendMax.value} ${countUnit.value}`
 }
 
 // mini 折线图配置：隐藏图例和坐标轴标签，仅保留 tooltip，紧凑展示
@@ -270,6 +351,7 @@ function statusLabel(status) {
 const loadData = healthLoad.load
 
 onMounted(healthLoad.load)
+onBeforeUnmount(() => healthAbortController?.abort())
 </script>
 
 <style scoped lang="scss">
@@ -280,18 +362,30 @@ onMounted(healthLoad.load)
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 12px;
     margin-bottom: 16px;
 
-    .page-title {
-      font-size: 18px;
-      font-weight: 600;
-      color: $color-text-primary;
+    .range-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .loading-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      color: $color-text-secondary;
+      white-space: nowrap;
     }
 
     // T02508：把"近 N 天"翻译成具体日期窗口，放在筛选器旁边而不是页面底部
     .window-note {
       font-size: 12px;
       color: $color-text-secondary;
+      white-space: nowrap;
     }
   }
 
@@ -328,6 +422,21 @@ onMounted(healthLoad.load)
 
   .channel-grid {
     min-height: 200px;
+
+    &.is-refreshing .el-row {
+      opacity: 0.55;
+      transition: opacity 0.18s ease;
+    }
+
+    .channel-initial-loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 200px;
+      font-size: 13px;
+      color: $color-text-secondary;
+    }
   }
 
   .channel-card {
@@ -344,17 +453,25 @@ onMounted(healthLoad.load)
         display: flex;
         align-items: center;
         gap: 6px;
+        flex: 1;
         min-width: 0;
 
         .name-text {
+          flex: 1;
           font-size: 15px;
           font-weight: 600;
           color: $color-text-primary;
           overflow: hidden;
           text-overflow: ellipsis;
           white-space: nowrap;
-          max-width: 140px;
+          // 不再固定 140px：卡片变宽后应把剩余空间给频道名，
+          // 只有本行真的放不下时才省略，完整名称仍在 title 里。
+          min-width: 0;
         }
+      }
+
+      > .el-tag {
+        flex: none;
       }
     }
 

@@ -80,12 +80,14 @@ test.describe('频道健康度页面', () => {
   test('折线口径：给出统计区间、本卡峰值与全体共用标尺', async ({ page }) => {
     await page.goto('/stats/channel-health')
 
-    const caption = page.locator('[data-guide="channel-health-trend-caption"]').first()
-    await expect(caption).toContainText('同标尺', { timeout: 30000 })
+    const techCard = page.locator('.channel-card').filter({ hasText: '科技前沿' })
+    const financeCard = page.locator('.channel-card').filter({ hasText: '财经观察' })
+    const techCaption = techCard.locator('[data-guide="channel-health-trend-caption"]')
+    await expect(techCaption).toContainText('同标尺', { timeout: 30000 })
     // 夹具：科技前沿峰值 7、财经观察峰值 10 ⇒ 共用上限取全体最大值 10
-    await expect(caption).toContainText('峰值 7 条')
-    await expect(caption).toContainText('上限 10 条')
-    await expect(page.locator('[data-guide="channel-health-trend-caption"]').nth(1)).toContainText('峰值 10 条')
+    await expect(techCaption).toContainText('峰值 7 条')
+    await expect(techCaption).toContainText('上限 10 条')
+    await expect(financeCard.locator('[data-guide="channel-health-trend-caption"]')).toContainText('峰值 10 条')
 
     // 统计区间直接来自后端下发的 daily_trend 首尾日期，不是前端按"今天"倒推
     await expect(page.locator('.window-note')).toContainText('2026-07-15 ~ 2026-07-21')
