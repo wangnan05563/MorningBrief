@@ -56,6 +56,24 @@ test.describe('队列管理', () => {
     await page.route('**/admin/api/v1/queue/tasks/**', async (route) => {
       await route.fulfill({ json: queueActionSuccessResponse })
     })
+    // 详情抽屉打开后会补拉工作流详情（steps/error 在列表接口里没有）
+    await page.route('**/admin/api/v1/workflows/**', async (route) => {
+      const id = route.request().url().split('/').pop()
+      await route.fulfill({
+        json: {
+          code: 0,
+          message: 'success',
+          data: {
+            workflow_id: id,
+            status: id.endsWith('0002') ? 'failed' : 'queued',
+            error: id.endsWith('0002') ? 'TTS 合成失败' : null,
+            steps: id.endsWith('0002')
+              ? [{ name: 'tts', status: 'failed', started_at: '2026-07-08T06:00:00', finished_at: '2026-07-08T06:10:00', retry_count: 1, error: 'TTS 合成失败' }]
+              : [],
+          },
+        },
+      })
+    })
   })
 
   test('页面加载显示统计与任务列表', async ({ page }) => {

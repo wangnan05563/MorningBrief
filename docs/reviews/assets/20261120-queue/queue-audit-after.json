@@ -1,0 +1,4430 @@
+{
+  "renderMs": 2512,
+  "base": {
+    "url": "http://localhost:5181/news/queue",
+    "viewport": {
+      "w": 1440,
+      "h": 1000
+    },
+    "body": {
+      "scrollWidth": 1440,
+      "scrollHeight": 1000
+    },
+    "page": {
+      "x": 220,
+      "y": 60,
+      "w": 1220,
+      "h": 1322,
+      "right": 1440,
+      "bottom": 1382
+    },
+    "stats": [
+      {
+        "cls": "el-card is-never-shadow stat-card stat-queued",
+        "label": "排队中",
+        "value": "0",
+        "rect": {
+          "x": 244,
+          "y": 84,
+          "w": 281,
+          "h": 104,
+          "right": 525,
+          "bottom": 188
+        }
+      },
+      {
+        "cls": "el-card is-never-shadow stat-card stat-running",
+        "label": "运行中",
+        "value": "0",
+        "rect": {
+          "x": 541,
+          "y": 84,
+          "w": 281,
+          "h": 104,
+          "right": 822,
+          "bottom": 188
+        }
+      },
+      {
+        "cls": "el-card is-never-shadow stat-card stat-success",
+        "label": "成功",
+        "value": "91",
+        "rect": {
+          "x": 838,
+          "y": 84,
+          "w": 281,
+          "h": 104,
+          "right": 1119,
+          "bottom": 188
+        }
+      },
+      {
+        "cls": "el-card is-never-shadow stat-card stat-failed",
+        "label": "失败",
+        "value": "78",
+        "rect": {
+          "x": 1135,
+          "y": 84,
+          "w": 281,
+          "h": 104,
+          "right": 1416,
+          "bottom": 188
+        }
+      }
+    ],
+    "config": {
+      "text": "执行模式 串行 并行 并发数 3",
+      "rect": {
+        "x": 244,
+        "y": 204,
+        "w": 1172,
+        "h": 74,
+        "right": 1416,
+        "bottom": 278
+      },
+      "radios": [
+        {
+          "value": "serial",
+          "checked": false,
+          "aria": null
+        },
+        {
+          "value": "parallel",
+          "checked": true,
+          "aria": null
+        }
+      ],
+      "slider": {
+        "rect": {
+          "x": 541,
+          "y": 225,
+          "w": 160,
+          "h": 32,
+          "right": 701,
+          "bottom": 257
+        },
+        "aria": "并发数",
+        "disabled": "false",
+        "readonlyClass": false,
+        "opacity": "1"
+      }
+    },
+    "filters": [
+      {
+        "rect": {
+          "x": 265,
+          "y": 315,
+          "w": 271,
+          "h": 32,
+          "right": 536,
+          "bottom": 347
+        },
+        "aria": "按状态筛选任务",
+        "placeholder": null,
+        "value": null
+      },
+      {
+        "rect": {
+          "x": 552,
+          "y": 315,
+          "w": 271,
+          "h": 32,
+          "right": 822,
+          "bottom": 347
+        },
+        "aria": "按频道筛选任务",
+        "placeholder": null,
+        "value": null
+      },
+      {
+        "rect": {
+          "x": 838,
+          "y": 315,
+          "w": 271,
+          "h": 32,
+          "right": 1109,
+          "bottom": 347
+        },
+        "aria": "按优先级筛选任务",
+        "placeholder": null,
+        "value": null
+      }
+    ],
+    "table": {
+      "rect": {
+        "x": 265,
+        "y": 405,
+        "w": 1130,
+        "h": 884,
+        "right": 1395,
+        "bottom": 1289
+      },
+      "scrollWidth": 1130,
+      "clientWidth": 1130,
+      "headers": [
+        "",
+        "频道",
+        "优先级",
+        "状态",
+        "开始时间",
+        "耗时",
+        "错误信息",
+        "操作"
+      ],
+      "rows": [
+        {
+          "text": "AI 通识课堂 5 失败 2026-11-20 05:00:20 30 分 54 秒 步骤 rewrite 失败: 课程频道素材源不匹配：当前素材全部来自资讯 RSS，没有课程文档。课程稿需要体系化讲义/教材，请先上传课程文档（PDF/DOCX/EPUB）或在频道素材中录入课程正文后重试，不要把新闻条目直接拼成课程。",
+          "cells": [
+            "",
+            "AI 通识课堂",
+            "5",
+            "失败",
+            "2026-11-20 05:00:20",
+            "30 分 54 秒",
+            "步骤 rewrite 失败: 课程频道素材源不匹配：当前素材全部来自资讯 RSS，没有课程文档。课程稿需要体系化讲义/教材，请先上传课程文档（PDF/DOCX/EPUB）或在频道素材中录入课程正文后重试，不要把新闻条目直接拼成课程。",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "重试",
+              "disabled": false,
+              "rect": {
+                "x": 1107,
+                "y": 454,
+                "w": 36,
+                "h": 24,
+                "right": 1143,
+                "bottom": 478
+              }
+            },
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1155,
+                "y": 454,
+                "w": 36,
+                "h": 24,
+                "right": 1191,
+                "bottom": 478
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "历史今天 5 失败 2026-11-20 05:00:20 21 分 54 秒 步骤 crawl 失败: 爬虫未获取到有效素材（原始 0 条，提取 0 条，入库 0 条）",
+          "cells": [
+            "",
+            "历史今天",
+            "5",
+            "失败",
+            "2026-11-20 05:00:20",
+            "21 分 54 秒",
+            "步骤 crawl 失败: 爬虫未获取到有效素材（原始 0 条，提取 0 条，入库 0 条）",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "重试",
+              "disabled": false,
+              "rect": {
+                "x": 1107,
+                "y": 496,
+                "w": 36,
+                "h": 24,
+                "right": 1143,
+                "bottom": 520
+              }
+            },
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1155,
+                "y": 496,
+                "w": 36,
+                "h": 24,
+                "right": 1191,
+                "bottom": 520
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "健康养生 5 失败 2026-11-20 05:00:20 20 分 8 秒 步骤 rewrite 失败: 当日 2026-11-20 无 pending 素材（回溯 14 天亦无），无法改写。频道 channel_id=7 material 表共 119 条，状态分布: {'pending': 119}。请检查爬虫是否正常运行、RSS 源配置是否可达",
+          "cells": [
+            "",
+            "健康养生",
+            "5",
+            "失败",
+            "2026-11-20 05:00:20",
+            "20 分 8 秒",
+            "步骤 rewrite 失败: 当日 2026-11-20 无 pending 素材（回溯 14 天亦无），无法改写。频道 channel_id=7 material 表共 119 条，状态分布: {'pending': 119}。请检查爬虫是否正常运行、RSS 源配置是否可达",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "重试",
+              "disabled": false,
+              "rect": {
+                "x": 1107,
+                "y": 539,
+                "w": 36,
+                "h": 24,
+                "right": 1143,
+                "bottom": 563
+              }
+            },
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1155,
+                "y": 539,
+                "w": 36,
+                "h": 24,
+                "right": 1191,
+                "bottom": 563
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "社会民生 5 失败 2026-11-20 05:00:20 19 分 47 秒 步骤 rewrite 失败: 当日 2026-11-20 无 pending 素材（回溯 14 天亦无），无法改写。频道 channel_id=6 material 表共 117 条，状态分布: {'pending': 117}。请检查爬虫是否正常运行、RSS 源配置是否可达",
+          "cells": [
+            "",
+            "社会民生",
+            "5",
+            "失败",
+            "2026-11-20 05:00:20",
+            "19 分 47 秒",
+            "步骤 rewrite 失败: 当日 2026-11-20 无 pending 素材（回溯 14 天亦无），无法改写。频道 channel_id=6 material 表共 117 条，状态分布: {'pending': 117}。请检查爬虫是否正常运行、RSS 源配置是否可达",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "重试",
+              "disabled": false,
+              "rect": {
+                "x": 1107,
+                "y": 581,
+                "w": 36,
+                "h": 24,
+                "right": 1143,
+                "bottom": 605
+              }
+            },
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1155,
+                "y": 581,
+                "w": 36,
+                "h": 24,
+                "right": 1191,
+                "bottom": 605
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "国际视野 5 失败 2026-11-20 05:00:20 19 分 51 秒 步骤 rewrite 失败: 当日 2026-11-20 无 pending 素材（回溯 14 天亦无），无法改写。频道 channel_id=5 material 表共 57 条，状态分布: {'pending': 57}。请检查爬虫是否正常运行、RSS 源配置是否可达",
+          "cells": [
+            "",
+            "国际视野",
+            "5",
+            "失败",
+            "2026-11-20 05:00:20",
+            "19 分 51 秒",
+            "步骤 rewrite 失败: 当日 2026-11-20 无 pending 素材（回溯 14 天亦无），无法改写。频道 channel_id=5 material 表共 57 条，状态分布: {'pending': 57}。请检查爬虫是否正常运行、RSS 源配置是否可达",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "重试",
+              "disabled": false,
+              "rect": {
+                "x": 1107,
+                "y": 623,
+                "w": 36,
+                "h": 24,
+                "right": 1143,
+                "bottom": 647
+              }
+            },
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1155,
+                "y": 623,
+                "w": 36,
+                "h": 24,
+                "right": 1191,
+                "bottom": 647
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "娱乐焦点 5 失败 2026-11-20 05:00:01 16 分 27 秒 步骤 crawl 失败: 爬虫未获取到有效素材（原始 0 条，提取 0 条，入库 0 条）",
+          "cells": [
+            "",
+            "娱乐焦点",
+            "5",
+            "失败",
+            "2026-11-20 05:00:01",
+            "16 分 27 秒",
+            "步骤 crawl 失败: 爬虫未获取到有效素材（原始 0 条，提取 0 条，入库 0 条）",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "重试",
+              "disabled": false,
+              "rect": {
+                "x": 1107,
+                "y": 665,
+                "w": 36,
+                "h": 24,
+                "right": 1143,
+                "bottom": 689
+              }
+            },
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1155,
+                "y": 665,
+                "w": 36,
+                "h": 24,
+                "right": 1191,
+                "bottom": 689
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "AI 学习课堂 5 失败 2026-11-19 11:24:45 2 分 40 秒 步骤 tts 失败: TTS 成功率过低: 0/12（< 50%） 失败明细: 1（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000001B4B4779C50> [指定的网络名不再可用。] 2（后处理）: FileNotFoundError: [WinError 2] 系统找不到指定的文件。 3（后处理）: FileNotFoundError: [WinError 2",
+          "cells": [
+            "",
+            "AI 学习课堂",
+            "5",
+            "失败",
+            "2026-11-19 11:24:45",
+            "2 分 40 秒",
+            "步骤 tts 失败: TTS 成功率过低: 0/12（< 50%） 失败明细: 1（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000001B4B4779C50> [指定的网络名不再可用。] 2（后处理）: FileNotFoundError: [WinError 2] 系统找不到指定的文件。 3（后处理）: FileNotFoundError: [WinError 2] 系统找不到指定的文件。 4（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000001B4B4779C50> [指定的网络名不再可用。] 5（后处理）: FileNotFoundError: [WinError 2] 系统找不到指定的文件。 6（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000001B4B4779C50> [指定的网络名不再可用。] 7（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000001B4B4779C50> [指定的网络名不再可用。] 8（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000001B4B4779C50> [指定的网络名不再可用。] 9（后处理）: FileNotFoundError: [WinError 2] 系统找不到指定的文件。 10（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000001B4B4779C50> [指定的网络名不再可用。] 11（后处理）: FileNotFoundError: [WinError 2] 系统找不到指定的文件。 12（后处理）: FileNotFoundError: [WinError 2] 系统找不到指定的文件。",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "重试",
+              "disabled": false,
+              "rect": {
+                "x": 1107,
+                "y": 708,
+                "w": 36,
+                "h": 24,
+                "right": 1143,
+                "bottom": 732
+              }
+            },
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1155,
+                "y": 708,
+                "w": 36,
+                "h": 24,
+                "right": 1191,
+                "bottom": 732
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "AI 学习课堂 5 失败 2026-11-19 11:17:47 2 分 36 秒 步骤 tts 失败: TTS 成功率过低: 0/12（< 50%） 失败明细: 1（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x0000024BFB42E050> [指定的网络名不再可用。] 2（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<s",
+          "cells": [
+            "",
+            "AI 学习课堂",
+            "5",
+            "失败",
+            "2026-11-19 11:17:47",
+            "2 分 36 秒",
+            "步骤 tts 失败: TTS 成功率过低: 0/12（< 50%） 失败明细: 1（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x0000024BFB42E050> [指定的网络名不再可用。] 2（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x0000024BFB42E050> [指定的网络名不再可用。] 3（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x0000024BFB42E050> [指定的网络名不再可用。] 4（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x0000024BFB42E050> [指定的网络名不再可用。] 5（后处理）: FileNotFoundError: [WinError 2] 系统找不到指定的文件。 6（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x0000024BFB42E050> [指定的网络名不再可用。] 7（后处理）: FileNotFoundError: [WinError 2] 系统找不到指定的文件。 8（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x0000024BFB42E050> [指定的网络名不再可用。] 9（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x0000024BFB42E050> [指定的网络名不再可用。] 10（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x0000024BFB42E050> [指定的网络名不再可用。] 11（后处理）: FileNotFoundError: [WinError 2] 系统找不到指定的文件。 12（后处理）: FileNotFoundError: [WinError 2] 系统找不到指定的文件。",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "重试",
+              "disabled": false,
+              "rect": {
+                "x": 1107,
+                "y": 750,
+                "w": 36,
+                "h": 24,
+                "right": 1143,
+                "bottom": 774
+              }
+            },
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1155,
+                "y": 750,
+                "w": 36,
+                "h": 24,
+                "right": 1191,
+                "bottom": 774
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "AI 学习课堂 5 失败 2026-11-19 10:59:26 2 分 54 秒 步骤 tts 失败: TTS 成功率过低: 0/11（< 50%） 失败明细: 1（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000001EFFC0BD550> [指定的网络名不再可用。] 2（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<s",
+          "cells": [
+            "",
+            "AI 学习课堂",
+            "5",
+            "失败",
+            "2026-11-19 10:59:26",
+            "2 分 54 秒",
+            "步骤 tts 失败: TTS 成功率过低: 0/11（< 50%） 失败明细: 1（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000001EFFC0BD550> [指定的网络名不再可用。] 2（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000001EFFC0BD550> [指定的网络名不再可用。] 3（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000001EFFC0BD550> [指定的网络名不再可用。] 4（后处理）: FileNotFoundError: [WinError 2] 系统找不到指定的文件。 5（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000001EFFC0BD550> [指定的网络名不再可用。] 6（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000001EFFC0BD550> [指定的网络名不再可用。] 7（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000001EFFC0BD550> [指定的网络名不再可用。] 8（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000001EFFC0BD550> [指定的网络名不再可用。] 9（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000001EFFC0BD550> [指定的网络名不再可用。] 10（后处理）: FileNotFoundError: [WinError 2] 系统找不到指定的文件。 11（后处理）: FileNotFoundError: [WinError 2] 系统找不到指定的文件。",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "重试",
+              "disabled": false,
+              "rect": {
+                "x": 1107,
+                "y": 792,
+                "w": 36,
+                "h": 24,
+                "right": 1143,
+                "bottom": 816
+              }
+            },
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1155,
+                "y": 792,
+                "w": 36,
+                "h": 24,
+                "right": 1191,
+                "bottom": 816
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "AI 学习课堂 5 失败 2026-11-19 10:53:29 4 分 45 秒 服务重启后孤儿工作流恢复：协程已死",
+          "cells": [
+            "",
+            "AI 学习课堂",
+            "5",
+            "失败",
+            "2026-11-19 10:53:29",
+            "4 分 45 秒",
+            "服务重启后孤儿工作流恢复：协程已死",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "重试",
+              "disabled": false,
+              "rect": {
+                "x": 1107,
+                "y": 834,
+                "w": 36,
+                "h": 24,
+                "right": 1143,
+                "bottom": 858
+              }
+            },
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1155,
+                "y": 834,
+                "w": 36,
+                "h": 24,
+                "right": 1191,
+                "bottom": 858
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "AI 学习课堂 5 失败 2026-11-19 10:34:59 2 分 49 秒 步骤 tts 失败: TTS 成功率过低: 0/11（< 50%） 失败明细: 1（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000002147D30FED0> [指定的网络名不再可用。] 2（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<s",
+          "cells": [
+            "",
+            "AI 学习课堂",
+            "5",
+            "失败",
+            "2026-11-19 10:34:59",
+            "2 分 49 秒",
+            "步骤 tts 失败: TTS 成功率过低: 0/11（< 50%） 失败明细: 1（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000002147D30FED0> [指定的网络名不再可用。] 2（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000002147D30FED0> [指定的网络名不再可用。] 3（后处理）: FileNotFoundError: [WinError 2] 系统找不到指定的文件。 4（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000002147D30FED0> [指定的网络名不再可用。] 5（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000002147D30FED0> [指定的网络名不再可用。] 6（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000002147D30FED0> [指定的网络名不再可用。] 7（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000002147D30FED0> [指定的网络名不再可用。] 8（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000002147D30FED0> [指定的网络名不再可用。] 9（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000002147D30FED0> [指定的网络名不再可用。] 10（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000002147D30FED0> [远程主机强迫关闭了一个现有的连接。] 11（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000002147D30FED0> [指定的网络名不再可用。]",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "重试",
+              "disabled": false,
+              "rect": {
+                "x": 1107,
+                "y": 876,
+                "w": 36,
+                "h": 24,
+                "right": 1143,
+                "bottom": 900
+              }
+            },
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1155,
+                "y": 876,
+                "w": 36,
+                "h": 24,
+                "right": 1191,
+                "bottom": 900
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "AI 通识课堂 5 失败 2026-10-30 05:00:05 3 分 39 秒 步骤 quality_check 失败: 'script_id'",
+          "cells": [
+            "",
+            "AI 通识课堂",
+            "5",
+            "失败",
+            "2026-10-30 05:00:05",
+            "3 分 39 秒",
+            "步骤 quality_check 失败: 'script_id'",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "重试",
+              "disabled": false,
+              "rect": {
+                "x": 1107,
+                "y": 919,
+                "w": 36,
+                "h": 24,
+                "right": 1143,
+                "bottom": 943
+              }
+            },
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1155,
+                "y": 919,
+                "w": 36,
+                "h": 24,
+                "right": 1191,
+                "bottom": 943
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "历史今天 5 失败 2026-10-30 05:00:04 3 分 18 秒 步骤 crawl 失败: 爬虫未获取到有效素材（原始 0 条，提取 0 条，入库 0 条）",
+          "cells": [
+            "",
+            "历史今天",
+            "5",
+            "失败",
+            "2026-10-30 05:00:04",
+            "3 分 18 秒",
+            "步骤 crawl 失败: 爬虫未获取到有效素材（原始 0 条，提取 0 条，入库 0 条）",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "重试",
+              "disabled": false,
+              "rect": {
+                "x": 1107,
+                "y": 961,
+                "w": 36,
+                "h": 24,
+                "right": 1143,
+                "bottom": 985
+              }
+            },
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1155,
+                "y": 961,
+                "w": 36,
+                "h": 24,
+                "right": 1191,
+                "bottom": 985
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "游戏咨询 5 失败 2026-10-30 05:00:04 2 分 36 秒 步骤 quality_check 失败: 'script_id'",
+          "cells": [
+            "",
+            "游戏咨询",
+            "5",
+            "失败",
+            "2026-10-30 05:00:04",
+            "2 分 36 秒",
+            "步骤 quality_check 失败: 'script_id'",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "重试",
+              "disabled": false,
+              "rect": {
+                "x": 1107,
+                "y": 1003,
+                "w": 36,
+                "h": 24,
+                "right": 1143,
+                "bottom": 1027
+              }
+            },
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1155,
+                "y": 1003,
+                "w": 36,
+                "h": 24,
+                "right": 1191,
+                "bottom": 1027
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "教育资讯 5 失败 2026-10-30 05:00:04 1 分 36 秒 步骤 quality_check 失败: 'script_id'",
+          "cells": [
+            "",
+            "教育资讯",
+            "5",
+            "失败",
+            "2026-10-30 05:00:04",
+            "1 分 36 秒",
+            "步骤 quality_check 失败: 'script_id'",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "重试",
+              "disabled": false,
+              "rect": {
+                "x": 1107,
+                "y": 1045,
+                "w": 36,
+                "h": 24,
+                "right": 1143,
+                "bottom": 1069
+              }
+            },
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1155,
+                "y": 1045,
+                "w": 36,
+                "h": 24,
+                "right": 1191,
+                "bottom": 1069
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "健康养生 5 失败 2026-10-30 05:00:03 1 分 25 秒 步骤 quality_check 失败: 'script_id'",
+          "cells": [
+            "",
+            "健康养生",
+            "5",
+            "失败",
+            "2026-10-30 05:00:03",
+            "1 分 25 秒",
+            "步骤 quality_check 失败: 'script_id'",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "重试",
+              "disabled": false,
+              "rect": {
+                "x": 1107,
+                "y": 1088,
+                "w": 36,
+                "h": 24,
+                "right": 1143,
+                "bottom": 1112
+              }
+            },
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1155,
+                "y": 1088,
+                "w": 36,
+                "h": 24,
+                "right": 1191,
+                "bottom": 1112
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "社会民生 5 失败 2026-10-30 05:00:00 1 分 8 秒 步骤 rewrite 失败: 当日 2026-10-30 无 pending 素材（回溯 14 天亦无），无法改写。频道 channel_id=6 material 表共 117 条，状态分布: {'pending': 117}。请检查爬虫是否正常运行、RSS 源配置是否可达",
+          "cells": [
+            "",
+            "社会民生",
+            "5",
+            "失败",
+            "2026-10-30 05:00:00",
+            "1 分 8 秒",
+            "步骤 rewrite 失败: 当日 2026-10-30 无 pending 素材（回溯 14 天亦无），无法改写。频道 channel_id=6 material 表共 117 条，状态分布: {'pending': 117}。请检查爬虫是否正常运行、RSS 源配置是否可达",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "重试",
+              "disabled": false,
+              "rect": {
+                "x": 1107,
+                "y": 1130,
+                "w": 36,
+                "h": 24,
+                "right": 1143,
+                "bottom": 1154
+              }
+            },
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1155,
+                "y": 1130,
+                "w": 36,
+                "h": 24,
+                "right": 1191,
+                "bottom": 1154
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "国际视野 5 失败 2026-10-30 05:00:00 1 分 20 秒 步骤 rewrite 失败: 当日 2026-10-30 无 pending 素材（回溯 14 天亦无），无法改写。频道 channel_id=5 material 表共 57 条，状态分布: {'pending': 57}。请检查爬虫是否正常运行、RSS 源配置是否可达",
+          "cells": [
+            "",
+            "国际视野",
+            "5",
+            "失败",
+            "2026-10-30 05:00:00",
+            "1 分 20 秒",
+            "步骤 rewrite 失败: 当日 2026-10-30 无 pending 素材（回溯 14 天亦无），无法改写。频道 channel_id=5 material 表共 57 条，状态分布: {'pending': 57}。请检查爬虫是否正常运行、RSS 源配置是否可达",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "重试",
+              "disabled": false,
+              "rect": {
+                "x": 1107,
+                "y": 1172,
+                "w": 36,
+                "h": 24,
+                "right": 1143,
+                "bottom": 1196
+              }
+            },
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1155,
+                "y": 1172,
+                "w": 36,
+                "h": 24,
+                "right": 1191,
+                "bottom": 1196
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "娱乐焦点 5 失败 2026-10-30 05:00:00 44 秒 步骤 crawl 失败: 爬虫未获取到有效素材（原始 0 条，提取 0 条，入库 0 条）",
+          "cells": [
+            "",
+            "娱乐焦点",
+            "5",
+            "失败",
+            "2026-10-30 05:00:00",
+            "44 秒",
+            "步骤 crawl 失败: 爬虫未获取到有效素材（原始 0 条，提取 0 条，入库 0 条）",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "重试",
+              "disabled": false,
+              "rect": {
+                "x": 1107,
+                "y": 1214,
+                "w": 36,
+                "h": 24,
+                "right": 1143,
+                "bottom": 1238
+              }
+            },
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1155,
+                "y": 1214,
+                "w": 36,
+                "h": 24,
+                "right": 1191,
+                "bottom": 1238
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "体育速递 5 失败 2026-10-30 05:00:00 26 秒 步骤 quality_check 失败: 'script_id'",
+          "cells": [
+            "",
+            "体育速递",
+            "5",
+            "失败",
+            "2026-10-30 05:00:00",
+            "26 秒",
+            "步骤 quality_check 失败: 'script_id'",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "重试",
+              "disabled": false,
+              "rect": {
+                "x": 1107,
+                "y": 1256,
+                "w": 36,
+                "h": 24,
+                "right": 1143,
+                "bottom": 1280
+              }
+            },
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1155,
+                "y": 1256,
+                "w": 36,
+                "h": 24,
+                "right": 1191,
+                "bottom": 1280
+              }
+            }
+          ],
+          "checkbox": true
+        }
+      ]
+    },
+    "pagination": {
+      "text": "共 169 条 20条/页 1 2 3 4 5 6 9",
+      "rect": {
+        "x": 265,
+        "y": 1305,
+        "w": 1130,
+        "h": 32,
+        "right": 1395,
+        "bottom": 1337
+      }
+    },
+    "buttons": [
+      {
+        "name": "保存配置",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 742,
+          "y": 225,
+          "w": 46,
+          "h": 32,
+          "right": 788,
+          "bottom": 257
+        }
+      },
+      {
+        "name": "批量删除",
+        "text": "",
+        "disabled": true,
+        "rect": {
+          "x": 1349,
+          "y": 315,
+          "w": 46,
+          "h": 32,
+          "right": 1395,
+          "bottom": 347
+        }
+      },
+      {
+        "name": "按 频道 排序",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 353,
+          "y": 419,
+          "w": 24,
+          "h": 14,
+          "right": 377,
+          "bottom": 433
+        }
+      },
+      {
+        "name": "按 优先级 排序",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 489,
+          "y": 419,
+          "w": 24,
+          "h": 14,
+          "right": 513,
+          "bottom": 433
+        }
+      },
+      {
+        "name": "按 状态 排序",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 565,
+          "y": 419,
+          "w": 24,
+          "h": 14,
+          "right": 589,
+          "bottom": 433
+        }
+      },
+      {
+        "name": "按 开始时间 排序",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 693,
+          "y": 419,
+          "w": 24,
+          "h": 14,
+          "right": 717,
+          "bottom": 433
+        }
+      },
+      {
+        "name": "重试",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1107,
+          "y": 454,
+          "w": 36,
+          "h": 24,
+          "right": 1143,
+          "bottom": 478
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1155,
+          "y": 454,
+          "w": 36,
+          "h": 24,
+          "right": 1191,
+          "bottom": 478
+        }
+      },
+      {
+        "name": "重试",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1107,
+          "y": 496,
+          "w": 36,
+          "h": 24,
+          "right": 1143,
+          "bottom": 520
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1155,
+          "y": 496,
+          "w": 36,
+          "h": 24,
+          "right": 1191,
+          "bottom": 520
+        }
+      },
+      {
+        "name": "重试",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1107,
+          "y": 539,
+          "w": 36,
+          "h": 24,
+          "right": 1143,
+          "bottom": 563
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1155,
+          "y": 539,
+          "w": 36,
+          "h": 24,
+          "right": 1191,
+          "bottom": 563
+        }
+      },
+      {
+        "name": "重试",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1107,
+          "y": 581,
+          "w": 36,
+          "h": 24,
+          "right": 1143,
+          "bottom": 605
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1155,
+          "y": 581,
+          "w": 36,
+          "h": 24,
+          "right": 1191,
+          "bottom": 605
+        }
+      },
+      {
+        "name": "重试",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1107,
+          "y": 623,
+          "w": 36,
+          "h": 24,
+          "right": 1143,
+          "bottom": 647
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1155,
+          "y": 623,
+          "w": 36,
+          "h": 24,
+          "right": 1191,
+          "bottom": 647
+        }
+      },
+      {
+        "name": "重试",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1107,
+          "y": 665,
+          "w": 36,
+          "h": 24,
+          "right": 1143,
+          "bottom": 689
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1155,
+          "y": 665,
+          "w": 36,
+          "h": 24,
+          "right": 1191,
+          "bottom": 689
+        }
+      },
+      {
+        "name": "重试",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1107,
+          "y": 708,
+          "w": 36,
+          "h": 24,
+          "right": 1143,
+          "bottom": 732
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1155,
+          "y": 708,
+          "w": 36,
+          "h": 24,
+          "right": 1191,
+          "bottom": 732
+        }
+      },
+      {
+        "name": "重试",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1107,
+          "y": 750,
+          "w": 36,
+          "h": 24,
+          "right": 1143,
+          "bottom": 774
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1155,
+          "y": 750,
+          "w": 36,
+          "h": 24,
+          "right": 1191,
+          "bottom": 774
+        }
+      },
+      {
+        "name": "重试",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1107,
+          "y": 792,
+          "w": 36,
+          "h": 24,
+          "right": 1143,
+          "bottom": 816
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1155,
+          "y": 792,
+          "w": 36,
+          "h": 24,
+          "right": 1191,
+          "bottom": 816
+        }
+      },
+      {
+        "name": "重试",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1107,
+          "y": 834,
+          "w": 36,
+          "h": 24,
+          "right": 1143,
+          "bottom": 858
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1155,
+          "y": 834,
+          "w": 36,
+          "h": 24,
+          "right": 1191,
+          "bottom": 858
+        }
+      },
+      {
+        "name": "重试",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1107,
+          "y": 876,
+          "w": 36,
+          "h": 24,
+          "right": 1143,
+          "bottom": 900
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1155,
+          "y": 876,
+          "w": 36,
+          "h": 24,
+          "right": 1191,
+          "bottom": 900
+        }
+      },
+      {
+        "name": "重试",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1107,
+          "y": 919,
+          "w": 36,
+          "h": 24,
+          "right": 1143,
+          "bottom": 943
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1155,
+          "y": 919,
+          "w": 36,
+          "h": 24,
+          "right": 1191,
+          "bottom": 943
+        }
+      },
+      {
+        "name": "重试",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1107,
+          "y": 961,
+          "w": 36,
+          "h": 24,
+          "right": 1143,
+          "bottom": 985
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1155,
+          "y": 961,
+          "w": 36,
+          "h": 24,
+          "right": 1191,
+          "bottom": 985
+        }
+      },
+      {
+        "name": "重试",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1107,
+          "y": 1003,
+          "w": 36,
+          "h": 24,
+          "right": 1143,
+          "bottom": 1027
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1155,
+          "y": 1003,
+          "w": 36,
+          "h": 24,
+          "right": 1191,
+          "bottom": 1027
+        }
+      },
+      {
+        "name": "重试",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1107,
+          "y": 1045,
+          "w": 36,
+          "h": 24,
+          "right": 1143,
+          "bottom": 1069
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1155,
+          "y": 1045,
+          "w": 36,
+          "h": 24,
+          "right": 1191,
+          "bottom": 1069
+        }
+      },
+      {
+        "name": "重试",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1107,
+          "y": 1088,
+          "w": 36,
+          "h": 24,
+          "right": 1143,
+          "bottom": 1112
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1155,
+          "y": 1088,
+          "w": 36,
+          "h": 24,
+          "right": 1191,
+          "bottom": 1112
+        }
+      },
+      {
+        "name": "重试",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1107,
+          "y": 1130,
+          "w": 36,
+          "h": 24,
+          "right": 1143,
+          "bottom": 1154
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1155,
+          "y": 1130,
+          "w": 36,
+          "h": 24,
+          "right": 1191,
+          "bottom": 1154
+        }
+      },
+      {
+        "name": "重试",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1107,
+          "y": 1172,
+          "w": 36,
+          "h": 24,
+          "right": 1143,
+          "bottom": 1196
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1155,
+          "y": 1172,
+          "w": 36,
+          "h": 24,
+          "right": 1191,
+          "bottom": 1196
+        }
+      },
+      {
+        "name": "重试",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1107,
+          "y": 1214,
+          "w": 36,
+          "h": 24,
+          "right": 1143,
+          "bottom": 1238
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1155,
+          "y": 1214,
+          "w": 36,
+          "h": 24,
+          "right": 1191,
+          "bottom": 1238
+        }
+      },
+      {
+        "name": "重试",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1107,
+          "y": 1256,
+          "w": 36,
+          "h": 24,
+          "right": 1143,
+          "bottom": 1280
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1155,
+          "y": 1256,
+          "w": 36,
+          "h": 24,
+          "right": 1191,
+          "bottom": 1280
+        }
+      },
+      {
+        "name": "上一页",
+        "text": "",
+        "disabled": true,
+        "rect": {
+          "x": 1075,
+          "y": 1305,
+          "w": 32,
+          "h": 32,
+          "right": 1107,
+          "bottom": 1337
+        }
+      },
+      {
+        "name": "下一页",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1363,
+          "y": 1305,
+          "w": 32,
+          "h": 32,
+          "right": 1395,
+          "bottom": 1337
+        }
+      },
+      {
+        "name": "关闭此对话框",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "right": 0,
+          "bottom": 0
+        }
+      }
+    ],
+    "alerts": [],
+    "empty": null
+  },
+  "apiStats": {
+    "status": 200,
+    "body": {
+      "code": 0,
+      "message": "success",
+      "data": {
+        "queued": 0,
+        "running": 0,
+        "success": 91,
+        "failed": 78,
+        "cancelled": 0
+      }
+    }
+  },
+  "detail": {
+    "title": "任务详情",
+    "text": "任务详情 失败原因 步骤 rewrite 失败: 课程频道素材源不匹配：当前素材全部来自资讯 RSS，没有课程文档。课程稿需要体系化讲义/教材，请先上传课程文档（PDF/DOCX/EPUB）或在频道素材中录入课程正文后重试，不要把新闻条目直接拼成课程。 任务 ID wf-20261120-0012 频道 AI 通识课堂 优先级 5 状态 失败 开始时间 2026-11-20 05:00:20 结束时间 2026-11-20 05:31:15 耗时 30 分 54 秒 步骤时间线 已执行 2 / 6 步 爬虫采集 成功 2026-11-20 05:22:27 ~ 2026-11-20 05:30:35 （8 分 8 秒） 2026-11-20 05:30:35 LLM改写 失败 2026-11-20 05:30:35 ~ 2026-11-20 05:31:15 （39 秒） 重试次数 3 课程频道素材源不匹配：当前素材全部来自资讯 RSS，没有课程文档。课程稿需要体系化讲义/教材，请先上传课程文档（PDF/DOCX/EPUB）或在频道素材中录入课程正文后重试，不要把新闻条目直接拼成课程。 2026-11-20 05:31:15 质量审核 等待中 语音合成 等待中 音频拼接 等待中 创建审核 等待中",
+    "hasStepsTitle": true,
+    "hasTimeline": true,
+    "hasErrorAlert": true,
+    "stepCount": 6,
+    "stepNames": [
+      "爬虫采集",
+      "LLM改写",
+      "质量审核",
+      "语音合成",
+      "音频拼接",
+      "创建审核"
+    ],
+    "stepErrors": [
+      "课程频道素材源不匹配：当前素材全部来自资讯 RSS，没有课程文档。课程稿需要体系化讲义/教材，请先上传课程文档（PDF/DOCX/EPUB）或在频道素材中录入课程正文后重试，不要把新闻条目直接拼成课程。"
+    ],
+    "stepDurations": [
+      "（8 分 8 秒）",
+      "（39 秒）"
+    ],
+    "stepMetas": [
+      "重试次数 3"
+    ],
+    "failureReason": "步骤 rewrite 失败: 课程频道素材源不匹配：当前素材全部来自资讯 RSS，没有课程文档。课程稿需要体系化讲义/教材，请先上传课程文档（PDF/DOCX/EPUB）或在频道素材中录入课程正文后重试，不要把新闻条目直接拼成课程。",
+    "loadingError": "",
+    "emptyText": "",
+    "descriptions": [
+      "任务 ID",
+      "频道",
+      "优先级",
+      "状态",
+      "开始时间",
+      "结束时间",
+      "耗时"
+    ],
+    "rect": {
+      "x": 960,
+      "y": 0,
+      "w": 480,
+      "h": 1000
+    }
+  },
+  "priorityOptions": [
+    "优先级 0",
+    "优先级 1",
+    "优先级 2",
+    "优先级 3",
+    "优先级 4",
+    "优先级 5",
+    "优先级 6",
+    "优先级 7",
+    "优先级 8",
+    "优先级 9",
+    "优先级 10"
+  ],
+  "operator": {
+    "url": "http://localhost:5181/news/queue",
+    "viewport": {
+      "w": 1440,
+      "h": 1000
+    },
+    "body": {
+      "scrollWidth": 1440,
+      "scrollHeight": 1000
+    },
+    "page": {
+      "x": 220,
+      "y": 60,
+      "w": 1220,
+      "h": 1322,
+      "right": 1440,
+      "bottom": 1382
+    },
+    "stats": [
+      {
+        "cls": "el-card is-never-shadow stat-card stat-queued",
+        "label": "排队中",
+        "value": "0",
+        "rect": {
+          "x": 244,
+          "y": 84,
+          "w": 281,
+          "h": 104,
+          "right": 525,
+          "bottom": 188
+        }
+      },
+      {
+        "cls": "el-card is-never-shadow stat-card stat-running",
+        "label": "运行中",
+        "value": "0",
+        "rect": {
+          "x": 541,
+          "y": 84,
+          "w": 281,
+          "h": 104,
+          "right": 822,
+          "bottom": 188
+        }
+      },
+      {
+        "cls": "el-card is-never-shadow stat-card stat-success",
+        "label": "成功",
+        "value": "91",
+        "rect": {
+          "x": 838,
+          "y": 84,
+          "w": 281,
+          "h": 104,
+          "right": 1119,
+          "bottom": 188
+        }
+      },
+      {
+        "cls": "el-card is-never-shadow stat-card stat-failed",
+        "label": "失败",
+        "value": "78",
+        "rect": {
+          "x": 1135,
+          "y": 84,
+          "w": 281,
+          "h": 104,
+          "right": 1416,
+          "bottom": 188
+        }
+      }
+    ],
+    "config": {
+      "text": "执行模式 串行 并行 并发数 3 仅管理员可修改",
+      "rect": {
+        "x": 244,
+        "y": 204,
+        "w": 1172,
+        "h": 74,
+        "right": 1416,
+        "bottom": 278
+      },
+      "radios": [
+        {
+          "value": "serial",
+          "checked": false,
+          "aria": null
+        },
+        {
+          "value": "parallel",
+          "checked": true,
+          "aria": null
+        }
+      ],
+      "slider": {
+        "rect": {
+          "x": 541,
+          "y": 225,
+          "w": 160,
+          "h": 32,
+          "right": 701,
+          "bottom": 257
+        },
+        "aria": "并发数",
+        "disabled": "true",
+        "readonlyClass": true,
+        "opacity": "0.55"
+      }
+    },
+    "filters": [
+      {
+        "rect": {
+          "x": 265,
+          "y": 315,
+          "w": 271,
+          "h": 32,
+          "right": 536,
+          "bottom": 347
+        },
+        "aria": "按状态筛选任务",
+        "placeholder": null,
+        "value": null
+      },
+      {
+        "rect": {
+          "x": 552,
+          "y": 315,
+          "w": 271,
+          "h": 32,
+          "right": 822,
+          "bottom": 347
+        },
+        "aria": "按频道筛选任务",
+        "placeholder": null,
+        "value": null
+      },
+      {
+        "rect": {
+          "x": 838,
+          "y": 315,
+          "w": 271,
+          "h": 32,
+          "right": 1109,
+          "bottom": 347
+        },
+        "aria": "按优先级筛选任务",
+        "placeholder": null,
+        "value": null
+      }
+    ],
+    "table": {
+      "rect": {
+        "x": 265,
+        "y": 405,
+        "w": 1130,
+        "h": 884,
+        "right": 1395,
+        "bottom": 1289
+      },
+      "scrollWidth": 1130,
+      "clientWidth": 1130,
+      "headers": [
+        "",
+        "频道",
+        "优先级",
+        "状态",
+        "开始时间",
+        "耗时",
+        "错误信息",
+        "操作"
+      ],
+      "rows": [
+        {
+          "text": "AI 通识课堂 5 失败 2026-11-20 05:00:20 30 分 54 秒 步骤 rewrite 失败: 课程频道素材源不匹配：当前素材全部来自资讯 RSS，没有课程文档。课程稿需要体系化讲义/教材，请先上传课程文档（PDF/DOCX/EPUB）或在频道素材中录入课程正文后重试，不要把新闻条目直接拼成课程。",
+          "cells": [
+            "",
+            "AI 通识课堂",
+            "5",
+            "失败",
+            "2026-11-20 05:00:20",
+            "30 分 54 秒",
+            "步骤 rewrite 失败: 课程频道素材源不匹配：当前素材全部来自资讯 RSS，没有课程文档。课程稿需要体系化讲义/教材，请先上传课程文档（PDF/DOCX/EPUB）或在频道素材中录入课程正文后重试，不要把新闻条目直接拼成课程。",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1307,
+                "y": 454,
+                "w": 36,
+                "h": 24,
+                "right": 1343,
+                "bottom": 478
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "历史今天 5 失败 2026-11-20 05:00:20 21 分 54 秒 步骤 crawl 失败: 爬虫未获取到有效素材（原始 0 条，提取 0 条，入库 0 条）",
+          "cells": [
+            "",
+            "历史今天",
+            "5",
+            "失败",
+            "2026-11-20 05:00:20",
+            "21 分 54 秒",
+            "步骤 crawl 失败: 爬虫未获取到有效素材（原始 0 条，提取 0 条，入库 0 条）",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1307,
+                "y": 496,
+                "w": 36,
+                "h": 24,
+                "right": 1343,
+                "bottom": 520
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "健康养生 5 失败 2026-11-20 05:00:20 20 分 8 秒 步骤 rewrite 失败: 当日 2026-11-20 无 pending 素材（回溯 14 天亦无），无法改写。频道 channel_id=7 material 表共 119 条，状态分布: {'pending': 119}。请检查爬虫是否正常运行、RSS 源配置是否可达",
+          "cells": [
+            "",
+            "健康养生",
+            "5",
+            "失败",
+            "2026-11-20 05:00:20",
+            "20 分 8 秒",
+            "步骤 rewrite 失败: 当日 2026-11-20 无 pending 素材（回溯 14 天亦无），无法改写。频道 channel_id=7 material 表共 119 条，状态分布: {'pending': 119}。请检查爬虫是否正常运行、RSS 源配置是否可达",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1307,
+                "y": 539,
+                "w": 36,
+                "h": 24,
+                "right": 1343,
+                "bottom": 563
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "社会民生 5 失败 2026-11-20 05:00:20 19 分 47 秒 步骤 rewrite 失败: 当日 2026-11-20 无 pending 素材（回溯 14 天亦无），无法改写。频道 channel_id=6 material 表共 117 条，状态分布: {'pending': 117}。请检查爬虫是否正常运行、RSS 源配置是否可达",
+          "cells": [
+            "",
+            "社会民生",
+            "5",
+            "失败",
+            "2026-11-20 05:00:20",
+            "19 分 47 秒",
+            "步骤 rewrite 失败: 当日 2026-11-20 无 pending 素材（回溯 14 天亦无），无法改写。频道 channel_id=6 material 表共 117 条，状态分布: {'pending': 117}。请检查爬虫是否正常运行、RSS 源配置是否可达",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1307,
+                "y": 581,
+                "w": 36,
+                "h": 24,
+                "right": 1343,
+                "bottom": 605
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "国际视野 5 失败 2026-11-20 05:00:20 19 分 51 秒 步骤 rewrite 失败: 当日 2026-11-20 无 pending 素材（回溯 14 天亦无），无法改写。频道 channel_id=5 material 表共 57 条，状态分布: {'pending': 57}。请检查爬虫是否正常运行、RSS 源配置是否可达",
+          "cells": [
+            "",
+            "国际视野",
+            "5",
+            "失败",
+            "2026-11-20 05:00:20",
+            "19 分 51 秒",
+            "步骤 rewrite 失败: 当日 2026-11-20 无 pending 素材（回溯 14 天亦无），无法改写。频道 channel_id=5 material 表共 57 条，状态分布: {'pending': 57}。请检查爬虫是否正常运行、RSS 源配置是否可达",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1307,
+                "y": 623,
+                "w": 36,
+                "h": 24,
+                "right": 1343,
+                "bottom": 647
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "娱乐焦点 5 失败 2026-11-20 05:00:01 16 分 27 秒 步骤 crawl 失败: 爬虫未获取到有效素材（原始 0 条，提取 0 条，入库 0 条）",
+          "cells": [
+            "",
+            "娱乐焦点",
+            "5",
+            "失败",
+            "2026-11-20 05:00:01",
+            "16 分 27 秒",
+            "步骤 crawl 失败: 爬虫未获取到有效素材（原始 0 条，提取 0 条，入库 0 条）",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1307,
+                "y": 665,
+                "w": 36,
+                "h": 24,
+                "right": 1343,
+                "bottom": 689
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "AI 学习课堂 5 失败 2026-11-19 11:24:45 2 分 40 秒 步骤 tts 失败: TTS 成功率过低: 0/12（< 50%） 失败明细: 1（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000001B4B4779C50> [指定的网络名不再可用。] 2（后处理）: FileNotFoundError: [WinError 2] 系统找不到指定的文件。 3（后处理）: FileNotFoundError: [WinError 2",
+          "cells": [
+            "",
+            "AI 学习课堂",
+            "5",
+            "失败",
+            "2026-11-19 11:24:45",
+            "2 分 40 秒",
+            "步骤 tts 失败: TTS 成功率过低: 0/12（< 50%） 失败明细: 1（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000001B4B4779C50> [指定的网络名不再可用。] 2（后处理）: FileNotFoundError: [WinError 2] 系统找不到指定的文件。 3（后处理）: FileNotFoundError: [WinError 2] 系统找不到指定的文件。 4（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000001B4B4779C50> [指定的网络名不再可用。] 5（后处理）: FileNotFoundError: [WinError 2] 系统找不到指定的文件。 6（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000001B4B4779C50> [指定的网络名不再可用。] 7（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000001B4B4779C50> [指定的网络名不再可用。] 8（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000001B4B4779C50> [指定的网络名不再可用。] 9（后处理）: FileNotFoundError: [WinError 2] 系统找不到指定的文件。 10（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000001B4B4779C50> [指定的网络名不再可用。] 11（后处理）: FileNotFoundError: [WinError 2] 系统找不到指定的文件。 12（后处理）: FileNotFoundError: [WinError 2] 系统找不到指定的文件。",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1307,
+                "y": 708,
+                "w": 36,
+                "h": 24,
+                "right": 1343,
+                "bottom": 732
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "AI 学习课堂 5 失败 2026-11-19 11:17:47 2 分 36 秒 步骤 tts 失败: TTS 成功率过低: 0/12（< 50%） 失败明细: 1（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x0000024BFB42E050> [指定的网络名不再可用。] 2（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<s",
+          "cells": [
+            "",
+            "AI 学习课堂",
+            "5",
+            "失败",
+            "2026-11-19 11:17:47",
+            "2 分 36 秒",
+            "步骤 tts 失败: TTS 成功率过低: 0/12（< 50%） 失败明细: 1（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x0000024BFB42E050> [指定的网络名不再可用。] 2（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x0000024BFB42E050> [指定的网络名不再可用。] 3（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x0000024BFB42E050> [指定的网络名不再可用。] 4（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x0000024BFB42E050> [指定的网络名不再可用。] 5（后处理）: FileNotFoundError: [WinError 2] 系统找不到指定的文件。 6（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x0000024BFB42E050> [指定的网络名不再可用。] 7（后处理）: FileNotFoundError: [WinError 2] 系统找不到指定的文件。 8（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x0000024BFB42E050> [指定的网络名不再可用。] 9（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x0000024BFB42E050> [指定的网络名不再可用。] 10（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x0000024BFB42E050> [指定的网络名不再可用。] 11（后处理）: FileNotFoundError: [WinError 2] 系统找不到指定的文件。 12（后处理）: FileNotFoundError: [WinError 2] 系统找不到指定的文件。",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1307,
+                "y": 750,
+                "w": 36,
+                "h": 24,
+                "right": 1343,
+                "bottom": 774
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "AI 学习课堂 5 失败 2026-11-19 10:59:26 2 分 54 秒 步骤 tts 失败: TTS 成功率过低: 0/11（< 50%） 失败明细: 1（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000001EFFC0BD550> [指定的网络名不再可用。] 2（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<s",
+          "cells": [
+            "",
+            "AI 学习课堂",
+            "5",
+            "失败",
+            "2026-11-19 10:59:26",
+            "2 分 54 秒",
+            "步骤 tts 失败: TTS 成功率过低: 0/11（< 50%） 失败明细: 1（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000001EFFC0BD550> [指定的网络名不再可用。] 2（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000001EFFC0BD550> [指定的网络名不再可用。] 3（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000001EFFC0BD550> [指定的网络名不再可用。] 4（后处理）: FileNotFoundError: [WinError 2] 系统找不到指定的文件。 5（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000001EFFC0BD550> [指定的网络名不再可用。] 6（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000001EFFC0BD550> [指定的网络名不再可用。] 7（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000001EFFC0BD550> [指定的网络名不再可用。] 8（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000001EFFC0BD550> [指定的网络名不再可用。] 9（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000001EFFC0BD550> [指定的网络名不再可用。] 10（后处理）: FileNotFoundError: [WinError 2] 系统找不到指定的文件。 11（后处理）: FileNotFoundError: [WinError 2] 系统找不到指定的文件。",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1307,
+                "y": 792,
+                "w": 36,
+                "h": 24,
+                "right": 1343,
+                "bottom": 816
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "AI 学习课堂 5 失败 2026-11-19 10:53:29 4 分 45 秒 服务重启后孤儿工作流恢复：协程已死",
+          "cells": [
+            "",
+            "AI 学习课堂",
+            "5",
+            "失败",
+            "2026-11-19 10:53:29",
+            "4 分 45 秒",
+            "服务重启后孤儿工作流恢复：协程已死",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1307,
+                "y": 834,
+                "w": 36,
+                "h": 24,
+                "right": 1343,
+                "bottom": 858
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "AI 学习课堂 5 失败 2026-11-19 10:34:59 2 分 49 秒 步骤 tts 失败: TTS 成功率过低: 0/11（< 50%） 失败明细: 1（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000002147D30FED0> [指定的网络名不再可用。] 2（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<s",
+          "cells": [
+            "",
+            "AI 学习课堂",
+            "5",
+            "失败",
+            "2026-11-19 10:34:59",
+            "2 分 49 秒",
+            "步骤 tts 失败: TTS 成功率过低: 0/11（< 50%） 失败明细: 1（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000002147D30FED0> [指定的网络名不再可用。] 2（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000002147D30FED0> [指定的网络名不再可用。] 3（后处理）: FileNotFoundError: [WinError 2] 系统找不到指定的文件。 4（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000002147D30FED0> [指定的网络名不再可用。] 5（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000002147D30FED0> [指定的网络名不再可用。] 6（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000002147D30FED0> [指定的网络名不再可用。] 7（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000002147D30FED0> [指定的网络名不再可用。] 8（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000002147D30FED0> [指定的网络名不再可用。] 9（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000002147D30FED0> [指定的网络名不再可用。] 10（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000002147D30FED0> [远程主机强迫关闭了一个现有的连接。] 11（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000002147D30FED0> [指定的网络名不再可用。]",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1307,
+                "y": 876,
+                "w": 36,
+                "h": 24,
+                "right": 1343,
+                "bottom": 900
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "AI 通识课堂 5 失败 2026-10-30 05:00:05 3 分 39 秒 步骤 quality_check 失败: 'script_id'",
+          "cells": [
+            "",
+            "AI 通识课堂",
+            "5",
+            "失败",
+            "2026-10-30 05:00:05",
+            "3 分 39 秒",
+            "步骤 quality_check 失败: 'script_id'",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1307,
+                "y": 919,
+                "w": 36,
+                "h": 24,
+                "right": 1343,
+                "bottom": 943
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "历史今天 5 失败 2026-10-30 05:00:04 3 分 18 秒 步骤 crawl 失败: 爬虫未获取到有效素材（原始 0 条，提取 0 条，入库 0 条）",
+          "cells": [
+            "",
+            "历史今天",
+            "5",
+            "失败",
+            "2026-10-30 05:00:04",
+            "3 分 18 秒",
+            "步骤 crawl 失败: 爬虫未获取到有效素材（原始 0 条，提取 0 条，入库 0 条）",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1307,
+                "y": 961,
+                "w": 36,
+                "h": 24,
+                "right": 1343,
+                "bottom": 985
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "游戏咨询 5 失败 2026-10-30 05:00:04 2 分 36 秒 步骤 quality_check 失败: 'script_id'",
+          "cells": [
+            "",
+            "游戏咨询",
+            "5",
+            "失败",
+            "2026-10-30 05:00:04",
+            "2 分 36 秒",
+            "步骤 quality_check 失败: 'script_id'",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1307,
+                "y": 1003,
+                "w": 36,
+                "h": 24,
+                "right": 1343,
+                "bottom": 1027
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "教育资讯 5 失败 2026-10-30 05:00:04 1 分 36 秒 步骤 quality_check 失败: 'script_id'",
+          "cells": [
+            "",
+            "教育资讯",
+            "5",
+            "失败",
+            "2026-10-30 05:00:04",
+            "1 分 36 秒",
+            "步骤 quality_check 失败: 'script_id'",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1307,
+                "y": 1045,
+                "w": 36,
+                "h": 24,
+                "right": 1343,
+                "bottom": 1069
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "健康养生 5 失败 2026-10-30 05:00:03 1 分 25 秒 步骤 quality_check 失败: 'script_id'",
+          "cells": [
+            "",
+            "健康养生",
+            "5",
+            "失败",
+            "2026-10-30 05:00:03",
+            "1 分 25 秒",
+            "步骤 quality_check 失败: 'script_id'",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1307,
+                "y": 1088,
+                "w": 36,
+                "h": 24,
+                "right": 1343,
+                "bottom": 1112
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "社会民生 5 失败 2026-10-30 05:00:00 1 分 8 秒 步骤 rewrite 失败: 当日 2026-10-30 无 pending 素材（回溯 14 天亦无），无法改写。频道 channel_id=6 material 表共 117 条，状态分布: {'pending': 117}。请检查爬虫是否正常运行、RSS 源配置是否可达",
+          "cells": [
+            "",
+            "社会民生",
+            "5",
+            "失败",
+            "2026-10-30 05:00:00",
+            "1 分 8 秒",
+            "步骤 rewrite 失败: 当日 2026-10-30 无 pending 素材（回溯 14 天亦无），无法改写。频道 channel_id=6 material 表共 117 条，状态分布: {'pending': 117}。请检查爬虫是否正常运行、RSS 源配置是否可达",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1307,
+                "y": 1130,
+                "w": 36,
+                "h": 24,
+                "right": 1343,
+                "bottom": 1154
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "国际视野 5 失败 2026-10-30 05:00:00 1 分 20 秒 步骤 rewrite 失败: 当日 2026-10-30 无 pending 素材（回溯 14 天亦无），无法改写。频道 channel_id=5 material 表共 57 条，状态分布: {'pending': 57}。请检查爬虫是否正常运行、RSS 源配置是否可达",
+          "cells": [
+            "",
+            "国际视野",
+            "5",
+            "失败",
+            "2026-10-30 05:00:00",
+            "1 分 20 秒",
+            "步骤 rewrite 失败: 当日 2026-10-30 无 pending 素材（回溯 14 天亦无），无法改写。频道 channel_id=5 material 表共 57 条，状态分布: {'pending': 57}。请检查爬虫是否正常运行、RSS 源配置是否可达",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1307,
+                "y": 1172,
+                "w": 36,
+                "h": 24,
+                "right": 1343,
+                "bottom": 1196
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "娱乐焦点 5 失败 2026-10-30 05:00:00 44 秒 步骤 crawl 失败: 爬虫未获取到有效素材（原始 0 条，提取 0 条，入库 0 条）",
+          "cells": [
+            "",
+            "娱乐焦点",
+            "5",
+            "失败",
+            "2026-10-30 05:00:00",
+            "44 秒",
+            "步骤 crawl 失败: 爬虫未获取到有效素材（原始 0 条，提取 0 条，入库 0 条）",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1307,
+                "y": 1214,
+                "w": 36,
+                "h": 24,
+                "right": 1343,
+                "bottom": 1238
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "体育速递 5 失败 2026-10-30 05:00:00 26 秒 步骤 quality_check 失败: 'script_id'",
+          "cells": [
+            "",
+            "体育速递",
+            "5",
+            "失败",
+            "2026-10-30 05:00:00",
+            "26 秒",
+            "步骤 quality_check 失败: 'script_id'",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1307,
+                "y": 1256,
+                "w": 36,
+                "h": 24,
+                "right": 1343,
+                "bottom": 1280
+              }
+            }
+          ],
+          "checkbox": true
+        }
+      ]
+    },
+    "pagination": {
+      "text": "共 169 条 20条/页 1 2 3 4 5 6 9",
+      "rect": {
+        "x": 265,
+        "y": 1305,
+        "w": 1130,
+        "h": 32,
+        "right": 1395,
+        "bottom": 1337
+      }
+    },
+    "buttons": [
+      {
+        "name": "按 频道 排序",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 353,
+          "y": 419,
+          "w": 24,
+          "h": 14,
+          "right": 377,
+          "bottom": 433
+        }
+      },
+      {
+        "name": "按 优先级 排序",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 539,
+          "y": 419,
+          "w": 24,
+          "h": 14,
+          "right": 563,
+          "bottom": 433
+        }
+      },
+      {
+        "name": "按 状态 排序",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 615,
+          "y": 419,
+          "w": 24,
+          "h": 14,
+          "right": 639,
+          "bottom": 433
+        }
+      },
+      {
+        "name": "按 开始时间 排序",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 743,
+          "y": 419,
+          "w": 24,
+          "h": 14,
+          "right": 767,
+          "bottom": 433
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1307,
+          "y": 454,
+          "w": 36,
+          "h": 24,
+          "right": 1343,
+          "bottom": 478
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1307,
+          "y": 496,
+          "w": 36,
+          "h": 24,
+          "right": 1343,
+          "bottom": 520
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1307,
+          "y": 539,
+          "w": 36,
+          "h": 24,
+          "right": 1343,
+          "bottom": 563
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1307,
+          "y": 581,
+          "w": 36,
+          "h": 24,
+          "right": 1343,
+          "bottom": 605
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1307,
+          "y": 623,
+          "w": 36,
+          "h": 24,
+          "right": 1343,
+          "bottom": 647
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1307,
+          "y": 665,
+          "w": 36,
+          "h": 24,
+          "right": 1343,
+          "bottom": 689
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1307,
+          "y": 708,
+          "w": 36,
+          "h": 24,
+          "right": 1343,
+          "bottom": 732
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1307,
+          "y": 750,
+          "w": 36,
+          "h": 24,
+          "right": 1343,
+          "bottom": 774
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1307,
+          "y": 792,
+          "w": 36,
+          "h": 24,
+          "right": 1343,
+          "bottom": 816
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1307,
+          "y": 834,
+          "w": 36,
+          "h": 24,
+          "right": 1343,
+          "bottom": 858
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1307,
+          "y": 876,
+          "w": 36,
+          "h": 24,
+          "right": 1343,
+          "bottom": 900
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1307,
+          "y": 919,
+          "w": 36,
+          "h": 24,
+          "right": 1343,
+          "bottom": 943
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1307,
+          "y": 961,
+          "w": 36,
+          "h": 24,
+          "right": 1343,
+          "bottom": 985
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1307,
+          "y": 1003,
+          "w": 36,
+          "h": 24,
+          "right": 1343,
+          "bottom": 1027
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1307,
+          "y": 1045,
+          "w": 36,
+          "h": 24,
+          "right": 1343,
+          "bottom": 1069
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1307,
+          "y": 1088,
+          "w": 36,
+          "h": 24,
+          "right": 1343,
+          "bottom": 1112
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1307,
+          "y": 1130,
+          "w": 36,
+          "h": 24,
+          "right": 1343,
+          "bottom": 1154
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1307,
+          "y": 1172,
+          "w": 36,
+          "h": 24,
+          "right": 1343,
+          "bottom": 1196
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1307,
+          "y": 1214,
+          "w": 36,
+          "h": 24,
+          "right": 1343,
+          "bottom": 1238
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1307,
+          "y": 1256,
+          "w": 36,
+          "h": 24,
+          "right": 1343,
+          "bottom": 1280
+        }
+      },
+      {
+        "name": "上一页",
+        "text": "",
+        "disabled": true,
+        "rect": {
+          "x": 1075,
+          "y": 1305,
+          "w": 32,
+          "h": 32,
+          "right": 1107,
+          "bottom": 1337
+        }
+      },
+      {
+        "name": "下一页",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1363,
+          "y": 1305,
+          "w": 32,
+          "h": 32,
+          "right": 1395,
+          "bottom": 1337
+        }
+      },
+      {
+        "name": "关闭此对话框",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "right": 0,
+          "bottom": 0
+        }
+      }
+    ],
+    "alerts": [],
+    "empty": null
+  },
+  "filtered": {
+    "url": "http://localhost:5181/news/queue",
+    "viewport": {
+      "w": 1440,
+      "h": 1000
+    },
+    "body": {
+      "scrollWidth": 1440,
+      "scrollHeight": 1000
+    },
+    "page": {
+      "x": 220,
+      "y": 60,
+      "w": 1220,
+      "h": 1322,
+      "right": 1440,
+      "bottom": 1382
+    },
+    "stats": [
+      {
+        "cls": "el-card is-never-shadow stat-card stat-queued",
+        "label": "排队中",
+        "value": "0",
+        "rect": {
+          "x": 244,
+          "y": 84,
+          "w": 281,
+          "h": 104,
+          "right": 525,
+          "bottom": 188
+        }
+      },
+      {
+        "cls": "el-card is-never-shadow stat-card stat-running",
+        "label": "运行中",
+        "value": "0",
+        "rect": {
+          "x": 541,
+          "y": 84,
+          "w": 281,
+          "h": 104,
+          "right": 822,
+          "bottom": 188
+        }
+      },
+      {
+        "cls": "el-card is-never-shadow stat-card stat-success",
+        "label": "成功",
+        "value": "91",
+        "rect": {
+          "x": 838,
+          "y": 84,
+          "w": 281,
+          "h": 104,
+          "right": 1119,
+          "bottom": 188
+        }
+      },
+      {
+        "cls": "el-card is-never-shadow stat-card stat-failed",
+        "label": "失败",
+        "value": "78",
+        "rect": {
+          "x": 1135,
+          "y": 84,
+          "w": 281,
+          "h": 104,
+          "right": 1416,
+          "bottom": 188
+        }
+      }
+    ],
+    "config": {
+      "text": "执行模式 串行 并行 并发数 3",
+      "rect": {
+        "x": 244,
+        "y": 204,
+        "w": 1172,
+        "h": 74,
+        "right": 1416,
+        "bottom": 278
+      },
+      "radios": [
+        {
+          "value": "serial",
+          "checked": false,
+          "aria": null
+        },
+        {
+          "value": "parallel",
+          "checked": true,
+          "aria": null
+        }
+      ],
+      "slider": {
+        "rect": {
+          "x": 541,
+          "y": 225,
+          "w": 160,
+          "h": 32,
+          "right": 701,
+          "bottom": 257
+        },
+        "aria": "并发数",
+        "disabled": "false",
+        "readonlyClass": false,
+        "opacity": "1"
+      }
+    },
+    "filters": [
+      {
+        "rect": {
+          "x": 265,
+          "y": 315,
+          "w": 271,
+          "h": 32,
+          "right": 536,
+          "bottom": 347
+        },
+        "aria": "按状态筛选任务",
+        "placeholder": null,
+        "value": null
+      },
+      {
+        "rect": {
+          "x": 552,
+          "y": 315,
+          "w": 271,
+          "h": 32,
+          "right": 822,
+          "bottom": 347
+        },
+        "aria": "按频道筛选任务",
+        "placeholder": null,
+        "value": null
+      },
+      {
+        "rect": {
+          "x": 838,
+          "y": 315,
+          "w": 271,
+          "h": 32,
+          "right": 1109,
+          "bottom": 347
+        },
+        "aria": "按优先级筛选任务",
+        "placeholder": null,
+        "value": null
+      }
+    ],
+    "table": {
+      "rect": {
+        "x": 265,
+        "y": 405,
+        "w": 1130,
+        "h": 884,
+        "right": 1395,
+        "bottom": 1289
+      },
+      "scrollWidth": 1130,
+      "clientWidth": 1130,
+      "headers": [
+        "",
+        "频道",
+        "优先级",
+        "状态",
+        "开始时间",
+        "耗时",
+        "错误信息",
+        "操作"
+      ],
+      "rows": [
+        {
+          "text": "AI 通识课堂 5 失败 2026-11-20 05:00:20 30 分 54 秒 步骤 rewrite 失败: 课程频道素材源不匹配：当前素材全部来自资讯 RSS，没有课程文档。课程稿需要体系化讲义/教材，请先上传课程文档（PDF/DOCX/EPUB）或在频道素材中录入课程正文后重试，不要把新闻条目直接拼成课程。",
+          "cells": [
+            "",
+            "AI 通识课堂",
+            "5",
+            "失败",
+            "2026-11-20 05:00:20",
+            "30 分 54 秒",
+            "步骤 rewrite 失败: 课程频道素材源不匹配：当前素材全部来自资讯 RSS，没有课程文档。课程稿需要体系化讲义/教材，请先上传课程文档（PDF/DOCX/EPUB）或在频道素材中录入课程正文后重试，不要把新闻条目直接拼成课程。",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "重试",
+              "disabled": false,
+              "rect": {
+                "x": 1107,
+                "y": 454,
+                "w": 36,
+                "h": 24,
+                "right": 1143,
+                "bottom": 478
+              }
+            },
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1155,
+                "y": 454,
+                "w": 36,
+                "h": 24,
+                "right": 1191,
+                "bottom": 478
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "历史今天 5 失败 2026-11-20 05:00:20 21 分 54 秒 步骤 crawl 失败: 爬虫未获取到有效素材（原始 0 条，提取 0 条，入库 0 条）",
+          "cells": [
+            "",
+            "历史今天",
+            "5",
+            "失败",
+            "2026-11-20 05:00:20",
+            "21 分 54 秒",
+            "步骤 crawl 失败: 爬虫未获取到有效素材（原始 0 条，提取 0 条，入库 0 条）",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "重试",
+              "disabled": false,
+              "rect": {
+                "x": 1107,
+                "y": 496,
+                "w": 36,
+                "h": 24,
+                "right": 1143,
+                "bottom": 520
+              }
+            },
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1155,
+                "y": 496,
+                "w": 36,
+                "h": 24,
+                "right": 1191,
+                "bottom": 520
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "健康养生 5 失败 2026-11-20 05:00:20 20 分 8 秒 步骤 rewrite 失败: 当日 2026-11-20 无 pending 素材（回溯 14 天亦无），无法改写。频道 channel_id=7 material 表共 119 条，状态分布: {'pending': 119}。请检查爬虫是否正常运行、RSS 源配置是否可达",
+          "cells": [
+            "",
+            "健康养生",
+            "5",
+            "失败",
+            "2026-11-20 05:00:20",
+            "20 分 8 秒",
+            "步骤 rewrite 失败: 当日 2026-11-20 无 pending 素材（回溯 14 天亦无），无法改写。频道 channel_id=7 material 表共 119 条，状态分布: {'pending': 119}。请检查爬虫是否正常运行、RSS 源配置是否可达",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "重试",
+              "disabled": false,
+              "rect": {
+                "x": 1107,
+                "y": 539,
+                "w": 36,
+                "h": 24,
+                "right": 1143,
+                "bottom": 563
+              }
+            },
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1155,
+                "y": 539,
+                "w": 36,
+                "h": 24,
+                "right": 1191,
+                "bottom": 563
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "社会民生 5 失败 2026-11-20 05:00:20 19 分 47 秒 步骤 rewrite 失败: 当日 2026-11-20 无 pending 素材（回溯 14 天亦无），无法改写。频道 channel_id=6 material 表共 117 条，状态分布: {'pending': 117}。请检查爬虫是否正常运行、RSS 源配置是否可达",
+          "cells": [
+            "",
+            "社会民生",
+            "5",
+            "失败",
+            "2026-11-20 05:00:20",
+            "19 分 47 秒",
+            "步骤 rewrite 失败: 当日 2026-11-20 无 pending 素材（回溯 14 天亦无），无法改写。频道 channel_id=6 material 表共 117 条，状态分布: {'pending': 117}。请检查爬虫是否正常运行、RSS 源配置是否可达",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "重试",
+              "disabled": false,
+              "rect": {
+                "x": 1107,
+                "y": 581,
+                "w": 36,
+                "h": 24,
+                "right": 1143,
+                "bottom": 605
+              }
+            },
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1155,
+                "y": 581,
+                "w": 36,
+                "h": 24,
+                "right": 1191,
+                "bottom": 605
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "国际视野 5 失败 2026-11-20 05:00:20 19 分 51 秒 步骤 rewrite 失败: 当日 2026-11-20 无 pending 素材（回溯 14 天亦无），无法改写。频道 channel_id=5 material 表共 57 条，状态分布: {'pending': 57}。请检查爬虫是否正常运行、RSS 源配置是否可达",
+          "cells": [
+            "",
+            "国际视野",
+            "5",
+            "失败",
+            "2026-11-20 05:00:20",
+            "19 分 51 秒",
+            "步骤 rewrite 失败: 当日 2026-11-20 无 pending 素材（回溯 14 天亦无），无法改写。频道 channel_id=5 material 表共 57 条，状态分布: {'pending': 57}。请检查爬虫是否正常运行、RSS 源配置是否可达",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "重试",
+              "disabled": false,
+              "rect": {
+                "x": 1107,
+                "y": 623,
+                "w": 36,
+                "h": 24,
+                "right": 1143,
+                "bottom": 647
+              }
+            },
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1155,
+                "y": 623,
+                "w": 36,
+                "h": 24,
+                "right": 1191,
+                "bottom": 647
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "娱乐焦点 5 失败 2026-11-20 05:00:01 16 分 27 秒 步骤 crawl 失败: 爬虫未获取到有效素材（原始 0 条，提取 0 条，入库 0 条）",
+          "cells": [
+            "",
+            "娱乐焦点",
+            "5",
+            "失败",
+            "2026-11-20 05:00:01",
+            "16 分 27 秒",
+            "步骤 crawl 失败: 爬虫未获取到有效素材（原始 0 条，提取 0 条，入库 0 条）",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "重试",
+              "disabled": false,
+              "rect": {
+                "x": 1107,
+                "y": 665,
+                "w": 36,
+                "h": 24,
+                "right": 1143,
+                "bottom": 689
+              }
+            },
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1155,
+                "y": 665,
+                "w": 36,
+                "h": 24,
+                "right": 1191,
+                "bottom": 689
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "AI 学习课堂 5 失败 2026-11-19 11:24:45 2 分 40 秒 步骤 tts 失败: TTS 成功率过低: 0/12（< 50%） 失败明细: 1（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000001B4B4779C50> [指定的网络名不再可用。] 2（后处理）: FileNotFoundError: [WinError 2] 系统找不到指定的文件。 3（后处理）: FileNotFoundError: [WinError 2",
+          "cells": [
+            "",
+            "AI 学习课堂",
+            "5",
+            "失败",
+            "2026-11-19 11:24:45",
+            "2 分 40 秒",
+            "步骤 tts 失败: TTS 成功率过低: 0/12（< 50%） 失败明细: 1（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000001B4B4779C50> [指定的网络名不再可用。] 2（后处理）: FileNotFoundError: [WinError 2] 系统找不到指定的文件。 3（后处理）: FileNotFoundError: [WinError 2] 系统找不到指定的文件。 4（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000001B4B4779C50> [指定的网络名不再可用。] 5（后处理）: FileNotFoundError: [WinError 2] 系统找不到指定的文件。 6（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000001B4B4779C50> [指定的网络名不再可用。] 7（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000001B4B4779C50> [指定的网络名不再可用。] 8（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000001B4B4779C50> [指定的网络名不再可用。] 9（后处理）: FileNotFoundError: [WinError 2] 系统找不到指定的文件。 10（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000001B4B4779C50> [指定的网络名不再可用。] 11（后处理）: FileNotFoundError: [WinError 2] 系统找不到指定的文件。 12（后处理）: FileNotFoundError: [WinError 2] 系统找不到指定的文件。",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "重试",
+              "disabled": false,
+              "rect": {
+                "x": 1107,
+                "y": 708,
+                "w": 36,
+                "h": 24,
+                "right": 1143,
+                "bottom": 732
+              }
+            },
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1155,
+                "y": 708,
+                "w": 36,
+                "h": 24,
+                "right": 1191,
+                "bottom": 732
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "AI 学习课堂 5 失败 2026-11-19 11:17:47 2 分 36 秒 步骤 tts 失败: TTS 成功率过低: 0/12（< 50%） 失败明细: 1（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x0000024BFB42E050> [指定的网络名不再可用。] 2（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<s",
+          "cells": [
+            "",
+            "AI 学习课堂",
+            "5",
+            "失败",
+            "2026-11-19 11:17:47",
+            "2 分 36 秒",
+            "步骤 tts 失败: TTS 成功率过低: 0/12（< 50%） 失败明细: 1（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x0000024BFB42E050> [指定的网络名不再可用。] 2（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x0000024BFB42E050> [指定的网络名不再可用。] 3（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x0000024BFB42E050> [指定的网络名不再可用。] 4（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x0000024BFB42E050> [指定的网络名不再可用。] 5（后处理）: FileNotFoundError: [WinError 2] 系统找不到指定的文件。 6（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x0000024BFB42E050> [指定的网络名不再可用。] 7（后处理）: FileNotFoundError: [WinError 2] 系统找不到指定的文件。 8（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x0000024BFB42E050> [指定的网络名不再可用。] 9（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x0000024BFB42E050> [指定的网络名不再可用。] 10（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x0000024BFB42E050> [指定的网络名不再可用。] 11（后处理）: FileNotFoundError: [WinError 2] 系统找不到指定的文件。 12（后处理）: FileNotFoundError: [WinError 2] 系统找不到指定的文件。",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "重试",
+              "disabled": false,
+              "rect": {
+                "x": 1107,
+                "y": 750,
+                "w": 36,
+                "h": 24,
+                "right": 1143,
+                "bottom": 774
+              }
+            },
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1155,
+                "y": 750,
+                "w": 36,
+                "h": 24,
+                "right": 1191,
+                "bottom": 774
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "AI 学习课堂 5 失败 2026-11-19 10:59:26 2 分 54 秒 步骤 tts 失败: TTS 成功率过低: 0/11（< 50%） 失败明细: 1（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000001EFFC0BD550> [指定的网络名不再可用。] 2（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<s",
+          "cells": [
+            "",
+            "AI 学习课堂",
+            "5",
+            "失败",
+            "2026-11-19 10:59:26",
+            "2 分 54 秒",
+            "步骤 tts 失败: TTS 成功率过低: 0/11（< 50%） 失败明细: 1（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000001EFFC0BD550> [指定的网络名不再可用。] 2（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000001EFFC0BD550> [指定的网络名不再可用。] 3（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000001EFFC0BD550> [指定的网络名不再可用。] 4（后处理）: FileNotFoundError: [WinError 2] 系统找不到指定的文件。 5（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000001EFFC0BD550> [指定的网络名不再可用。] 6（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000001EFFC0BD550> [指定的网络名不再可用。] 7（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000001EFFC0BD550> [指定的网络名不再可用。] 8（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000001EFFC0BD550> [指定的网络名不再可用。] 9（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000001EFFC0BD550> [指定的网络名不再可用。] 10（后处理）: FileNotFoundError: [WinError 2] 系统找不到指定的文件。 11（后处理）: FileNotFoundError: [WinError 2] 系统找不到指定的文件。",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "重试",
+              "disabled": false,
+              "rect": {
+                "x": 1107,
+                "y": 792,
+                "w": 36,
+                "h": 24,
+                "right": 1143,
+                "bottom": 816
+              }
+            },
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1155,
+                "y": 792,
+                "w": 36,
+                "h": 24,
+                "right": 1191,
+                "bottom": 816
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "AI 学习课堂 5 失败 2026-11-19 10:53:29 4 分 45 秒 服务重启后孤儿工作流恢复：协程已死",
+          "cells": [
+            "",
+            "AI 学习课堂",
+            "5",
+            "失败",
+            "2026-11-19 10:53:29",
+            "4 分 45 秒",
+            "服务重启后孤儿工作流恢复：协程已死",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "重试",
+              "disabled": false,
+              "rect": {
+                "x": 1107,
+                "y": 834,
+                "w": 36,
+                "h": 24,
+                "right": 1143,
+                "bottom": 858
+              }
+            },
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1155,
+                "y": 834,
+                "w": 36,
+                "h": 24,
+                "right": 1191,
+                "bottom": 858
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "AI 学习课堂 5 失败 2026-11-19 10:34:59 2 分 49 秒 步骤 tts 失败: TTS 成功率过低: 0/11（< 50%） 失败明细: 1（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000002147D30FED0> [指定的网络名不再可用。] 2（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<s",
+          "cells": [
+            "",
+            "AI 学习课堂",
+            "5",
+            "失败",
+            "2026-11-19 10:34:59",
+            "2 分 49 秒",
+            "步骤 tts 失败: TTS 成功率过低: 0/11（< 50%） 失败明细: 1（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000002147D30FED0> [指定的网络名不再可用。] 2（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000002147D30FED0> [指定的网络名不再可用。] 3（后处理）: FileNotFoundError: [WinError 2] 系统找不到指定的文件。 4（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000002147D30FED0> [指定的网络名不再可用。] 5（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000002147D30FED0> [指定的网络名不再可用。] 6（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000002147D30FED0> [指定的网络名不再可用。] 7（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000002147D30FED0> [指定的网络名不再可用。] 8（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000002147D30FED0> [指定的网络名不再可用。] 9（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000002147D30FED0> [指定的网络名不再可用。] 10（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000002147D30FED0> [远程主机强迫关闭了一个现有的连接。] 11（合成）: TTSError: Edge-TTS 合成失败: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x000002147D30FED0> [指定的网络名不再可用。]",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "重试",
+              "disabled": false,
+              "rect": {
+                "x": 1107,
+                "y": 876,
+                "w": 36,
+                "h": 24,
+                "right": 1143,
+                "bottom": 900
+              }
+            },
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1155,
+                "y": 876,
+                "w": 36,
+                "h": 24,
+                "right": 1191,
+                "bottom": 900
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "AI 通识课堂 5 失败 2026-10-30 05:00:05 3 分 39 秒 步骤 quality_check 失败: 'script_id'",
+          "cells": [
+            "",
+            "AI 通识课堂",
+            "5",
+            "失败",
+            "2026-10-30 05:00:05",
+            "3 分 39 秒",
+            "步骤 quality_check 失败: 'script_id'",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "重试",
+              "disabled": false,
+              "rect": {
+                "x": 1107,
+                "y": 919,
+                "w": 36,
+                "h": 24,
+                "right": 1143,
+                "bottom": 943
+              }
+            },
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1155,
+                "y": 919,
+                "w": 36,
+                "h": 24,
+                "right": 1191,
+                "bottom": 943
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "历史今天 5 失败 2026-10-30 05:00:04 3 分 18 秒 步骤 crawl 失败: 爬虫未获取到有效素材（原始 0 条，提取 0 条，入库 0 条）",
+          "cells": [
+            "",
+            "历史今天",
+            "5",
+            "失败",
+            "2026-10-30 05:00:04",
+            "3 分 18 秒",
+            "步骤 crawl 失败: 爬虫未获取到有效素材（原始 0 条，提取 0 条，入库 0 条）",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "重试",
+              "disabled": false,
+              "rect": {
+                "x": 1107,
+                "y": 961,
+                "w": 36,
+                "h": 24,
+                "right": 1143,
+                "bottom": 985
+              }
+            },
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1155,
+                "y": 961,
+                "w": 36,
+                "h": 24,
+                "right": 1191,
+                "bottom": 985
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "游戏咨询 5 失败 2026-10-30 05:00:04 2 分 36 秒 步骤 quality_check 失败: 'script_id'",
+          "cells": [
+            "",
+            "游戏咨询",
+            "5",
+            "失败",
+            "2026-10-30 05:00:04",
+            "2 分 36 秒",
+            "步骤 quality_check 失败: 'script_id'",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "重试",
+              "disabled": false,
+              "rect": {
+                "x": 1107,
+                "y": 1003,
+                "w": 36,
+                "h": 24,
+                "right": 1143,
+                "bottom": 1027
+              }
+            },
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1155,
+                "y": 1003,
+                "w": 36,
+                "h": 24,
+                "right": 1191,
+                "bottom": 1027
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "教育资讯 5 失败 2026-10-30 05:00:04 1 分 36 秒 步骤 quality_check 失败: 'script_id'",
+          "cells": [
+            "",
+            "教育资讯",
+            "5",
+            "失败",
+            "2026-10-30 05:00:04",
+            "1 分 36 秒",
+            "步骤 quality_check 失败: 'script_id'",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "重试",
+              "disabled": false,
+              "rect": {
+                "x": 1107,
+                "y": 1045,
+                "w": 36,
+                "h": 24,
+                "right": 1143,
+                "bottom": 1069
+              }
+            },
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1155,
+                "y": 1045,
+                "w": 36,
+                "h": 24,
+                "right": 1191,
+                "bottom": 1069
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "健康养生 5 失败 2026-10-30 05:00:03 1 分 25 秒 步骤 quality_check 失败: 'script_id'",
+          "cells": [
+            "",
+            "健康养生",
+            "5",
+            "失败",
+            "2026-10-30 05:00:03",
+            "1 分 25 秒",
+            "步骤 quality_check 失败: 'script_id'",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "重试",
+              "disabled": false,
+              "rect": {
+                "x": 1107,
+                "y": 1088,
+                "w": 36,
+                "h": 24,
+                "right": 1143,
+                "bottom": 1112
+              }
+            },
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1155,
+                "y": 1088,
+                "w": 36,
+                "h": 24,
+                "right": 1191,
+                "bottom": 1112
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "社会民生 5 失败 2026-10-30 05:00:00 1 分 8 秒 步骤 rewrite 失败: 当日 2026-10-30 无 pending 素材（回溯 14 天亦无），无法改写。频道 channel_id=6 material 表共 117 条，状态分布: {'pending': 117}。请检查爬虫是否正常运行、RSS 源配置是否可达",
+          "cells": [
+            "",
+            "社会民生",
+            "5",
+            "失败",
+            "2026-10-30 05:00:00",
+            "1 分 8 秒",
+            "步骤 rewrite 失败: 当日 2026-10-30 无 pending 素材（回溯 14 天亦无），无法改写。频道 channel_id=6 material 表共 117 条，状态分布: {'pending': 117}。请检查爬虫是否正常运行、RSS 源配置是否可达",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "重试",
+              "disabled": false,
+              "rect": {
+                "x": 1107,
+                "y": 1130,
+                "w": 36,
+                "h": 24,
+                "right": 1143,
+                "bottom": 1154
+              }
+            },
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1155,
+                "y": 1130,
+                "w": 36,
+                "h": 24,
+                "right": 1191,
+                "bottom": 1154
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "国际视野 5 失败 2026-10-30 05:00:00 1 分 20 秒 步骤 rewrite 失败: 当日 2026-10-30 无 pending 素材（回溯 14 天亦无），无法改写。频道 channel_id=5 material 表共 57 条，状态分布: {'pending': 57}。请检查爬虫是否正常运行、RSS 源配置是否可达",
+          "cells": [
+            "",
+            "国际视野",
+            "5",
+            "失败",
+            "2026-10-30 05:00:00",
+            "1 分 20 秒",
+            "步骤 rewrite 失败: 当日 2026-10-30 无 pending 素材（回溯 14 天亦无），无法改写。频道 channel_id=5 material 表共 57 条，状态分布: {'pending': 57}。请检查爬虫是否正常运行、RSS 源配置是否可达",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "重试",
+              "disabled": false,
+              "rect": {
+                "x": 1107,
+                "y": 1172,
+                "w": 36,
+                "h": 24,
+                "right": 1143,
+                "bottom": 1196
+              }
+            },
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1155,
+                "y": 1172,
+                "w": 36,
+                "h": 24,
+                "right": 1191,
+                "bottom": 1196
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "娱乐焦点 5 失败 2026-10-30 05:00:00 44 秒 步骤 crawl 失败: 爬虫未获取到有效素材（原始 0 条，提取 0 条，入库 0 条）",
+          "cells": [
+            "",
+            "娱乐焦点",
+            "5",
+            "失败",
+            "2026-10-30 05:00:00",
+            "44 秒",
+            "步骤 crawl 失败: 爬虫未获取到有效素材（原始 0 条，提取 0 条，入库 0 条）",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "重试",
+              "disabled": false,
+              "rect": {
+                "x": 1107,
+                "y": 1214,
+                "w": 36,
+                "h": 24,
+                "right": 1143,
+                "bottom": 1238
+              }
+            },
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1155,
+                "y": 1214,
+                "w": 36,
+                "h": 24,
+                "right": 1191,
+                "bottom": 1238
+              }
+            }
+          ],
+          "checkbox": true
+        },
+        {
+          "text": "体育速递 5 失败 2026-10-30 05:00:00 26 秒 步骤 quality_check 失败: 'script_id'",
+          "cells": [
+            "",
+            "体育速递",
+            "5",
+            "失败",
+            "2026-10-30 05:00:00",
+            "26 秒",
+            "步骤 quality_check 失败: 'script_id'",
+            ""
+          ],
+          "buttons": [
+            {
+              "name": "重试",
+              "disabled": false,
+              "rect": {
+                "x": 1107,
+                "y": 1256,
+                "w": 36,
+                "h": 24,
+                "right": 1143,
+                "bottom": 1280
+              }
+            },
+            {
+              "name": "详情",
+              "disabled": false,
+              "rect": {
+                "x": 1155,
+                "y": 1256,
+                "w": 36,
+                "h": 24,
+                "right": 1191,
+                "bottom": 1280
+              }
+            }
+          ],
+          "checkbox": true
+        }
+      ]
+    },
+    "pagination": {
+      "text": "共 78 条 20条/页 1 2 3 4",
+      "rect": {
+        "x": 265,
+        "y": 1305,
+        "w": 1130,
+        "h": 32,
+        "right": 1395,
+        "bottom": 1337
+      }
+    },
+    "buttons": [
+      {
+        "name": "保存配置",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 742,
+          "y": 225,
+          "w": 46,
+          "h": 32,
+          "right": 788,
+          "bottom": 257
+        }
+      },
+      {
+        "name": "批量删除",
+        "text": "",
+        "disabled": true,
+        "rect": {
+          "x": 1349,
+          "y": 315,
+          "w": 46,
+          "h": 32,
+          "right": 1395,
+          "bottom": 347
+        }
+      },
+      {
+        "name": "按 频道 排序",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 353,
+          "y": 419,
+          "w": 24,
+          "h": 14,
+          "right": 377,
+          "bottom": 433
+        }
+      },
+      {
+        "name": "按 优先级 排序",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 489,
+          "y": 419,
+          "w": 24,
+          "h": 14,
+          "right": 513,
+          "bottom": 433
+        }
+      },
+      {
+        "name": "按 状态 排序",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 565,
+          "y": 419,
+          "w": 24,
+          "h": 14,
+          "right": 589,
+          "bottom": 433
+        }
+      },
+      {
+        "name": "按 开始时间 排序",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 693,
+          "y": 419,
+          "w": 24,
+          "h": 14,
+          "right": 717,
+          "bottom": 433
+        }
+      },
+      {
+        "name": "重试",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1107,
+          "y": 454,
+          "w": 36,
+          "h": 24,
+          "right": 1143,
+          "bottom": 478
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1155,
+          "y": 454,
+          "w": 36,
+          "h": 24,
+          "right": 1191,
+          "bottom": 478
+        }
+      },
+      {
+        "name": "重试",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1107,
+          "y": 496,
+          "w": 36,
+          "h": 24,
+          "right": 1143,
+          "bottom": 520
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1155,
+          "y": 496,
+          "w": 36,
+          "h": 24,
+          "right": 1191,
+          "bottom": 520
+        }
+      },
+      {
+        "name": "重试",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1107,
+          "y": 539,
+          "w": 36,
+          "h": 24,
+          "right": 1143,
+          "bottom": 563
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1155,
+          "y": 539,
+          "w": 36,
+          "h": 24,
+          "right": 1191,
+          "bottom": 563
+        }
+      },
+      {
+        "name": "重试",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1107,
+          "y": 581,
+          "w": 36,
+          "h": 24,
+          "right": 1143,
+          "bottom": 605
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1155,
+          "y": 581,
+          "w": 36,
+          "h": 24,
+          "right": 1191,
+          "bottom": 605
+        }
+      },
+      {
+        "name": "重试",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1107,
+          "y": 623,
+          "w": 36,
+          "h": 24,
+          "right": 1143,
+          "bottom": 647
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1155,
+          "y": 623,
+          "w": 36,
+          "h": 24,
+          "right": 1191,
+          "bottom": 647
+        }
+      },
+      {
+        "name": "重试",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1107,
+          "y": 665,
+          "w": 36,
+          "h": 24,
+          "right": 1143,
+          "bottom": 689
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1155,
+          "y": 665,
+          "w": 36,
+          "h": 24,
+          "right": 1191,
+          "bottom": 689
+        }
+      },
+      {
+        "name": "重试",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1107,
+          "y": 708,
+          "w": 36,
+          "h": 24,
+          "right": 1143,
+          "bottom": 732
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1155,
+          "y": 708,
+          "w": 36,
+          "h": 24,
+          "right": 1191,
+          "bottom": 732
+        }
+      },
+      {
+        "name": "重试",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1107,
+          "y": 750,
+          "w": 36,
+          "h": 24,
+          "right": 1143,
+          "bottom": 774
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1155,
+          "y": 750,
+          "w": 36,
+          "h": 24,
+          "right": 1191,
+          "bottom": 774
+        }
+      },
+      {
+        "name": "重试",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1107,
+          "y": 792,
+          "w": 36,
+          "h": 24,
+          "right": 1143,
+          "bottom": 816
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1155,
+          "y": 792,
+          "w": 36,
+          "h": 24,
+          "right": 1191,
+          "bottom": 816
+        }
+      },
+      {
+        "name": "重试",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1107,
+          "y": 834,
+          "w": 36,
+          "h": 24,
+          "right": 1143,
+          "bottom": 858
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1155,
+          "y": 834,
+          "w": 36,
+          "h": 24,
+          "right": 1191,
+          "bottom": 858
+        }
+      },
+      {
+        "name": "重试",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1107,
+          "y": 876,
+          "w": 36,
+          "h": 24,
+          "right": 1143,
+          "bottom": 900
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1155,
+          "y": 876,
+          "w": 36,
+          "h": 24,
+          "right": 1191,
+          "bottom": 900
+        }
+      },
+      {
+        "name": "重试",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1107,
+          "y": 919,
+          "w": 36,
+          "h": 24,
+          "right": 1143,
+          "bottom": 943
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1155,
+          "y": 919,
+          "w": 36,
+          "h": 24,
+          "right": 1191,
+          "bottom": 943
+        }
+      },
+      {
+        "name": "重试",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1107,
+          "y": 961,
+          "w": 36,
+          "h": 24,
+          "right": 1143,
+          "bottom": 985
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1155,
+          "y": 961,
+          "w": 36,
+          "h": 24,
+          "right": 1191,
+          "bottom": 985
+        }
+      },
+      {
+        "name": "重试",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1107,
+          "y": 1003,
+          "w": 36,
+          "h": 24,
+          "right": 1143,
+          "bottom": 1027
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1155,
+          "y": 1003,
+          "w": 36,
+          "h": 24,
+          "right": 1191,
+          "bottom": 1027
+        }
+      },
+      {
+        "name": "重试",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1107,
+          "y": 1045,
+          "w": 36,
+          "h": 24,
+          "right": 1143,
+          "bottom": 1069
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1155,
+          "y": 1045,
+          "w": 36,
+          "h": 24,
+          "right": 1191,
+          "bottom": 1069
+        }
+      },
+      {
+        "name": "重试",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1107,
+          "y": 1088,
+          "w": 36,
+          "h": 24,
+          "right": 1143,
+          "bottom": 1112
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1155,
+          "y": 1088,
+          "w": 36,
+          "h": 24,
+          "right": 1191,
+          "bottom": 1112
+        }
+      },
+      {
+        "name": "重试",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1107,
+          "y": 1130,
+          "w": 36,
+          "h": 24,
+          "right": 1143,
+          "bottom": 1154
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1155,
+          "y": 1130,
+          "w": 36,
+          "h": 24,
+          "right": 1191,
+          "bottom": 1154
+        }
+      },
+      {
+        "name": "重试",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1107,
+          "y": 1172,
+          "w": 36,
+          "h": 24,
+          "right": 1143,
+          "bottom": 1196
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1155,
+          "y": 1172,
+          "w": 36,
+          "h": 24,
+          "right": 1191,
+          "bottom": 1196
+        }
+      },
+      {
+        "name": "重试",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1107,
+          "y": 1214,
+          "w": 36,
+          "h": 24,
+          "right": 1143,
+          "bottom": 1238
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1155,
+          "y": 1214,
+          "w": 36,
+          "h": 24,
+          "right": 1191,
+          "bottom": 1238
+        }
+      },
+      {
+        "name": "重试",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1107,
+          "y": 1256,
+          "w": 36,
+          "h": 24,
+          "right": 1143,
+          "bottom": 1280
+        }
+      },
+      {
+        "name": "详情",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1155,
+          "y": 1256,
+          "w": 36,
+          "h": 24,
+          "right": 1191,
+          "bottom": 1280
+        }
+      },
+      {
+        "name": "上一页",
+        "text": "",
+        "disabled": true,
+        "rect": {
+          "x": 1203,
+          "y": 1305,
+          "w": 32,
+          "h": 32,
+          "right": 1235,
+          "bottom": 1337
+        }
+      },
+      {
+        "name": "下一页",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1363,
+          "y": 1305,
+          "w": 32,
+          "h": 32,
+          "right": 1395,
+          "bottom": 1337
+        }
+      },
+      {
+        "name": "关闭此对话框",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "right": 0,
+          "bottom": 0
+        }
+      }
+    ],
+    "alerts": [],
+    "empty": null
+  },
+  "consoleErrors": []
+}

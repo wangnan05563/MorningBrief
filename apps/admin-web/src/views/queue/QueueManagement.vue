@@ -1,11 +1,20 @@
 <template>
   <div data-guide="queue-page" class="page-container queue-management">
-    <!-- 顶部统计卡片：4 种状态计数，左边框色区分；文案取自枚举字典（T02504） -->
+    <!-- 顶部统计卡片：4 种状态计数，左边框色区分；文案取自枚举字典（T02504）
+         统计接口失败时显示「—」而不是 0：0 会被误读成「队列真的空了」 -->
+    <el-alert
+      v-if="statsError"
+      type="warning"
+      :closable="false"
+      show-icon
+      title="队列统计加载失败"
+      description="上方统计数字暂不可用；任务列表仍独立刷新，系统会在下一轮轮询中重试。"
+    />
     <el-row :gutter="16" class="stats-row">
       <el-col v-for="c in STAT_CARDS" :key="c.key" :span="6">
         <el-card shadow="never" class="stat-card" :class="`stat-${c.key}`">
           <div class="stat-label">{{ c.label }}</div>
-          <div class="stat-value">{{ stats[c.key] || 0 }}</div>
+          <div class="stat-value">{{ stats?.[c.key] ?? '—' }}</div>
         </el-card>
       </el-col>
     </el-row>
@@ -34,16 +43,38 @@
       />
       <div class="config-row">
         <span class="config-label">执行模式</span>
-        <el-radio-group v-model="config.mode">
+        <el-radio-group
+          v-model="config.mode"
+          aria-label="执行模式"
+          :disabled="!canOperate || !configReady"
+        >
           <el-radio value="serial">串行</el-radio>
           <el-radio value="parallel">并行</el-radio>
         </el-radio-group>
         <template v-if="config.mode === 'parallel'">
           <span class="config-label">并发数</span>
-          <el-slider v-model="config.concurrency" :min="1" :max="5" class="concurrency-slider" />
+          <el-slider
+            v-model="config.concurrency"
+            :min="1"
+            :max="5"
+            class="concurrency-slider"
+            :class="{ 'is-readonly': !canOperate || !configReady }"
+            aria-label="并发数"
+            :disabled="!canOperate || !configReady"
+          />
           <span class="config-value">{{ config.concurrency }}</span>
         </template>
-        <IconButton type="primary" :loading="savingConfig" :disabled="!configReady" :icon="Check" label="保存配置" desc="保存执行模式与并发数配置" @click="saveConfig" />
+        <span v-if="!canOperate" class="config-readonly">仅管理员可修改</span>
+        <IconButton
+          v-if="canOperate"
+          type="primary"
+          :loading="savingConfig"
+          :disabled="!configReady"
+          :icon="Check"
+          label="保存配置"
+          desc="保存执行模式与并发数配置"
+          @click="saveConfig"
+        />
       </div>
     </el-card>
 
@@ -55,6 +86,7 @@
             v-model="filter.status"
             placeholder="状态筛选"
             clearable
+            aria-label="按状态筛选任务"
             style="width: 100%"
             @change="handleFilterChange"
           >
@@ -66,6 +98,7 @@
             v-model="filter.channel_id"
             placeholder="频道筛选"
             clearable
+            aria-label="按频道筛选任务"
             style="width: 100%"
             @change="handleFilterChange"
           >
@@ -77,10 +110,11 @@
             v-model="filter.priority"
             placeholder="优先级筛选"
             clearable
+            aria-label="按优先级筛选任务"
             style="width: 100%"
             @change="handleFilterChange"
           >
-            <el-option v-for="p in 10" :key="p" :label="`优先级 ${p}`" :value="p" />
+            <el-option v-for="p in priorityOptions" :key="p" :label="`优先级 ${p}`" :value="p" />
           </el-select>
         </el-col>
         <!-- 批量删除：仅 admin 可见，未选中时禁用；选中时显示计数 -->
@@ -121,8 +155,9 @@
         @sort-change="handleSortChange"
         @selection-change="handleSelectionChange"
       >
-        <!-- 多选列：row-key + reserve-selection 保证轮询刷新后勾选状态按 id 保留 -->
-        <el-table-column type="selection" width="48" :reserve-selection="true" />
+        <!-- 多选列：row-key + reserve-selection 保证轮询刷新后勾选状态按 id 保留；
+             running/queued 由后端拒绝批量删除，直接禁选，避免先勾选再被整体回滚 -->
+        <el-table-column type="selection" width="48" :reserve-selection="true" :selectable="canSelectRow" />
         <el-table-column prop="channel_name" label="频道" min-width="120" sortable="custom" show-overflow-tooltip />
         <el-table-column prop="priority" label="优先级" width="90" sortable="custom" />
         <el-table-column prop="status" label="状态" width="100" sortable="custom">
@@ -134,7 +169,13 @@
           <template #default="{ row }">{{ formatTime(row.started_at) }}</template>
         </el-table-column>
         <el-table-column label="耗时" width="120">
-          <template #default="{ row }">{{ formatDuration(row) }}</template>
+          <template #default="{ row }">{{ formatTaskDuration(row) }}</template>
+        </el-table-column>
+        <!-- 失败原因不再只藏在列表行字段里：运维不必逐条打开详情或跳工作流监控才能看见 -->
+        <el-table-column prop="error" label="错误信息" min-width="180" show-overflow-tooltip>
+          <template #default="{ row }">
+            <span :class="{ 'error-text--empty': !row.error }">{{ row.error || '—' }}</span>
+          </template>
         </el-table-column>
         <!-- 操作列：admin 可执行取消/改优先级/重试，operator 只能查看详情；T00894 右侧冻结 -->
         <el-table-column v-if="canOperate" label="操作" width="300" fixed="right">
@@ -149,13 +190,21 @@
               desc="取消该任务"
               @click="handleCancel(row)"
             />
-            <el-popover trigger="click" width="240" placement="top" @show="editingPriority = row.priority">
+            <!-- 只有排队中的任务能改优先级：后端对 success/failed 直接 400，
+                 旧版给每一行都挂这个按钮，点下去只会得到一个失败提示 -->
+            <el-popover
+              v-if="row.status === 'queued'"
+              trigger="click"
+              width="240"
+              placement="top"
+              @show="editingPriority = row.priority"
+            >
               <!-- T00812：popover reference 与内部按钮关闭 Tooltip，避免悬浮提示与弹层/下拉同时弹出、阻断 popover 触发 -->
               <template #reference>
                 <IconButton size="small" type="warning" :loading="priorityIds.has(row.id)" :icon="Edit" label="改优先级" desc="修改该任务的优先级" :tooltip="false" />
               </template>
               <div class="priority-popover">
-                <el-input-number v-model="editingPriority" :min="1" :max="10" />
+                <el-input-number v-model="editingPriority" :min="0" :max="10" aria-label="新优先级" />
                 <IconButton size="small" type="primary" :loading="priorityIds.has(row.id)" :icon="Check" label="确定" desc="应用新的优先级" :tooltip="false" @click="handlePriority(row)" />
               </div>
             </el-popover>
@@ -196,9 +245,26 @@
       </div>
     </el-card>
 
-    <!-- 详情抽屉：展示任务基本信息 + 步骤时间线 -->
+    <!-- 详情抽屉：基础信息 + 失败原因 + 步骤时间线。列表接口不含 steps，
+         打开时必须再拉一次 /workflows/{id}，否则抽屉会永远显示「暂无步骤数据」 -->
     <el-drawer v-model="detailVisible" title="任务详情" size="480px">
-      <template v-if="currentTask">
+      <div
+        v-if="currentTask"
+        v-loading="detailLoading"
+        class="task-detail"
+        element-loading-text="正在加载任务详情…"
+      >
+        <el-alert
+          v-if="currentTask.error"
+          class="task-error"
+          type="error"
+          :closable="false"
+          show-icon
+          title="失败原因"
+        >
+          <div class="task-error__text">{{ currentTask.error }}</div>
+        </el-alert>
+
         <el-descriptions :column="1" border>
           <el-descriptions-item label="任务 ID">{{ currentTask.id }}</el-descriptions-item>
           <el-descriptions-item label="频道">{{ currentTask.channel_name }}</el-descriptions-item>
@@ -208,15 +274,26 @@
           </el-descriptions-item>
           <el-descriptions-item label="开始时间">{{ formatTime(currentTask.started_at) }}</el-descriptions-item>
           <el-descriptions-item label="结束时间">{{ formatTime(currentTask.finished_at) }}</el-descriptions-item>
-          <el-descriptions-item label="耗时">{{ formatDuration(currentTask) }}</el-descriptions-item>
+          <el-descriptions-item label="耗时">{{ formatTaskDuration(currentTask) }}</el-descriptions-item>
         </el-descriptions>
 
-        <h4 class="steps-title">步骤时间线</h4>
-        <el-timeline v-if="currentTask.steps && currentTask.steps.length">
+        <h4 class="steps-title">
+          步骤时间线
+          <span v-if="detailTimeline.length" class="steps-progress">
+            已执行 {{ detailExecutedCount }} / {{ detailTimeline.length }} 步
+          </span>
+        </h4>
+        <ListLoadError
+          v-if="detailError"
+          :message="detailError"
+          :retrying="detailLoading"
+          @retry="loadDetail(currentTask.id)"
+        />
+        <el-timeline v-else-if="detailTimeline.length">
           <el-timeline-item
-            v-for="(step, i) in currentTask.steps"
-            :key="i"
-            :timestamp="formatTime(step.finished_at || step.started_at)"
+            v-for="(step, i) in detailTimeline"
+            :key="`${step.name}-${i}`"
+            :timestamp="step.started_at ? formatTime(step.finished_at || step.started_at) : ''"
             :type="stepStatusType(step.status)"
           >
             <div class="step-name">{{ enumLabel(WORKFLOW_STEP_NAME, step.name) }}</div>
@@ -225,11 +302,14 @@
             </div>
             <div v-if="step.started_at" class="step-time">
               {{ formatTime(step.started_at) }} ~ {{ step.finished_at ? formatTime(step.finished_at) : '进行中' }}
+              <span v-if="formatTaskDuration(step) !== '-'" class="step-duration">（{{ formatTaskDuration(step) }}）</span>
             </div>
+            <div v-if="step.retry_count" class="step-meta">重试次数 {{ step.retry_count }}</div>
+            <div v-if="step.error" class="step-error">{{ step.error }}</div>
           </el-timeline-item>
         </el-timeline>
-        <el-empty v-else description="暂无步骤数据" />
-      </template>
+        <el-empty v-else-if="!detailLoading" description="暂无步骤数据" />
+      </div>
     </el-drawer>
   </div>
 </template>
@@ -250,10 +330,10 @@ import {
   updateQueueConfig,
 } from '../../api/queue'
 import { listChannels } from '../../api/channels'
-import { batchDeletePreview } from '../../api/workflow'
+import { batchDeletePreview, getWorkflowDetail } from '../../api/workflow'
 import { dangerConfirm } from '../../utils/dangerConfirm'
 import { subscribe } from '../../utils/sse'
-import { formatTime } from '../../utils/format'
+import { formatTime, formatDuration } from '../../utils/format'
 import { useConfigLoad } from '../../composables/useConfigLoad'
 import { useUrlState } from '../../composables/useUrlState'
 import { PAGE_SIZE_OPTIONS, MAX_PAGE_SIZE, clampPageSize } from '../../constants/pagination'
@@ -279,6 +359,8 @@ const STAT_CARDS = ['queued', 'running', 'success', 'failed'].map((key) => ({
   label: enumLabel(WORKFLOW_STATUS, key),
 }))
 const statusOptions = enumOptions(WORKFLOW_STATUS)
+// 优先级范围与后端保持一致：0-10（0 也是合法值，旧版筛选和输入都从 1 起，管理员无法设置最低优先级）
+const priorityOptions = Array.from({ length: 11 }, (_, i) => i)
 
 function statusTagType(s) {
   return enumTagType(WORKFLOW_STATUS, s)
@@ -295,8 +377,9 @@ function stepStatusType(s) {
   return enumTagType(WORKFLOW_STEP_STATUS, s)
 }
 
-// 统计数据
-const stats = ref({})
+// 统计数据：null 表示尚未成功加载，模板显示「—」而不是伪装成 0
+const stats = ref(null)
+const statsError = ref(false)
 // 配置（串行/并行 + 并发数）
 const config = reactive({ mode: 'serial', concurrency: 1 })
 const savingConfig = ref(false)
@@ -384,12 +467,41 @@ let isRestoringSort = false
 const selectedRows = ref([])
 const deleting = ref(false)
 
-// 详情抽屉
+// 详情抽屉：列表接口不下发 steps，打开时再拉 /workflows/{id}
 const detailVisible = ref(false)
 const currentTask = ref(null)
+const detailLoading = ref(false)
+const detailError = ref('')
+let detailSeq = 0
+
+// 后端只持久化「已经跑过」的步骤；失败在 rewrite 的任务只有 2 条记录，
+// 直接渲染会看不出完整六步进度（FR-QUEUE-04 / FR-QUEUE-06 要求 6 步时间线）。
+// 这里按调度器真实顺序补齐未执行的步骤为「等待中」，有记录的步骤仍以接口数据为准。
+const PIPELINE_STEP_NAMES = ['crawl', 'rewrite', 'quality_check', 'tts', 'stitch', 'review']
+const detailTimeline = computed(() => {
+  const steps = currentTask.value?.steps || []
+  if (!steps.length) return []
+  const byName = new Map(steps.map((s) => [s.name, s]))
+  const timeline = PIPELINE_STEP_NAMES.map((name) => byName.get(name) || {
+    name,
+    status: 'pending',
+    started_at: null,
+    finished_at: null,
+    retry_count: 0,
+    error: null,
+  })
+  // 保留接口里存在但不在这条主链路里的步骤（例如 publish），不丢后端真实数据
+  for (const step of steps) {
+    if (!PIPELINE_STEP_NAMES.includes(step.name)) timeline.push(step)
+  }
+  return timeline
+})
+const detailExecutedCount = computed(
+  () => detailTimeline.value.filter((step) => step.status !== 'pending').length,
+)
 
 // 改优先级 popover 的临时编辑值（单例，show 时初始化为当前行优先级）
-const editingPriority = ref(1)
+const editingPriority = ref(5)
 
 // 行级按钮 loading 状态（P1-2.2 防重复点击）
 // 用 Set 而非单个 ref，因为表格中多个按钮可能同时操作不同行
@@ -400,22 +512,15 @@ const retryingIds = ref(new Set())
 // 轮询定时器
 let pollTimer = null
 
-// 耗时计算：已完成用 finished-started，未完成用 now-started
-function formatDuration(task) {
-  if (!task.started_at) return '-'
+// 耗时计算：只负责把起止时间算出「秒」，文案与单位统一交给 utils/format.js 的 formatDuration
+function formatTaskDuration(task) {
+  if (!task?.started_at) return '-'
   const start = new Date(task.started_at).getTime()
   if (Number.isNaN(start)) return '-'
   const end = task.finished_at ? new Date(task.finished_at).getTime() : Date.now()
   if (Number.isNaN(end)) return '-'
   const ms = Math.max(0, end - start)
-  const s = Math.floor(ms / 1000)
-  if (s < 60) return `${s}s`
-  const m = Math.floor(s / 60)
-  const rs = s % 60
-  if (m < 60) return `${m}m ${rs}s`
-  const h = Math.floor(m / 60)
-  const rm = m % 60
-  return `${h}h ${rm}m`
+  return formatDuration(Math.floor(ms / 1000))
 }
 
 // 是否存在活动任务（决定轮询频率）
@@ -425,9 +530,14 @@ function hasActiveTasks() {
 
 async function loadStats() {
   try {
-    stats.value = await getQueueStats()
+    const data = await getQueueStats()
+    stats.value = data || {}
+    statsError.value = false
   } catch {
-    // 统计仅辅助展示，静默失败避免淹没真实错误
+    // 统计失败不能把四张卡当成 0：0 会被误读成「队列真的空了」。
+    // 保留 null 让模板显示「—」，并给出页内说明；下一轮轮询会自动重试。
+    stats.value = null
+    statsError.value = true
   }
 }
 
@@ -481,8 +591,11 @@ async function loadChannels() {
   }
 }
 
-async function loadTasks() {
-  loading.value = true
+async function loadTasks({ background = false } = {}) {
+  // 轮询/SSE 刷新不闪整表 loading：每 5s 盖一层遮罩会让用户点不中按钮，
+  // 也让 Playwright 的点击在遮罩出现/消失之间反复等待。只有用户主动触发的加载才显示遮罩。
+  if (!background) loading.value = true
+  let itemsChanged = false
   try {
     // 最多两轮：第一轮拿到 total 后若发现深链页码越界，校正到最后一页再取一次。
     // 固定轮次而非递归，`?page=999` 不会把轮询 / 重试打成无限请求（同 ReviewList）。
@@ -498,7 +611,12 @@ async function loadTasks() {
       }
       const data = await listQueueTasks(params)
       // 后端返回 items 字段，对齐 SRS 5.1 API 规范
-      tasks.value = data.items || []
+      const nextItems = data.items || []
+      // 轮询数据没变时不要重新赋值：每次赋值都会让 el-table 重建行，正在点的按钮会被换掉
+      if (JSON.stringify(nextItems) !== JSON.stringify(tasks.value)) {
+        tasks.value = nextItems
+        itemsChanged = true
+      }
       total.value = data.total || 0
       listError.value = ''
       const maxPage = Math.max(1, Math.ceil((data.total || 0) / size.value))
@@ -525,12 +643,12 @@ async function loadTasks() {
     // 现在保留上一次的行并进入错误态；拦截器的 toast 仍照常弹（不在此重复弹）。
     listError.value = e?.message || '队列任务加载失败'
   } finally {
-    loading.value = false
+    if (!background) loading.value = false
   }
   // 轮询刷新 data 后 el-table 会清除排序视觉指示器，需手动恢复
   // userSort 有值时恢复用户选择的排序，否则恢复默认排序视觉
   // isRestoringSort 标志防止 sort() 触发 sort-change → loadTasks 无限循环
-  if (tableRef.value) {
+  if (tableRef.value && (!background || itemsChanged)) {
     isRestoringSort = true
     const sortProp = userSort.value ? userSort.value.prop : defaultSort.prop
     const sortOrder = userSort.value ? userSort.value.order : defaultSort.order
@@ -646,8 +764,39 @@ async function handleRetry(row) {
 }
 
 function openDetail(row) {
-  currentTask.value = row
+  // 先用列表行立即渲染基础信息；步骤与错误明细由详情接口补齐
+  currentTask.value = { ...row, steps: [] }
+  detailError.value = ''
   detailVisible.value = true
+  loadDetail(row.id)
+}
+
+async function loadDetail(workflowId) {
+  const seq = ++detailSeq
+  detailLoading.value = true
+  detailError.value = ''
+  try {
+    const data = await getWorkflowDetail(workflowId, { silent: true })
+    if (seq !== detailSeq) return
+    currentTask.value = {
+      ...(currentTask.value || {}),
+      ...(data || {}),
+      // 详情接口的主键叫 workflow_id，抽屉里的「任务 ID」保持与列表一致
+      id: data?.workflow_id || currentTask.value?.id || workflowId,
+    }
+  } catch (e) {
+    if (seq !== detailSeq) return
+    // 失败时保留已渲染的基础信息；错误态由抽屉内的 ListLoadError 呈现，
+    // 不再用「暂无步骤数据」掩盖「详情没加载成功」
+    detailError.value = e?.message || '任务详情加载失败'
+  } finally {
+    if (seq === detailSeq) detailLoading.value = false
+  }
+}
+
+// 运行中/排队中的任务会被后端批量删除整体回滚，直接禁止勾选
+function canSelectRow(row) {
+  return row.status !== 'queued' && row.status !== 'running'
 }
 
 // 多选变化：el-table 的 selection-change 事件，rows 为当前选中行数组
@@ -713,7 +862,7 @@ function scheduleNextPoll() {
   pollTimer = setTimeout(async () => {
     // 用 try-finally 确保 scheduleNextPoll 总是被调用，避免单次请求失败导致轮询链断裂
     try {
-      await Promise.all([loadTasks(), loadStats()])
+      await Promise.all([loadTasks({ background: true }), loadStats()])
     } finally {
       scheduleNextPoll()
     }
@@ -738,13 +887,13 @@ function setupSSE() {
       if (document.hidden) return
       // SSE 事件触发即刷新，无需等待轮询周期
       // .catch 防止 unhandled rejection（loadTasks/loadStats 内部已有 catch，此处兜底）
-      Promise.all([loadTasks(), loadStats()]).catch(() => {})
+      Promise.all([loadTasks({ background: true }), loadStats()]).catch(() => {})
     })
   )
   // 跨标签页本地事件：其他标签页删除工作流后刷新
   unsubscribeLocalDelete = subscribe('local.workflow.deleted', () => {
     if (document.hidden) return
-    Promise.all([loadTasks(), loadStats()]).catch(() => {})
+    Promise.all([loadTasks({ background: true }), loadStats()]).catch(() => {})
   })
 }
 
@@ -838,8 +987,24 @@ onUnmounted(() => {
       font-weight: 600;
     }
 
+    .config-readonly {
+      font-size: 12px;
+      color: $color-text-secondary;
+    }
+
     .concurrency-slider {
       width: 160px;
+
+      // Element Plus 的 disabled 只把 runway 标灰，本站主题下按钮/轨道仍像可拖，
+      // operator 视角会误以为还能改。这里显式降低整体对比度并禁用指针事件。
+      &.is-readonly {
+        opacity: 0.55;
+        pointer-events: none;
+
+        :deep(.el-slider__button) {
+          cursor: not-allowed;
+        }
+      }
     }
   }
 }
@@ -848,6 +1013,24 @@ onUnmounted(() => {
   display: flex;
   justify-content: flex-end;
   margin-top: 16px;
+}
+
+.error-text--empty {
+  color: $color-text-secondary;
+}
+
+.task-detail {
+  min-height: 160px;
+
+  .task-error {
+    margin-bottom: 16px;
+
+    &__text {
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.6;
+    }
+  }
 }
 
 // 批量删除列：按钮与选中计数右对齐，与筛选下拉区分
@@ -874,6 +1057,13 @@ onUnmounted(() => {
   margin: 20px 0 12px;
   font-size: 15px;
   color: $color-text-primary;
+
+  .steps-progress {
+    margin-left: 8px;
+    font-size: 12px;
+    font-weight: 400;
+    color: $color-text-secondary;
+  }
 }
 
 .step-name {
@@ -889,5 +1079,27 @@ onUnmounted(() => {
   margin-top: 4px;
   font-size: 12px;
   color: $color-text-secondary;
+
+  .step-duration {
+    margin-left: 2px;
+  }
+}
+
+.step-meta {
+  margin-top: 4px;
+  font-size: 12px;
+  color: $color-warning;
+}
+
+.step-error {
+  margin-top: 6px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  background: var(--el-color-danger-light-9);
+  color: $color-danger;
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
 }
 </style>
