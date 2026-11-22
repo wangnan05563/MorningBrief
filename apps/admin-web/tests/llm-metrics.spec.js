@@ -88,6 +88,135 @@ test.describe('LLM 重试指标页面', () => {
     await expect.poll(() => callCount).toBe(initialCount + 1)
   })
 
+  test('首屏取数时用骨架占位，不抢先渲染 0 值卡片和假口径', async ({ page }) => {
+    // 后注册的 route 优先命中：延迟 2s 让「请求进行中」这一帧稳定可断言
+    await page.route('**/admin/api/v1/stats/llm-metrics*', async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 2000))
+      await route.fulfill({ json: llmMetricsResponse })
+    })
+
+    await page.goto('/stats/llm-metrics')
+    await expect(page.locator('[data-guide="llm-metrics-skeleton"]')).toBeVisible({
+      timeout: 30000,
+    })
+    // metrics 的默认 0 不是接口结果：首屏不能出现「0 次调用 / -%」的伪数据
+    await expect(page.locator('.rate-card')).toHaveCount(0)
+    await expect(page.locator('.count-card')).toHaveCount(0)
+    await expect(page.locator('[data-guide="llm-metrics-scope"]')).toHaveCount(0)
+    await expect(page.getByText('后端未返回累计起点时间')).toHaveCount(0)
+
+    // 请求返回后骨架让位给真实卡片
+    await expect(page.locator('.rate-card')).toHaveCount(3, { timeout: 30000 })
+    await expect(page.locator('.count-value').filter({ hasText: '100' })).toBeVisible()
+  })
+
+  test('刷新失败保留上次成功数据，错误文案与页面内容一致', async ({ page }) => {
+    let calls = 0
+    await page.route('**/admin/api/v1/stats/llm-metrics*', async (route) => {
+      calls++
+      if (calls === 1) {
+        await route.fulfill({ json: llmMetricsResponse })
+        return
+      }
+      await route.fulfill({
+        status: 500,
+        json: { code: 5000, message: '模拟刷新失败' },
+      })
+    })
+
+    await page.goto('/stats/llm-metrics')
+    await expect(page.locator('.count-value').filter({ hasText: '100' })).toBeVisible({
+      timeout: 30000,
+    })
+
+    await page.getByRole('button', { name: /刷新/ }).click()
+    await expect(page.locator('.list-load-error')).toBeVisible({ timeout: 30000 })
+
+    // ListLoadError 写着「下方为上次成功加载的数据」，下面就必须真的还有数据
+    await expect(page.getByText('下方为上次成功加载的数据，可能已过期。')).toBeVisible()
+    await expect(page.locator('.rate-card')).toHaveCount(3)
+    await expect(page.locator('.count-value').filter({ hasText: '100' })).toBeVisible()
+    await expect(page.locator('.rate-value').filter({ hasText: '30.00' })).toBeVisible()
+    await expect(page.getByText('暂无 LLM 调用数据')).toHaveCount(0)
+  })
+
+  test('零触发：漏斗不画 20% 假条，改善率按中性态展示', async ({ page }) => {
+    await page.route('**/admin/api/v1/stats/llm-metrics*', (route) =>
+      route.fulfill({
+        json: {
+          ...llmMetricsResponse,
+          data: {
+            ...llmMetricsResponse.data,
+            triggered: 0,
+            improved: 0,
+            not_improved: 0,
+            trigger_rate: 0,
+            improve_rate: 0,
+            not_improve_rate: 0,
+          },
+        },
+      }),
+    )
+    await page.goto('/stats/llm-metrics')
+    await expect(page.locator('.rate-card')).toHaveCount(3, { timeout: 30000 })
+
+    // 0 次触发不能占用 20% 最小宽度，更不能把 0 宽色带压成竖排文字
+    await expect(page.locator('.stage-zero')).toHaveCount(2)
+    await expect(page.locator('.stage-bar')).toHaveCount(1)
+    await expect(page.locator('.stage-zero').filter({ hasText: '未触发重试，无需改善' })).toBeVisible()
+
+    // 0/0 的改善率/未改善率不是「失败」，不染 danger
+    await expect(page.locator('.rate-card.is-neutral')).toHaveCount(2)
+    await expect(page.locator('.rate-card.is-danger')).toHaveCount(0)
+    await expect(page.getByText('暂无触发，暂不计算改善率')).toHaveCount(2)
+  })
+
+  test('有触发但零改善：漏斗按 0 展示并保留 danger 结论', async ({ page }) => {
+    await page.route('**/admin/api/v1/stats/llm-metrics*', (route) =>
+      route.fulfill({
+        json: {
+          ...llmMetricsResponse,
+          data: {
+            ...llmMetricsResponse.data,
+            total_calls: 100,
+            triggered: 10,
+            improved: 0,
+            not_improved: 10,
+            trigger_rate: 10,
+            improve_rate: 0,
+            not_improve_rate: 100,
+          },
+        },
+      }),
+    )
+    await page.goto('/stats/llm-metrics')
+    await expect(page.locator('.rate-card')).toHaveCount(3, { timeout: 30000 })
+
+    // improved=0 但仍触发过：只出一个零值说明条，不能是 20% 色带
+    await expect(page.locator('.stage-zero')).toHaveCount(1)
+    await expect(page.locator('.stage-zero')).toContainText('重试未带来改善')
+    await expect(page.locator('.stage-bar')).toHaveCount(2)
+    // 触发率 10% 会被 20% 最小宽度托底，图下必须说明条形不是精确比例
+    await expect(page.locator('.funnel-scale-note')).toContainText('条形最小宽度为 20%')
+    await expect(page.locator('.rate-card.is-danger')).toHaveCount(2)
+  })
+
+  test('顶部刷新按钮贴齐内容区右缘', async ({ page }) => {
+    await page.goto('/stats/llm-metrics')
+    await expect(page.locator('.rate-card')).toHaveCount(3, { timeout: 30000 })
+    const geometry = await page.evaluate(() => {
+      const bar = document.querySelector('.top-bar').getBoundingClientRect()
+      const btn = document.querySelector('.top-bar .icon-btn').getBoundingClientRect()
+      return {
+        justify: getComputedStyle(document.querySelector('.top-bar')).justifyContent,
+        rightGap: Math.round(bar.right - btn.right),
+      }
+    })
+    // 与 RSS 源状态页一致：无左侧标题时操作按钮靠右，而不是孤零零挂在左边
+    expect(geometry.justify).toBe('flex-end')
+    expect(geometry.rightGap).toBeLessThanOrEqual(2)
+  })
+
   // T02508（FR-UX-503）：本页计数全部是进程内累计，重启归零。
   // PRD ACC-UX-501 要求「LLM 指标页明确显示累计自 x 时间，重启清零」，
   // 这里断言的是"起点时间 + PID + 重启清零"三个要素都在页面上，而不只是一句空话
@@ -99,7 +228,8 @@ test.describe('LLM 重试指标页面', () => {
     await expect(note).toContainText('PID 4321')
     await expect(note).toContainText('重启后清零')
     // 运行时长让运维判断样本攒了多久（不断言具体天数，测试机时间不固定）
-    await expect(note).toContainText('已运行')
+    // 页面数据是手动刷新快照，不能把取数时的运行时长写成实时「已运行」
+    await expect(note).toContainText('本次取数时已运行')
   })
 
   test('后端未升级时不编造起点日期', async ({ page }) => {

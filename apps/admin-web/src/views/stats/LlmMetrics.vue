@@ -11,23 +11,35 @@
       />
     </div>
 
-    <!-- T02626（FR-UX-302）：取数失败不能落到「暂无 LLM 调用数据」——
-         那是在断言「没有调用」，而实际只是没取到。 -->
-    <ListLoadError
-      v-if="llmLoadError"
-      :message="llmLoadMessage"
-      :stale="metrics.total_calls > 0"
-      :retrying="llmLoadRetrying"
-      @retry="llmLoadRetry"
-    />
-
-    <!-- T02508（FR-UX-503）：本页所有计数都是进程内累计，重启即清零。
-         不写清起点，运维会把"攒了半个月的触发率"读成"今天的触发率"。
-         放在空态之外：即使还没有调用，也要让人看到这批数字从什么时候开始算 -->
-    <div data-guide="llm-metrics-scope" class="scope-note">
-      <span class="scope-note__text">{{ scopeNote }}</span>
-      <span v-if="uptimeNote" class="scope-note__uptime">已运行 {{ uptimeNote }}</span>
+    <!-- 首屏取数期间用骨架占位：metrics 的默认 0 不是真实数据，不能先画成
+         「0 次调用 / 0% 改善率」再让遮罩淡出，否则慢网络下会先被读成业务结论。 -->
+    <div
+      v-if="loading && !fetchedAt"
+      data-guide="llm-metrics-skeleton"
+      class="initial-skeleton"
+    >
+      <el-skeleton :rows="6" animated />
     </div>
+
+    <div v-else class="llm-metrics-content">
+      <!-- T02626（FR-UX-302）：取数失败不能落到「暂无 LLM 调用数据」——
+           那是在断言「没有调用」，而实际只是没取到。 -->
+      <ListLoadError
+        v-if="llmLoadError"
+        :message="llmLoadMessage"
+        :stale="metrics.total_calls > 0"
+        :retrying="llmLoadRetrying"
+        @retry="llmLoadRetry"
+      />
+
+      <!-- T02508（FR-UX-503）：本页所有计数都是进程内累计，重启即清零。
+           不写清起点，运维会把"攒了半个月的触发率"读成"今天的触发率"。
+           放在空态之外：即使还没有调用，也要让人看到这批数字从什么时候开始算。
+           首屏还没成功取过数时不显示，避免把"加载中"误写成"后端未返回起点"。 -->
+      <div v-if="fetchedAt" data-guide="llm-metrics-scope" class="scope-note">
+        <span class="scope-note__text">{{ scopeNote }}</span>
+        <span v-if="uptimeNote" class="scope-note__uptime">本次取数时已运行 {{ uptimeNote }}</span>
+      </div>
 
     <!-- 说明卡：解释指标含义，便于运维理解派生率意义 -->
     <el-alert
@@ -51,7 +63,7 @@
         description="暂无 LLM 调用数据，工作流执行后将自动累计"
       />
 
-      <template v-else-if="!llmLoadError">
+      <template v-else-if="!llmLoadError || metrics.total_calls > 0">
         <!-- 派生率卡片：trigger / improve / not_improve -->
         <el-row data-guide="llm-metrics-rates" :gutter="16" class="rate-row">
           <el-col v-for="r in rateCards" :key="r.key" :xs="24" :sm="8">
@@ -88,16 +100,28 @@
               v-for="stage in funnelStages"
               :key="stage.key"
               class="funnel-stage"
-              :style="{ width: stage.width + '%' }"
+              :class="{ 'is-zero': stage.zero }"
+              :style="stage.zero ? null : { width: stage.width + '%' }"
             >
-              <div class="stage-bar" :class="stage.cls">
+              <!-- 零值不能套用最小 20% 宽度：那会把「0 次」画成一条有宽度的
+                   色带，窄到 0 时文字还会竖排溢出。零值改用独立的虚线说明条。 -->
+              <div v-if="stage.zero" class="stage-zero">
+                <span class="stage-zero__label">{{ stage.label }}</span>
+                <span class="stage-zero__value">{{ stage.value }}</span>
+                <span class="stage-zero__hint">{{ stage.zeroText }}</span>
+              </div>
+              <div v-else class="stage-bar" :class="stage.cls">
                 <span class="stage-label">{{ stage.label }}</span>
                 <span class="stage-value">{{ stage.value }}</span>
               </div>
             </div>
           </div>
+          <p v-if="funnelHasClampedStage" class="funnel-scale-note">
+            条形最小宽度为 20%，仅用于保证数值可读；精确比例以各段数值和上方计数卡为准。
+          </p>
         </el-card>
       </template>
+    </div>
     </div>
   </div>
 </template>
@@ -183,13 +207,25 @@ const rateCards = computed(() => {
     key,
     label,
     value: metricText(metrics.value[key], meta[key]),
-    sub: metrics.value[subKey],
-    cls: rateClass(key.replace('_rate', ''), metrics.value[key]),
+    // 触发数为 0 时改善率/未改善率的分母不存在（0/0）。后端按 0.0 下发，
+    // 但页面不能把「无从计算」写成「改善了 0%」，更不能染成失败红。
+    sub:
+      key === 'trigger_rate'
+        ? `${metrics.value.triggered} / ${metrics.value.total_calls} ${countUnit}调用`
+        : metrics.value.triggered === 0
+          ? '暂无触发，暂不计算改善率'
+          : `${metrics.value[subKey]} / ${metrics.value.triggered} ${countUnit}触发`,
+    cls: rateClass(
+      key.replace('_rate', ''),
+      metrics.value[key],
+      metrics.value.total_calls,
+      metrics.value.triggered,
+    ),
   })
   return [
-    rate('trigger_rate', '触发率', `${metrics.value.triggered} / ${metrics.value.total_calls} ${countUnit}调用`),
-    rate('improve_rate', '改善率', `${metrics.value.improved} / ${metrics.value.triggered} ${countUnit}触发`),
-    rate('not_improve_rate', '未改善率', `${metrics.value.not_improved} / ${metrics.value.triggered} ${countUnit}触发`),
+    rate('trigger_rate', '触发率', 'triggered'),
+    rate('improve_rate', '改善率', 'improved'),
+    rate('not_improve_rate', '未改善率', 'not_improved'),
   ]
 })
 
@@ -211,47 +247,65 @@ const countCards = computed(() => {
 })
 
 // 漏斗可视化：按比例递减展示 total → triggered → improved
-// 宽度按相对 total 的占比计算，最小 20% 保证可读
+// width 按相对 total 的占比计算；仅在「值 > 0」时套用 20% 最小宽度保证文字可读。
+// 0 值不能套最小宽度，否则 0 次会被画成 20% 的色带；模板改渲染零值说明条。
 const funnelStages = computed(() => {
-  const total = metrics.value.total_calls || 1
+  const total = metrics.value.total_calls
   const triggered = metrics.value.triggered
   const improved = metrics.value.improved
+  const denominator = total || 1
+  const triggeredPct = (triggered / denominator) * 100
+  const improvedPct = (improved / denominator) * 100
   return [
     {
       key: 'total',
       label: '总调用',
-      value: triggered > 0 ? total : total,
+      value: total,
       width: 100,
       cls: 'stage-total',
+      zero: false,
+      clamped: false,
     },
     {
       key: 'triggered',
       label: '触发重试',
       value: triggered,
-      width: Math.max(20, (triggered / total) * 100),
+      width: triggered > 0 ? Math.max(20, triggeredPct) : 0,
       cls: 'stage-triggered',
+      zero: triggered === 0,
+      zeroText: '未触发重试',
+      clamped: triggered > 0 && triggeredPct < 20,
     },
     {
       key: 'improved',
       label: '重试改善',
       value: improved,
-      // 改善相对触发数计算漏斗收窄，触发数为 0 时退化为 0
-      width: triggered > 0 ? Math.max(20, (improved / triggered) * (triggered / total) * 100) : 0,
+      width: improved > 0 ? Math.max(20, improvedPct) : 0,
       cls: 'stage-improved',
+      zero: improved === 0,
+      zeroText: triggered === 0 ? '未触发重试，无需改善' : '重试未带来改善',
+      clamped: improved > 0 && improvedPct < 20,
     },
   ]
 })
+
+// 只要有一段被 20% 最小宽度托底，就在图下说明「条形并非精确比例」，
+// 避免 10% 触发率被画成 20% 宽却没有任何提示。
+const funnelHasClampedStage = computed(() => funnelStages.value.some((stage) => stage.clamped))
 
 // 派生率颜色阈值映射
 // trigger_rate：>50% danger（红，需警惕 LLM 缩水）；30-50% warning；<30% success
 // improve_rate：>50% success（绿，硬约束有效）；30-50% warning；<30% danger
 // not_improve_rate：>50% danger（红，硬约束基本无效）；30-50% warning；<30% success
-function rateClass(kind, rate) {
+// 分母为 0（触发数 0）时不构成成功/失败结论，统一用中性灰，不染 danger/success。
+function rateClass(kind, rate, total, triggered) {
   if (kind === 'trigger') {
+    if (total === 0) return 'is-neutral'
     if (rate > 50) return 'is-danger'
     if (rate >= 30) return 'is-warning'
     return 'is-success'
   }
+  if (triggered === 0) return 'is-neutral'
   if (kind === 'improve') {
     if (rate >= 50) return 'is-success'
     if (rate >= 30) return 'is-warning'
@@ -275,14 +329,16 @@ onMounted(llmLoad.load)
   .top-bar {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    /* 页面无左侧标题/筛选时刷新按钮靠右，与 RSS 源状态等统计页的操作位一致 */
+    justify-content: flex-end;
     margin-bottom: 16px;
+  }
 
-    .page-title {
-      font-size: 18px;
-      font-weight: 600;
-      color: $color-text-primary;
-    }
+  .initial-skeleton {
+    padding: 24px;
+    border: 1px solid $color-border;
+    border-radius: $radius-md;
+    background: $color-bg-card;
   }
 
   .scope-note {
@@ -340,6 +396,8 @@ onMounted(llmLoad.load)
     &.is-success .rate-value { color: $color-primary-dark; }
     &.is-warning .rate-value { color: $text-warning-strong; }
     &.is-danger .rate-value { color: $text-danger-strong; }
+    /* 0/0 等不可计算场景：中性灰，避免把「无触发」读成「改善失败」 */
+    &.is-neutral .rate-value { color: $color-text-secondary; }
   }
 
   .count-card {
@@ -376,8 +434,52 @@ onMounted(llmLoad.load)
       padding: 12px 0;
     }
 
+    .funnel-scale-note {
+      margin: 0;
+      padding: 0 4px 6px;
+      color: $color-text-secondary;
+      font-size: 12px;
+      line-height: 1.6;
+      text-align: center;
+    }
+
     .funnel-stage {
       transition: width 0.3s ease;
+
+      /* 零值不参与宽度动画：改用 content-fit 的虚线说明条，避免 0 宽色带把文字挤成竖排 */
+      &.is-zero {
+        width: auto;
+        max-width: 100%;
+        transition: none;
+      }
+
+      .stage-zero {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 4px 10px;
+        padding: 8px 16px;
+        border: 1px dashed $color-border;
+        border-radius: $radius-sm;
+        background: $color-bg;
+        color: $color-text-secondary;
+        font-size: 13px;
+        line-height: 1.5;
+
+        .stage-zero__label {
+          color: $color-text-primary;
+          font-weight: 600;
+        }
+
+        .stage-zero__value {
+          color: $color-text-primary;
+          font-weight: 700;
+        }
+
+        .stage-zero__hint {
+          font-size: 12px;
+        }
+      }
 
       .stage-bar {
         display: flex;

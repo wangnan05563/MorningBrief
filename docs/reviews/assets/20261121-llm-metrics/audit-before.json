@@ -1,0 +1,661 @@
+{
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+  ],
+  "scenarios": [
+    {
+      "label": "real-empty-1440",
+      "title": "MorningBrief 运营后台",
+      "topBar": {
+        "x": 244,
+        "y": 84,
+        "w": 1172,
+        "h": 32,
+        "display": "flex",
+        "justify": "space-between"
+      },
+      "refresh": {
+        "x": 244,
+        "y": 84,
+        "w": 46,
+        "h": 32,
+        "display": "flex",
+        "justify": "center"
+      },
+      "scope": {
+        "x": 244,
+        "y": 132,
+        "w": 1172,
+        "h": 32,
+        "display": "flex",
+        "justify": "normal"
+      },
+      "scopeText": "本页全部计数与派生率累计自 2026-11-21 07:52:04（PID 17180），服务重启后清零 已运行 16 分钟",
+      "empty": true,
+      "emptyText": "暂无 LLM 调用数据，工作流执行后将自动累计",
+      "rates": null,
+      "firstRate": null,
+      "counts": 0,
+      "countTexts": [],
+      "rateTexts": [],
+      "rateClasses": [],
+      "funnel": null,
+      "stages": [],
+      "loadingMask": false,
+      "bodyScrollW": 1440,
+      "viewportW": 1440,
+      "overflowX": false,
+      "text": "MorningBrief 正在连接服务… MorningBrief 内容运营 广告管理 数据分析 数据统计 频道健康度 RSS 源状态 LLM 重试指标 AI 自动化 云端存储 系统配置 维护工具 帮助 LLM 重试指标 A admin 管理员 本页全部计数与派生率累计自 2026-11-21 07:52:04（PID 17180），服务重启后清零 已运行 16 分钟 暂无 LLM 调用数据，工作流执行后将自动累计"
+    },
+    {
+      "label": "real-empty-1024",
+      "title": "MorningBrief 运营后台",
+      "topBar": {
+        "x": 236,
+        "y": 76,
+        "w": 772,
+        "h": 32,
+        "display": "flex",
+        "justify": "space-between"
+      },
+      "refresh": {
+        "x": 236,
+        "y": 76,
+        "w": 46,
+        "h": 32,
+        "display": "flex",
+        "justify": "center"
+      },
+      "scope": {
+        "x": 236,
+        "y": 124,
+        "w": 772,
+        "h": 32,
+        "display": "flex",
+        "justify": "normal"
+      },
+      "scopeText": "本页全部计数与派生率累计自 2026-11-21 07:52:04（PID 17180），服务重启后清零 已运行 16 分钟",
+      "empty": true,
+      "emptyText": "暂无 LLM 调用数据，工作流执行后将自动累计",
+      "rates": null,
+      "firstRate": null,
+      "counts": 0,
+      "countTexts": [],
+      "rateTexts": [],
+      "rateClasses": [],
+      "funnel": null,
+      "stages": [],
+      "loadingMask": false,
+      "bodyScrollW": 1024,
+      "viewportW": 1024,
+      "overflowX": false,
+      "text": "MorningBrief 内容运营 广告管理 数据分析 数据统计 频道健康度 RSS 源状态 LLM 重试指标 AI 自动化 云端存储 系统配置 维护工具 帮助 LLM 重试指标 A admin 管理员 本页全部计数与派生率累计自 2026-11-21 07:52:04（PID 17180），服务重启后清零 已运行 16 分钟 暂无 LLM 调用数据，工作流执行后将自动累计"
+    },
+    {
+      "label": "populated-1440",
+      "title": "MorningBrief 运营后台",
+      "topBar": {
+        "x": 244,
+        "y": 84,
+        "w": 1172,
+        "h": 32,
+        "display": "flex",
+        "justify": "space-between"
+      },
+      "refresh": {
+        "x": 244,
+        "y": 84,
+        "w": 46,
+        "h": 32,
+        "display": "flex",
+        "justify": "center"
+      },
+      "scope": {
+        "x": 244,
+        "y": 132,
+        "w": 1172,
+        "h": 32,
+        "display": "flex",
+        "justify": "normal"
+      },
+      "scopeText": "本页全部计数与派生率累计自 2026-11-21 07:52:04（PID 17180），服务重启后清零 已运行 16 分钟",
+      "empty": false,
+      "emptyText": null,
+      "rates": {
+        "x": 236,
+        "y": 232,
+        "w": 1188,
+        "h": 167,
+        "display": "flex",
+        "justify": "normal"
+      },
+      "firstRate": "触发率 30.00%",
+      "counts": 4,
+      "countTexts": [
+        "改写调用总数(次) 100",
+        "触发重试(次) 30",
+        "重试有改善(次) 20",
+        "重试未改善(次) 10"
+      ],
+      "rateTexts": [
+        "触发率 30.00%",
+        "改善率 66.67%",
+        "未改善率 33.33%"
+      ],
+      "rateClasses": [
+        "rate-card is-warning",
+        "rate-card is-success",
+        "rate-card is-warning"
+      ],
+      "funnel": {
+        "x": 244,
+        "y": 568,
+        "w": 1172,
+        "h": 275,
+        "display": "flex",
+        "justify": "normal"
+      },
+      "stages": [
+        {
+          "text": "总调用 100",
+          "width": 1130,
+          "pct": 100
+        },
+        {
+          "text": "触发重试 30",
+          "width": 339,
+          "pct": 30
+        },
+        {
+          "text": "重试改善 20",
+          "width": 226,
+          "pct": 20
+        }
+      ],
+      "loadingMask": false,
+      "bodyScrollW": 1440,
+      "viewportW": 1440,
+      "overflowX": false,
+      "text": "MorningBrief 内容运营 广告管理 数据分析 数据统计 频道健康度 RSS 源状态 LLM 重试指标 AI 自动化 云端存储 系统配置 维护工具 帮助 LLM 重试指标 A admin 管理员 本页全部计数与派生率累计自 2026-11-21 07:52:04（PID 17180），服务重启后清零 已运行 16 分钟 触发率 = 触发次数 / 总调用；改善率 = 改善次数 / 触发次数。 触发率 > 50% 说明 LLM 字数缩水严重需优化 prompt；改善率 < 30% 说明硬约束后缀效果不佳需更换策略。 触发率 30.00% 改善率 66.67% 未改善率 33.33% 改写调用总数(次) 100 触发重试(次) 30 重试有改善(次) 20 重试未改善(次) 10 重试漏斗 总调用 100 触发重试 30 重试改善 20"
+    },
+    {
+      "label": "populated-1024",
+      "title": "MorningBrief 运营后台",
+      "topBar": {
+        "x": 236,
+        "y": 76,
+        "w": 772,
+        "h": 32,
+        "display": "flex",
+        "justify": "space-between"
+      },
+      "refresh": {
+        "x": 236,
+        "y": 76,
+        "w": 46,
+        "h": 32,
+        "display": "flex",
+        "justify": "center"
+      },
+      "scope": {
+        "x": 236,
+        "y": 124,
+        "w": 772,
+        "h": 32,
+        "display": "flex",
+        "justify": "normal"
+      },
+      "scopeText": "本页全部计数与派生率累计自 2026-11-21 07:52:04（PID 17180），服务重启后清零 已运行 16 分钟",
+      "empty": false,
+      "emptyText": null,
+      "rates": {
+        "x": 228,
+        "y": 248,
+        "w": 788,
+        "h": 167,
+        "display": "flex",
+        "justify": "normal"
+      },
+      "firstRate": "触发率 30.00%",
+      "counts": 4,
+      "countTexts": [
+        "改写调用总数(次) 100",
+        "触发重试(次) 30",
+        "重试有改善(次) 20",
+        "重试未改善(次) 10"
+      ],
+      "rateTexts": [
+        "触发率 30.00%",
+        "改善率 66.67%",
+        "未改善率 33.33%"
+      ],
+      "rateClasses": [
+        "rate-card is-warning",
+        "rate-card is-success",
+        "rate-card is-warning"
+      ],
+      "funnel": {
+        "x": 236,
+        "y": 584,
+        "w": 772,
+        "h": 275,
+        "display": "flex",
+        "justify": "normal"
+      },
+      "stages": [
+        {
+          "text": "总调用 100",
+          "width": 730,
+          "pct": 100
+        },
+        {
+          "text": "触发重试 30",
+          "width": 219,
+          "pct": 30
+        },
+        {
+          "text": "重试改善 20",
+          "width": 146,
+          "pct": 20
+        }
+      ],
+      "loadingMask": false,
+      "bodyScrollW": 1024,
+      "viewportW": 1024,
+      "overflowX": false,
+      "text": "MorningBrief 内容运营 广告管理 数据分析 数据统计 频道健康度 RSS 源状态 LLM 重试指标 AI 自动化 云端存储 系统配置 维护工具 帮助 LLM 重试指标 A admin 管理员 本页全部计数与派生率累计自 2026-11-21 07:52:04（PID 17180），服务重启后清零 已运行 16 分钟 触发率 = 触发次数 / 总调用；改善率 = 改善次数 / 触发次数。 触发率 > 50% 说明 LLM 字数缩水严重需优化 prompt；改善率 < 30% 说明硬约束后缀效果不佳需更换策略。 触发率 30.00% 改善率 66.67% 未改善率 33.33% 改写调用总数(次) 100 触发重试(次) 30 重试有改善(次) 20 重试未改善(次) 10 重试漏斗 总调用 100 触发重试 30 重试改善 20"
+    },
+    {
+      "label": "initial-loading",
+      "title": "MorningBrief 运营后台",
+      "topBar": {
+        "x": 244,
+        "y": 84,
+        "w": 1172,
+        "h": 32,
+        "display": "flex",
+        "justify": "space-between"
+      },
+      "refresh": {
+        "x": 244,
+        "y": 84,
+        "w": 46,
+        "h": 32,
+        "display": "flex",
+        "justify": "center"
+      },
+      "scope": {
+        "x": 244,
+        "y": 132,
+        "w": 1172,
+        "h": 32,
+        "display": "flex",
+        "justify": "normal"
+      },
+      "scopeText": "本页全部计数与派生率累计自 2026-11-21 07:52:04（PID 17180），服务重启后清零 已运行 16 分钟",
+      "empty": false,
+      "emptyText": null,
+      "rates": {
+        "x": 236,
+        "y": 232,
+        "w": 1188,
+        "h": 167,
+        "display": "flex",
+        "justify": "normal"
+      },
+      "firstRate": "触发率 30.00%",
+      "counts": 4,
+      "countTexts": [
+        "改写调用总数(次) 100",
+        "触发重试(次) 30",
+        "重试有改善(次) 20",
+        "重试未改善(次) 10"
+      ],
+      "rateTexts": [
+        "触发率 30.00%",
+        "改善率 66.67%",
+        "未改善率 33.33%"
+      ],
+      "rateClasses": [
+        "rate-card is-warning",
+        "rate-card is-success",
+        "rate-card is-warning"
+      ],
+      "funnel": {
+        "x": 244,
+        "y": 568,
+        "w": 1172,
+        "h": 275,
+        "display": "flex",
+        "justify": "normal"
+      },
+      "stages": [
+        {
+          "text": "总调用 100",
+          "width": 1130,
+          "pct": 100
+        },
+        {
+          "text": "触发重试 30",
+          "width": 337,
+          "pct": 29.8
+        },
+        {
+          "text": "重试改善 20",
+          "width": 222,
+          "pct": 19.7
+        }
+      ],
+      "loadingMask": false,
+      "bodyScrollW": 1440,
+      "viewportW": 1440,
+      "overflowX": false,
+      "text": "MorningBrief 内容运营 广告管理 数据分析 数据统计 频道健康度 RSS 源状态 LLM 重试指标 AI 自动化 云端存储 系统配置 维护工具 帮助 LLM 重试指标 A admin 管理员 本页全部计数与派生率累计自 2026-11-21 07:52:04（PID 17180），服务重启后清零 已运行 16 分钟 触发率 = 触发次数 / 总调用；改善率 = 改善次数 / 触发次数。 触发率 > 50% 说明 LLM 字数缩水严重需优化 prompt；改善率 < 30% 说明硬约束后缀效果不佳需更换策略。 触发率 30.00% 改善率 66.67% 未改善率 33.33% 改写调用总数(次) 100 触发重试(次) 30 重试有改善(次) 20 重试未改善(次) 10 重试漏斗 总调用 100 触发重试 30 重试改善 20"
+    },
+    {
+      "label": "refreshing-with-data",
+      "title": "MorningBrief 运营后台",
+      "topBar": {
+        "x": 244,
+        "y": 84,
+        "w": 1172,
+        "h": 32,
+        "display": "flex",
+        "justify": "space-between"
+      },
+      "refresh": {
+        "x": 244,
+        "y": 84,
+        "w": 52,
+        "h": 32,
+        "display": "flex",
+        "justify": "center"
+      },
+      "scope": {
+        "x": 244,
+        "y": 132,
+        "w": 1172,
+        "h": 32,
+        "display": "flex",
+        "justify": "normal"
+      },
+      "scopeText": "本页全部计数与派生率累计自 2026-11-21 07:52:04（PID 17180），服务重启后清零 已运行 16 分钟",
+      "empty": false,
+      "emptyText": null,
+      "rates": {
+        "x": 236,
+        "y": 176,
+        "w": 1188,
+        "h": 167,
+        "display": "flex",
+        "justify": "normal"
+      },
+      "firstRate": "触发率 30.00%",
+      "counts": 4,
+      "countTexts": [
+        "改写调用总数(次) 100",
+        "触发重试(次) 30",
+        "重试有改善(次) 20",
+        "重试未改善(次) 10"
+      ],
+      "rateTexts": [
+        "触发率 30.00%",
+        "改善率 66.67%",
+        "未改善率 33.33%"
+      ],
+      "rateClasses": [
+        "rate-card is-warning",
+        "rate-card is-success",
+        "rate-card is-warning"
+      ],
+      "funnel": {
+        "x": 244,
+        "y": 512,
+        "w": 1172,
+        "h": 275,
+        "display": "flex",
+        "justify": "normal"
+      },
+      "stages": [
+        {
+          "text": "总调用 100",
+          "width": 1130,
+          "pct": 100
+        },
+        {
+          "text": "触发重试 30",
+          "width": 339,
+          "pct": 30
+        },
+        {
+          "text": "重试改善 20",
+          "width": 226,
+          "pct": 20
+        }
+      ],
+      "loadingMask": true,
+      "bodyScrollW": 1440,
+      "viewportW": 1440,
+      "overflowX": false,
+      "text": "MorningBrief 内容运营 广告管理 数据分析 数据统计 频道健康度 RSS 源状态 LLM 重试指标 AI 自动化 云端存储 系统配置 维护工具 帮助 LLM 重试指标 A admin 管理员 本页全部计数与派生率累计自 2026-11-21 07:52:04（PID 17180），服务重启后清零 已运行 16 分钟 触发率 30.00% 改善率 66.67% 未改善率 33.33% 改写调用总数(次) 100 触发重试(次) 30 重试有改善(次) 20 重试未改善(次) 10 重试漏斗 总调用 100 触发重试 30 重试改善 20 刷新：重新拉取 LLM 指标数据"
+    },
+    {
+      "label": "refresh-error-stale",
+      "title": "MorningBrief 运营后台",
+      "topBar": {
+        "x": 244,
+        "y": 84,
+        "w": 1172,
+        "h": 32,
+        "display": "flex",
+        "justify": "space-between"
+      },
+      "refresh": {
+        "x": 244,
+        "y": 84,
+        "w": 46,
+        "h": 32,
+        "display": "flex",
+        "justify": "center"
+      },
+      "scope": {
+        "x": 244,
+        "y": 220,
+        "w": 1172,
+        "h": 32,
+        "display": "flex",
+        "justify": "normal"
+      },
+      "scopeText": "本页全部计数与派生率累计自 2026-11-21 07:52:04（PID 17180），服务重启后清零 已运行 16 分钟",
+      "empty": false,
+      "emptyText": null,
+      "rates": null,
+      "firstRate": null,
+      "counts": 0,
+      "countTexts": [],
+      "rateTexts": [],
+      "rateClasses": [],
+      "funnel": null,
+      "stages": [],
+      "loadingMask": false,
+      "bodyScrollW": 1440,
+      "viewportW": 1440,
+      "overflowX": false,
+      "text": "MorningBrief 内容运营 广告管理 数据分析 数据统计 频道健康度 RSS 源状态 LLM 重试指标 AI 自动化 云端存储 系统配置 维护工具 帮助 LLM 重试指标 A admin 管理员 加载失败：模拟刷新失败 下方为上次成功加载的数据，可能已过期。 重试 本页全部计数与派生率累计自 2026-11-21 07:52:04（PID 17180），服务重启后清零 已运行 16 分钟 刷新：重新拉取 LLM 指标数据 模拟刷新失败"
+    },
+    {
+      "label": "zero-trigger",
+      "title": "MorningBrief 运营后台",
+      "topBar": {
+        "x": 244,
+        "y": 84,
+        "w": 1172,
+        "h": 32,
+        "display": "flex",
+        "justify": "space-between"
+      },
+      "refresh": {
+        "x": 244,
+        "y": 84,
+        "w": 46,
+        "h": 32,
+        "display": "flex",
+        "justify": "center"
+      },
+      "scope": {
+        "x": 244,
+        "y": 132,
+        "w": 1172,
+        "h": 32,
+        "display": "flex",
+        "justify": "normal"
+      },
+      "scopeText": "本页全部计数与派生率累计自 2026-11-21 07:52:04（PID 17180），服务重启后清零 已运行 17 分钟",
+      "empty": false,
+      "emptyText": null,
+      "rates": {
+        "x": 236,
+        "y": 232,
+        "w": 1188,
+        "h": 167,
+        "display": "flex",
+        "justify": "normal"
+      },
+      "firstRate": "触发率 0.00%",
+      "counts": 4,
+      "countTexts": [
+        "改写调用总数(次) 100",
+        "触发重试(次) 0",
+        "重试有改善(次) 0",
+        "重试未改善(次) 0"
+      ],
+      "rateTexts": [
+        "触发率 0.00%",
+        "改善率 0.00%",
+        "未改善率 0.00%"
+      ],
+      "rateClasses": [
+        "rate-card is-success",
+        "rate-card is-danger",
+        "rate-card is-success"
+      ],
+      "funnel": {
+        "x": 244,
+        "y": 568,
+        "w": 1172,
+        "h": 330,
+        "display": "flex",
+        "justify": "normal"
+      },
+      "stages": [
+        {
+          "text": "总调用 100",
+          "width": 1130,
+          "pct": 100
+        },
+        {
+          "text": "触发重试 0",
+          "width": 226,
+          "pct": 20
+        },
+        {
+          "text": "重试改善 0",
+          "width": 0,
+          "pct": 0
+        }
+      ],
+      "loadingMask": false,
+      "bodyScrollW": 1440,
+      "viewportW": 1440,
+      "overflowX": false,
+      "text": "MorningBrief 内容运营 广告管理 数据分析 数据统计 频道健康度 RSS 源状态 LLM 重试指标 AI 自动化 云端存储 系统配置 维护工具 帮助 LLM 重试指标 A admin 管理员 本页全部计数与派生率累计自 2026-11-21 07:52:04（PID 17180），服务重启后清零 已运行 17 分钟 触发率 = 触发次数 / 总调用；改善率 = 改善次数 / 触发次数。 触发率 > 50% 说明 LLM 字数缩水严重需优化 prompt；改善率 < 30% 说明硬约束后缀效果不佳需更换策略。 触发率 0.00% 改善率 0.00% 未改善率 0.00% 改写调用总数(次) 100 触发重试(次) 0 重试有改善(次) 0 重试未改善(次) 0 重试漏斗 总调用 100 触发重试 0 重试改善 0 刷新：重新拉取 LLM 指标数据"
+    },
+    {
+      "label": "zero-improved",
+      "title": "MorningBrief 运营后台",
+      "topBar": {
+        "x": 244,
+        "y": 84,
+        "w": 1172,
+        "h": 32,
+        "display": "flex",
+        "justify": "space-between"
+      },
+      "refresh": {
+        "x": 244,
+        "y": 84,
+        "w": 46,
+        "h": 32,
+        "display": "flex",
+        "justify": "center"
+      },
+      "scope": {
+        "x": 244,
+        "y": 132,
+        "w": 1172,
+        "h": 32,
+        "display": "flex",
+        "justify": "normal"
+      },
+      "scopeText": "本页全部计数与派生率累计自 2026-11-21 07:52:04（PID 17180），服务重启后清零 已运行 17 分钟",
+      "empty": false,
+      "emptyText": null,
+      "rates": {
+        "x": 236,
+        "y": 232,
+        "w": 1188,
+        "h": 167,
+        "display": "flex",
+        "justify": "normal"
+      },
+      "firstRate": "触发率 10.00%",
+      "counts": 4,
+      "countTexts": [
+        "改写调用总数(次) 100",
+        "触发重试(次) 10",
+        "重试有改善(次) 0",
+        "重试未改善(次) 10"
+      ],
+      "rateTexts": [
+        "触发率 10.00%",
+        "改善率 0.00%",
+        "未改善率 100.00%"
+      ],
+      "rateClasses": [
+        "rate-card is-success",
+        "rate-card is-danger",
+        "rate-card is-danger"
+      ],
+      "funnel": {
+        "x": 244,
+        "y": 568,
+        "w": 1172,
+        "h": 275,
+        "display": "flex",
+        "justify": "normal"
+      },
+      "stages": [
+        {
+          "text": "总调用 100",
+          "width": 1130,
+          "pct": 100
+        },
+        {
+          "text": "触发重试 10",
+          "width": 226,
+          "pct": 20
+        },
+        {
+          "text": "重试改善 0",
+          "width": 226,
+          "pct": 20
+        }
+      ],
+      "loadingMask": false,
+      "bodyScrollW": 1440,
+      "viewportW": 1440,
+      "overflowX": false,
+      "text": "MorningBrief 内容运营 广告管理 数据分析 数据统计 频道健康度 RSS 源状态 LLM 重试指标 AI 自动化 云端存储 系统配置 维护工具 帮助 LLM 重试指标 A admin 管理员 本页全部计数与派生率累计自 2026-11-21 07:52:04（PID 17180），服务重启后清零 已运行 17 分钟 触发率 = 触发次数 / 总调用；改善率 = 改善次数 / 触发次数。 触发率 > 50% 说明 LLM 字数缩水严重需优化 prompt；改善率 < 30% 说明硬约束后缀效果不佳需更换策略。 触发率 10.00% 改善率 0.00% 未改善率 100.00% 改写调用总数(次) 100 触发重试(次) 10 重试有改善(次) 0 重试未改善(次) 10 重试漏斗 总调用 100 触发重试 10 重试改善 0 刷新：重新拉取 LLM 指标数据"
+    }
+  ]
+}
