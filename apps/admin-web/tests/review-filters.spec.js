@@ -13,6 +13,7 @@ import { setLoginState, channelsListResponse } from './helpers/mock'
  */
 
 const API = '**/admin/api/v1'
+const expectLong = expect.configure({ timeout: 30000 })
 const ok = (data) => ({ code: 0, message: 'success', data })
 
 function row(id, reviewerName) {
@@ -48,7 +49,7 @@ test.describe('审核列表筛选（T02804）', () => {
       route.fulfill({ json: reviewer ? ALICE_ONLY : FULL_LIST })
     })
 
-    await page.goto('/review')
+    await page.goto('/news/review')
     const reviewerInput = page.getByPlaceholder('按审核人用户名前缀')
     await expect(reviewerInput).toBeVisible()
     await expect(page.locator('[data-guide="review-table"] .el-table__row')).toHaveCount(2)
@@ -85,7 +86,7 @@ test.describe('审核列表筛选（T02804）', () => {
       route.fulfill({ json: channelId ? ALICE_ONLY : FULL_LIST })
     })
 
-    await page.goto('/review')
+    await page.goto('/news/review')
     await expect(page.locator('[data-guide="review-table"] .el-table__row')).toHaveCount(2)
 
     // el-select 的占位符在 Element Plus 里是文本节点而不是 input 的 placeholder 属性，
@@ -109,11 +110,11 @@ test.describe('审核列表筛选（T02804）', () => {
       route.fulfill({ json: FULL_LIST })
     })
 
-    await page.goto('/review?date_from=2026-02-30')
+    await page.goto('/news/review?date_from=2026-02-30')
 
-    await expect(page.locator('[data-guide="review-url-corrected"]')).toBeVisible()
-    await expect(page.locator('[data-guide="review-url-corrected"]')).toContainText('date_from')
-    await expect(page).not.toHaveURL(/date_from=/)
+    await expectLong(page.locator('[data-guide="review-url-corrected"]')).toBeVisible()
+    await expectLong(page.locator('[data-guide="review-url-corrected"]')).toContainText('date_from')
+    await expectLong(page).not.toHaveURL(/date_from=/)
     await expect.poll(() => seen.length).toBeGreaterThan(0)
     expect(seen.every((v) => v === null)).toBe(true)
   })

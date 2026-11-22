@@ -35,14 +35,14 @@ test.describe('审核 4 态文案口径', () => {
 
   test('详情页展示 replaced 记录时显示「已替换」而非裸枚举', async ({ page }) => {
     await mockReviews(page, reviewReplacedListResponse)
-    await page.goto('/review/5')
+    await page.goto('/news/review/5')
     await expect(page.getByText('已替换')).toBeVisible()
     await expect(page.getByText('replaced', { exact: true })).toHaveCount(0)
   })
 
   test('列表收到 replaced 行时状态列显示「已替换」', async ({ page }) => {
     await mockReviews(page, reviewReplacedListResponse)
-    await page.goto('/review')
+    await page.goto('/news/review')
     const row = page.getByRole('row').filter({ hasText: 'wf-005' })
     await expect(row.getByText('已替换')).toBeVisible()
     await expect(page.getByText('replaced', { exact: true })).toHaveCount(0)
@@ -61,7 +61,7 @@ test.describe('审核 4 态文案口径', () => {
         ],
       },
     })
-    await page.goto('/review')
+    await page.goto('/news/review')
     for (const label of ['待审核', '已通过', '已打回']) {
       // 「待审核」同时是 tab 文案，按行断言避免误命中
       await expect(page.getByRole('row').filter({ hasText: label }).first()).toBeVisible()

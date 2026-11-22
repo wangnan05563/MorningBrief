@@ -36,7 +36,7 @@ test.describe('已通过子筛选（DEC-UX-001 方案 B）', () => {
   })
 
   test('「已通过」tab 出现子筛选，默认仍只看 approved', async ({ page }) => {
-    await page.goto('/review')
+    await page.goto('/news/review')
     await page.getByRole('tab', { name: '已通过' }).click()
     await expectLong(page.locator('[aria-label="已通过子筛选"]')).toBeVisible()
     await expectLong(page.getByRole('row').filter({ hasText: 'wf-003' })).toBeVisible()
@@ -44,7 +44,7 @@ test.describe('已通过子筛选（DEC-UX-001 方案 B）', () => {
   })
 
   test('切到「仅已替换」后 replaced 记录可见且文案为中文', async ({ page }) => {
-    await page.goto('/review')
+    await page.goto('/news/review')
     await page.getByRole('tab', { name: '已通过' }).click()
     const sub = page.locator('[aria-label="已通过子筛选"]')
     await sub.getByText('仅已替换').click()
@@ -54,7 +54,7 @@ test.describe('已通过子筛选（DEC-UX-001 方案 B）', () => {
   })
 
   test('切走 tab 时子筛选复位，不会把 replaced 泄漏到别的 tab', async ({ page }) => {
-    await page.goto('/review')
+    await page.goto('/news/review')
     await page.getByRole('tab', { name: '已通过' }).click()
     await page.locator('[aria-label="已通过子筛选"]').getByText('仅已替换').click()
     await page.getByRole('tab', { name: '待审核' }).click()
@@ -65,7 +65,7 @@ test.describe('已通过子筛选（DEC-UX-001 方案 B）', () => {
   })
 
   test('再回到「已通过」时子筛选回到默认的仅已通过', async ({ page }) => {
-    await page.goto('/review')
+    await page.goto('/news/review')
     await page.getByRole('tab', { name: '已通过' }).click()
     await page.locator('[aria-label="已通过子筛选"]').getByText('仅已替换').click()
     await expectLong(page.getByRole('row').filter({ hasText: 'wf-005' })).toBeVisible()

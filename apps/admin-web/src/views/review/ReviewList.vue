@@ -136,6 +136,7 @@
           :icon="Select"
           label="批量通过"
           desc="批量通过选中的审核记录并自动发布"
+          inlineText="批量通过"
           @click="handleBatchApprove"
         />
         <IconButton
@@ -146,6 +147,7 @@
           :icon="Close"
           label="批量打回"
           desc="批量打回选中的审核记录"
+          inlineText="批量打回"
           @click="handleBatchReject"
         />
       </div>
@@ -164,13 +166,13 @@
         type="selection"
         width="48"
       />
-      <el-table-column prop="episode_date" label="日期" width="140" />
-      <el-table-column prop="workflow_id" label="工作流ID" min-width="160" />
+      <el-table-column prop="episode_date" label="日期" width="120" />
+      <el-table-column prop="workflow_id" label="工作流ID" min-width="150" />
       <!-- T02804：频道筛选生效后必须能看见频道名，否则筛完仍不知道结果属于哪个频道 -->
-      <el-table-column label="频道" width="140">
+      <el-table-column label="频道" width="170">
         <template #default="{ row }">{{ row.channel_name || '-' }}</template>
       </el-table-column>
-      <el-table-column label="状态" width="120">
+      <el-table-column label="状态" width="100">
         <template #default="{ row }">
           <el-tag :type="statusTagType(row.status)" effect="light">
             {{ statusText(row.status) }}
@@ -187,7 +189,7 @@
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="时长" width="170">
+      <el-table-column label="时长" width="150">
         <template #default="{ row }">
           <span v-if="row.measured_duration_sec != null">
             {{ formatDuration(row.measured_duration_sec) }}
@@ -205,15 +207,15 @@
           </el-tooltip>
         </template>
       </el-table-column>
-      <el-table-column label="审核人" width="140">
+      <el-table-column label="审核人" width="100">
         <template #default="{ row }">
           {{ row.reviewer_name || '-' }}
         </template>
       </el-table-column>
-      <el-table-column label="创建时间" width="200">
+      <el-table-column label="创建时间" width="180">
         <template #default="{ row }">{{ formatTime(row.created_at) }}</template>
       </el-table-column>
-      <el-table-column label="操作" width="120" fixed="right">
+      <el-table-column label="操作" width="90" fixed="right">
         <template #default="{ row }">
           <IconButton type="primary" size="small" :icon="View" label="审核" desc="进入该稿件的审核详情" @click="goReview(row.id)" />
         </template>

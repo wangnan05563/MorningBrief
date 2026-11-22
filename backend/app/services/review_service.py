@@ -193,6 +193,17 @@ class ReviewService:
                 "categories": script.categories or [],
             }
 
+        # 详情页原本只有日期/工作流 ID，审核员看不出这条稿件属于哪个频道；
+        # 列表已经带 channel_name，详情按 workflow_id → channel_id 补一次轻量查询，
+        # 让审核上下文在详情页也闭合（孤儿工作流保持 None，不阻断详情）。
+        wf_result = await self.db.execute(
+            select(Workflow, Channel)
+            .join(Channel, Workflow.channel_id == Channel.id, isouter=True)
+            .where(Workflow.id == review.workflow_id)
+        )
+        wf_row = wf_result.first()
+        channel_name = wf_row[1].name if wf_row and wf_row[1] else None
+
         # 反查关联节目（Episode.review_id），带出封面图与 HLS 音频源，
         # 供移动端审核详情展示「图片」与更优音频播放。草稿态节目也可能已存在，故取首条
         ep_result = await self.db.execute(
@@ -209,6 +220,7 @@ class ReviewService:
         return {
             "id": review.id,
             "workflow_id": review.workflow_id,
+            "channel_name": channel_name,
             "episode_date": review.episode_date.isoformat() if review.episode_date else None,
             "script": script_data,
             "audio_url": review.audio_url,

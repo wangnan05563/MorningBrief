@@ -92,7 +92,7 @@ test.describe('审核流程', () => {
   })
 
   test('审核列表页加载', async ({ page }) => {
-    await page.goto('/review')
+    await page.goto('/news/review')
 
     // 等待列表加载完成
     await expect(page.getByRole('tab', { name: '待审核' })).toBeVisible({ timeout: 30000 })
@@ -104,7 +104,7 @@ test.describe('审核流程', () => {
   })
 
   test('tab 切换加载不同状态列表', async ({ page }) => {
-    await page.goto('/review')
+    await page.goto('/news/review')
 
     // 默认待审核 tab
     await expect(page.getByText('wf-001')).toBeVisible({ timeout: 30000 })
@@ -119,7 +119,7 @@ test.describe('审核流程', () => {
   })
 
   test('点击审核跳转详情页', async ({ page }) => {
-    await page.goto('/review')
+    await page.goto('/news/review')
 
     // 点击第一行的审核按钮
     await page.getByRole('button', { name: '审核' }).first().click()
@@ -132,7 +132,7 @@ test.describe('审核流程', () => {
   })
 
   test('审核详情页显示稿件和音频', async ({ page }) => {
-    await page.goto('/review/1')
+    await page.goto('/news/review/1')
 
     // 头部信息
     await expect(page.getByText('2026-07-08').first()).toBeVisible({ timeout: 30000 })
@@ -173,7 +173,7 @@ test.describe('审核流程', () => {
         },
       }),
     )
-    await page.goto('/review/1')
+    await page.goto('/news/review/1')
 
     await expect(page.getByText('采集图片')).toBeVisible({ timeout: 30000 })
     // 45bc938 后计数提示简化为「共 M 张」（查看全部入口移至卡片头部按钮），不再带「展示前 N 张」后缀
@@ -190,11 +190,59 @@ test.describe('审核流程', () => {
 
   test('详情页无采集图片时显示空态', async ({ page }) => {
     // 默认 reviewDetailResponse 不含 images 字段 → 走空态
-    await page.goto('/review/1')
+    await page.goto('/news/review/1')
 
     await expect(page.getByText('采集图片')).toBeVisible({ timeout: 30000 })
     await expect(page.getByText('本篇稿件引用的素材没有采集到图片')).toBeVisible({ timeout: 30000 })
     await expect(page.locator('.image-grid')).toHaveCount(0)
+  })
+
+  test('引用素材兼容 {title,url} 对象结构，不把 JSON 直接上屏', async ({ page }) => {
+    await page.route('**/admin/api/v1/reviews/1', (route) =>
+      route.fulfill({
+        json: {
+          ...reviewDetailResponse,
+          data: {
+            ...reviewDetailResponse.data,
+            script: {
+              ...reviewDetailResponse.data.script,
+              referenced_materials: [{ title: '课程讲义·第 1 讲', url: 'list://14/abc' }],
+            },
+          },
+        },
+      }),
+    )
+    await page.goto('/news/review/1')
+
+    const material = page.locator('.material-list .material-ref')
+    await expect(material).toHaveText('课程讲义·第 1 讲')
+    // list:// 是内部引用，不是浏览器可打开的外链；原始地址留在 title 里供排查
+    await expect(material).toHaveAttribute('title', 'list://14/abc')
+    // 旧实现会把对象 JSON 整个渲染成文本
+    await expect(page.getByText(/"title":/)).toHaveCount(0)
+  })
+
+  test('稿件全文只渲染文本，不执行注入的 HTML', async ({ page }) => {
+    await page.route('**/admin/api/v1/reviews/1', (route) =>
+      route.fulfill({
+        json: {
+          ...reviewDetailResponse,
+          data: {
+            ...reviewDetailResponse.data,
+            script: {
+              ...reviewDetailResponse.data.script,
+              full_text: '<img src=x onerror="window.__reviewXss=1">恶意标签应显示为文字\n\n第二段',
+            },
+          },
+        },
+      }),
+    )
+    await page.goto('/news/review/1')
+
+    await expect(page.getByText('恶意标签应显示为文字')).toBeVisible({ timeout: 30000 })
+    await expect(page.getByText('第二段')).toBeVisible({ timeout: 30000 })
+    await expect(page.locator('.script-content img')).toHaveCount(0)
+    expect(await page.evaluate(() => window.__reviewXss)).toBeUndefined()
   })
 
   test('通过审核操作', async ({ page }) => {
@@ -203,7 +251,7 @@ test.describe('审核流程', () => {
       actions.push(JSON.parse(route.request().postData() || '{}'))
       return route.fulfill({ json: reviewActionSuccessResponse })
     })
-    await page.goto('/review/1')
+    await page.goto('/news/review/1')
 
     // 默认选中"通过"
     await expect(page.getByRole('radio', { name: '通过' })).toBeChecked({ timeout: 30000 })
@@ -233,7 +281,7 @@ test.describe('审核流程', () => {
   })
 
   test('打回审核操作', async ({ page }) => {
-    await page.goto('/review/1')
+    await page.goto('/news/review/1')
 
     // 切换到"打回"：Element Plus 的 el-radio input 被 .el-radio__inner 遮挡，
     // 直接 .check() 会因 pointer interception 失败，改点击 label 元素
@@ -259,7 +307,7 @@ test.describe('审核流程', () => {
   // ============ 批量审批测试 ============
 
   test('批量通过：勾选后显示批量操作栏', async ({ page }) => {
-    await page.goto('/review')
+    await page.goto('/news/review')
 
     // 等待列表加载
     await expect(page.getByText('wf-001')).toBeVisible({ timeout: 30000 })
@@ -287,7 +335,7 @@ test.describe('审核流程', () => {
       batchCalls.push(JSON.parse(route.request().postData() || '{}'))
       return route.fulfill({ json: reviewBatchActionSuccessResponse })
     })
-    await page.goto('/review')
+    await page.goto('/news/review')
 
     await expect(page.getByText('wf-001')).toBeVisible({ timeout: 30000 })
 
@@ -321,7 +369,7 @@ test.describe('审核流程', () => {
   })
 
   test('批量打回：需填写理由后才能提交', async ({ page }) => {
-    await page.goto('/review')
+    await page.goto('/news/review')
 
     await expect(page.getByText('wf-001')).toBeVisible({ timeout: 30000 })
 
@@ -348,7 +396,7 @@ test.describe('审核流程', () => {
   })
 
   test('切换到非待审核 tab 时不显示批量操作栏', async ({ page }) => {
-    await page.goto('/review')
+    await page.goto('/news/review')
 
     // 默认在待审核 tab，批量按钮可见
     await expect(page.getByRole('button', { name: '批量通过' })).toBeVisible({ timeout: 30000 })

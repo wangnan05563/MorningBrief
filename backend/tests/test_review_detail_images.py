@@ -11,7 +11,7 @@ from datetime import date
 
 import pytest
 
-from app.models import Material, Review, ReviewStatus, Script
+from app.models import Channel, Material, Review, ReviewStatus, Script, Workflow
 from app.services.material_images import aggregate_material_images, parse_material_images
 from app.services.review_service import REVIEW_IMAGE_LIMIT, ReviewService
 
@@ -118,6 +118,31 @@ async def test_images_empty_and_dirty_json(db_session):
     assert detail["image_total"] == 0
     # 脏数据不应阻断详情：稿件与状态照常返回
     assert detail["script"]["full_text"] == "稿件全文"
+    assert detail["status"] == "pending"
+    # 孤儿工作流（wf-img 不存在）不应伪造频道名
+    assert detail["channel_name"] is None
+
+
+@pytest.mark.asyncio
+async def test_detail_returns_channel_name_for_workflow(db_session):
+    """详情页要带频道上下文：workflow_id → channel_id → channel.name。"""
+    channel = Channel(name="测试频道")
+    db_session.add(channel)
+    await db_session.flush()
+    workflow = Workflow(
+        id="wf-img",
+        episode_date=date.today(),
+        source="cron",
+        status="success",
+        channel_id=channel.id,
+    )
+    db_session.add(workflow)
+    await db_session.flush()
+    review = await _make_review(db_session, [{"seq": 1, "title": "正文"}])
+
+    detail = await ReviewService(db_session).get_review_detail(review.id)
+
+    assert detail["channel_name"] == "测试频道"
     assert detail["status"] == "pending"
 
 

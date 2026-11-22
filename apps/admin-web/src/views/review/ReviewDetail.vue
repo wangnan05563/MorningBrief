@@ -19,6 +19,7 @@
         <div v-if="detail.id" class="header-info">
           <span class="info-item">日期：<strong>{{ detail.episode_date }}</strong></span>
           <span class="info-item">工作流ID：<strong>{{ detail.workflow_id }}</strong></span>
+          <span v-if="detail.channel_name" class="info-item">频道：<strong>{{ detail.channel_name }}</strong></span>
           <el-tag :type="statusTagType(detail.status)" effect="light">
             {{ statusText(detail.status) }}
           </el-tag>
@@ -34,12 +35,24 @@
           <template #header>
             <span class="card-title">稿件全文</span>
           </template>
-          <div class="script-content" v-html="detail.script?.full_text"></div>
+          <div class="script-content">
+            <!-- 只渲染纯文本段落：稿件全文来自生成链路，不能当 HTML 执行（v-html 会把 <img onerror> 注入后台） -->
+            <p v-for="(paragraph, i) in scriptParagraphs" :key="i">{{ paragraph }}</p>
+            <p v-if="!scriptParagraphs.length" class="script-empty">稿件正文为空</p>
+          </div>
           <div class="materials" v-if="detail.script?.referenced_materials?.length">
             <div class="card-subtitle">引用素材</div>
             <ul class="material-list">
-              <li v-for="(url, i) in detail.script.referenced_materials" :key="i">
-                <a :href="url" target="_blank">{{ url }}</a>
+              <li v-for="(material, i) in detail.script.referenced_materials" :key="i">
+                <a
+                  v-if="isExternalMaterial(material)"
+                  :href="materialUrl(material)"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >{{ materialTitle(material) }}</a>
+                <span v-else class="material-ref" :title="materialUrl(material)">
+                  {{ materialTitle(material) }}
+                </span>
               </li>
             </ul>
           </div>
@@ -106,8 +119,8 @@
         </el-dialog>
       </el-col>
 
-      <!-- 右侧：音频试听 + 审核操作 -->
-      <el-col :span="10">
+      <!-- 右侧：音频试听 + 审核操作。桌面端吸顶，长稿滚动时操作区不离开视野 -->
+      <el-col :span="10" class="side-column">
         <el-card class="audio-card">
           <template #header>
             <div class="card-header-row">
@@ -178,8 +191,17 @@
               <el-input v-model="reason" type="textarea" :rows="3" placeholder="请输入理由" />
             </el-form-item>
             <el-form-item>
-              <!-- T02626：详情没加载成功时禁用提交——拿空对象/旧详情去改审核状态是静默破坏 -->
-              <IconButton type="primary" :loading="submitting" :disabled="detailLoadError" :icon="Check" label="提交" desc="提交当前审核操作" @click="handleSubmit" />
+              <!-- 审核通过会直接发布，按钮必须写出动作名；纯图标在长稿场景里无法自解释 -->
+              <IconButton
+                type="primary"
+                :loading="submitting"
+                :disabled="detailLoadError"
+                :icon="Check"
+                label="提交审核"
+                desc="提交当前审核操作"
+                inlineText="提交审核"
+                @click="handleSubmit"
+              />
             </el-form-item>
           </el-form>
         </el-card>
@@ -244,6 +266,48 @@ const galleryVisible = ref(false)
 const action = ref('approve')
 const segmentId = ref(null)
 const reason = ref('')
+
+// 稿件全文按段落渲染：历史数据可能带 <p> 标签，新数据是纯文本 + 换行。
+// 绝不用 v-html 执行未知 HTML——这里只从 DOM 里取纯文本，标签和事件属性一律丢弃。
+const scriptParagraphs = computed(() => {
+  const text = detail.value?.script?.full_text
+  if (typeof text !== 'string' || !text.trim()) return []
+
+  // 只把形如 <p>/<br>/<h2> 的内容当 HTML；正文里出现「a < b」时按纯文本处理
+  if (!/<[a-z][\s\S]*>/i.test(text)) {
+    return text.split(/\n+/).map((p) => p.trim()).filter(Boolean)
+  }
+
+  const doc = new DOMParser().parseFromString(text, 'text/html')
+  doc.querySelectorAll('script,style,noscript,iframe,object,embed,link,meta').forEach((el) => el.remove())
+
+  // 有块级标签时按块取 textContent，保留原有段落结构；只取文本，不保留任何标签
+  const blocks = [...doc.body.querySelectorAll('p,h1,h2,h3,h4,li,blockquote')]
+    .map((el) => el.textContent.trim())
+    .filter(Boolean)
+  if (blocks.length) return blocks
+
+  return doc.body.textContent.split(/\n+/).map((p) => p.trim()).filter(Boolean)
+})
+
+/**
+ * 引用素材在历史数据里是 URL 字符串，新链路给的是 {title, url} 对象；
+ * 旧模板直接对对象做 href/文本，页面会显示一整串 JSON 且链接是 [object Object]。
+ * list:// 是内部素材引用，不是浏览器可打开的外链，只展示标题，把原始引用放进 title 提示。
+ */
+function materialUrl(material) {
+  if (typeof material === 'string') return material
+  return material && typeof material === 'object' ? String(material.url || '') : ''
+}
+
+function materialTitle(material) {
+  if (typeof material === 'string') return material
+  return material && typeof material === 'object' ? String(material.title || material.url || '') : ''
+}
+
+function isExternalMaterial(material) {
+  return /^https?:\/\//i.test(materialUrl(material))
+}
 
 // B12（FR-UX-602）：试听音频必须走 /audio/proxy（JWT + 私有桶），不能把远端 URL 直接塞进 <audio>。
 // 直连时 403/CORS 在界面上没有任何反馈，审核员会「没听到就盲批」。
@@ -467,9 +531,28 @@ onBeforeUnmount(() => {
   line-height: 1.8;
   color: $color-text-primary;
 
-  // v-html 渲染的稿件可能含段落标签，统一间距
-  :deep(p) {
-    margin-bottom: 12px;
+  p {
+    margin: 0 0 12px;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  .script-empty {
+    color: $color-text-secondary;
+  }
+}
+
+/* 长稿阅读时右侧音频/审核操作跟随滚动，避免滚到采集图片后按钮已在屏幕外 2300px */
+.side-column {
+  align-self: flex-start;
+}
+
+@media (min-width: 1200px) {
+  .side-column {
+    position: sticky;
+    top: 16px;
   }
 }
 
@@ -488,6 +571,12 @@ onBeforeUnmount(() => {
     &:hover {
       text-decoration: underline;
     }
+  }
+
+  .material-ref {
+    color: $color-text-secondary;
+    font-size: 13px;
+    overflow-wrap: anywhere;
   }
 }
 
