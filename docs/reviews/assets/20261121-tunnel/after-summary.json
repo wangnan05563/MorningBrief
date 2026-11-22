@@ -1,0 +1,4866 @@
+{
+  "label": "after",
+  "apiResponses": [
+    {
+      "status": 200,
+      "url": "http://localhost:5181/news/admin/api/v1/tunnel/config"
+    },
+    {
+      "status": 200,
+      "url": "http://localhost:5181/news/admin/api/v1/tunnel/status"
+    }
+  ],
+  "consoleErrors": [],
+  "providerOptions": [
+    "Cloudflare Tunnel（免注册）",
+    "cpolar（国内推荐）",
+    "Tailscale Funnel（固定域名）"
+  ],
+  "d1440": {
+    "url": "http://localhost:5181/news/tunnel",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "scrollWidth": 1440,
+    "bodyScrollWidth": 1440,
+    "page": {
+      "text": "○ 已停止 Tailscale Funnel 隧道未启动，暂无公网地址 启动隧道 停止 Provider 配置 穿透服务 Tailscale Funnel（固定域名） 免费固定 ts.net 地址；需预装并登录 Tailscale。 本地端口 0 表示从应用端口（APP_PORT）继承，通常无需修改 二进制路径 指定 tailscale.exe 路径，留空则自动检测系统安装 开机自启动 开启后，后端服务启动时自动在后台线程启动隧道 保存配置 使用说明 选择 Provider 并保存配置（cpolar 需填写 Authtoken） 点击「启动隧道」，系统自动下载二进制并建立公网连接 复制公网地址，在手机或其他设备浏览器打开即可远程访问 隧道运行期间请勿关闭本程序 需先安装 Tailscale 并登录，首次启用 Funnel 需在浏览器完成授权",
+      "aria": null,
+      "tag": "div",
+      "cls": "page-container tunnel-page",
+      "fg": "rgb(74, 85, 104)",
+      "bg": "rgb(249, 253, 251)",
+      "width": 1220,
+      "height": 771,
+      "x": 220,
+      "right": 1440,
+      "y": 60,
+      "bottom": 831,
+      "display": "flex"
+    },
+    "form": {
+      "text": "穿透服务 Tailscale Funnel（固定域名） 免费固定 ts.net 地址；需预装并登录 Tailscale。 本地端口 0 表示从应用端口（APP_PORT）继承，通常无需修改 二进制路径 指定 tailscale.exe 路径，留空则自动检测系统安装 开机自启动 开启后，后端服务启动时自动在后台线程启动隧道 保存配置",
+      "aria": null,
+      "tag": "form",
+      "cls": "el-form el-form--default el-form--label-right config-form",
+      "fg": "rgb(74, 85, 104)",
+      "bg": "rgb(255, 255, 255)",
+      "width": 640,
+      "height": 298,
+      "x": 269,
+      "right": 909,
+      "y": 274,
+      "bottom": 572,
+      "display": "block"
+    },
+    "cards": [
+      {
+        "text": "○ 已停止 Tailscale Funnel 隧道未启动，暂无公网地址 启动隧道 停止",
+        "aria": null,
+        "tag": "div",
+        "cls": "card-soft status-card",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(255, 255, 255)",
+        "width": 1172,
+        "height": 99,
+        "x": 244,
+        "right": 1416,
+        "y": 84,
+        "bottom": 183,
+        "display": "block"
+      },
+      {
+        "text": "Provider 配置 穿透服务 Tailscale Funnel（固定域名） 免费固定 ts.net 地址；需预装并登录 Tailscale。 本地端口 0 表示从应用端口（APP_PORT）继承，通常无需修改 二进制路径 指定 tailscale.exe 路径，留空则自动检测系统安装 开机自启动 开启后，后端服务启动时自动在后台线程启动隧道 保存配置",
+        "aria": null,
+        "tag": "div",
+        "cls": "card-soft config-card",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(255, 255, 255)",
+        "width": 1172,
+        "height": 412,
+        "x": 244,
+        "right": 1416,
+        "y": 199,
+        "bottom": 611,
+        "display": "block"
+      }
+    ],
+    "statusTagsText": "○ 已停止 Tailscale Funnel",
+    "statusUrlText": "隧道未启动，暂无公网地址",
+    "urlTag": null,
+    "switch": {
+      "text": "",
+      "aria": null,
+      "tag": "div",
+      "cls": "el-switch is-checked",
+      "fg": "rgb(74, 85, 104)",
+      "bg": "rgb(255, 255, 255)",
+      "width": 40,
+      "height": 32,
+      "x": 409,
+      "right": 449,
+      "y": 490,
+      "bottom": 522,
+      "display": "flex",
+      "inputAria": null,
+      "inputRole": "switch",
+      "inputChecked": true,
+      "inputName": null
+    },
+    "formFields": [
+      {
+        "tag": "input",
+        "type": "text",
+        "placeholder": null,
+        "aria": null,
+        "role": "combobox",
+        "labels": [
+          "穿透服务"
+        ],
+        "formLabel": "穿透服务",
+        "width": 155,
+        "height": 24,
+        "visible": true
+      },
+      {
+        "tag": "input",
+        "type": "number",
+        "placeholder": "0 表示从应用端口继承",
+        "aria": null,
+        "role": "spinbutton",
+        "labels": [
+          "本地端口"
+        ],
+        "formLabel": "本地端口",
+        "width": 416,
+        "height": 30,
+        "visible": true
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "placeholder": "留空自动下载，或指定手动放置路径",
+        "aria": null,
+        "role": null,
+        "labels": [
+          "二进制路径"
+        ],
+        "formLabel": "二进制路径",
+        "width": 478,
+        "height": 30,
+        "visible": true
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": null,
+        "aria": null,
+        "role": "switch",
+        "labels": [
+          "开机自启动"
+        ],
+        "formLabel": "开机自启动",
+        "width": 0,
+        "height": 0,
+        "visible": false
+      }
+    ],
+    "wizard": null,
+    "buttons": [
+      {
+        "text": "启动隧道",
+        "aria": "启动隧道",
+        "tag": "button",
+        "cls": "el-button el-button--primary el-button--default icon-btn el-tooltip__trigger el-tooltip__trigger",
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(47, 111, 99)",
+        "width": 104,
+        "height": 32,
+        "x": 1189,
+        "right": 1293,
+        "y": 118,
+        "bottom": 150,
+        "display": "flex"
+      },
+      {
+        "text": "停止",
+        "aria": "停止",
+        "tag": "button",
+        "cls": "el-button el-button--danger el-button--default is-disabled icon-btn el-tooltip__trigger el-tooltip__trigger",
+        "fg": "rgb(90, 106, 126)",
+        "bg": "rgb(245, 247, 250)",
+        "width": 78,
+        "height": 32,
+        "x": 1313,
+        "right": 1391,
+        "y": 118,
+        "bottom": 150,
+        "display": "flex"
+      },
+      {
+        "text": "保存配置",
+        "aria": "保存配置",
+        "tag": "button",
+        "cls": "el-button el-button--primary el-button--default icon-btn el-tooltip__trigger el-tooltip__trigger",
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(47, 111, 99)",
+        "width": 104,
+        "height": 32,
+        "x": 409,
+        "right": 513,
+        "y": 540,
+        "bottom": 572,
+        "display": "flex"
+      }
+    ],
+    "tags": [
+      {
+        "text": "○ 已停止",
+        "aria": null,
+        "tag": "span",
+        "cls": "el-tag el-tag--info el-tag--light",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(244, 244, 245)",
+        "width": 67,
+        "height": 24,
+        "x": 269,
+        "right": 336,
+        "y": 105,
+        "bottom": 129,
+        "display": "flex"
+      },
+      {
+        "text": "Tailscale Funnel",
+        "aria": null,
+        "tag": "span",
+        "cls": "el-tag el-tag--warning el-tag--plain",
+        "fg": "rgb(138, 90, 0)",
+        "bg": "rgb(249, 253, 251)",
+        "width": 109,
+        "height": 24,
+        "x": 344,
+        "right": 453,
+        "y": 105,
+        "bottom": 129,
+        "display": "flex"
+      }
+    ],
+    "alerts": [
+      {
+        "text": "使用说明 选择 Provider 并保存配置（cpolar 需填写 Authtoken） 点击「启动隧道」，系统自动下载二进制并建立公网连接 复制公网地址，在手机或其他设备浏览器打开即可远程访问 隧道运行期间请勿关闭本程序 需先安装 Tailscale 并登录，首次启用 Funnel 需在浏览器完成授权",
+        "aria": null,
+        "tag": "div",
+        "cls": "el-alert el-alert--info is-light alert-block",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(244, 244, 245)",
+        "width": 1172,
+        "height": 180,
+        "x": 244,
+        "right": 1416,
+        "y": 627,
+        "bottom": 807,
+        "display": "flex",
+        "title": "使用说明",
+        "testid": null
+      }
+    ],
+    "usageText": "选择 Provider 并保存配置（cpolar 需填写 Authtoken） 点击「启动隧道」，系统自动下载二进制并建立公网连接 复制公网地址，在手机或其他设备浏览器打开即可远程访问 隧道运行期间请勿关闭本程序 需先安装 Tailscale 并登录，首次启用 Funnel 需在浏览器完成授权",
+    "tagContrast": [
+      {
+        "text": "○ 已停止",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(244, 244, 245)",
+        "ratio": 6.85
+      },
+      {
+        "text": "Tailscale Funnel",
+        "fg": "rgb(138, 90, 0)",
+        "bg": "rgb(249, 253, 251)",
+        "ratio": 5.78
+      }
+    ],
+    "buttonContrast": [
+      {
+        "aria": "启动隧道",
+        "text": "启动隧道",
+        "width": 104,
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(47, 111, 99)",
+        "ratio": 5.87
+      },
+      {
+        "aria": "停止",
+        "text": "停止",
+        "width": 78,
+        "fg": "rgb(90, 106, 126)",
+        "bg": "rgb(245, 247, 250)",
+        "ratio": 5.15
+      },
+      {
+        "aria": "保存配置",
+        "text": "保存配置",
+        "width": 104,
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(47, 111, 99)",
+        "ratio": 5.87
+      }
+    ]
+  },
+  "dNamed": {
+    "url": "http://localhost:5181/news/tunnel",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "scrollWidth": 1440,
+    "bodyScrollWidth": 1440,
+    "page": {
+      "text": "○ 已停止 Tailscale Funnel 隧道未启动，暂无公网地址 启动隧道 停止 Provider 配置 穿透服务 Cloudflare Tunnel（免注册） 免注册，自动分配 trycloudflare 域名。大陆访问可能不稳定。 隧道模式 快速模式（临时域名） 固定域名模式（需配置） 需 Cloudflare 账号 + 托管域名，一次性配置后域名永久固定 固定域名配置向导 1 授权登录 2 创建隧道 3 配置 DNS 点击下方按钮启动 Cloudflare 授权，浏览器会自动打开授权页面。 完成授权后系统会自动检测并进入下一步。 开始授权 本地端口 0 表示从应用端口（APP_PORT）继承，通常无需修改 二进制路径 离线环境可预先放置 cloudflared.exe / cpolar.exe 到 data 目录 开机自启动 开启后，后端服务启动时自动在后台线程启动隧道 保存配置 使用说明 选择 Provider 并保存配置（cpolar 需填写 Authtoken） 按向导完成 Cloudflare 授权、创建隧道、配置 DNS 三步 点击「启动隧道」，系统自动下载二进制并建立公网连接 复制公网地址，在手机或其他设备浏览器打开即可远程访问 隧道运行期间请勿关闭本程序",
+      "aria": null,
+      "tag": "div",
+      "cls": "page-container tunnel-page",
+      "fg": "rgb(74, 85, 104)",
+      "bg": "rgb(249, 253, 251)",
+      "width": 1220,
+      "height": 1108,
+      "x": 220,
+      "right": 1440,
+      "y": 60,
+      "bottom": 1168,
+      "display": "flex"
+    },
+    "form": {
+      "text": "穿透服务 Cloudflare Tunnel（免注册） 免注册，自动分配 trycloudflare 域名。大陆访问可能不稳定。 隧道模式 快速模式（临时域名） 固定域名模式（需配置） 需 Cloudflare 账号 + 托管域名，一次性配置后域名永久固定 固定域名配置向导 1 授权登录 2 创建隧道 3 配置 DNS 点击下方按钮启动 Cloudflare 授权，浏览器会自动打开授权页面。 完成授权后系统会自动检测并进入下一步。 开始授权 本地端口 0 表示从应用端口（APP_PORT）继承，通常无需修改 二进制路径 离线环境可预先放置 cloudflared.exe / cpolar.exe 到 data 目录 开机自启动 开启后，后端服务启动时自动在后台线程启动隧道 保存配置",
+      "aria": null,
+      "tag": "form",
+      "cls": "el-form el-form--default el-form--label-right config-form",
+      "fg": "rgb(74, 85, 104)",
+      "bg": "rgb(255, 255, 255)",
+      "width": 640,
+      "height": 635,
+      "x": 269,
+      "right": 909,
+      "y": 274,
+      "bottom": 909,
+      "display": "block"
+    },
+    "cards": [
+      {
+        "text": "○ 已停止 Tailscale Funnel 隧道未启动，暂无公网地址 启动隧道 停止",
+        "aria": null,
+        "tag": "div",
+        "cls": "card-soft status-card",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(255, 255, 255)",
+        "width": 1172,
+        "height": 99,
+        "x": 244,
+        "right": 1416,
+        "y": 84,
+        "bottom": 183,
+        "display": "block"
+      },
+      {
+        "text": "Provider 配置 穿透服务 Cloudflare Tunnel（免注册） 免注册，自动分配 trycloudflare 域名。大陆访问可能不稳定。 隧道模式 快速模式（临时域名） 固定域名模式（需配置） 需 Cloudflare 账号 + 托管域名，一次性配置后域名永久固定 固定域名配置向导 1 授权登录 2 创建隧道 3 配置 DNS 点击下方按钮启动 Cloudflare 授权，浏览器会自动打开授权页面。 完成授权后系统会自动检测并进入下一步。 开始授权 本地端口 0 表示从应用端口（APP_PORT）继承，通常无需修改 二进制路径 离线环境可预先放置 cloudflared.exe / cpolar.exe 到 data 目录 开机自启动 开启后，后端服务启动时自动在后台线程启动隧道 保存配置",
+        "aria": null,
+        "tag": "div",
+        "cls": "card-soft config-card",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(255, 255, 255)",
+        "width": 1172,
+        "height": 749,
+        "x": 244,
+        "right": 1416,
+        "y": 199,
+        "bottom": 948,
+        "display": "block"
+      }
+    ],
+    "statusTagsText": "○ 已停止 Tailscale Funnel",
+    "statusUrlText": "隧道未启动，暂无公网地址",
+    "urlTag": null,
+    "switch": {
+      "text": "",
+      "aria": null,
+      "tag": "div",
+      "cls": "el-switch is-checked",
+      "fg": "rgb(74, 85, 104)",
+      "bg": "rgb(255, 255, 255)",
+      "width": 40,
+      "height": 32,
+      "x": 409,
+      "right": 449,
+      "y": 827,
+      "bottom": 859,
+      "display": "flex",
+      "inputAria": null,
+      "inputRole": "switch",
+      "inputChecked": true,
+      "inputName": null
+    },
+    "formFields": [
+      {
+        "tag": "input",
+        "type": "text",
+        "placeholder": null,
+        "aria": null,
+        "role": "combobox",
+        "labels": [
+          "穿透服务"
+        ],
+        "formLabel": "穿透服务",
+        "width": 155,
+        "height": 24,
+        "visible": true
+      },
+      {
+        "tag": "input",
+        "type": "radio",
+        "placeholder": null,
+        "aria": null,
+        "role": null,
+        "labels": [
+          "快速模式（临时域名）"
+        ],
+        "formLabel": "隧道模式",
+        "width": 14,
+        "height": 14,
+        "visible": true
+      },
+      {
+        "tag": "input",
+        "type": "radio",
+        "placeholder": null,
+        "aria": null,
+        "role": null,
+        "labels": [
+          "固定域名模式（需配置）"
+        ],
+        "formLabel": "隧道模式",
+        "width": 14,
+        "height": 14,
+        "visible": true
+      },
+      {
+        "tag": "input",
+        "type": "number",
+        "placeholder": "0 表示从应用端口继承",
+        "aria": null,
+        "role": "spinbutton",
+        "labels": [
+          "本地端口"
+        ],
+        "formLabel": "本地端口",
+        "width": 416,
+        "height": 30,
+        "visible": true
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "placeholder": "留空自动下载，或指定手动放置路径",
+        "aria": null,
+        "role": null,
+        "labels": [
+          "二进制路径"
+        ],
+        "formLabel": "二进制路径",
+        "width": 478,
+        "height": 30,
+        "visible": true
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": null,
+        "aria": null,
+        "role": "switch",
+        "labels": [
+          "开机自启动"
+        ],
+        "formLabel": "开机自启动",
+        "width": 0,
+        "height": 0,
+        "visible": false
+      }
+    ],
+    "wizard": {
+      "text": "固定域名配置向导 1 授权登录 2 创建隧道 3 配置 DNS 点击下方按钮启动 Cloudflare 授权，浏览器会自动打开授权页面。 完成授权后系统会自动检测并进入下一步。 开始授权",
+      "aria": null,
+      "tag": "div",
+      "cls": "named-tunnel-wizard",
+      "fg": "rgb(74, 85, 104)",
+      "bg": "rgb(255, 255, 255)",
+      "width": 500,
+      "height": 245,
+      "x": 409,
+      "right": 909,
+      "y": 418,
+      "bottom": 663,
+      "display": "block",
+      "marginLeft": "140px",
+      "steps": [
+        "授权登录",
+        "创建隧道",
+        "配置 DNS"
+      ],
+      "inputs": []
+    },
+    "buttons": [
+      {
+        "text": "启动隧道",
+        "aria": "启动隧道",
+        "tag": "button",
+        "cls": "el-button el-button--primary el-button--default icon-btn el-tooltip__trigger el-tooltip__trigger",
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(47, 111, 99)",
+        "width": 104,
+        "height": 32,
+        "x": 1189,
+        "right": 1293,
+        "y": 118,
+        "bottom": 150,
+        "display": "flex"
+      },
+      {
+        "text": "停止",
+        "aria": "停止",
+        "tag": "button",
+        "cls": "el-button el-button--danger el-button--default is-disabled icon-btn el-tooltip__trigger el-tooltip__trigger",
+        "fg": "rgb(90, 106, 126)",
+        "bg": "rgb(245, 247, 250)",
+        "width": 78,
+        "height": 32,
+        "x": 1313,
+        "right": 1391,
+        "y": 118,
+        "bottom": 150,
+        "display": "flex"
+      },
+      {
+        "text": "开始授权",
+        "aria": "开始授权",
+        "tag": "button",
+        "cls": "el-button el-button--primary el-button--default icon-btn el-tooltip__trigger el-tooltip__trigger",
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(47, 111, 99)",
+        "width": 104,
+        "height": 32,
+        "x": 430,
+        "right": 534,
+        "y": 610,
+        "bottom": 642,
+        "display": "flex"
+      },
+      {
+        "text": "保存配置",
+        "aria": "保存配置",
+        "tag": "button",
+        "cls": "el-button el-button--primary el-button--default icon-btn el-tooltip__trigger el-tooltip__trigger",
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(47, 111, 99)",
+        "width": 104,
+        "height": 32,
+        "x": 409,
+        "right": 513,
+        "y": 877,
+        "bottom": 909,
+        "display": "flex"
+      }
+    ],
+    "tags": [
+      {
+        "text": "○ 已停止",
+        "aria": null,
+        "tag": "span",
+        "cls": "el-tag el-tag--info el-tag--light",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(244, 244, 245)",
+        "width": 67,
+        "height": 24,
+        "x": 269,
+        "right": 336,
+        "y": 105,
+        "bottom": 129,
+        "display": "flex"
+      },
+      {
+        "text": "Tailscale Funnel",
+        "aria": null,
+        "tag": "span",
+        "cls": "el-tag el-tag--warning el-tag--plain",
+        "fg": "rgb(138, 90, 0)",
+        "bg": "rgb(249, 253, 251)",
+        "width": 109,
+        "height": 24,
+        "x": 344,
+        "right": 453,
+        "y": 105,
+        "bottom": 129,
+        "display": "flex"
+      }
+    ],
+    "alerts": [
+      {
+        "text": "使用说明 选择 Provider 并保存配置（cpolar 需填写 Authtoken） 按向导完成 Cloudflare 授权、创建隧道、配置 DNS 三步 点击「启动隧道」，系统自动下载二进制并建立公网连接 复制公网地址，在手机或其他设备浏览器打开即可远程访问 隧道运行期间请勿关闭本程序",
+        "aria": null,
+        "tag": "div",
+        "cls": "el-alert el-alert--info is-light alert-block",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(244, 244, 245)",
+        "width": 1172,
+        "height": 180,
+        "x": 244,
+        "right": 1416,
+        "y": 964,
+        "bottom": 1144,
+        "display": "flex",
+        "title": "使用说明",
+        "testid": null
+      }
+    ],
+    "usageText": "选择 Provider 并保存配置（cpolar 需填写 Authtoken） 按向导完成 Cloudflare 授权、创建隧道、配置 DNS 三步 点击「启动隧道」，系统自动下载二进制并建立公网连接 复制公网地址，在手机或其他设备浏览器打开即可远程访问 隧道运行期间请勿关闭本程序",
+    "tagContrast": [
+      {
+        "text": "○ 已停止",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(244, 244, 245)",
+        "ratio": 6.85
+      },
+      {
+        "text": "Tailscale Funnel",
+        "fg": "rgb(138, 90, 0)",
+        "bg": "rgb(249, 253, 251)",
+        "ratio": 5.78
+      }
+    ],
+    "buttonContrast": [
+      {
+        "aria": "启动隧道",
+        "text": "启动隧道",
+        "width": 104,
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(47, 111, 99)",
+        "ratio": 5.87
+      },
+      {
+        "aria": "停止",
+        "text": "停止",
+        "width": 78,
+        "fg": "rgb(90, 106, 126)",
+        "bg": "rgb(245, 247, 250)",
+        "ratio": 5.15
+      },
+      {
+        "aria": "开始授权",
+        "text": "开始授权",
+        "width": 104,
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(47, 111, 99)",
+        "ratio": 5.87
+      },
+      {
+        "aria": "保存配置",
+        "text": "保存配置",
+        "width": 104,
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(47, 111, 99)",
+        "ratio": 5.87
+      }
+    ]
+  },
+  "d1024": {
+    "url": "http://localhost:5181/news/tunnel",
+    "viewport": {
+      "width": 1024,
+      "height": 768
+    },
+    "scrollWidth": 1024,
+    "bodyScrollWidth": 1024,
+    "page": {
+      "text": "○ 已停止 Tailscale Funnel 隧道未启动，暂无公网地址 启动隧道 停止 Provider 配置 穿透服务 Tailscale Funnel（固定域名） 免费固定 ts.net 地址；需预装并登录 Tailscale。 本地端口 0 表示从应用端口（APP_PORT）继承，通常无需修改 二进制路径 指定 tailscale.exe 路径，留空则自动检测系统安装 开机自启动 开启后，后端服务启动时自动在后台线程启动隧道 保存配置 使用说明 选择 Provider 并保存配置（cpolar 需填写 Authtoken） 点击「启动隧道」，系统自动下载二进制并建立公网连接 复制公网地址，在手机或其他设备浏览器打开即可远程访问 隧道运行期间请勿关闭本程序 需先安装 Tailscale 并登录，首次启用 Funnel 需在浏览器完成授权",
+      "aria": null,
+      "tag": "div",
+      "cls": "page-container tunnel-page",
+      "fg": "rgb(74, 85, 104)",
+      "bg": "rgb(249, 253, 251)",
+      "width": 804,
+      "height": 755,
+      "x": 220,
+      "right": 1024,
+      "y": 60,
+      "bottom": 815,
+      "display": "flex"
+    },
+    "form": {
+      "text": "穿透服务 Tailscale Funnel（固定域名） 免费固定 ts.net 地址；需预装并登录 Tailscale。 本地端口 0 表示从应用端口（APP_PORT）继承，通常无需修改 二进制路径 指定 tailscale.exe 路径，留空则自动检测系统安装 开机自启动 开启后，后端服务启动时自动在后台线程启动隧道 保存配置",
+      "aria": null,
+      "tag": "form",
+      "cls": "el-form el-form--default el-form--label-right config-form",
+      "fg": "rgb(74, 85, 104)",
+      "bg": "rgb(255, 255, 255)",
+      "width": 640,
+      "height": 298,
+      "x": 261,
+      "right": 901,
+      "y": 266,
+      "bottom": 564,
+      "display": "block"
+    },
+    "cards": [
+      {
+        "text": "○ 已停止 Tailscale Funnel 隧道未启动，暂无公网地址 启动隧道 停止",
+        "aria": null,
+        "tag": "div",
+        "cls": "card-soft status-card",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(255, 255, 255)",
+        "width": 772,
+        "height": 99,
+        "x": 236,
+        "right": 1008,
+        "y": 76,
+        "bottom": 175,
+        "display": "block"
+      },
+      {
+        "text": "Provider 配置 穿透服务 Tailscale Funnel（固定域名） 免费固定 ts.net 地址；需预装并登录 Tailscale。 本地端口 0 表示从应用端口（APP_PORT）继承，通常无需修改 二进制路径 指定 tailscale.exe 路径，留空则自动检测系统安装 开机自启动 开启后，后端服务启动时自动在后台线程启动隧道 保存配置",
+        "aria": null,
+        "tag": "div",
+        "cls": "card-soft config-card",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(255, 255, 255)",
+        "width": 772,
+        "height": 412,
+        "x": 236,
+        "right": 1008,
+        "y": 191,
+        "bottom": 603,
+        "display": "block"
+      }
+    ],
+    "statusTagsText": "○ 已停止 Tailscale Funnel",
+    "statusUrlText": "隧道未启动，暂无公网地址",
+    "urlTag": null,
+    "switch": {
+      "text": "",
+      "aria": null,
+      "tag": "div",
+      "cls": "el-switch is-checked",
+      "fg": "rgb(74, 85, 104)",
+      "bg": "rgb(255, 255, 255)",
+      "width": 40,
+      "height": 32,
+      "x": 401,
+      "right": 441,
+      "y": 482,
+      "bottom": 514,
+      "display": "flex",
+      "inputAria": null,
+      "inputRole": "switch",
+      "inputChecked": true,
+      "inputName": null
+    },
+    "formFields": [
+      {
+        "tag": "input",
+        "type": "text",
+        "placeholder": null,
+        "aria": null,
+        "role": "combobox",
+        "labels": [
+          "穿透服务"
+        ],
+        "formLabel": "穿透服务",
+        "width": 155,
+        "height": 24,
+        "visible": true
+      },
+      {
+        "tag": "input",
+        "type": "number",
+        "placeholder": "0 表示从应用端口继承",
+        "aria": null,
+        "role": "spinbutton",
+        "labels": [
+          "本地端口"
+        ],
+        "formLabel": "本地端口",
+        "width": 416,
+        "height": 30,
+        "visible": true
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "placeholder": "留空自动下载，或指定手动放置路径",
+        "aria": null,
+        "role": null,
+        "labels": [
+          "二进制路径"
+        ],
+        "formLabel": "二进制路径",
+        "width": 478,
+        "height": 30,
+        "visible": true
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": null,
+        "aria": null,
+        "role": "switch",
+        "labels": [
+          "开机自启动"
+        ],
+        "formLabel": "开机自启动",
+        "width": 0,
+        "height": 0,
+        "visible": false
+      }
+    ],
+    "wizard": null,
+    "buttons": [
+      {
+        "text": "启动隧道",
+        "aria": "启动隧道",
+        "tag": "button",
+        "cls": "el-button el-button--primary el-button--default icon-btn el-tooltip__trigger el-tooltip__trigger",
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(47, 111, 99)",
+        "width": 104,
+        "height": 32,
+        "x": 781,
+        "right": 885,
+        "y": 110,
+        "bottom": 142,
+        "display": "flex"
+      },
+      {
+        "text": "停止",
+        "aria": "停止",
+        "tag": "button",
+        "cls": "el-button el-button--danger el-button--default is-disabled icon-btn el-tooltip__trigger el-tooltip__trigger",
+        "fg": "rgb(90, 106, 126)",
+        "bg": "rgb(245, 247, 250)",
+        "width": 78,
+        "height": 32,
+        "x": 905,
+        "right": 983,
+        "y": 110,
+        "bottom": 142,
+        "display": "flex"
+      },
+      {
+        "text": "保存配置",
+        "aria": "保存配置",
+        "tag": "button",
+        "cls": "el-button el-button--primary el-button--default icon-btn el-tooltip__trigger el-tooltip__trigger",
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(47, 111, 99)",
+        "width": 104,
+        "height": 32,
+        "x": 401,
+        "right": 505,
+        "y": 532,
+        "bottom": 564,
+        "display": "flex"
+      }
+    ],
+    "tags": [
+      {
+        "text": "○ 已停止",
+        "aria": null,
+        "tag": "span",
+        "cls": "el-tag el-tag--info el-tag--light",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(244, 244, 245)",
+        "width": 67,
+        "height": 24,
+        "x": 261,
+        "right": 328,
+        "y": 97,
+        "bottom": 121,
+        "display": "flex"
+      },
+      {
+        "text": "Tailscale Funnel",
+        "aria": null,
+        "tag": "span",
+        "cls": "el-tag el-tag--warning el-tag--plain",
+        "fg": "rgb(138, 90, 0)",
+        "bg": "rgb(249, 253, 251)",
+        "width": 109,
+        "height": 24,
+        "x": 336,
+        "right": 445,
+        "y": 97,
+        "bottom": 121,
+        "display": "flex"
+      }
+    ],
+    "alerts": [
+      {
+        "text": "使用说明 选择 Provider 并保存配置（cpolar 需填写 Authtoken） 点击「启动隧道」，系统自动下载二进制并建立公网连接 复制公网地址，在手机或其他设备浏览器打开即可远程访问 隧道运行期间请勿关闭本程序 需先安装 Tailscale 并登录，首次启用 Funnel 需在浏览器完成授权",
+        "aria": null,
+        "tag": "div",
+        "cls": "el-alert el-alert--info is-light alert-block",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(244, 244, 245)",
+        "width": 772,
+        "height": 180,
+        "x": 236,
+        "right": 1008,
+        "y": 619,
+        "bottom": 799,
+        "display": "flex",
+        "title": "使用说明",
+        "testid": null
+      }
+    ],
+    "usageText": "选择 Provider 并保存配置（cpolar 需填写 Authtoken） 点击「启动隧道」，系统自动下载二进制并建立公网连接 复制公网地址，在手机或其他设备浏览器打开即可远程访问 隧道运行期间请勿关闭本程序 需先安装 Tailscale 并登录，首次启用 Funnel 需在浏览器完成授权",
+    "tagContrast": [
+      {
+        "text": "○ 已停止",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(244, 244, 245)",
+        "ratio": 6.85
+      },
+      {
+        "text": "Tailscale Funnel",
+        "fg": "rgb(138, 90, 0)",
+        "bg": "rgb(249, 253, 251)",
+        "ratio": 5.78
+      }
+    ],
+    "buttonContrast": [
+      {
+        "aria": "启动隧道",
+        "text": "启动隧道",
+        "width": 104,
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(47, 111, 99)",
+        "ratio": 5.87
+      },
+      {
+        "aria": "停止",
+        "text": "停止",
+        "width": 78,
+        "fg": "rgb(90, 106, 126)",
+        "bg": "rgb(245, 247, 250)",
+        "ratio": 5.15
+      },
+      {
+        "aria": "保存配置",
+        "text": "保存配置",
+        "width": 104,
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(47, 111, 99)",
+        "ratio": 5.87
+      }
+    ]
+  },
+  "d1024Named": {
+    "url": "http://localhost:5181/news/tunnel",
+    "viewport": {
+      "width": 1024,
+      "height": 768
+    },
+    "scrollWidth": 1024,
+    "bodyScrollWidth": 1024,
+    "page": {
+      "text": "○ 已停止 Tailscale Funnel 隧道未启动，暂无公网地址 启动隧道 停止 Provider 配置 穿透服务 Cloudflare Tunnel（免注册） 免注册，自动分配 trycloudflare 域名。大陆访问可能不稳定。 隧道模式 快速模式（临时域名） 固定域名模式（需配置） 需 Cloudflare 账号 + 托管域名，一次性配置后域名永久固定 固定域名配置向导 1 授权登录 2 创建隧道 3 配置 DNS 点击下方按钮启动 Cloudflare 授权，浏览器会自动打开授权页面。 完成授权后系统会自动检测并进入下一步。 开始授权 本地端口 0 表示从应用端口（APP_PORT）继承，通常无需修改 二进制路径 离线环境可预先放置 cloudflared.exe / cpolar.exe 到 data 目录 开机自启动 开启后，后端服务启动时自动在后台线程启动隧道 保存配置 使用说明 选择 Provider 并保存配置（cpolar 需填写 Authtoken） 按向导完成 Cloudflare 授权、创建隧道、配置 DNS 三步 点击「启动隧道」，系统自动下载二进制并建立公网连接 复制公网地址，在手机或其他设备浏览器打开即可远程访问 隧道运行期间请勿关闭本程序",
+      "aria": null,
+      "tag": "div",
+      "cls": "page-container tunnel-page",
+      "fg": "rgb(74, 85, 104)",
+      "bg": "rgb(249, 253, 251)",
+      "width": 804,
+      "height": 1092,
+      "x": 220,
+      "right": 1024,
+      "y": 60,
+      "bottom": 1152,
+      "display": "flex"
+    },
+    "form": {
+      "text": "穿透服务 Cloudflare Tunnel（免注册） 免注册，自动分配 trycloudflare 域名。大陆访问可能不稳定。 隧道模式 快速模式（临时域名） 固定域名模式（需配置） 需 Cloudflare 账号 + 托管域名，一次性配置后域名永久固定 固定域名配置向导 1 授权登录 2 创建隧道 3 配置 DNS 点击下方按钮启动 Cloudflare 授权，浏览器会自动打开授权页面。 完成授权后系统会自动检测并进入下一步。 开始授权 本地端口 0 表示从应用端口（APP_PORT）继承，通常无需修改 二进制路径 离线环境可预先放置 cloudflared.exe / cpolar.exe 到 data 目录 开机自启动 开启后，后端服务启动时自动在后台线程启动隧道 保存配置",
+      "aria": null,
+      "tag": "form",
+      "cls": "el-form el-form--default el-form--label-right config-form",
+      "fg": "rgb(74, 85, 104)",
+      "bg": "rgb(255, 255, 255)",
+      "width": 640,
+      "height": 635,
+      "x": 261,
+      "right": 901,
+      "y": 266,
+      "bottom": 901,
+      "display": "block"
+    },
+    "cards": [
+      {
+        "text": "○ 已停止 Tailscale Funnel 隧道未启动，暂无公网地址 启动隧道 停止",
+        "aria": null,
+        "tag": "div",
+        "cls": "card-soft status-card",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(255, 255, 255)",
+        "width": 772,
+        "height": 99,
+        "x": 236,
+        "right": 1008,
+        "y": 76,
+        "bottom": 175,
+        "display": "block"
+      },
+      {
+        "text": "Provider 配置 穿透服务 Cloudflare Tunnel（免注册） 免注册，自动分配 trycloudflare 域名。大陆访问可能不稳定。 隧道模式 快速模式（临时域名） 固定域名模式（需配置） 需 Cloudflare 账号 + 托管域名，一次性配置后域名永久固定 固定域名配置向导 1 授权登录 2 创建隧道 3 配置 DNS 点击下方按钮启动 Cloudflare 授权，浏览器会自动打开授权页面。 完成授权后系统会自动检测并进入下一步。 开始授权 本地端口 0 表示从应用端口（APP_PORT）继承，通常无需修改 二进制路径 离线环境可预先放置 cloudflared.exe / cpolar.exe 到 data 目录 开机自启动 开启后，后端服务启动时自动在后台线程启动隧道 保存配置",
+        "aria": null,
+        "tag": "div",
+        "cls": "card-soft config-card",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(255, 255, 255)",
+        "width": 772,
+        "height": 749,
+        "x": 236,
+        "right": 1008,
+        "y": 191,
+        "bottom": 940,
+        "display": "block"
+      }
+    ],
+    "statusTagsText": "○ 已停止 Tailscale Funnel",
+    "statusUrlText": "隧道未启动，暂无公网地址",
+    "urlTag": null,
+    "switch": {
+      "text": "",
+      "aria": null,
+      "tag": "div",
+      "cls": "el-switch is-checked",
+      "fg": "rgb(74, 85, 104)",
+      "bg": "rgb(255, 255, 255)",
+      "width": 40,
+      "height": 32,
+      "x": 401,
+      "right": 441,
+      "y": 819,
+      "bottom": 851,
+      "display": "flex",
+      "inputAria": null,
+      "inputRole": "switch",
+      "inputChecked": true,
+      "inputName": null
+    },
+    "formFields": [
+      {
+        "tag": "input",
+        "type": "text",
+        "placeholder": null,
+        "aria": null,
+        "role": "combobox",
+        "labels": [
+          "穿透服务"
+        ],
+        "formLabel": "穿透服务",
+        "width": 155,
+        "height": 24,
+        "visible": true
+      },
+      {
+        "tag": "input",
+        "type": "radio",
+        "placeholder": null,
+        "aria": null,
+        "role": null,
+        "labels": [
+          "快速模式（临时域名）"
+        ],
+        "formLabel": "隧道模式",
+        "width": 14,
+        "height": 14,
+        "visible": true
+      },
+      {
+        "tag": "input",
+        "type": "radio",
+        "placeholder": null,
+        "aria": null,
+        "role": null,
+        "labels": [
+          "固定域名模式（需配置）"
+        ],
+        "formLabel": "隧道模式",
+        "width": 14,
+        "height": 14,
+        "visible": true
+      },
+      {
+        "tag": "input",
+        "type": "number",
+        "placeholder": "0 表示从应用端口继承",
+        "aria": null,
+        "role": "spinbutton",
+        "labels": [
+          "本地端口"
+        ],
+        "formLabel": "本地端口",
+        "width": 416,
+        "height": 30,
+        "visible": true
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "placeholder": "留空自动下载，或指定手动放置路径",
+        "aria": null,
+        "role": null,
+        "labels": [
+          "二进制路径"
+        ],
+        "formLabel": "二进制路径",
+        "width": 478,
+        "height": 30,
+        "visible": true
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": null,
+        "aria": null,
+        "role": "switch",
+        "labels": [
+          "开机自启动"
+        ],
+        "formLabel": "开机自启动",
+        "width": 0,
+        "height": 0,
+        "visible": false
+      }
+    ],
+    "wizard": {
+      "text": "固定域名配置向导 1 授权登录 2 创建隧道 3 配置 DNS 点击下方按钮启动 Cloudflare 授权，浏览器会自动打开授权页面。 完成授权后系统会自动检测并进入下一步。 开始授权",
+      "aria": null,
+      "tag": "div",
+      "cls": "named-tunnel-wizard",
+      "fg": "rgb(74, 85, 104)",
+      "bg": "rgb(255, 255, 255)",
+      "width": 500,
+      "height": 245,
+      "x": 401,
+      "right": 901,
+      "y": 410,
+      "bottom": 655,
+      "display": "block",
+      "marginLeft": "140px",
+      "steps": [
+        "授权登录",
+        "创建隧道",
+        "配置 DNS"
+      ],
+      "inputs": []
+    },
+    "buttons": [
+      {
+        "text": "启动隧道",
+        "aria": "启动隧道",
+        "tag": "button",
+        "cls": "el-button el-button--primary el-button--default icon-btn el-tooltip__trigger el-tooltip__trigger",
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(47, 111, 99)",
+        "width": 104,
+        "height": 32,
+        "x": 781,
+        "right": 885,
+        "y": 110,
+        "bottom": 142,
+        "display": "flex"
+      },
+      {
+        "text": "停止",
+        "aria": "停止",
+        "tag": "button",
+        "cls": "el-button el-button--danger el-button--default is-disabled icon-btn el-tooltip__trigger el-tooltip__trigger",
+        "fg": "rgb(90, 106, 126)",
+        "bg": "rgb(245, 247, 250)",
+        "width": 78,
+        "height": 32,
+        "x": 905,
+        "right": 983,
+        "y": 110,
+        "bottom": 142,
+        "display": "flex"
+      },
+      {
+        "text": "开始授权",
+        "aria": "开始授权",
+        "tag": "button",
+        "cls": "el-button el-button--primary el-button--default icon-btn el-tooltip__trigger el-tooltip__trigger",
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(47, 111, 99)",
+        "width": 104,
+        "height": 32,
+        "x": 422,
+        "right": 526,
+        "y": 602,
+        "bottom": 634,
+        "display": "flex"
+      },
+      {
+        "text": "保存配置",
+        "aria": "保存配置",
+        "tag": "button",
+        "cls": "el-button el-button--primary el-button--default icon-btn el-tooltip__trigger el-tooltip__trigger",
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(47, 111, 99)",
+        "width": 104,
+        "height": 32,
+        "x": 401,
+        "right": 505,
+        "y": 869,
+        "bottom": 901,
+        "display": "flex"
+      }
+    ],
+    "tags": [
+      {
+        "text": "○ 已停止",
+        "aria": null,
+        "tag": "span",
+        "cls": "el-tag el-tag--info el-tag--light",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(244, 244, 245)",
+        "width": 67,
+        "height": 24,
+        "x": 261,
+        "right": 328,
+        "y": 97,
+        "bottom": 121,
+        "display": "flex"
+      },
+      {
+        "text": "Tailscale Funnel",
+        "aria": null,
+        "tag": "span",
+        "cls": "el-tag el-tag--warning el-tag--plain",
+        "fg": "rgb(138, 90, 0)",
+        "bg": "rgb(249, 253, 251)",
+        "width": 109,
+        "height": 24,
+        "x": 336,
+        "right": 445,
+        "y": 97,
+        "bottom": 121,
+        "display": "flex"
+      }
+    ],
+    "alerts": [
+      {
+        "text": "使用说明 选择 Provider 并保存配置（cpolar 需填写 Authtoken） 按向导完成 Cloudflare 授权、创建隧道、配置 DNS 三步 点击「启动隧道」，系统自动下载二进制并建立公网连接 复制公网地址，在手机或其他设备浏览器打开即可远程访问 隧道运行期间请勿关闭本程序",
+        "aria": null,
+        "tag": "div",
+        "cls": "el-alert el-alert--info is-light alert-block",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(244, 244, 245)",
+        "width": 772,
+        "height": 180,
+        "x": 236,
+        "right": 1008,
+        "y": 956,
+        "bottom": 1136,
+        "display": "flex",
+        "title": "使用说明",
+        "testid": null
+      }
+    ],
+    "usageText": "选择 Provider 并保存配置（cpolar 需填写 Authtoken） 按向导完成 Cloudflare 授权、创建隧道、配置 DNS 三步 点击「启动隧道」，系统自动下载二进制并建立公网连接 复制公网地址，在手机或其他设备浏览器打开即可远程访问 隧道运行期间请勿关闭本程序",
+    "tagContrast": [
+      {
+        "text": "○ 已停止",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(244, 244, 245)",
+        "ratio": 6.85
+      },
+      {
+        "text": "Tailscale Funnel",
+        "fg": "rgb(138, 90, 0)",
+        "bg": "rgb(249, 253, 251)",
+        "ratio": 5.78
+      }
+    ],
+    "buttonContrast": [
+      {
+        "aria": "启动隧道",
+        "text": "启动隧道",
+        "width": 104,
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(47, 111, 99)",
+        "ratio": 5.87
+      },
+      {
+        "aria": "停止",
+        "text": "停止",
+        "width": 78,
+        "fg": "rgb(90, 106, 126)",
+        "bg": "rgb(245, 247, 250)",
+        "ratio": 5.15
+      },
+      {
+        "aria": "开始授权",
+        "text": "开始授权",
+        "width": 104,
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(47, 111, 99)",
+        "ratio": 5.87
+      },
+      {
+        "aria": "保存配置",
+        "text": "保存配置",
+        "width": 104,
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(47, 111, 99)",
+        "ratio": 5.87
+      }
+    ]
+  },
+  "states": {
+    "namedStep1": {
+      "url": "http://localhost:5181/news/tunnel",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "scrollWidth": 1440,
+      "bodyScrollWidth": 1440,
+      "page": {
+        "text": "○ 已停止 Cloudflare Tunnel 隧道未启动，暂无公网地址 启动隧道 停止 Provider 配置 穿透服务 Cloudflare Tunnel（免注册） 免注册，自动分配 trycloudflare 域名。大陆访问可能不稳定。 隧道模式 快速模式（临时域名） 固定域名模式（需配置） 需 Cloudflare 账号 + 托管域名，一次性配置后域名永久固定 固定域名配置向导 授权登录 2 创建隧道 3 配置 DNS 授权成功！cert.pem 已保存。现在创建一个命名隧道。 隧道名称 创建隧道 本地端口 0 表示从应用端口（APP_PORT）继承，通常无需修改 二进制路径 离线环境可预先放置 cloudflared.exe / cpolar.exe 到 data 目录 开机自启动 开启后，后端服务启动时自动在后台线程启动隧道 保存配置 使用说明 选择 Provider 并保存配置（cpolar 需填写 Authtoken） 按向导完成 Cloudflare 授权、创建隧道、配置 DNS 三步 点击「启动隧道」，系统自动下载二进制并建立公网连接 复制公网地址，在手机或其他设备浏览器打开即可远程访问 隧道运行期间请勿关闭本程序",
+        "aria": null,
+        "tag": "div",
+        "cls": "page-container tunnel-page",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(249, 253, 251)",
+        "width": 1220,
+        "height": 1154,
+        "x": 220,
+        "right": 1440,
+        "y": 60,
+        "bottom": 1214,
+        "display": "flex"
+      },
+      "form": {
+        "text": "穿透服务 Cloudflare Tunnel（免注册） 免注册，自动分配 trycloudflare 域名。大陆访问可能不稳定。 隧道模式 快速模式（临时域名） 固定域名模式（需配置） 需 Cloudflare 账号 + 托管域名，一次性配置后域名永久固定 固定域名配置向导 授权登录 2 创建隧道 3 配置 DNS 授权成功！cert.pem 已保存。现在创建一个命名隧道。 隧道名称 创建隧道 本地端口 0 表示从应用端口（APP_PORT）继承，通常无需修改 二进制路径 离线环境可预先放置 cloudflared.exe / cpolar.exe 到 data 目录 开机自启动 开启后，后端服务启动时自动在后台线程启动隧道 保存配置",
+        "aria": null,
+        "tag": "form",
+        "cls": "el-form el-form--default el-form--label-right config-form",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(255, 255, 255)",
+        "width": 640,
+        "height": 681,
+        "x": 269,
+        "right": 909,
+        "y": 274,
+        "bottom": 955,
+        "display": "block"
+      },
+      "cards": [
+        {
+          "text": "○ 已停止 Cloudflare Tunnel 隧道未启动，暂无公网地址 启动隧道 停止",
+          "aria": null,
+          "tag": "div",
+          "cls": "card-soft status-card",
+          "fg": "rgb(74, 85, 104)",
+          "bg": "rgb(255, 255, 255)",
+          "width": 1172,
+          "height": 99,
+          "x": 244,
+          "right": 1416,
+          "y": 84,
+          "bottom": 183,
+          "display": "block"
+        },
+        {
+          "text": "Provider 配置 穿透服务 Cloudflare Tunnel（免注册） 免注册，自动分配 trycloudflare 域名。大陆访问可能不稳定。 隧道模式 快速模式（临时域名） 固定域名模式（需配置） 需 Cloudflare 账号 + 托管域名，一次性配置后域名永久固定 固定域名配置向导 授权登录 2 创建隧道 3 配置 DNS 授权成功！cert.pem 已保存。现在创建一个命名隧道。 隧道名称 创建隧道 本地端口 0 表示从应用端口（APP_PORT）继承，通常无需修改 二进制路径 离线环境可预先放置 cloudflared.exe / cpolar.exe 到 data 目录 开机自启动 开启后，后端服务启动时自动在后台线程启动隧道 保存配置",
+          "aria": null,
+          "tag": "div",
+          "cls": "card-soft config-card",
+          "fg": "rgb(74, 85, 104)",
+          "bg": "rgb(255, 255, 255)",
+          "width": 1172,
+          "height": 795,
+          "x": 244,
+          "right": 1416,
+          "y": 199,
+          "bottom": 994,
+          "display": "block"
+        }
+      ],
+      "statusTagsText": "○ 已停止 Cloudflare Tunnel",
+      "statusUrlText": "隧道未启动，暂无公网地址",
+      "urlTag": null,
+      "switch": {
+        "text": "",
+        "aria": null,
+        "tag": "div",
+        "cls": "el-switch",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(255, 255, 255)",
+        "width": 40,
+        "height": 32,
+        "x": 409,
+        "right": 449,
+        "y": 873,
+        "bottom": 905,
+        "display": "flex",
+        "inputAria": null,
+        "inputRole": "switch",
+        "inputChecked": false,
+        "inputName": null
+      },
+      "formFields": [
+        {
+          "tag": "input",
+          "type": "text",
+          "placeholder": null,
+          "aria": null,
+          "role": "combobox",
+          "labels": [
+            "穿透服务"
+          ],
+          "formLabel": "穿透服务",
+          "width": 155,
+          "height": 24,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "radio",
+          "placeholder": null,
+          "aria": null,
+          "role": null,
+          "labels": [
+            "快速模式（临时域名）"
+          ],
+          "formLabel": "隧道模式",
+          "width": 14,
+          "height": 14,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "radio",
+          "placeholder": null,
+          "aria": null,
+          "role": null,
+          "labels": [
+            "固定域名模式（需配置）"
+          ],
+          "formLabel": "隧道模式",
+          "width": 14,
+          "height": 14,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "placeholder": "输入隧道名称（如 MorningBrief-tunnel）",
+          "aria": "隧道名称",
+          "role": null,
+          "labels": [
+            "隧道名称"
+          ],
+          "formLabel": "",
+          "width": 298,
+          "height": 30,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "number",
+          "placeholder": "0 表示从应用端口继承",
+          "aria": null,
+          "role": "spinbutton",
+          "labels": [
+            "本地端口"
+          ],
+          "formLabel": "本地端口",
+          "width": 416,
+          "height": 30,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "placeholder": "留空自动下载，或指定手动放置路径",
+          "aria": null,
+          "role": null,
+          "labels": [
+            "二进制路径"
+          ],
+          "formLabel": "二进制路径",
+          "width": 478,
+          "height": 30,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "placeholder": null,
+          "aria": null,
+          "role": "switch",
+          "labels": [
+            "开机自启动"
+          ],
+          "formLabel": "开机自启动",
+          "width": 0,
+          "height": 0,
+          "visible": false
+        }
+      ],
+      "wizard": {
+        "text": "固定域名配置向导 授权登录 2 创建隧道 3 配置 DNS 授权成功！cert.pem 已保存。现在创建一个命名隧道。 隧道名称 创建隧道",
+        "aria": null,
+        "tag": "div",
+        "cls": "named-tunnel-wizard",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(255, 255, 255)",
+        "width": 500,
+        "height": 291,
+        "x": 409,
+        "right": 909,
+        "y": 418,
+        "bottom": 709,
+        "display": "block",
+        "marginLeft": "140px",
+        "steps": [
+          "授权登录",
+          "创建隧道",
+          "配置 DNS"
+        ],
+        "inputs": [
+          {
+            "placeholder": "输入隧道名称（如 MorningBrief-tunnel）",
+            "aria": "隧道名称",
+            "labels": [
+              "隧道名称"
+            ]
+          }
+        ]
+      },
+      "buttons": [
+        {
+          "text": "启动隧道",
+          "aria": "启动隧道",
+          "tag": "button",
+          "cls": "el-button el-button--primary el-button--default icon-btn el-tooltip__trigger el-tooltip__trigger",
+          "fg": "rgb(255, 255, 255)",
+          "bg": "rgb(47, 111, 99)",
+          "width": 104,
+          "height": 32,
+          "x": 1189,
+          "right": 1293,
+          "y": 118,
+          "bottom": 150,
+          "display": "flex"
+        },
+        {
+          "text": "停止",
+          "aria": "停止",
+          "tag": "button",
+          "cls": "el-button el-button--danger el-button--default is-disabled icon-btn el-tooltip__trigger el-tooltip__trigger",
+          "fg": "rgb(90, 106, 126)",
+          "bg": "rgb(245, 247, 250)",
+          "width": 78,
+          "height": 32,
+          "x": 1313,
+          "right": 1391,
+          "y": 118,
+          "bottom": 150,
+          "display": "flex"
+        },
+        {
+          "text": "创建隧道",
+          "aria": "创建隧道",
+          "tag": "button",
+          "cls": "el-button el-button--primary el-button--default is-disabled icon-btn el-tooltip__trigger el-tooltip__trigger",
+          "fg": "rgb(90, 106, 126)",
+          "bg": "rgb(245, 247, 250)",
+          "width": 104,
+          "height": 32,
+          "x": 430,
+          "right": 534,
+          "y": 656,
+          "bottom": 688,
+          "display": "flex"
+        },
+        {
+          "text": "保存配置",
+          "aria": "保存配置",
+          "tag": "button",
+          "cls": "el-button el-button--primary el-button--default icon-btn el-tooltip__trigger el-tooltip__trigger",
+          "fg": "rgb(255, 255, 255)",
+          "bg": "rgb(47, 111, 99)",
+          "width": 104,
+          "height": 32,
+          "x": 409,
+          "right": 513,
+          "y": 923,
+          "bottom": 955,
+          "display": "flex"
+        }
+      ],
+      "tags": [
+        {
+          "text": "○ 已停止",
+          "aria": null,
+          "tag": "span",
+          "cls": "el-tag el-tag--info el-tag--light",
+          "fg": "rgb(74, 85, 104)",
+          "bg": "rgb(244, 244, 245)",
+          "width": 67,
+          "height": 24,
+          "x": 269,
+          "right": 336,
+          "y": 105,
+          "bottom": 129,
+          "display": "flex"
+        },
+        {
+          "text": "Cloudflare Tunnel",
+          "aria": null,
+          "tag": "span",
+          "cls": "el-tag el-tag--warning el-tag--plain",
+          "fg": "rgb(138, 90, 0)",
+          "bg": "rgb(249, 253, 251)",
+          "width": 121,
+          "height": 24,
+          "x": 344,
+          "right": 464,
+          "y": 105,
+          "bottom": 129,
+          "display": "flex"
+        }
+      ],
+      "alerts": [
+        {
+          "text": "使用说明 选择 Provider 并保存配置（cpolar 需填写 Authtoken） 按向导完成 Cloudflare 授权、创建隧道、配置 DNS 三步 点击「启动隧道」，系统自动下载二进制并建立公网连接 复制公网地址，在手机或其他设备浏览器打开即可远程访问 隧道运行期间请勿关闭本程序",
+          "aria": null,
+          "tag": "div",
+          "cls": "el-alert el-alert--info is-light alert-block",
+          "fg": "rgb(74, 85, 104)",
+          "bg": "rgb(244, 244, 245)",
+          "width": 1172,
+          "height": 180,
+          "x": 244,
+          "right": 1416,
+          "y": 1010,
+          "bottom": 1190,
+          "display": "flex",
+          "title": "使用说明",
+          "testid": null
+        }
+      ],
+      "usageText": "选择 Provider 并保存配置（cpolar 需填写 Authtoken） 按向导完成 Cloudflare 授权、创建隧道、配置 DNS 三步 点击「启动隧道」，系统自动下载二进制并建立公网连接 复制公网地址，在手机或其他设备浏览器打开即可远程访问 隧道运行期间请勿关闭本程序",
+      "tagContrast": [
+        {
+          "text": "○ 已停止",
+          "fg": "rgb(74, 85, 104)",
+          "bg": "rgb(244, 244, 245)",
+          "ratio": 6.85
+        },
+        {
+          "text": "Cloudflare Tunnel",
+          "fg": "rgb(138, 90, 0)",
+          "bg": "rgb(249, 253, 251)",
+          "ratio": 5.78
+        }
+      ],
+      "buttonContrast": [
+        {
+          "aria": "启动隧道",
+          "text": "启动隧道",
+          "width": 104,
+          "fg": "rgb(255, 255, 255)",
+          "bg": "rgb(47, 111, 99)",
+          "ratio": 5.87
+        },
+        {
+          "aria": "停止",
+          "text": "停止",
+          "width": 78,
+          "fg": "rgb(90, 106, 126)",
+          "bg": "rgb(245, 247, 250)",
+          "ratio": 5.15
+        },
+        {
+          "aria": "创建隧道",
+          "text": "创建隧道",
+          "width": 104,
+          "fg": "rgb(90, 106, 126)",
+          "bg": "rgb(245, 247, 250)",
+          "ratio": 5.15
+        },
+        {
+          "aria": "保存配置",
+          "text": "保存配置",
+          "width": 104,
+          "fg": "rgb(255, 255, 255)",
+          "bg": "rgb(47, 111, 99)",
+          "ratio": 5.87
+        }
+      ]
+    },
+    "namedStep2": {
+      "url": "http://localhost:5181/news/tunnel",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "scrollWidth": 1440,
+      "bodyScrollWidth": 1440,
+      "page": {
+        "text": "○ 已停止 Cloudflare Tunnel 隧道未启动，暂无公网地址 启动隧道 停止 Provider 配置 穿透服务 Cloudflare Tunnel（免注册） 免注册，自动分配 trycloudflare 域名。大陆访问可能不稳定。 隧道模式 快速模式（临时域名） 固定域名模式（需配置） 需 Cloudflare 账号 + 托管域名，一次性配置后域名永久固定 固定域名配置向导 授权登录 创建隧道 3 配置 DNS 隧道已创建！最后配置 DNS 路由，将你的域名指向此隧道。 域名 配置 DNS 本地端口 0 表示从应用端口（APP_PORT）继承，通常无需修改 二进制路径 离线环境可预先放置 cloudflared.exe / cpolar.exe 到 data 目录 开机自启动 开启后，后端服务启动时自动在后台线程启动隧道 保存配置 使用说明 选择 Provider 并保存配置（cpolar 需填写 Authtoken） 按向导完成 Cloudflare 授权、创建隧道、配置 DNS 三步 点击「启动隧道」，系统自动下载二进制并建立公网连接 复制公网地址，在手机或其他设备浏览器打开即可远程访问 隧道运行期间请勿关闭本程序",
+        "aria": null,
+        "tag": "div",
+        "cls": "page-container tunnel-page",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(249, 253, 251)",
+        "width": 1220,
+        "height": 1154,
+        "x": 220,
+        "right": 1440,
+        "y": 60,
+        "bottom": 1214,
+        "display": "flex"
+      },
+      "form": {
+        "text": "穿透服务 Cloudflare Tunnel（免注册） 免注册，自动分配 trycloudflare 域名。大陆访问可能不稳定。 隧道模式 快速模式（临时域名） 固定域名模式（需配置） 需 Cloudflare 账号 + 托管域名，一次性配置后域名永久固定 固定域名配置向导 授权登录 创建隧道 3 配置 DNS 隧道已创建！最后配置 DNS 路由，将你的域名指向此隧道。 域名 配置 DNS 本地端口 0 表示从应用端口（APP_PORT）继承，通常无需修改 二进制路径 离线环境可预先放置 cloudflared.exe / cpolar.exe 到 data 目录 开机自启动 开启后，后端服务启动时自动在后台线程启动隧道 保存配置",
+        "aria": null,
+        "tag": "form",
+        "cls": "el-form el-form--default el-form--label-right config-form",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(255, 255, 255)",
+        "width": 640,
+        "height": 681,
+        "x": 269,
+        "right": 909,
+        "y": 274,
+        "bottom": 955,
+        "display": "block"
+      },
+      "cards": [
+        {
+          "text": "○ 已停止 Cloudflare Tunnel 隧道未启动，暂无公网地址 启动隧道 停止",
+          "aria": null,
+          "tag": "div",
+          "cls": "card-soft status-card",
+          "fg": "rgb(74, 85, 104)",
+          "bg": "rgb(255, 255, 255)",
+          "width": 1172,
+          "height": 99,
+          "x": 244,
+          "right": 1416,
+          "y": 84,
+          "bottom": 183,
+          "display": "block"
+        },
+        {
+          "text": "Provider 配置 穿透服务 Cloudflare Tunnel（免注册） 免注册，自动分配 trycloudflare 域名。大陆访问可能不稳定。 隧道模式 快速模式（临时域名） 固定域名模式（需配置） 需 Cloudflare 账号 + 托管域名，一次性配置后域名永久固定 固定域名配置向导 授权登录 创建隧道 3 配置 DNS 隧道已创建！最后配置 DNS 路由，将你的域名指向此隧道。 域名 配置 DNS 本地端口 0 表示从应用端口（APP_PORT）继承，通常无需修改 二进制路径 离线环境可预先放置 cloudflared.exe / cpolar.exe 到 data 目录 开机自启动 开启后，后端服务启动时自动在后台线程启动隧道 保存配置",
+          "aria": null,
+          "tag": "div",
+          "cls": "card-soft config-card",
+          "fg": "rgb(74, 85, 104)",
+          "bg": "rgb(255, 255, 255)",
+          "width": 1172,
+          "height": 795,
+          "x": 244,
+          "right": 1416,
+          "y": 199,
+          "bottom": 994,
+          "display": "block"
+        }
+      ],
+      "statusTagsText": "○ 已停止 Cloudflare Tunnel",
+      "statusUrlText": "隧道未启动，暂无公网地址",
+      "urlTag": null,
+      "switch": {
+        "text": "",
+        "aria": null,
+        "tag": "div",
+        "cls": "el-switch",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(255, 255, 255)",
+        "width": 40,
+        "height": 32,
+        "x": 409,
+        "right": 449,
+        "y": 873,
+        "bottom": 905,
+        "display": "flex",
+        "inputAria": null,
+        "inputRole": "switch",
+        "inputChecked": false,
+        "inputName": null
+      },
+      "formFields": [
+        {
+          "tag": "input",
+          "type": "text",
+          "placeholder": null,
+          "aria": null,
+          "role": "combobox",
+          "labels": [
+            "穿透服务"
+          ],
+          "formLabel": "穿透服务",
+          "width": 155,
+          "height": 24,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "radio",
+          "placeholder": null,
+          "aria": null,
+          "role": null,
+          "labels": [
+            "快速模式（临时域名）"
+          ],
+          "formLabel": "隧道模式",
+          "width": 14,
+          "height": 14,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "radio",
+          "placeholder": null,
+          "aria": null,
+          "role": null,
+          "labels": [
+            "固定域名模式（需配置）"
+          ],
+          "formLabel": "隧道模式",
+          "width": 14,
+          "height": 14,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "placeholder": "输入域名（如 news.example.com）",
+          "aria": "域名",
+          "role": null,
+          "labels": [
+            "域名"
+          ],
+          "formLabel": "",
+          "width": 298,
+          "height": 30,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "number",
+          "placeholder": "0 表示从应用端口继承",
+          "aria": null,
+          "role": "spinbutton",
+          "labels": [
+            "本地端口"
+          ],
+          "formLabel": "本地端口",
+          "width": 416,
+          "height": 30,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "placeholder": "留空自动下载，或指定手动放置路径",
+          "aria": null,
+          "role": null,
+          "labels": [
+            "二进制路径"
+          ],
+          "formLabel": "二进制路径",
+          "width": 478,
+          "height": 30,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "placeholder": null,
+          "aria": null,
+          "role": "switch",
+          "labels": [
+            "开机自启动"
+          ],
+          "formLabel": "开机自启动",
+          "width": 0,
+          "height": 0,
+          "visible": false
+        }
+      ],
+      "wizard": {
+        "text": "固定域名配置向导 授权登录 创建隧道 3 配置 DNS 隧道已创建！最后配置 DNS 路由，将你的域名指向此隧道。 域名 配置 DNS",
+        "aria": null,
+        "tag": "div",
+        "cls": "named-tunnel-wizard",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(255, 255, 255)",
+        "width": 500,
+        "height": 291,
+        "x": 409,
+        "right": 909,
+        "y": 418,
+        "bottom": 709,
+        "display": "block",
+        "marginLeft": "140px",
+        "steps": [
+          "授权登录",
+          "创建隧道",
+          "配置 DNS"
+        ],
+        "inputs": [
+          {
+            "placeholder": "输入域名（如 news.example.com）",
+            "aria": "域名",
+            "labels": [
+              "域名"
+            ]
+          }
+        ]
+      },
+      "buttons": [
+        {
+          "text": "启动隧道",
+          "aria": "启动隧道",
+          "tag": "button",
+          "cls": "el-button el-button--primary el-button--default icon-btn el-tooltip__trigger el-tooltip__trigger",
+          "fg": "rgb(255, 255, 255)",
+          "bg": "rgb(47, 111, 99)",
+          "width": 104,
+          "height": 32,
+          "x": 1189,
+          "right": 1293,
+          "y": 118,
+          "bottom": 150,
+          "display": "flex"
+        },
+        {
+          "text": "停止",
+          "aria": "停止",
+          "tag": "button",
+          "cls": "el-button el-button--danger el-button--default is-disabled icon-btn el-tooltip__trigger el-tooltip__trigger",
+          "fg": "rgb(90, 106, 126)",
+          "bg": "rgb(245, 247, 250)",
+          "width": 78,
+          "height": 32,
+          "x": 1313,
+          "right": 1391,
+          "y": 118,
+          "bottom": 150,
+          "display": "flex"
+        },
+        {
+          "text": "配置 DNS",
+          "aria": "配置 DNS",
+          "tag": "button",
+          "cls": "el-button el-button--primary el-button--default is-disabled icon-btn el-tooltip__trigger el-tooltip__trigger",
+          "fg": "rgb(90, 106, 126)",
+          "bg": "rgb(245, 247, 250)",
+          "width": 109,
+          "height": 32,
+          "x": 430,
+          "right": 539,
+          "y": 656,
+          "bottom": 688,
+          "display": "flex"
+        },
+        {
+          "text": "保存配置",
+          "aria": "保存配置",
+          "tag": "button",
+          "cls": "el-button el-button--primary el-button--default icon-btn el-tooltip__trigger el-tooltip__trigger",
+          "fg": "rgb(255, 255, 255)",
+          "bg": "rgb(47, 111, 99)",
+          "width": 104,
+          "height": 32,
+          "x": 409,
+          "right": 513,
+          "y": 923,
+          "bottom": 955,
+          "display": "flex"
+        }
+      ],
+      "tags": [
+        {
+          "text": "○ 已停止",
+          "aria": null,
+          "tag": "span",
+          "cls": "el-tag el-tag--info el-tag--light",
+          "fg": "rgb(74, 85, 104)",
+          "bg": "rgb(244, 244, 245)",
+          "width": 67,
+          "height": 24,
+          "x": 269,
+          "right": 336,
+          "y": 105,
+          "bottom": 129,
+          "display": "flex"
+        },
+        {
+          "text": "Cloudflare Tunnel",
+          "aria": null,
+          "tag": "span",
+          "cls": "el-tag el-tag--warning el-tag--plain",
+          "fg": "rgb(138, 90, 0)",
+          "bg": "rgb(249, 253, 251)",
+          "width": 121,
+          "height": 24,
+          "x": 344,
+          "right": 464,
+          "y": 105,
+          "bottom": 129,
+          "display": "flex"
+        }
+      ],
+      "alerts": [
+        {
+          "text": "使用说明 选择 Provider 并保存配置（cpolar 需填写 Authtoken） 按向导完成 Cloudflare 授权、创建隧道、配置 DNS 三步 点击「启动隧道」，系统自动下载二进制并建立公网连接 复制公网地址，在手机或其他设备浏览器打开即可远程访问 隧道运行期间请勿关闭本程序",
+          "aria": null,
+          "tag": "div",
+          "cls": "el-alert el-alert--info is-light alert-block",
+          "fg": "rgb(74, 85, 104)",
+          "bg": "rgb(244, 244, 245)",
+          "width": 1172,
+          "height": 180,
+          "x": 244,
+          "right": 1416,
+          "y": 1010,
+          "bottom": 1190,
+          "display": "flex",
+          "title": "使用说明",
+          "testid": null
+        }
+      ],
+      "usageText": "选择 Provider 并保存配置（cpolar 需填写 Authtoken） 按向导完成 Cloudflare 授权、创建隧道、配置 DNS 三步 点击「启动隧道」，系统自动下载二进制并建立公网连接 复制公网地址，在手机或其他设备浏览器打开即可远程访问 隧道运行期间请勿关闭本程序",
+      "tagContrast": [
+        {
+          "text": "○ 已停止",
+          "fg": "rgb(74, 85, 104)",
+          "bg": "rgb(244, 244, 245)",
+          "ratio": 6.85
+        },
+        {
+          "text": "Cloudflare Tunnel",
+          "fg": "rgb(138, 90, 0)",
+          "bg": "rgb(249, 253, 251)",
+          "ratio": 5.78
+        }
+      ],
+      "buttonContrast": [
+        {
+          "aria": "启动隧道",
+          "text": "启动隧道",
+          "width": 104,
+          "fg": "rgb(255, 255, 255)",
+          "bg": "rgb(47, 111, 99)",
+          "ratio": 5.87
+        },
+        {
+          "aria": "停止",
+          "text": "停止",
+          "width": 78,
+          "fg": "rgb(90, 106, 126)",
+          "bg": "rgb(245, 247, 250)",
+          "ratio": 5.15
+        },
+        {
+          "aria": "配置 DNS",
+          "text": "配置 DNS",
+          "width": 109,
+          "fg": "rgb(90, 106, 126)",
+          "bg": "rgb(245, 247, 250)",
+          "ratio": 5.15
+        },
+        {
+          "aria": "保存配置",
+          "text": "保存配置",
+          "width": 104,
+          "fg": "rgb(255, 255, 255)",
+          "bg": "rgb(47, 111, 99)",
+          "ratio": 5.87
+        }
+      ]
+    },
+    "namedDone": {
+      "url": "http://localhost:5181/news/tunnel",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "scrollWidth": 1440,
+      "bodyScrollWidth": 1440,
+      "page": {
+        "text": "○ 已停止 Cloudflare Tunnel 固定域名 隧道未启动，暂无公网地址 启动隧道 停止 Provider 配置 穿透服务 Cloudflare Tunnel（免注册） 免注册，自动分配 trycloudflare 域名。大陆访问可能不稳定。 隧道模式 快速模式（临时域名） 固定域名模式（需配置） 需 Cloudflare 账号 + 托管域名，一次性配置后域名永久固定 固定域名配置向导 授权登录 创建隧道 配置 DNS 固定域名配置完成！ 公网地址：https://news.example.com 保存配置后，点击「启动隧道」即可使用固定域名 本地端口 0 表示从应用端口（APP_PORT）继承，通常无需修改 二进制路径 离线环境可预先放置 cloudflared.exe / cpolar.exe 到 data 目录 开机自启动 开启后，后端服务启动时自动在后台线程启动隧道 保存配置 使用说明 选择 Provider 并保存配置（cpolar 需填写 Authtoken） 按向导完成 Cloudflare 授权、创建隧道、配置 DNS 三步 点击「启动隧道」，系统自动下载二进制并建立公网连接 复制公网地址，在手机或其他设备浏览器打开即可远程访问 隧道运行期间请勿关闭本程序",
+        "aria": null,
+        "tag": "div",
+        "cls": "page-container tunnel-page",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(249, 253, 251)",
+        "width": 1220,
+        "height": 1104,
+        "x": 220,
+        "right": 1440,
+        "y": 60,
+        "bottom": 1164,
+        "display": "flex"
+      },
+      "form": {
+        "text": "穿透服务 Cloudflare Tunnel（免注册） 免注册，自动分配 trycloudflare 域名。大陆访问可能不稳定。 隧道模式 快速模式（临时域名） 固定域名模式（需配置） 需 Cloudflare 账号 + 托管域名，一次性配置后域名永久固定 固定域名配置向导 授权登录 创建隧道 配置 DNS 固定域名配置完成！ 公网地址：https://news.example.com 保存配置后，点击「启动隧道」即可使用固定域名 本地端口 0 表示从应用端口（APP_PORT）继承，通常无需修改 二进制路径 离线环境可预先放置 cloudflared.exe / cpolar.exe 到 data 目录 开机自启动 开启后，后端服务启动时自动在后台线程启动隧道 保存配置",
+        "aria": null,
+        "tag": "form",
+        "cls": "el-form el-form--default el-form--label-right config-form",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(255, 255, 255)",
+        "width": 640,
+        "height": 631,
+        "x": 269,
+        "right": 909,
+        "y": 274,
+        "bottom": 905,
+        "display": "block"
+      },
+      "cards": [
+        {
+          "text": "○ 已停止 Cloudflare Tunnel 固定域名 隧道未启动，暂无公网地址 启动隧道 停止",
+          "aria": null,
+          "tag": "div",
+          "cls": "card-soft status-card",
+          "fg": "rgb(74, 85, 104)",
+          "bg": "rgb(255, 255, 255)",
+          "width": 1172,
+          "height": 99,
+          "x": 244,
+          "right": 1416,
+          "y": 84,
+          "bottom": 183,
+          "display": "block"
+        },
+        {
+          "text": "Provider 配置 穿透服务 Cloudflare Tunnel（免注册） 免注册，自动分配 trycloudflare 域名。大陆访问可能不稳定。 隧道模式 快速模式（临时域名） 固定域名模式（需配置） 需 Cloudflare 账号 + 托管域名，一次性配置后域名永久固定 固定域名配置向导 授权登录 创建隧道 配置 DNS 固定域名配置完成！ 公网地址：https://news.example.com 保存配置后，点击「启动隧道」即可使用固定域名 本地端口 0 表示从应用端口（APP_PORT）继承，通常无需修改 二进制路径 离线环境可预先放置 cloudflared.exe / cpolar.exe 到 data 目录 开机自启动 开启后，后端服务启动时自动在后台线程启动隧道 保存配置",
+          "aria": null,
+          "tag": "div",
+          "cls": "card-soft config-card",
+          "fg": "rgb(74, 85, 104)",
+          "bg": "rgb(255, 255, 255)",
+          "width": 1172,
+          "height": 745,
+          "x": 244,
+          "right": 1416,
+          "y": 199,
+          "bottom": 944,
+          "display": "block"
+        }
+      ],
+      "statusTagsText": "○ 已停止 Cloudflare Tunnel 固定域名",
+      "statusUrlText": "隧道未启动，暂无公网地址",
+      "urlTag": null,
+      "switch": {
+        "text": "",
+        "aria": null,
+        "tag": "div",
+        "cls": "el-switch",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(255, 255, 255)",
+        "width": 40,
+        "height": 32,
+        "x": 409,
+        "right": 449,
+        "y": 823,
+        "bottom": 855,
+        "display": "flex",
+        "inputAria": null,
+        "inputRole": "switch",
+        "inputChecked": false,
+        "inputName": null
+      },
+      "formFields": [
+        {
+          "tag": "input",
+          "type": "text",
+          "placeholder": null,
+          "aria": null,
+          "role": "combobox",
+          "labels": [
+            "穿透服务"
+          ],
+          "formLabel": "穿透服务",
+          "width": 155,
+          "height": 24,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "radio",
+          "placeholder": null,
+          "aria": null,
+          "role": null,
+          "labels": [
+            "快速模式（临时域名）"
+          ],
+          "formLabel": "隧道模式",
+          "width": 14,
+          "height": 14,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "radio",
+          "placeholder": null,
+          "aria": null,
+          "role": null,
+          "labels": [
+            "固定域名模式（需配置）"
+          ],
+          "formLabel": "隧道模式",
+          "width": 14,
+          "height": 14,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "number",
+          "placeholder": "0 表示从应用端口继承",
+          "aria": null,
+          "role": "spinbutton",
+          "labels": [
+            "本地端口"
+          ],
+          "formLabel": "本地端口",
+          "width": 416,
+          "height": 30,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "placeholder": "留空自动下载，或指定手动放置路径",
+          "aria": null,
+          "role": null,
+          "labels": [
+            "二进制路径"
+          ],
+          "formLabel": "二进制路径",
+          "width": 478,
+          "height": 30,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "placeholder": null,
+          "aria": null,
+          "role": "switch",
+          "labels": [
+            "开机自启动"
+          ],
+          "formLabel": "开机自启动",
+          "width": 0,
+          "height": 0,
+          "visible": false
+        }
+      ],
+      "wizard": {
+        "text": "固定域名配置向导 授权登录 创建隧道 配置 DNS 固定域名配置完成！ 公网地址：https://news.example.com 保存配置后，点击「启动隧道」即可使用固定域名",
+        "aria": null,
+        "tag": "div",
+        "cls": "named-tunnel-wizard",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(255, 255, 255)",
+        "width": 500,
+        "height": 241,
+        "x": 409,
+        "right": 909,
+        "y": 418,
+        "bottom": 659,
+        "display": "block",
+        "marginLeft": "140px",
+        "steps": [
+          "授权登录",
+          "创建隧道",
+          "配置 DNS"
+        ],
+        "inputs": []
+      },
+      "buttons": [
+        {
+          "text": "启动隧道",
+          "aria": "启动隧道",
+          "tag": "button",
+          "cls": "el-button el-button--primary el-button--default icon-btn el-tooltip__trigger el-tooltip__trigger",
+          "fg": "rgb(255, 255, 255)",
+          "bg": "rgb(47, 111, 99)",
+          "width": 104,
+          "height": 32,
+          "x": 1189,
+          "right": 1293,
+          "y": 118,
+          "bottom": 150,
+          "display": "flex"
+        },
+        {
+          "text": "停止",
+          "aria": "停止",
+          "tag": "button",
+          "cls": "el-button el-button--danger el-button--default is-disabled icon-btn el-tooltip__trigger el-tooltip__trigger",
+          "fg": "rgb(90, 106, 126)",
+          "bg": "rgb(245, 247, 250)",
+          "width": 78,
+          "height": 32,
+          "x": 1313,
+          "right": 1391,
+          "y": 118,
+          "bottom": 150,
+          "display": "flex"
+        },
+        {
+          "text": "保存配置",
+          "aria": "保存配置",
+          "tag": "button",
+          "cls": "el-button el-button--primary el-button--default icon-btn el-tooltip__trigger el-tooltip__trigger",
+          "fg": "rgb(255, 255, 255)",
+          "bg": "rgb(47, 111, 99)",
+          "width": 104,
+          "height": 32,
+          "x": 409,
+          "right": 513,
+          "y": 873,
+          "bottom": 905,
+          "display": "flex"
+        }
+      ],
+      "tags": [
+        {
+          "text": "○ 已停止",
+          "aria": null,
+          "tag": "span",
+          "cls": "el-tag el-tag--info el-tag--light",
+          "fg": "rgb(74, 85, 104)",
+          "bg": "rgb(244, 244, 245)",
+          "width": 67,
+          "height": 24,
+          "x": 269,
+          "right": 336,
+          "y": 105,
+          "bottom": 129,
+          "display": "flex"
+        },
+        {
+          "text": "Cloudflare Tunnel",
+          "aria": null,
+          "tag": "span",
+          "cls": "el-tag el-tag--warning el-tag--plain",
+          "fg": "rgb(138, 90, 0)",
+          "bg": "rgb(249, 253, 251)",
+          "width": 121,
+          "height": 24,
+          "x": 344,
+          "right": 464,
+          "y": 105,
+          "bottom": 129,
+          "display": "flex"
+        },
+        {
+          "text": "固定域名",
+          "aria": null,
+          "tag": "span",
+          "cls": "el-tag el-tag--success el-tag--dark",
+          "fg": "rgb(31, 107, 69)",
+          "bg": "rgb(240, 249, 235)",
+          "width": 68,
+          "height": 24,
+          "x": 472,
+          "right": 540,
+          "y": 105,
+          "bottom": 129,
+          "display": "flex"
+        }
+      ],
+      "alerts": [
+        {
+          "text": "固定域名配置完成！ 公网地址：https://news.example.com 保存配置后，点击「启动隧道」即可使用固定域名",
+          "aria": null,
+          "tag": "div",
+          "cls": "el-alert el-alert--success is-light",
+          "fg": "rgb(31, 107, 69)",
+          "bg": "rgb(240, 249, 235)",
+          "width": 458,
+          "height": 82,
+          "x": 430,
+          "right": 888,
+          "y": 556,
+          "bottom": 638,
+          "display": "flex",
+          "title": "固定域名配置完成！",
+          "testid": null
+        },
+        {
+          "text": "使用说明 选择 Provider 并保存配置（cpolar 需填写 Authtoken） 按向导完成 Cloudflare 授权、创建隧道、配置 DNS 三步 点击「启动隧道」，系统自动下载二进制并建立公网连接 复制公网地址，在手机或其他设备浏览器打开即可远程访问 隧道运行期间请勿关闭本程序",
+          "aria": null,
+          "tag": "div",
+          "cls": "el-alert el-alert--info is-light alert-block",
+          "fg": "rgb(74, 85, 104)",
+          "bg": "rgb(244, 244, 245)",
+          "width": 1172,
+          "height": 180,
+          "x": 244,
+          "right": 1416,
+          "y": 960,
+          "bottom": 1140,
+          "display": "flex",
+          "title": "使用说明",
+          "testid": null
+        }
+      ],
+      "usageText": "选择 Provider 并保存配置（cpolar 需填写 Authtoken） 按向导完成 Cloudflare 授权、创建隧道、配置 DNS 三步 点击「启动隧道」，系统自动下载二进制并建立公网连接 复制公网地址，在手机或其他设备浏览器打开即可远程访问 隧道运行期间请勿关闭本程序",
+      "tagContrast": [
+        {
+          "text": "○ 已停止",
+          "fg": "rgb(74, 85, 104)",
+          "bg": "rgb(244, 244, 245)",
+          "ratio": 6.85
+        },
+        {
+          "text": "Cloudflare Tunnel",
+          "fg": "rgb(138, 90, 0)",
+          "bg": "rgb(249, 253, 251)",
+          "ratio": 5.78
+        },
+        {
+          "text": "固定域名",
+          "fg": "rgb(31, 107, 69)",
+          "bg": "rgb(240, 249, 235)",
+          "ratio": 5.99
+        }
+      ],
+      "buttonContrast": [
+        {
+          "aria": "启动隧道",
+          "text": "启动隧道",
+          "width": 104,
+          "fg": "rgb(255, 255, 255)",
+          "bg": "rgb(47, 111, 99)",
+          "ratio": 5.87
+        },
+        {
+          "aria": "停止",
+          "text": "停止",
+          "width": 78,
+          "fg": "rgb(90, 106, 126)",
+          "bg": "rgb(245, 247, 250)",
+          "ratio": 5.15
+        },
+        {
+          "aria": "保存配置",
+          "text": "保存配置",
+          "width": 104,
+          "fg": "rgb(255, 255, 255)",
+          "bg": "rgb(47, 111, 99)",
+          "ratio": 5.87
+        }
+      ]
+    },
+    "running1440": {
+      "url": "http://localhost:5181/news/tunnel",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "scrollWidth": 1440,
+      "bodyScrollWidth": 1440,
+      "page": {
+        "text": "● 运行中 Cloudflare Tunnel 固定域名 https://morningbrief-ui-regression-with-a-very-long-random-subdomain-abcdefghijklmn.trycloudflare.com 复制 打开 启动隧道 停止 Provider 配置 穿透服务 Cloudflare Tunnel（免注册） 免注册，自动分配 trycloudflare 域名。大陆访问可能不稳定。 隧道模式 快速模式（临时域名） 固定域名模式（需配置） 需 Cloudflare 账号 + 托管域名，一次性配置后域名永久固定 固定域名配置向导 授权登录 创建隧道 配置 DNS 固定域名配置完成！ 公网地址：https://news.example.com 保存配置后，点击「启动隧道」即可使用固定域名 本地端口 0 表示从应用端口（APP_PORT）继承，通常无需修改 二进制路径 离线环境可预先放置 cloudflared.exe / cpolar.exe 到 data 目录 开机自启动 开启后，后端服务启动时自动在后台线程启动隧道 保存配置 使用说明 选择 Provider 并保存配置（cpolar 需填写 Authtoken） 按向导完成 Cloudflare 授权、创建隧道、配置 DNS 三步 点击「启动隧道」，系统自动下载二进制并建立公网连接 复制公网地址，在手机或其他设备浏览器打开即可远程访问 隧道运行期间请勿关闭本程序",
+        "aria": null,
+        "tag": "div",
+        "cls": "page-container tunnel-page",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(249, 253, 251)",
+        "width": 1220,
+        "height": 1141,
+        "x": 220,
+        "right": 1440,
+        "y": 60,
+        "bottom": 1201,
+        "display": "flex"
+      },
+      "form": {
+        "text": "穿透服务 Cloudflare Tunnel（免注册） 免注册，自动分配 trycloudflare 域名。大陆访问可能不稳定。 隧道模式 快速模式（临时域名） 固定域名模式（需配置） 需 Cloudflare 账号 + 托管域名，一次性配置后域名永久固定 固定域名配置向导 授权登录 创建隧道 配置 DNS 固定域名配置完成！ 公网地址：https://news.example.com 保存配置后，点击「启动隧道」即可使用固定域名 本地端口 0 表示从应用端口（APP_PORT）继承，通常无需修改 二进制路径 离线环境可预先放置 cloudflared.exe / cpolar.exe 到 data 目录 开机自启动 开启后，后端服务启动时自动在后台线程启动隧道 保存配置",
+        "aria": null,
+        "tag": "form",
+        "cls": "el-form el-form--default el-form--label-right config-form",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(255, 255, 255)",
+        "width": 640,
+        "height": 631,
+        "x": 269,
+        "right": 909,
+        "y": 311,
+        "bottom": 942,
+        "display": "block"
+      },
+      "cards": [
+        {
+          "text": "● 运行中 Cloudflare Tunnel 固定域名 https://morningbrief-ui-regression-with-a-very-long-random-subdomain-abcdefghijklmn.trycloudflare.com 复制 打开 启动隧道 停止",
+          "aria": null,
+          "tag": "div",
+          "cls": "card-soft status-card",
+          "fg": "rgb(74, 85, 104)",
+          "bg": "rgb(255, 255, 255)",
+          "width": 1172,
+          "height": 136,
+          "x": 244,
+          "right": 1416,
+          "y": 84,
+          "bottom": 220,
+          "display": "block"
+        },
+        {
+          "text": "Provider 配置 穿透服务 Cloudflare Tunnel（免注册） 免注册，自动分配 trycloudflare 域名。大陆访问可能不稳定。 隧道模式 快速模式（临时域名） 固定域名模式（需配置） 需 Cloudflare 账号 + 托管域名，一次性配置后域名永久固定 固定域名配置向导 授权登录 创建隧道 配置 DNS 固定域名配置完成！ 公网地址：https://news.example.com 保存配置后，点击「启动隧道」即可使用固定域名 本地端口 0 表示从应用端口（APP_PORT）继承，通常无需修改 二进制路径 离线环境可预先放置 cloudflared.exe / cpolar.exe 到 data 目录 开机自启动 开启后，后端服务启动时自动在后台线程启动隧道 保存配置",
+          "aria": null,
+          "tag": "div",
+          "cls": "card-soft config-card",
+          "fg": "rgb(74, 85, 104)",
+          "bg": "rgb(255, 255, 255)",
+          "width": 1172,
+          "height": 745,
+          "x": 244,
+          "right": 1416,
+          "y": 236,
+          "bottom": 981,
+          "display": "block"
+        }
+      ],
+      "statusTagsText": "● 运行中 Cloudflare Tunnel 固定域名",
+      "statusUrlText": "https://morningbrief-ui-regression-with-a-very-long-random-subdomain-abcdefghijklmn.trycloudflare.com 复制 打开",
+      "urlTag": {
+        "text": "https://morningbrief-ui-regression-with-a-very-long-random-subdomain-abcdefghijklmn.trycloudflare.com",
+        "aria": "公网地址 https://morningbrief-ui-regression-with-a-very-long-random-subdomain-abcdefghijklmn.trycloudflare.com",
+        "tag": "span",
+        "cls": "el-tag el-tag--success el-tag--dark url-tag",
+        "fg": "rgb(31, 107, 69)",
+        "bg": "rgb(240, 249, 235)",
+        "width": 786,
+        "height": 30,
+        "x": 269,
+        "right": 1055,
+        "y": 141,
+        "bottom": 171,
+        "display": "flex",
+        "scrollWidth": 784,
+        "clientWidth": 784,
+        "title": "https://morningbrief-ui-regression-with-a-very-long-random-subdomain-abcdefghijklmn.trycloudflare.com",
+        "overflow": "visible",
+        "textOverflow": "clip"
+      },
+      "switch": {
+        "text": "",
+        "aria": null,
+        "tag": "div",
+        "cls": "el-switch",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(255, 255, 255)",
+        "width": 40,
+        "height": 32,
+        "x": 409,
+        "right": 449,
+        "y": 860,
+        "bottom": 892,
+        "display": "flex",
+        "inputAria": null,
+        "inputRole": "switch",
+        "inputChecked": false,
+        "inputName": null
+      },
+      "formFields": [
+        {
+          "tag": "input",
+          "type": "text",
+          "placeholder": null,
+          "aria": null,
+          "role": "combobox",
+          "labels": [
+            "穿透服务"
+          ],
+          "formLabel": "穿透服务",
+          "width": 155,
+          "height": 24,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "radio",
+          "placeholder": null,
+          "aria": null,
+          "role": null,
+          "labels": [
+            "快速模式（临时域名）"
+          ],
+          "formLabel": "隧道模式",
+          "width": 14,
+          "height": 14,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "radio",
+          "placeholder": null,
+          "aria": null,
+          "role": null,
+          "labels": [
+            "固定域名模式（需配置）"
+          ],
+          "formLabel": "隧道模式",
+          "width": 14,
+          "height": 14,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "number",
+          "placeholder": "0 表示从应用端口继承",
+          "aria": null,
+          "role": "spinbutton",
+          "labels": [
+            "本地端口"
+          ],
+          "formLabel": "本地端口",
+          "width": 416,
+          "height": 30,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "placeholder": "留空自动下载，或指定手动放置路径",
+          "aria": null,
+          "role": null,
+          "labels": [
+            "二进制路径"
+          ],
+          "formLabel": "二进制路径",
+          "width": 478,
+          "height": 30,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "placeholder": null,
+          "aria": null,
+          "role": "switch",
+          "labels": [
+            "开机自启动"
+          ],
+          "formLabel": "开机自启动",
+          "width": 0,
+          "height": 0,
+          "visible": false
+        }
+      ],
+      "wizard": {
+        "text": "固定域名配置向导 授权登录 创建隧道 配置 DNS 固定域名配置完成！ 公网地址：https://news.example.com 保存配置后，点击「启动隧道」即可使用固定域名",
+        "aria": null,
+        "tag": "div",
+        "cls": "named-tunnel-wizard",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(255, 255, 255)",
+        "width": 500,
+        "height": 241,
+        "x": 409,
+        "right": 909,
+        "y": 455,
+        "bottom": 696,
+        "display": "block",
+        "marginLeft": "140px",
+        "steps": [
+          "授权登录",
+          "创建隧道",
+          "配置 DNS"
+        ],
+        "inputs": []
+      },
+      "buttons": [
+        {
+          "text": "复制",
+          "aria": "复制",
+          "tag": "button",
+          "cls": "el-button el-button--primary el-button--default is-link icon-btn el-tooltip__trigger el-tooltip__trigger",
+          "fg": "rgb(31, 107, 69)",
+          "bg": "rgb(255, 255, 255)",
+          "width": 52,
+          "height": 20,
+          "x": 1063,
+          "right": 1115,
+          "y": 146,
+          "bottom": 166,
+          "display": "flex"
+        },
+        {
+          "text": "打开",
+          "aria": "打开",
+          "tag": "button",
+          "cls": "el-button el-button--primary el-button--default is-link icon-btn el-tooltip__trigger el-tooltip__trigger",
+          "fg": "rgb(31, 107, 69)",
+          "bg": "rgb(255, 255, 255)",
+          "width": 52,
+          "height": 20,
+          "x": 281,
+          "right": 333,
+          "y": 179,
+          "bottom": 199,
+          "display": "flex"
+        },
+        {
+          "text": "启动隧道",
+          "aria": "启动隧道",
+          "tag": "button",
+          "cls": "el-button el-button--primary el-button--default is-disabled icon-btn el-tooltip__trigger el-tooltip__trigger",
+          "fg": "rgb(90, 106, 126)",
+          "bg": "rgb(245, 247, 250)",
+          "width": 104,
+          "height": 32,
+          "x": 1189,
+          "right": 1293,
+          "y": 136,
+          "bottom": 168,
+          "display": "flex"
+        },
+        {
+          "text": "停止",
+          "aria": "停止",
+          "tag": "button",
+          "cls": "el-button el-button--danger el-button--default icon-btn el-tooltip__trigger el-tooltip__trigger",
+          "fg": "rgb(179, 38, 30)",
+          "bg": "rgb(254, 240, 240)",
+          "width": 78,
+          "height": 32,
+          "x": 1313,
+          "right": 1391,
+          "y": 136,
+          "bottom": 168,
+          "display": "flex"
+        },
+        {
+          "text": "保存配置",
+          "aria": "保存配置",
+          "tag": "button",
+          "cls": "el-button el-button--primary el-button--default icon-btn el-tooltip__trigger el-tooltip__trigger",
+          "fg": "rgb(255, 255, 255)",
+          "bg": "rgb(47, 111, 99)",
+          "width": 104,
+          "height": 32,
+          "x": 409,
+          "right": 513,
+          "y": 910,
+          "bottom": 942,
+          "display": "flex"
+        }
+      ],
+      "tags": [
+        {
+          "text": "● 运行中",
+          "aria": null,
+          "tag": "span",
+          "cls": "el-tag el-tag--success el-tag--light",
+          "fg": "rgb(31, 107, 69)",
+          "bg": "rgb(240, 249, 235)",
+          "width": 67,
+          "height": 24,
+          "x": 269,
+          "right": 336,
+          "y": 105,
+          "bottom": 129,
+          "display": "flex"
+        },
+        {
+          "text": "Cloudflare Tunnel",
+          "aria": null,
+          "tag": "span",
+          "cls": "el-tag el-tag--warning el-tag--plain",
+          "fg": "rgb(138, 90, 0)",
+          "bg": "rgb(249, 253, 251)",
+          "width": 121,
+          "height": 24,
+          "x": 344,
+          "right": 465,
+          "y": 105,
+          "bottom": 129,
+          "display": "flex"
+        },
+        {
+          "text": "固定域名",
+          "aria": null,
+          "tag": "span",
+          "cls": "el-tag el-tag--success el-tag--dark",
+          "fg": "rgb(31, 107, 69)",
+          "bg": "rgb(240, 249, 235)",
+          "width": 68,
+          "height": 24,
+          "x": 473,
+          "right": 541,
+          "y": 105,
+          "bottom": 129,
+          "display": "flex"
+        },
+        {
+          "text": "https://morningbrief-ui-regression-with-a-very-long-random-subdomain-abcdefghijklmn.trycloudflare.com",
+          "aria": "公网地址 https://morningbrief-ui-regression-with-a-very-long-random-subdomain-abcdefghijklmn.trycloudflare.com",
+          "tag": "span",
+          "cls": "el-tag el-tag--success el-tag--dark url-tag",
+          "fg": "rgb(31, 107, 69)",
+          "bg": "rgb(240, 249, 235)",
+          "width": 786,
+          "height": 30,
+          "x": 269,
+          "right": 1055,
+          "y": 141,
+          "bottom": 171,
+          "display": "flex"
+        }
+      ],
+      "alerts": [
+        {
+          "text": "固定域名配置完成！ 公网地址：https://news.example.com 保存配置后，点击「启动隧道」即可使用固定域名",
+          "aria": null,
+          "tag": "div",
+          "cls": "el-alert el-alert--success is-light",
+          "fg": "rgb(31, 107, 69)",
+          "bg": "rgb(240, 249, 235)",
+          "width": 458,
+          "height": 82,
+          "x": 430,
+          "right": 888,
+          "y": 593,
+          "bottom": 675,
+          "display": "flex",
+          "title": "固定域名配置完成！",
+          "testid": null
+        },
+        {
+          "text": "使用说明 选择 Provider 并保存配置（cpolar 需填写 Authtoken） 按向导完成 Cloudflare 授权、创建隧道、配置 DNS 三步 点击「启动隧道」，系统自动下载二进制并建立公网连接 复制公网地址，在手机或其他设备浏览器打开即可远程访问 隧道运行期间请勿关闭本程序",
+          "aria": null,
+          "tag": "div",
+          "cls": "el-alert el-alert--info is-light alert-block",
+          "fg": "rgb(74, 85, 104)",
+          "bg": "rgb(244, 244, 245)",
+          "width": 1172,
+          "height": 180,
+          "x": 244,
+          "right": 1416,
+          "y": 997,
+          "bottom": 1177,
+          "display": "flex",
+          "title": "使用说明",
+          "testid": null
+        }
+      ],
+      "usageText": "选择 Provider 并保存配置（cpolar 需填写 Authtoken） 按向导完成 Cloudflare 授权、创建隧道、配置 DNS 三步 点击「启动隧道」，系统自动下载二进制并建立公网连接 复制公网地址，在手机或其他设备浏览器打开即可远程访问 隧道运行期间请勿关闭本程序",
+      "tagContrast": [
+        {
+          "text": "● 运行中",
+          "fg": "rgb(31, 107, 69)",
+          "bg": "rgb(240, 249, 235)",
+          "ratio": 5.99
+        },
+        {
+          "text": "Cloudflare Tunnel",
+          "fg": "rgb(138, 90, 0)",
+          "bg": "rgb(249, 253, 251)",
+          "ratio": 5.78
+        },
+        {
+          "text": "固定域名",
+          "fg": "rgb(31, 107, 69)",
+          "bg": "rgb(240, 249, 235)",
+          "ratio": 5.99
+        },
+        {
+          "text": "https://morningbrief-ui-regression-with-a-very-long-random-subdomain-abcdefghijklmn.trycloudflare.com",
+          "fg": "rgb(31, 107, 69)",
+          "bg": "rgb(240, 249, 235)",
+          "ratio": 5.99
+        }
+      ],
+      "buttonContrast": [
+        {
+          "aria": "复制",
+          "text": "复制",
+          "width": 52,
+          "fg": "rgb(31, 107, 69)",
+          "bg": "rgb(255, 255, 255)",
+          "ratio": 6.47
+        },
+        {
+          "aria": "打开",
+          "text": "打开",
+          "width": 52,
+          "fg": "rgb(31, 107, 69)",
+          "bg": "rgb(255, 255, 255)",
+          "ratio": 6.47
+        },
+        {
+          "aria": "启动隧道",
+          "text": "启动隧道",
+          "width": 104,
+          "fg": "rgb(90, 106, 126)",
+          "bg": "rgb(245, 247, 250)",
+          "ratio": 5.15
+        },
+        {
+          "aria": "停止",
+          "text": "停止",
+          "width": 78,
+          "fg": "rgb(179, 38, 30)",
+          "bg": "rgb(254, 240, 240)",
+          "ratio": 5.89
+        },
+        {
+          "aria": "保存配置",
+          "text": "保存配置",
+          "width": 104,
+          "fg": "rgb(255, 255, 255)",
+          "bg": "rgb(47, 111, 99)",
+          "ratio": 5.87
+        }
+      ]
+    },
+    "running1024": {
+      "url": "http://localhost:5181/news/tunnel",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "scrollWidth": 1024,
+      "bodyScrollWidth": 1024,
+      "page": {
+        "text": "● 运行中 Cloudflare Tunnel 固定域名 https://morningbrief-ui-regression-with-a-very-long-random-subdomain-abcdefghijklmn.trycloudflare.com 复制 打开 启动隧道 停止 Provider 配置 穿透服务 Cloudflare Tunnel（免注册） 免注册，自动分配 trycloudflare 域名。大陆访问可能不稳定。 隧道模式 快速模式（临时域名） 固定域名模式（需配置） 需 Cloudflare 账号 + 托管域名，一次性配置后域名永久固定 固定域名配置向导 授权登录 创建隧道 配置 DNS 固定域名配置完成！ 公网地址：https://news.example.com 保存配置后，点击「启动隧道」即可使用固定域名 本地端口 0 表示从应用端口（APP_PORT）继承，通常无需修改 二进制路径 离线环境可预先放置 cloudflared.exe / cpolar.exe 到 data 目录 开机自启动 开启后，后端服务启动时自动在后台线程启动隧道 保存配置 使用说明 选择 Provider 并保存配置（cpolar 需填写 Authtoken） 按向导完成 Cloudflare 授权、创建隧道、配置 DNS 三步 点击「启动隧道」，系统自动下载二进制并建立公网连接 复制公网地址，在手机或其他设备浏览器打开即可远程访问 隧道运行期间请勿关闭本程序",
+        "aria": null,
+        "tag": "div",
+        "cls": "page-container tunnel-page",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(249, 253, 251)",
+        "width": 804,
+        "height": 1146,
+        "x": 220,
+        "right": 1024,
+        "y": 60,
+        "bottom": 1206,
+        "display": "flex"
+      },
+      "form": {
+        "text": "穿透服务 Cloudflare Tunnel（免注册） 免注册，自动分配 trycloudflare 域名。大陆访问可能不稳定。 隧道模式 快速模式（临时域名） 固定域名模式（需配置） 需 Cloudflare 账号 + 托管域名，一次性配置后域名永久固定 固定域名配置向导 授权登录 创建隧道 配置 DNS 固定域名配置完成！ 公网地址：https://news.example.com 保存配置后，点击「启动隧道」即可使用固定域名 本地端口 0 表示从应用端口（APP_PORT）继承，通常无需修改 二进制路径 离线环境可预先放置 cloudflared.exe / cpolar.exe 到 data 目录 开机自启动 开启后，后端服务启动时自动在后台线程启动隧道 保存配置",
+        "aria": null,
+        "tag": "form",
+        "cls": "el-form el-form--default el-form--label-right config-form",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(255, 255, 255)",
+        "width": 640,
+        "height": 631,
+        "x": 261,
+        "right": 901,
+        "y": 324,
+        "bottom": 955,
+        "display": "block"
+      },
+      "cards": [
+        {
+          "text": "● 运行中 Cloudflare Tunnel 固定域名 https://morningbrief-ui-regression-with-a-very-long-random-subdomain-abcdefghijklmn.trycloudflare.com 复制 打开 启动隧道 停止",
+          "aria": null,
+          "tag": "div",
+          "cls": "card-soft status-card",
+          "fg": "rgb(74, 85, 104)",
+          "bg": "rgb(255, 255, 255)",
+          "width": 772,
+          "height": 157,
+          "x": 236,
+          "right": 1008,
+          "y": 76,
+          "bottom": 233,
+          "display": "block"
+        },
+        {
+          "text": "Provider 配置 穿透服务 Cloudflare Tunnel（免注册） 免注册，自动分配 trycloudflare 域名。大陆访问可能不稳定。 隧道模式 快速模式（临时域名） 固定域名模式（需配置） 需 Cloudflare 账号 + 托管域名，一次性配置后域名永久固定 固定域名配置向导 授权登录 创建隧道 配置 DNS 固定域名配置完成！ 公网地址：https://news.example.com 保存配置后，点击「启动隧道」即可使用固定域名 本地端口 0 表示从应用端口（APP_PORT）继承，通常无需修改 二进制路径 离线环境可预先放置 cloudflared.exe / cpolar.exe 到 data 目录 开机自启动 开启后，后端服务启动时自动在后台线程启动隧道 保存配置",
+          "aria": null,
+          "tag": "div",
+          "cls": "card-soft config-card",
+          "fg": "rgb(74, 85, 104)",
+          "bg": "rgb(255, 255, 255)",
+          "width": 772,
+          "height": 745,
+          "x": 236,
+          "right": 1008,
+          "y": 249,
+          "bottom": 994,
+          "display": "block"
+        }
+      ],
+      "statusTagsText": "● 运行中 Cloudflare Tunnel 固定域名",
+      "statusUrlText": "https://morningbrief-ui-regression-with-a-very-long-random-subdomain-abcdefghijklmn.trycloudflare.com 复制 打开",
+      "urlTag": {
+        "text": "https://morningbrief-ui-regression-with-a-very-long-random-subdomain-abcdefghijklmn.trycloudflare.com",
+        "aria": "公网地址 https://morningbrief-ui-regression-with-a-very-long-random-subdomain-abcdefghijklmn.trycloudflare.com",
+        "tag": "span",
+        "cls": "el-tag el-tag--success el-tag--dark url-tag",
+        "fg": "rgb(31, 107, 69)",
+        "bg": "rgb(240, 249, 235)",
+        "width": 504,
+        "height": 51,
+        "x": 261,
+        "right": 765,
+        "y": 133,
+        "bottom": 184,
+        "display": "flex",
+        "scrollWidth": 502,
+        "clientWidth": 502,
+        "title": "https://morningbrief-ui-regression-with-a-very-long-random-subdomain-abcdefghijklmn.trycloudflare.com",
+        "overflow": "visible",
+        "textOverflow": "clip"
+      },
+      "switch": {
+        "text": "",
+        "aria": null,
+        "tag": "div",
+        "cls": "el-switch",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(255, 255, 255)",
+        "width": 40,
+        "height": 32,
+        "x": 401,
+        "right": 441,
+        "y": 873,
+        "bottom": 905,
+        "display": "flex",
+        "inputAria": null,
+        "inputRole": "switch",
+        "inputChecked": false,
+        "inputName": null
+      },
+      "formFields": [
+        {
+          "tag": "input",
+          "type": "text",
+          "placeholder": null,
+          "aria": null,
+          "role": "combobox",
+          "labels": [
+            "穿透服务"
+          ],
+          "formLabel": "穿透服务",
+          "width": 155,
+          "height": 24,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "radio",
+          "placeholder": null,
+          "aria": null,
+          "role": null,
+          "labels": [
+            "快速模式（临时域名）"
+          ],
+          "formLabel": "隧道模式",
+          "width": 14,
+          "height": 14,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "radio",
+          "placeholder": null,
+          "aria": null,
+          "role": null,
+          "labels": [
+            "固定域名模式（需配置）"
+          ],
+          "formLabel": "隧道模式",
+          "width": 14,
+          "height": 14,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "number",
+          "placeholder": "0 表示从应用端口继承",
+          "aria": null,
+          "role": "spinbutton",
+          "labels": [
+            "本地端口"
+          ],
+          "formLabel": "本地端口",
+          "width": 416,
+          "height": 30,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "placeholder": "留空自动下载，或指定手动放置路径",
+          "aria": null,
+          "role": null,
+          "labels": [
+            "二进制路径"
+          ],
+          "formLabel": "二进制路径",
+          "width": 478,
+          "height": 30,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "placeholder": null,
+          "aria": null,
+          "role": "switch",
+          "labels": [
+            "开机自启动"
+          ],
+          "formLabel": "开机自启动",
+          "width": 0,
+          "height": 0,
+          "visible": false
+        }
+      ],
+      "wizard": {
+        "text": "固定域名配置向导 授权登录 创建隧道 配置 DNS 固定域名配置完成！ 公网地址：https://news.example.com 保存配置后，点击「启动隧道」即可使用固定域名",
+        "aria": null,
+        "tag": "div",
+        "cls": "named-tunnel-wizard",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(255, 255, 255)",
+        "width": 500,
+        "height": 241,
+        "x": 401,
+        "right": 901,
+        "y": 468,
+        "bottom": 709,
+        "display": "block",
+        "marginLeft": "140px",
+        "steps": [
+          "授权登录",
+          "创建隧道",
+          "配置 DNS"
+        ],
+        "inputs": []
+      },
+      "buttons": [
+        {
+          "text": "复制",
+          "aria": "复制",
+          "tag": "button",
+          "cls": "el-button el-button--primary el-button--default is-link icon-btn el-tooltip__trigger el-tooltip__trigger",
+          "fg": "rgb(31, 107, 69)",
+          "bg": "rgb(255, 255, 255)",
+          "width": 52,
+          "height": 20,
+          "x": 261,
+          "right": 313,
+          "y": 192,
+          "bottom": 212,
+          "display": "flex"
+        },
+        {
+          "text": "打开",
+          "aria": "打开",
+          "tag": "button",
+          "cls": "el-button el-button--primary el-button--default is-link icon-btn el-tooltip__trigger el-tooltip__trigger",
+          "fg": "rgb(31, 107, 69)",
+          "bg": "rgb(255, 255, 255)",
+          "width": 52,
+          "height": 20,
+          "x": 333,
+          "right": 385,
+          "y": 192,
+          "bottom": 212,
+          "display": "flex"
+        },
+        {
+          "text": "启动隧道",
+          "aria": "启动隧道",
+          "tag": "button",
+          "cls": "el-button el-button--primary el-button--default is-disabled icon-btn el-tooltip__trigger el-tooltip__trigger",
+          "fg": "rgb(90, 106, 126)",
+          "bg": "rgb(245, 247, 250)",
+          "width": 104,
+          "height": 32,
+          "x": 781,
+          "right": 885,
+          "y": 138,
+          "bottom": 170,
+          "display": "flex"
+        },
+        {
+          "text": "停止",
+          "aria": "停止",
+          "tag": "button",
+          "cls": "el-button el-button--danger el-button--default icon-btn el-tooltip__trigger el-tooltip__trigger",
+          "fg": "rgb(179, 38, 30)",
+          "bg": "rgb(254, 240, 240)",
+          "width": 78,
+          "height": 32,
+          "x": 905,
+          "right": 983,
+          "y": 138,
+          "bottom": 170,
+          "display": "flex"
+        },
+        {
+          "text": "保存配置",
+          "aria": "保存配置",
+          "tag": "button",
+          "cls": "el-button el-button--primary el-button--default icon-btn el-tooltip__trigger el-tooltip__trigger",
+          "fg": "rgb(255, 255, 255)",
+          "bg": "rgb(47, 111, 99)",
+          "width": 104,
+          "height": 32,
+          "x": 401,
+          "right": 505,
+          "y": 923,
+          "bottom": 955,
+          "display": "flex"
+        }
+      ],
+      "tags": [
+        {
+          "text": "● 运行中",
+          "aria": null,
+          "tag": "span",
+          "cls": "el-tag el-tag--success el-tag--light",
+          "fg": "rgb(31, 107, 69)",
+          "bg": "rgb(240, 249, 235)",
+          "width": 67,
+          "height": 24,
+          "x": 261,
+          "right": 328,
+          "y": 97,
+          "bottom": 121,
+          "display": "flex"
+        },
+        {
+          "text": "Cloudflare Tunnel",
+          "aria": null,
+          "tag": "span",
+          "cls": "el-tag el-tag--warning el-tag--plain",
+          "fg": "rgb(138, 90, 0)",
+          "bg": "rgb(249, 253, 251)",
+          "width": 121,
+          "height": 24,
+          "x": 336,
+          "right": 457,
+          "y": 97,
+          "bottom": 121,
+          "display": "flex"
+        },
+        {
+          "text": "固定域名",
+          "aria": null,
+          "tag": "span",
+          "cls": "el-tag el-tag--success el-tag--dark",
+          "fg": "rgb(31, 107, 69)",
+          "bg": "rgb(240, 249, 235)",
+          "width": 68,
+          "height": 24,
+          "x": 465,
+          "right": 533,
+          "y": 97,
+          "bottom": 121,
+          "display": "flex"
+        },
+        {
+          "text": "https://morningbrief-ui-regression-with-a-very-long-random-subdomain-abcdefghijklmn.trycloudflare.com",
+          "aria": "公网地址 https://morningbrief-ui-regression-with-a-very-long-random-subdomain-abcdefghijklmn.trycloudflare.com",
+          "tag": "span",
+          "cls": "el-tag el-tag--success el-tag--dark url-tag",
+          "fg": "rgb(31, 107, 69)",
+          "bg": "rgb(240, 249, 235)",
+          "width": 504,
+          "height": 51,
+          "x": 261,
+          "right": 765,
+          "y": 133,
+          "bottom": 184,
+          "display": "flex"
+        }
+      ],
+      "alerts": [
+        {
+          "text": "固定域名配置完成！ 公网地址：https://news.example.com 保存配置后，点击「启动隧道」即可使用固定域名",
+          "aria": null,
+          "tag": "div",
+          "cls": "el-alert el-alert--success is-light",
+          "fg": "rgb(31, 107, 69)",
+          "bg": "rgb(240, 249, 235)",
+          "width": 458,
+          "height": 82,
+          "x": 422,
+          "right": 880,
+          "y": 606,
+          "bottom": 688,
+          "display": "flex",
+          "title": "固定域名配置完成！",
+          "testid": null
+        },
+        {
+          "text": "使用说明 选择 Provider 并保存配置（cpolar 需填写 Authtoken） 按向导完成 Cloudflare 授权、创建隧道、配置 DNS 三步 点击「启动隧道」，系统自动下载二进制并建立公网连接 复制公网地址，在手机或其他设备浏览器打开即可远程访问 隧道运行期间请勿关闭本程序",
+          "aria": null,
+          "tag": "div",
+          "cls": "el-alert el-alert--info is-light alert-block",
+          "fg": "rgb(74, 85, 104)",
+          "bg": "rgb(244, 244, 245)",
+          "width": 772,
+          "height": 180,
+          "x": 236,
+          "right": 1008,
+          "y": 1010,
+          "bottom": 1190,
+          "display": "flex",
+          "title": "使用说明",
+          "testid": null
+        }
+      ],
+      "usageText": "选择 Provider 并保存配置（cpolar 需填写 Authtoken） 按向导完成 Cloudflare 授权、创建隧道、配置 DNS 三步 点击「启动隧道」，系统自动下载二进制并建立公网连接 复制公网地址，在手机或其他设备浏览器打开即可远程访问 隧道运行期间请勿关闭本程序",
+      "tagContrast": [
+        {
+          "text": "● 运行中",
+          "fg": "rgb(31, 107, 69)",
+          "bg": "rgb(240, 249, 235)",
+          "ratio": 5.99
+        },
+        {
+          "text": "Cloudflare Tunnel",
+          "fg": "rgb(138, 90, 0)",
+          "bg": "rgb(249, 253, 251)",
+          "ratio": 5.78
+        },
+        {
+          "text": "固定域名",
+          "fg": "rgb(31, 107, 69)",
+          "bg": "rgb(240, 249, 235)",
+          "ratio": 5.99
+        },
+        {
+          "text": "https://morningbrief-ui-regression-with-a-very-long-random-subdomain-abcdefghijklmn.trycloudflare.com",
+          "fg": "rgb(31, 107, 69)",
+          "bg": "rgb(240, 249, 235)",
+          "ratio": 5.99
+        }
+      ],
+      "buttonContrast": [
+        {
+          "aria": "复制",
+          "text": "复制",
+          "width": 52,
+          "fg": "rgb(31, 107, 69)",
+          "bg": "rgb(255, 255, 255)",
+          "ratio": 6.47
+        },
+        {
+          "aria": "打开",
+          "text": "打开",
+          "width": 52,
+          "fg": "rgb(31, 107, 69)",
+          "bg": "rgb(255, 255, 255)",
+          "ratio": 6.47
+        },
+        {
+          "aria": "启动隧道",
+          "text": "启动隧道",
+          "width": 104,
+          "fg": "rgb(90, 106, 126)",
+          "bg": "rgb(245, 247, 250)",
+          "ratio": 5.15
+        },
+        {
+          "aria": "停止",
+          "text": "停止",
+          "width": 78,
+          "fg": "rgb(179, 38, 30)",
+          "bg": "rgb(254, 240, 240)",
+          "ratio": 5.89
+        },
+        {
+          "aria": "保存配置",
+          "text": "保存配置",
+          "width": 104,
+          "fg": "rgb(255, 255, 255)",
+          "bg": "rgb(47, 111, 99)",
+          "ratio": 5.87
+        }
+      ]
+    },
+    "downloadError": {
+      "url": "http://localhost:5181/news/tunnel",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "scrollWidth": 1440,
+      "bodyScrollWidth": 1440,
+      "page": {
+        "text": "○ 已停止 Cloudflare Tunnel 隧道未启动，暂无公网地址 启动隧道 停止 二进制下载失败 cloudflared 下载失败，请手动放置后重试 请手动下载并放置到以下路径： D:/code/otherProjects/MorningBrief/runtime/data/cloudflared.exe 复制路径 下载源： 下载源 1（github.com） 下载源 2（mirror.example.com） 放置后重新点击「启动隧道」即可 Provider 配置 穿透服务 Cloudflare Tunnel（免注册） 免注册，自动分配 trycloudflare 域名。大陆访问可能不稳定。 隧道模式 快速模式（临时域名） 固定域名模式（需配置） 无需账号，每次启动随机分配 trycloudflare 域名 本地端口 0 表示从应用端口（APP_PORT）继承，通常无需修改 二进制路径 离线环境可预先放置 cloudflared.exe / cpolar.exe 到 data 目录 开机自启动 开启后，后端服务启动时自动在后台线程启动隧道 保存配置 使用说明 选择 Provider 并保存配置（cpolar 需填写 Authtoken） 点击「启动隧道」，系统自动下载二进制并建立公网连接 复制公网地址，在手机或其他设备浏览器打开即可远程访问 隧道运行期间请勿关闭本程序 注意：快速模式域名随机且会变化，重启隧道后需更新访问地址",
+        "aria": null,
+        "tag": "div",
+        "cls": "page-container tunnel-page",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(249, 253, 251)",
+        "width": 1220,
+        "height": 1034,
+        "x": 220,
+        "right": 1440,
+        "y": 60,
+        "bottom": 1094,
+        "display": "flex"
+      },
+      "form": {
+        "text": "穿透服务 Cloudflare Tunnel（免注册） 免注册，自动分配 trycloudflare 域名。大陆访问可能不稳定。 隧道模式 快速模式（临时域名） 固定域名模式（需配置） 无需账号，每次启动随机分配 trycloudflare 域名 本地端口 0 表示从应用端口（APP_PORT）继承，通常无需修改 二进制路径 离线环境可预先放置 cloudflared.exe / cpolar.exe 到 data 目录 开机自启动 开启后，后端服务启动时自动在后台线程启动隧道 保存配置",
+        "aria": null,
+        "tag": "form",
+        "cls": "el-form el-form--default el-form--label-right config-form",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(255, 255, 255)",
+        "width": 640,
+        "height": 370,
+        "x": 269,
+        "right": 909,
+        "y": 465,
+        "bottom": 835,
+        "display": "block"
+      },
+      "cards": [
+        {
+          "text": "○ 已停止 Cloudflare Tunnel 隧道未启动，暂无公网地址 启动隧道 停止",
+          "aria": null,
+          "tag": "div",
+          "cls": "card-soft status-card",
+          "fg": "rgb(74, 85, 104)",
+          "bg": "rgb(255, 255, 255)",
+          "width": 1172,
+          "height": 99,
+          "x": 244,
+          "right": 1416,
+          "y": 84,
+          "bottom": 183,
+          "display": "block"
+        },
+        {
+          "text": "Provider 配置 穿透服务 Cloudflare Tunnel（免注册） 免注册，自动分配 trycloudflare 域名。大陆访问可能不稳定。 隧道模式 快速模式（临时域名） 固定域名模式（需配置） 无需账号，每次启动随机分配 trycloudflare 域名 本地端口 0 表示从应用端口（APP_PORT）继承，通常无需修改 二进制路径 离线环境可预先放置 cloudflared.exe / cpolar.exe 到 data 目录 开机自启动 开启后，后端服务启动时自动在后台线程启动隧道 保存配置",
+          "aria": null,
+          "tag": "div",
+          "cls": "card-soft config-card",
+          "fg": "rgb(74, 85, 104)",
+          "bg": "rgb(255, 255, 255)",
+          "width": 1172,
+          "height": 484,
+          "x": 244,
+          "right": 1416,
+          "y": 390,
+          "bottom": 874,
+          "display": "block"
+        }
+      ],
+      "statusTagsText": "○ 已停止 Cloudflare Tunnel",
+      "statusUrlText": "隧道未启动，暂无公网地址",
+      "urlTag": null,
+      "switch": {
+        "text": "",
+        "aria": null,
+        "tag": "div",
+        "cls": "el-switch",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(255, 255, 255)",
+        "width": 40,
+        "height": 32,
+        "x": 409,
+        "right": 449,
+        "y": 753,
+        "bottom": 785,
+        "display": "flex",
+        "inputAria": null,
+        "inputRole": "switch",
+        "inputChecked": false,
+        "inputName": null
+      },
+      "formFields": [
+        {
+          "tag": "input",
+          "type": "text",
+          "placeholder": null,
+          "aria": null,
+          "role": "combobox",
+          "labels": [
+            "穿透服务"
+          ],
+          "formLabel": "穿透服务",
+          "width": 155,
+          "height": 24,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "radio",
+          "placeholder": null,
+          "aria": null,
+          "role": null,
+          "labels": [
+            "快速模式（临时域名）"
+          ],
+          "formLabel": "隧道模式",
+          "width": 14,
+          "height": 14,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "radio",
+          "placeholder": null,
+          "aria": null,
+          "role": null,
+          "labels": [
+            "固定域名模式（需配置）"
+          ],
+          "formLabel": "隧道模式",
+          "width": 14,
+          "height": 14,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "number",
+          "placeholder": "0 表示从应用端口继承",
+          "aria": null,
+          "role": "spinbutton",
+          "labels": [
+            "本地端口"
+          ],
+          "formLabel": "本地端口",
+          "width": 416,
+          "height": 30,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "placeholder": "留空自动下载，或指定手动放置路径",
+          "aria": null,
+          "role": null,
+          "labels": [
+            "二进制路径"
+          ],
+          "formLabel": "二进制路径",
+          "width": 478,
+          "height": 30,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "placeholder": null,
+          "aria": null,
+          "role": "switch",
+          "labels": [
+            "开机自启动"
+          ],
+          "formLabel": "开机自启动",
+          "width": 0,
+          "height": 0,
+          "visible": false
+        }
+      ],
+      "wizard": null,
+      "buttons": [
+        {
+          "text": "启动隧道",
+          "aria": "启动隧道",
+          "tag": "button",
+          "cls": "el-button el-button--primary el-button--default icon-btn el-tooltip__trigger el-tooltip__trigger",
+          "fg": "rgb(255, 255, 255)",
+          "bg": "rgb(47, 111, 99)",
+          "width": 104,
+          "height": 32,
+          "x": 1189,
+          "right": 1293,
+          "y": 118,
+          "bottom": 150,
+          "display": "flex"
+        },
+        {
+          "text": "停止",
+          "aria": "停止",
+          "tag": "button",
+          "cls": "el-button el-button--danger el-button--default is-disabled icon-btn el-tooltip__trigger el-tooltip__trigger",
+          "fg": "rgb(90, 106, 126)",
+          "bg": "rgb(245, 247, 250)",
+          "width": 78,
+          "height": 32,
+          "x": 1313,
+          "right": 1391,
+          "y": 118,
+          "bottom": 150,
+          "display": "flex"
+        },
+        {
+          "text": "复制路径",
+          "aria": "复制路径",
+          "tag": "button",
+          "cls": "el-button el-button--primary el-button--small is-link icon-btn el-tooltip__trigger el-tooltip__trigger",
+          "fg": "rgb(31, 107, 69)",
+          "bg": "rgb(254, 240, 240)",
+          "width": 76,
+          "height": 19,
+          "x": 774,
+          "right": 850,
+          "y": 291,
+          "bottom": 310,
+          "display": "flex"
+        },
+        {
+          "text": "下载源 1（github.com）",
+          "aria": "下载源 1（github.com）",
+          "tag": "button",
+          "cls": "el-button el-button--primary el-button--small is-link icon-btn el-tooltip__trigger el-tooltip__trigger",
+          "fg": "rgb(31, 107, 69)",
+          "bg": "rgb(254, 240, 240)",
+          "width": 163,
+          "height": 19,
+          "x": 364,
+          "right": 527,
+          "y": 320,
+          "bottom": 339,
+          "display": "flex"
+        },
+        {
+          "text": "下载源 2（mirror.example.com）",
+          "aria": "下载源 2（mirror.example.com）",
+          "tag": "button",
+          "cls": "el-button el-button--primary el-button--small is-link icon-btn el-tooltip__trigger el-tooltip__trigger",
+          "fg": "rgb(31, 107, 69)",
+          "bg": "rgb(254, 240, 240)",
+          "width": 214,
+          "height": 19,
+          "x": 547,
+          "right": 761,
+          "y": 320,
+          "bottom": 339,
+          "display": "flex"
+        },
+        {
+          "text": "保存配置",
+          "aria": "保存配置",
+          "tag": "button",
+          "cls": "el-button el-button--primary el-button--default icon-btn el-tooltip__trigger el-tooltip__trigger",
+          "fg": "rgb(255, 255, 255)",
+          "bg": "rgb(47, 111, 99)",
+          "width": 104,
+          "height": 32,
+          "x": 409,
+          "right": 513,
+          "y": 803,
+          "bottom": 835,
+          "display": "flex"
+        }
+      ],
+      "tags": [
+        {
+          "text": "○ 已停止",
+          "aria": null,
+          "tag": "span",
+          "cls": "el-tag el-tag--info el-tag--light",
+          "fg": "rgb(74, 85, 104)",
+          "bg": "rgb(244, 244, 245)",
+          "width": 67,
+          "height": 24,
+          "x": 269,
+          "right": 336,
+          "y": 105,
+          "bottom": 129,
+          "display": "flex"
+        },
+        {
+          "text": "Cloudflare Tunnel",
+          "aria": null,
+          "tag": "span",
+          "cls": "el-tag el-tag--warning el-tag--plain",
+          "fg": "rgb(138, 90, 0)",
+          "bg": "rgb(249, 253, 251)",
+          "width": 121,
+          "height": 24,
+          "x": 344,
+          "right": 464,
+          "y": 105,
+          "bottom": 129,
+          "display": "flex"
+        }
+      ],
+      "alerts": [
+        {
+          "text": "二进制下载失败 cloudflared 下载失败，请手动放置后重试 请手动下载并放置到以下路径： D:/code/otherProjects/MorningBrief/runtime/data/cloudflared.exe 复制路径 下载源： 下载源 1（github.com） 下载源 2（mirror.example.com） 放置后重新点击「启动隧道」即可",
+          "aria": null,
+          "tag": "div",
+          "cls": "el-alert el-alert--error is-light alert-block",
+          "fg": "rgb(179, 38, 30)",
+          "bg": "rgb(254, 240, 240)",
+          "width": 1172,
+          "height": 175,
+          "x": 244,
+          "right": 1416,
+          "y": 199,
+          "bottom": 374,
+          "display": "flex",
+          "title": "二进制下载失败",
+          "testid": null
+        },
+        {
+          "text": "使用说明 选择 Provider 并保存配置（cpolar 需填写 Authtoken） 点击「启动隧道」，系统自动下载二进制并建立公网连接 复制公网地址，在手机或其他设备浏览器打开即可远程访问 隧道运行期间请勿关闭本程序 注意：快速模式域名随机且会变化，重启隧道后需更新访问地址",
+          "aria": null,
+          "tag": "div",
+          "cls": "el-alert el-alert--info is-light alert-block",
+          "fg": "rgb(74, 85, 104)",
+          "bg": "rgb(244, 244, 245)",
+          "width": 1172,
+          "height": 180,
+          "x": 244,
+          "right": 1416,
+          "y": 890,
+          "bottom": 1070,
+          "display": "flex",
+          "title": "使用说明",
+          "testid": null
+        }
+      ],
+      "usageText": "选择 Provider 并保存配置（cpolar 需填写 Authtoken） 点击「启动隧道」，系统自动下载二进制并建立公网连接 复制公网地址，在手机或其他设备浏览器打开即可远程访问 隧道运行期间请勿关闭本程序 注意：快速模式域名随机且会变化，重启隧道后需更新访问地址",
+      "tagContrast": [
+        {
+          "text": "○ 已停止",
+          "fg": "rgb(74, 85, 104)",
+          "bg": "rgb(244, 244, 245)",
+          "ratio": 6.85
+        },
+        {
+          "text": "Cloudflare Tunnel",
+          "fg": "rgb(138, 90, 0)",
+          "bg": "rgb(249, 253, 251)",
+          "ratio": 5.78
+        }
+      ],
+      "buttonContrast": [
+        {
+          "aria": "启动隧道",
+          "text": "启动隧道",
+          "width": 104,
+          "fg": "rgb(255, 255, 255)",
+          "bg": "rgb(47, 111, 99)",
+          "ratio": 5.87
+        },
+        {
+          "aria": "停止",
+          "text": "停止",
+          "width": 78,
+          "fg": "rgb(90, 106, 126)",
+          "bg": "rgb(245, 247, 250)",
+          "ratio": 5.15
+        },
+        {
+          "aria": "复制路径",
+          "text": "复制路径",
+          "width": 76,
+          "fg": "rgb(31, 107, 69)",
+          "bg": "rgb(254, 240, 240)",
+          "ratio": 5.83
+        },
+        {
+          "aria": "下载源 1（github.com）",
+          "text": "下载源 1（github.com）",
+          "width": 163,
+          "fg": "rgb(31, 107, 69)",
+          "bg": "rgb(254, 240, 240)",
+          "ratio": 5.83
+        },
+        {
+          "aria": "下载源 2（mirror.example.com）",
+          "text": "下载源 2（mirror.example.com）",
+          "width": 214,
+          "fg": "rgb(31, 107, 69)",
+          "bg": "rgb(254, 240, 240)",
+          "ratio": 5.83
+        },
+        {
+          "aria": "保存配置",
+          "text": "保存配置",
+          "width": 104,
+          "fg": "rgb(255, 255, 255)",
+          "bg": "rgb(47, 111, 99)",
+          "ratio": 5.87
+        }
+      ]
+    },
+    "tailscaleAuth": {
+      "url": "http://localhost:5181/news/tunnel",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "scrollWidth": 1440,
+      "bodyScrollWidth": 1440,
+      "page": {
+        "text": "○ 已停止 Cloudflare Tunnel 隧道未启动，暂无公网地址 启动隧道 停止 Tailscale Funnel 需要授权 Tailscale Funnel 需要先在浏览器完成授权 前往授权 授权完成后，重新点击「启动隧道」 Provider 配置 穿透服务 Cloudflare Tunnel（免注册） 免注册，自动分配 trycloudflare 域名。大陆访问可能不稳定。 隧道模式 快速模式（临时域名） 固定域名模式（需配置） 无需账号，每次启动随机分配 trycloudflare 域名 本地端口 0 表示从应用端口（APP_PORT）继承，通常无需修改 二进制路径 离线环境可预先放置 cloudflared.exe / cpolar.exe 到 data 目录 开机自启动 开启后，后端服务启动时自动在后台线程启动隧道 保存配置 使用说明 选择 Provider 并保存配置（cpolar 需填写 Authtoken） 点击「启动隧道」，系统自动下载二进制并建立公网连接 复制公网地址，在手机或其他设备浏览器打开即可远程访问 隧道运行期间请勿关闭本程序 注意：快速模式域名随机且会变化，重启隧道后需更新访问地址",
+        "aria": null,
+        "tag": "div",
+        "cls": "page-container tunnel-page",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(249, 253, 251)",
+        "width": 1220,
+        "height": 997,
+        "x": 220,
+        "right": 1440,
+        "y": 60,
+        "bottom": 1057,
+        "display": "flex"
+      },
+      "form": {
+        "text": "穿透服务 Cloudflare Tunnel（免注册） 免注册，自动分配 trycloudflare 域名。大陆访问可能不稳定。 隧道模式 快速模式（临时域名） 固定域名模式（需配置） 无需账号，每次启动随机分配 trycloudflare 域名 本地端口 0 表示从应用端口（APP_PORT）继承，通常无需修改 二进制路径 离线环境可预先放置 cloudflared.exe / cpolar.exe 到 data 目录 开机自启动 开启后，后端服务启动时自动在后台线程启动隧道 保存配置",
+        "aria": null,
+        "tag": "form",
+        "cls": "el-form el-form--default el-form--label-right config-form",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(255, 255, 255)",
+        "width": 640,
+        "height": 370,
+        "x": 269,
+        "right": 909,
+        "y": 428,
+        "bottom": 798,
+        "display": "block"
+      },
+      "cards": [
+        {
+          "text": "○ 已停止 Cloudflare Tunnel 隧道未启动，暂无公网地址 启动隧道 停止",
+          "aria": null,
+          "tag": "div",
+          "cls": "card-soft status-card",
+          "fg": "rgb(74, 85, 104)",
+          "bg": "rgb(255, 255, 255)",
+          "width": 1172,
+          "height": 99,
+          "x": 244,
+          "right": 1416,
+          "y": 84,
+          "bottom": 183,
+          "display": "block"
+        },
+        {
+          "text": "Provider 配置 穿透服务 Cloudflare Tunnel（免注册） 免注册，自动分配 trycloudflare 域名。大陆访问可能不稳定。 隧道模式 快速模式（临时域名） 固定域名模式（需配置） 无需账号，每次启动随机分配 trycloudflare 域名 本地端口 0 表示从应用端口（APP_PORT）继承，通常无需修改 二进制路径 离线环境可预先放置 cloudflared.exe / cpolar.exe 到 data 目录 开机自启动 开启后，后端服务启动时自动在后台线程启动隧道 保存配置",
+          "aria": null,
+          "tag": "div",
+          "cls": "card-soft config-card",
+          "fg": "rgb(74, 85, 104)",
+          "bg": "rgb(255, 255, 255)",
+          "width": 1172,
+          "height": 484,
+          "x": 244,
+          "right": 1416,
+          "y": 353,
+          "bottom": 837,
+          "display": "block"
+        }
+      ],
+      "statusTagsText": "○ 已停止 Cloudflare Tunnel",
+      "statusUrlText": "隧道未启动，暂无公网地址",
+      "urlTag": null,
+      "switch": {
+        "text": "",
+        "aria": null,
+        "tag": "div",
+        "cls": "el-switch",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(255, 255, 255)",
+        "width": 40,
+        "height": 32,
+        "x": 409,
+        "right": 449,
+        "y": 716,
+        "bottom": 748,
+        "display": "flex",
+        "inputAria": null,
+        "inputRole": "switch",
+        "inputChecked": false,
+        "inputName": null
+      },
+      "formFields": [
+        {
+          "tag": "input",
+          "type": "text",
+          "placeholder": null,
+          "aria": null,
+          "role": "combobox",
+          "labels": [
+            "穿透服务"
+          ],
+          "formLabel": "穿透服务",
+          "width": 155,
+          "height": 24,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "radio",
+          "placeholder": null,
+          "aria": null,
+          "role": null,
+          "labels": [
+            "快速模式（临时域名）"
+          ],
+          "formLabel": "隧道模式",
+          "width": 14,
+          "height": 14,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "radio",
+          "placeholder": null,
+          "aria": null,
+          "role": null,
+          "labels": [
+            "固定域名模式（需配置）"
+          ],
+          "formLabel": "隧道模式",
+          "width": 14,
+          "height": 14,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "number",
+          "placeholder": "0 表示从应用端口继承",
+          "aria": null,
+          "role": "spinbutton",
+          "labels": [
+            "本地端口"
+          ],
+          "formLabel": "本地端口",
+          "width": 416,
+          "height": 30,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "placeholder": "留空自动下载，或指定手动放置路径",
+          "aria": null,
+          "role": null,
+          "labels": [
+            "二进制路径"
+          ],
+          "formLabel": "二进制路径",
+          "width": 478,
+          "height": 30,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "placeholder": null,
+          "aria": null,
+          "role": "switch",
+          "labels": [
+            "开机自启动"
+          ],
+          "formLabel": "开机自启动",
+          "width": 0,
+          "height": 0,
+          "visible": false
+        }
+      ],
+      "wizard": null,
+      "buttons": [
+        {
+          "text": "启动隧道",
+          "aria": "启动隧道",
+          "tag": "button",
+          "cls": "el-button el-button--primary el-button--default icon-btn el-tooltip__trigger el-tooltip__trigger",
+          "fg": "rgb(255, 255, 255)",
+          "bg": "rgb(47, 111, 99)",
+          "width": 104,
+          "height": 32,
+          "x": 1189,
+          "right": 1293,
+          "y": 118,
+          "bottom": 150,
+          "display": "flex"
+        },
+        {
+          "text": "停止",
+          "aria": "停止",
+          "tag": "button",
+          "cls": "el-button el-button--danger el-button--default is-disabled icon-btn el-tooltip__trigger el-tooltip__trigger",
+          "fg": "rgb(90, 106, 126)",
+          "bg": "rgb(245, 247, 250)",
+          "width": 78,
+          "height": 32,
+          "x": 1313,
+          "right": 1391,
+          "y": 118,
+          "bottom": 150,
+          "display": "flex"
+        },
+        {
+          "text": "前往授权",
+          "aria": "前往授权",
+          "tag": "button",
+          "cls": "el-button el-button--primary el-button--default icon-btn el-tooltip__trigger el-tooltip__trigger",
+          "fg": "rgb(255, 255, 255)",
+          "bg": "rgb(47, 111, 99)",
+          "width": 104,
+          "height": 32,
+          "x": 300,
+          "right": 404,
+          "y": 266,
+          "bottom": 298,
+          "display": "flex"
+        },
+        {
+          "text": "保存配置",
+          "aria": "保存配置",
+          "tag": "button",
+          "cls": "el-button el-button--primary el-button--default icon-btn el-tooltip__trigger el-tooltip__trigger",
+          "fg": "rgb(255, 255, 255)",
+          "bg": "rgb(47, 111, 99)",
+          "width": 104,
+          "height": 32,
+          "x": 409,
+          "right": 513,
+          "y": 766,
+          "bottom": 798,
+          "display": "flex"
+        }
+      ],
+      "tags": [
+        {
+          "text": "○ 已停止",
+          "aria": null,
+          "tag": "span",
+          "cls": "el-tag el-tag--info el-tag--light",
+          "fg": "rgb(74, 85, 104)",
+          "bg": "rgb(244, 244, 245)",
+          "width": 67,
+          "height": 24,
+          "x": 269,
+          "right": 336,
+          "y": 105,
+          "bottom": 129,
+          "display": "flex"
+        },
+        {
+          "text": "Cloudflare Tunnel",
+          "aria": null,
+          "tag": "span",
+          "cls": "el-tag el-tag--warning el-tag--plain",
+          "fg": "rgb(138, 90, 0)",
+          "bg": "rgb(249, 253, 251)",
+          "width": 121,
+          "height": 24,
+          "x": 344,
+          "right": 464,
+          "y": 105,
+          "bottom": 129,
+          "display": "flex"
+        }
+      ],
+      "alerts": [
+        {
+          "text": "Tailscale Funnel 需要授权 Tailscale Funnel 需要先在浏览器完成授权 前往授权 授权完成后，重新点击「启动隧道」",
+          "aria": null,
+          "tag": "div",
+          "cls": "el-alert el-alert--warning is-light alert-block",
+          "fg": "rgb(138, 90, 0)",
+          "bg": "rgb(253, 246, 236)",
+          "width": 1172,
+          "height": 138,
+          "x": 244,
+          "right": 1416,
+          "y": 199,
+          "bottom": 337,
+          "display": "flex",
+          "title": "Tailscale Funnel 需要授权",
+          "testid": null
+        },
+        {
+          "text": "使用说明 选择 Provider 并保存配置（cpolar 需填写 Authtoken） 点击「启动隧道」，系统自动下载二进制并建立公网连接 复制公网地址，在手机或其他设备浏览器打开即可远程访问 隧道运行期间请勿关闭本程序 注意：快速模式域名随机且会变化，重启隧道后需更新访问地址",
+          "aria": null,
+          "tag": "div",
+          "cls": "el-alert el-alert--info is-light alert-block",
+          "fg": "rgb(74, 85, 104)",
+          "bg": "rgb(244, 244, 245)",
+          "width": 1172,
+          "height": 180,
+          "x": 244,
+          "right": 1416,
+          "y": 853,
+          "bottom": 1033,
+          "display": "flex",
+          "title": "使用说明",
+          "testid": null
+        }
+      ],
+      "usageText": "选择 Provider 并保存配置（cpolar 需填写 Authtoken） 点击「启动隧道」，系统自动下载二进制并建立公网连接 复制公网地址，在手机或其他设备浏览器打开即可远程访问 隧道运行期间请勿关闭本程序 注意：快速模式域名随机且会变化，重启隧道后需更新访问地址",
+      "tagContrast": [
+        {
+          "text": "○ 已停止",
+          "fg": "rgb(74, 85, 104)",
+          "bg": "rgb(244, 244, 245)",
+          "ratio": 6.85
+        },
+        {
+          "text": "Cloudflare Tunnel",
+          "fg": "rgb(138, 90, 0)",
+          "bg": "rgb(249, 253, 251)",
+          "ratio": 5.78
+        }
+      ],
+      "buttonContrast": [
+        {
+          "aria": "启动隧道",
+          "text": "启动隧道",
+          "width": 104,
+          "fg": "rgb(255, 255, 255)",
+          "bg": "rgb(47, 111, 99)",
+          "ratio": 5.87
+        },
+        {
+          "aria": "停止",
+          "text": "停止",
+          "width": 78,
+          "fg": "rgb(90, 106, 126)",
+          "bg": "rgb(245, 247, 250)",
+          "ratio": 5.15
+        },
+        {
+          "aria": "前往授权",
+          "text": "前往授权",
+          "width": 104,
+          "fg": "rgb(255, 255, 255)",
+          "bg": "rgb(47, 111, 99)",
+          "ratio": 5.87
+        },
+        {
+          "aria": "保存配置",
+          "text": "保存配置",
+          "width": 104,
+          "fg": "rgb(255, 255, 255)",
+          "bg": "rgb(47, 111, 99)",
+          "ratio": 5.87
+        }
+      ]
+    },
+    "statusError": {
+      "url": "http://localhost:5181/news/tunnel",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "scrollWidth": 1440,
+      "bodyScrollWidth": 1440,
+      "page": {
+        "text": "? 状态未知 隧道状态未知，暂时无法获取公网地址 启动隧道 停止 隧道状态获取失败 当前无法确认隧道是否在运行，启动/停止操作可能失败。请检查后端服务后重试。 重试状态 Provider 配置 穿透服务 Cloudflare Tunnel（免注册） 免注册，自动分配 trycloudflare 域名。大陆访问可能不稳定。 隧道模式 快速模式（临时域名） 固定域名模式（需配置） 无需账号，每次启动随机分配 trycloudflare 域名 本地端口 0 表示从应用端口（APP_PORT）继承，通常无需修改 二进制路径 离线环境可预先放置 cloudflared.exe / cpolar.exe 到 data 目录 开机自启动 开启后，后端服务启动时自动在后台线程启动隧道 保存配置 使用说明 选择 Provider 并保存配置（cpolar 需填写 Authtoken） 点击「启动隧道」，系统自动下载二进制并建立公网连接 复制公网地址，在手机或其他设备浏览器打开即可远程访问 隧道运行期间请勿关闭本程序 注意：快速模式域名随机且会变化，重启隧道后需更新访问地址",
+        "aria": null,
+        "tag": "div",
+        "cls": "page-container tunnel-page",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(249, 253, 251)",
+        "width": 1220,
+        "height": 966,
+        "x": 220,
+        "right": 1440,
+        "y": 60,
+        "bottom": 1026,
+        "display": "flex"
+      },
+      "form": {
+        "text": "穿透服务 Cloudflare Tunnel（免注册） 免注册，自动分配 trycloudflare 域名。大陆访问可能不稳定。 隧道模式 快速模式（临时域名） 固定域名模式（需配置） 无需账号，每次启动随机分配 trycloudflare 域名 本地端口 0 表示从应用端口（APP_PORT）继承，通常无需修改 二进制路径 离线环境可预先放置 cloudflared.exe / cpolar.exe 到 data 目录 开机自启动 开启后，后端服务启动时自动在后台线程启动隧道 保存配置",
+        "aria": null,
+        "tag": "form",
+        "cls": "el-form el-form--default el-form--label-right config-form",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(255, 255, 255)",
+        "width": 640,
+        "height": 370,
+        "x": 269,
+        "right": 909,
+        "y": 397,
+        "bottom": 767,
+        "display": "block"
+      },
+      "cards": [
+        {
+          "text": "? 状态未知 隧道状态未知，暂时无法获取公网地址 启动隧道 停止",
+          "aria": null,
+          "tag": "div",
+          "cls": "card-soft status-card",
+          "fg": "rgb(74, 85, 104)",
+          "bg": "rgb(255, 255, 255)",
+          "width": 1172,
+          "height": 99,
+          "x": 244,
+          "right": 1416,
+          "y": 84,
+          "bottom": 183,
+          "display": "block"
+        },
+        {
+          "text": "Provider 配置 穿透服务 Cloudflare Tunnel（免注册） 免注册，自动分配 trycloudflare 域名。大陆访问可能不稳定。 隧道模式 快速模式（临时域名） 固定域名模式（需配置） 无需账号，每次启动随机分配 trycloudflare 域名 本地端口 0 表示从应用端口（APP_PORT）继承，通常无需修改 二进制路径 离线环境可预先放置 cloudflared.exe / cpolar.exe 到 data 目录 开机自启动 开启后，后端服务启动时自动在后台线程启动隧道 保存配置",
+          "aria": null,
+          "tag": "div",
+          "cls": "card-soft config-card",
+          "fg": "rgb(74, 85, 104)",
+          "bg": "rgb(255, 255, 255)",
+          "width": 1172,
+          "height": 484,
+          "x": 244,
+          "right": 1416,
+          "y": 322,
+          "bottom": 806,
+          "display": "block"
+        }
+      ],
+      "statusTagsText": "? 状态未知",
+      "statusUrlText": "隧道状态未知，暂时无法获取公网地址",
+      "urlTag": null,
+      "switch": {
+        "text": "",
+        "aria": null,
+        "tag": "div",
+        "cls": "el-switch",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(255, 255, 255)",
+        "width": 40,
+        "height": 32,
+        "x": 409,
+        "right": 449,
+        "y": 685,
+        "bottom": 717,
+        "display": "flex",
+        "inputAria": null,
+        "inputRole": "switch",
+        "inputChecked": false,
+        "inputName": null
+      },
+      "formFields": [
+        {
+          "tag": "input",
+          "type": "text",
+          "placeholder": null,
+          "aria": null,
+          "role": "combobox",
+          "labels": [
+            "穿透服务"
+          ],
+          "formLabel": "穿透服务",
+          "width": 155,
+          "height": 24,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "radio",
+          "placeholder": null,
+          "aria": null,
+          "role": null,
+          "labels": [
+            "快速模式（临时域名）"
+          ],
+          "formLabel": "隧道模式",
+          "width": 14,
+          "height": 14,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "radio",
+          "placeholder": null,
+          "aria": null,
+          "role": null,
+          "labels": [
+            "固定域名模式（需配置）"
+          ],
+          "formLabel": "隧道模式",
+          "width": 14,
+          "height": 14,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "number",
+          "placeholder": "0 表示从应用端口继承",
+          "aria": null,
+          "role": "spinbutton",
+          "labels": [
+            "本地端口"
+          ],
+          "formLabel": "本地端口",
+          "width": 416,
+          "height": 30,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "placeholder": "留空自动下载，或指定手动放置路径",
+          "aria": null,
+          "role": null,
+          "labels": [
+            "二进制路径"
+          ],
+          "formLabel": "二进制路径",
+          "width": 478,
+          "height": 30,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "placeholder": null,
+          "aria": null,
+          "role": "switch",
+          "labels": [
+            "开机自启动"
+          ],
+          "formLabel": "开机自启动",
+          "width": 0,
+          "height": 0,
+          "visible": false
+        }
+      ],
+      "wizard": null,
+      "buttons": [
+        {
+          "text": "启动隧道",
+          "aria": "启动隧道",
+          "tag": "button",
+          "cls": "el-button el-button--primary el-button--default is-disabled icon-btn el-tooltip__trigger el-tooltip__trigger",
+          "fg": "rgb(90, 106, 126)",
+          "bg": "rgb(245, 247, 250)",
+          "width": 104,
+          "height": 32,
+          "x": 1189,
+          "right": 1293,
+          "y": 118,
+          "bottom": 150,
+          "display": "flex"
+        },
+        {
+          "text": "停止",
+          "aria": "停止",
+          "tag": "button",
+          "cls": "el-button el-button--danger el-button--default is-disabled icon-btn el-tooltip__trigger el-tooltip__trigger",
+          "fg": "rgb(90, 106, 126)",
+          "bg": "rgb(245, 247, 250)",
+          "width": 78,
+          "height": 32,
+          "x": 1313,
+          "right": 1391,
+          "y": 118,
+          "bottom": 150,
+          "display": "flex"
+        },
+        {
+          "text": "重试状态",
+          "aria": "重试状态",
+          "tag": "button",
+          "cls": "el-button el-button--primary el-button--default icon-btn el-tooltip__trigger el-tooltip__trigger",
+          "fg": "rgb(255, 255, 255)",
+          "bg": "rgb(47, 111, 99)",
+          "width": 104,
+          "height": 32,
+          "x": 300,
+          "right": 404,
+          "y": 266,
+          "bottom": 298,
+          "display": "flex"
+        },
+        {
+          "text": "保存配置",
+          "aria": "保存配置",
+          "tag": "button",
+          "cls": "el-button el-button--primary el-button--default icon-btn el-tooltip__trigger el-tooltip__trigger",
+          "fg": "rgb(255, 255, 255)",
+          "bg": "rgb(47, 111, 99)",
+          "width": 104,
+          "height": 32,
+          "x": 409,
+          "right": 513,
+          "y": 735,
+          "bottom": 767,
+          "display": "flex"
+        }
+      ],
+      "tags": [
+        {
+          "text": "? 状态未知",
+          "aria": null,
+          "tag": "span",
+          "cls": "el-tag el-tag--warning el-tag--light",
+          "fg": "rgb(138, 90, 0)",
+          "bg": "rgb(253, 246, 236)",
+          "width": 77,
+          "height": 24,
+          "x": 269,
+          "right": 346,
+          "y": 105,
+          "bottom": 129,
+          "display": "flex"
+        }
+      ],
+      "alerts": [
+        {
+          "text": "隧道状态获取失败 当前无法确认隧道是否在运行，启动/停止操作可能失败。请检查后端服务后重试。 重试状态",
+          "aria": null,
+          "tag": "div",
+          "cls": "el-alert el-alert--error is-light alert-block",
+          "fg": "rgb(179, 38, 30)",
+          "bg": "rgb(254, 240, 240)",
+          "width": 1172,
+          "height": 107,
+          "x": 244,
+          "right": 1416,
+          "y": 199,
+          "bottom": 306,
+          "display": "flex",
+          "title": "隧道状态获取失败",
+          "testid": "tunnel-status-error"
+        },
+        {
+          "text": "使用说明 选择 Provider 并保存配置（cpolar 需填写 Authtoken） 点击「启动隧道」，系统自动下载二进制并建立公网连接 复制公网地址，在手机或其他设备浏览器打开即可远程访问 隧道运行期间请勿关闭本程序 注意：快速模式域名随机且会变化，重启隧道后需更新访问地址",
+          "aria": null,
+          "tag": "div",
+          "cls": "el-alert el-alert--info is-light alert-block",
+          "fg": "rgb(74, 85, 104)",
+          "bg": "rgb(244, 244, 245)",
+          "width": 1172,
+          "height": 180,
+          "x": 244,
+          "right": 1416,
+          "y": 822,
+          "bottom": 1002,
+          "display": "flex",
+          "title": "使用说明",
+          "testid": null
+        }
+      ],
+      "usageText": "选择 Provider 并保存配置（cpolar 需填写 Authtoken） 点击「启动隧道」，系统自动下载二进制并建立公网连接 复制公网地址，在手机或其他设备浏览器打开即可远程访问 隧道运行期间请勿关闭本程序 注意：快速模式域名随机且会变化，重启隧道后需更新访问地址",
+      "tagContrast": [
+        {
+          "text": "? 状态未知",
+          "fg": "rgb(138, 90, 0)",
+          "bg": "rgb(253, 246, 236)",
+          "ratio": 5.52
+        }
+      ],
+      "buttonContrast": [
+        {
+          "aria": "启动隧道",
+          "text": "启动隧道",
+          "width": 104,
+          "fg": "rgb(90, 106, 126)",
+          "bg": "rgb(245, 247, 250)",
+          "ratio": 5.15
+        },
+        {
+          "aria": "停止",
+          "text": "停止",
+          "width": 78,
+          "fg": "rgb(90, 106, 126)",
+          "bg": "rgb(245, 247, 250)",
+          "ratio": 5.15
+        },
+        {
+          "aria": "重试状态",
+          "text": "重试状态",
+          "width": 104,
+          "fg": "rgb(255, 255, 255)",
+          "bg": "rgb(47, 111, 99)",
+          "ratio": 5.87
+        },
+        {
+          "aria": "保存配置",
+          "text": "保存配置",
+          "width": 104,
+          "fg": "rgb(255, 255, 255)",
+          "bg": "rgb(47, 111, 99)",
+          "ratio": 5.87
+        }
+      ]
+    },
+    "configError": {
+      "url": "http://localhost:5181/news/tunnel",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "scrollWidth": 1440,
+      "bodyScrollWidth": 1440,
+      "page": {
+        "text": "○ 已停止 Cloudflare Tunnel 隧道未启动，暂无公网地址 启动隧道 停止 配置加载失败：隧道配置读取失败 为避免把表单默认值当成已加载配置提交，保存已禁用。请重试或刷新页面。 重新加载 Provider 配置 穿透服务 Cloudflare Tunnel（免注册） 免注册，自动分配 trycloudflare 域名。大陆访问可能不稳定。 隧道模式 快速模式（临时域名） 固定域名模式（需配置） 无需账号，每次启动随机分配 trycloudflare 域名 本地端口 0 表示从应用端口（APP_PORT）继承，通常无需修改 二进制路径 离线环境可预先放置 cloudflared.exe / cpolar.exe 到 data 目录 开机自启动 开启后，后端服务启动时自动在后台线程启动隧道 保存配置 使用说明 选择 Provider 并保存配置（cpolar 需填写 Authtoken） 点击「启动隧道」，系统自动下载二进制并建立公网连接 复制公网地址，在手机或其他设备浏览器打开即可远程访问 隧道运行期间请勿关闭本程序 注意：快速模式域名随机且会变化，重启隧道后需更新访问地址",
+        "aria": null,
+        "tag": "div",
+        "cls": "page-container tunnel-page",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(249, 253, 251)",
+        "width": 1220,
+        "height": 951,
+        "x": 220,
+        "right": 1440,
+        "y": 60,
+        "bottom": 1011,
+        "display": "flex"
+      },
+      "form": {
+        "text": "穿透服务 Cloudflare Tunnel（免注册） 免注册，自动分配 trycloudflare 域名。大陆访问可能不稳定。 隧道模式 快速模式（临时域名） 固定域名模式（需配置） 无需账号，每次启动随机分配 trycloudflare 域名 本地端口 0 表示从应用端口（APP_PORT）继承，通常无需修改 二进制路径 离线环境可预先放置 cloudflared.exe / cpolar.exe 到 data 目录 开机自启动 开启后，后端服务启动时自动在后台线程启动隧道 保存配置",
+        "aria": null,
+        "tag": "form",
+        "cls": "el-form el-form--default el-form--label-right config-form",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(255, 255, 255)",
+        "width": 640,
+        "height": 370,
+        "x": 269,
+        "right": 909,
+        "y": 382,
+        "bottom": 752,
+        "display": "block"
+      },
+      "cards": [
+        {
+          "text": "○ 已停止 Cloudflare Tunnel 隧道未启动，暂无公网地址 启动隧道 停止",
+          "aria": null,
+          "tag": "div",
+          "cls": "card-soft status-card",
+          "fg": "rgb(74, 85, 104)",
+          "bg": "rgb(255, 255, 255)",
+          "width": 1172,
+          "height": 99,
+          "x": 244,
+          "right": 1416,
+          "y": 84,
+          "bottom": 183,
+          "display": "block"
+        },
+        {
+          "text": "Provider 配置 穿透服务 Cloudflare Tunnel（免注册） 免注册，自动分配 trycloudflare 域名。大陆访问可能不稳定。 隧道模式 快速模式（临时域名） 固定域名模式（需配置） 无需账号，每次启动随机分配 trycloudflare 域名 本地端口 0 表示从应用端口（APP_PORT）继承，通常无需修改 二进制路径 离线环境可预先放置 cloudflared.exe / cpolar.exe 到 data 目录 开机自启动 开启后，后端服务启动时自动在后台线程启动隧道 保存配置",
+          "aria": null,
+          "tag": "div",
+          "cls": "card-soft config-card",
+          "fg": "rgb(74, 85, 104)",
+          "bg": "rgb(255, 255, 255)",
+          "width": 1172,
+          "height": 484,
+          "x": 244,
+          "right": 1416,
+          "y": 307,
+          "bottom": 791,
+          "display": "block"
+        }
+      ],
+      "statusTagsText": "○ 已停止 Cloudflare Tunnel",
+      "statusUrlText": "隧道未启动，暂无公网地址",
+      "urlTag": null,
+      "switch": {
+        "text": "",
+        "aria": null,
+        "tag": "div",
+        "cls": "el-switch",
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(255, 255, 255)",
+        "width": 40,
+        "height": 32,
+        "x": 409,
+        "right": 449,
+        "y": 670,
+        "bottom": 702,
+        "display": "flex",
+        "inputAria": null,
+        "inputRole": "switch",
+        "inputChecked": false,
+        "inputName": null
+      },
+      "formFields": [
+        {
+          "tag": "input",
+          "type": "text",
+          "placeholder": null,
+          "aria": null,
+          "role": "combobox",
+          "labels": [
+            "穿透服务"
+          ],
+          "formLabel": "穿透服务",
+          "width": 155,
+          "height": 24,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "radio",
+          "placeholder": null,
+          "aria": null,
+          "role": null,
+          "labels": [
+            "快速模式（临时域名）"
+          ],
+          "formLabel": "隧道模式",
+          "width": 14,
+          "height": 14,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "radio",
+          "placeholder": null,
+          "aria": null,
+          "role": null,
+          "labels": [
+            "固定域名模式（需配置）"
+          ],
+          "formLabel": "隧道模式",
+          "width": 14,
+          "height": 14,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "number",
+          "placeholder": "0 表示从应用端口继承",
+          "aria": null,
+          "role": "spinbutton",
+          "labels": [
+            "本地端口"
+          ],
+          "formLabel": "本地端口",
+          "width": 416,
+          "height": 30,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "placeholder": "留空自动下载，或指定手动放置路径",
+          "aria": null,
+          "role": null,
+          "labels": [
+            "二进制路径"
+          ],
+          "formLabel": "二进制路径",
+          "width": 478,
+          "height": 30,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "placeholder": null,
+          "aria": null,
+          "role": "switch",
+          "labels": [
+            "开机自启动"
+          ],
+          "formLabel": "开机自启动",
+          "width": 0,
+          "height": 0,
+          "visible": false
+        }
+      ],
+      "wizard": null,
+      "buttons": [
+        {
+          "text": "启动隧道",
+          "aria": "启动隧道",
+          "tag": "button",
+          "cls": "el-button el-button--primary el-button--default is-disabled icon-btn el-tooltip__trigger el-tooltip__trigger",
+          "fg": "rgb(90, 106, 126)",
+          "bg": "rgb(245, 247, 250)",
+          "width": 104,
+          "height": 32,
+          "x": 1189,
+          "right": 1293,
+          "y": 118,
+          "bottom": 150,
+          "display": "flex"
+        },
+        {
+          "text": "停止",
+          "aria": "停止",
+          "tag": "button",
+          "cls": "el-button el-button--danger el-button--default is-disabled icon-btn el-tooltip__trigger el-tooltip__trigger",
+          "fg": "rgb(90, 106, 126)",
+          "bg": "rgb(245, 247, 250)",
+          "width": 78,
+          "height": 32,
+          "x": 1313,
+          "right": 1391,
+          "y": 118,
+          "bottom": 150,
+          "display": "flex"
+        },
+        {
+          "text": "重新加载",
+          "aria": "重新加载",
+          "tag": "button",
+          "cls": "el-button el-button--primary el-button--default is-plain icon-btn el-tooltip__trigger el-tooltip__trigger",
+          "fg": "rgb(45, 107, 95)",
+          "bg": "rgb(181, 234, 215)",
+          "width": 104,
+          "height": 32,
+          "x": 754,
+          "right": 858,
+          "y": 235,
+          "bottom": 267,
+          "display": "flex"
+        },
+        {
+          "text": "保存配置",
+          "aria": "保存配置",
+          "tag": "button",
+          "cls": "el-button el-button--primary el-button--default is-disabled icon-btn el-tooltip__trigger el-tooltip__trigger",
+          "fg": "rgb(90, 106, 126)",
+          "bg": "rgb(245, 247, 250)",
+          "width": 104,
+          "height": 32,
+          "x": 409,
+          "right": 513,
+          "y": 720,
+          "bottom": 752,
+          "display": "flex"
+        }
+      ],
+      "tags": [
+        {
+          "text": "○ 已停止",
+          "aria": null,
+          "tag": "span",
+          "cls": "el-tag el-tag--info el-tag--light",
+          "fg": "rgb(74, 85, 104)",
+          "bg": "rgb(244, 244, 245)",
+          "width": 67,
+          "height": 24,
+          "x": 269,
+          "right": 336,
+          "y": 105,
+          "bottom": 129,
+          "display": "flex"
+        },
+        {
+          "text": "Cloudflare Tunnel",
+          "aria": null,
+          "tag": "span",
+          "cls": "el-tag el-tag--warning el-tag--plain",
+          "fg": "rgb(138, 90, 0)",
+          "bg": "rgb(249, 253, 251)",
+          "width": 121,
+          "height": 24,
+          "x": 344,
+          "right": 464,
+          "y": 105,
+          "bottom": 129,
+          "display": "flex"
+        }
+      ],
+      "alerts": [
+        {
+          "text": "配置加载失败：隧道配置读取失败 为避免把表单默认值当成已加载配置提交，保存已禁用。请重试或刷新页面。 重新加载",
+          "aria": null,
+          "tag": "div",
+          "cls": "el-alert el-alert--error is-light config-load-error",
+          "fg": "rgb(179, 38, 30)",
+          "bg": "rgb(254, 240, 240)",
+          "width": 1172,
+          "height": 76,
+          "x": 244,
+          "right": 1416,
+          "y": 199,
+          "bottom": 275,
+          "display": "flex",
+          "title": "配置加载失败：隧道配置读取失败",
+          "testid": null
+        },
+        {
+          "text": "使用说明 选择 Provider 并保存配置（cpolar 需填写 Authtoken） 点击「启动隧道」，系统自动下载二进制并建立公网连接 复制公网地址，在手机或其他设备浏览器打开即可远程访问 隧道运行期间请勿关闭本程序 注意：快速模式域名随机且会变化，重启隧道后需更新访问地址",
+          "aria": null,
+          "tag": "div",
+          "cls": "el-alert el-alert--info is-light alert-block",
+          "fg": "rgb(74, 85, 104)",
+          "bg": "rgb(244, 244, 245)",
+          "width": 1172,
+          "height": 180,
+          "x": 244,
+          "right": 1416,
+          "y": 807,
+          "bottom": 987,
+          "display": "flex",
+          "title": "使用说明",
+          "testid": null
+        }
+      ],
+      "usageText": "选择 Provider 并保存配置（cpolar 需填写 Authtoken） 点击「启动隧道」，系统自动下载二进制并建立公网连接 复制公网地址，在手机或其他设备浏览器打开即可远程访问 隧道运行期间请勿关闭本程序 注意：快速模式域名随机且会变化，重启隧道后需更新访问地址",
+      "tagContrast": [
+        {
+          "text": "○ 已停止",
+          "fg": "rgb(74, 85, 104)",
+          "bg": "rgb(244, 244, 245)",
+          "ratio": 6.85
+        },
+        {
+          "text": "Cloudflare Tunnel",
+          "fg": "rgb(138, 90, 0)",
+          "bg": "rgb(249, 253, 251)",
+          "ratio": 5.78
+        }
+      ],
+      "buttonContrast": [
+        {
+          "aria": "启动隧道",
+          "text": "启动隧道",
+          "width": 104,
+          "fg": "rgb(90, 106, 126)",
+          "bg": "rgb(245, 247, 250)",
+          "ratio": 5.15
+        },
+        {
+          "aria": "停止",
+          "text": "停止",
+          "width": 78,
+          "fg": "rgb(90, 106, 126)",
+          "bg": "rgb(245, 247, 250)",
+          "ratio": 5.15
+        },
+        {
+          "aria": "重新加载",
+          "text": "重新加载",
+          "width": 104,
+          "fg": "rgb(45, 107, 95)",
+          "bg": "rgb(181, 234, 215)",
+          "ratio": 4.65
+        },
+        {
+          "aria": "保存配置",
+          "text": "保存配置",
+          "width": 104,
+          "fg": "rgb(90, 106, 126)",
+          "bg": "rgb(245, 247, 250)",
+          "ratio": 5.15
+        }
+      ]
+    }
+  }
+}

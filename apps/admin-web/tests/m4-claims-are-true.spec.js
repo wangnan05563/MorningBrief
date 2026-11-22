@@ -89,6 +89,9 @@ test.describe('M4 界面的说法必须是真的', () => {
 
   test('C103 未选频道时不许提交；选了就把频道一起写进去', async ({ page }) => {
     await stubEverything(page)
+    await page.route(`${API}/channels*`, (route) =>
+      route.fulfill({ json: ok([{ id: 1, name: '科技频道', channel_type: 'audiobook' }]) })
+    )
     await page.route(`${API}/ebooks/random*`, (route) =>
       route.fulfill({
         json: ok({ hits: [{ title: '书名甲', author: '作者乙', category: '技术', url: 'https://e/a.epub' }] }),
@@ -112,7 +115,7 @@ test.describe('M4 界面的说法必须是真的', () => {
 
     // ① 没选频道：不落库，且要说清为什么
     await row.getByRole('button', { name: '加入书单' }).click()
-    await expect(page.locator('.el-message').filter({ hasText: /请先在结果表上方选择归属频道/ })).toBeVisible({ timeout: NAV })
+    await expect(page.locator('.el-message').filter({ hasText: /请先在结果表上方选择听书频道/ })).toBeVisible({ timeout: NAV })
     await expectNoRequest(page, (req) => req.url().includes('draft-material'))
 
     // ② 选了频道：请求体必须带 channel_id（此前恒为 null，书「消失」在所有书单之外）
@@ -159,7 +162,7 @@ test.describe('M4 界面的说法必须是真的', () => {
 
     const pager = page.locator('.candidate-pager')
     await expect(pager).toBeVisible({ timeout: NAV })
-    await expect(pager.getByText('本频道共 137 本书可加入')).toBeVisible()
+    await expect(pager.getByText('本频道共 137 本候选书')).toBeVisible()
     await expect(page.locator('.el-table__row').first().getByText('《书1》')).toBeVisible()
 
     // 修复前：固定 page:1/size:50，第 51 本起在界面上不存在，也不显示总数

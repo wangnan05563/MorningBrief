@@ -1,0 +1,481 @@
+{
+  "url": "http://localhost:5181/news/tunnel",
+  "viewport": {
+    "width": 1024,
+    "height": 768
+  },
+  "scrollWidth": 1024,
+  "bodyScrollWidth": 1024,
+  "page": {
+    "text": "● 运行中 Cloudflare Tunnel 固定域名 https://morningbrief-ui-regression-with-a-very-long-random-subdomain-abcdefghijklmn.trycloudflare.com 已恢复本地未保存草稿（5 项与服务器值不同） 这些输入尚未保存到服务器。直接保存会把草稿写回线上；丢弃则用服务器值重填表单并删除本机草稿。 保留草稿 丢弃草稿，载入服务器值 Provider 配置 穿透服务 Cloudflare Tunnel（免注册） 免注册，自动分配 trycloudflare 域名。大陆访问可能不稳定。 隧道模式 快速模式（临时域名） 固定域名模式（需配置） 需 Cloudflare 账号 + 托管域名，一次性配置后域名永久固定 固定域名配置向导 授权登录 创建隧道 配置 DNS 固定域名配置完成！ 公网地址：https://news.example.com 保存配置后，点击「启动隧道」即可使用固定域名 本地端口 0 表示从应用端口（APP_PORT）继承，通常无需修改 二进制路径 离线环境可预先放置 cloudflared.exe / cpolar.exe 到 data 目录 开机自启动 开启后，后端服务启动时自动在后台线程启动隧道 使用说明 选择 Provider 并保存配置（cpolar 需填写 Authtoken） 按向导完成 Cloudflare 授权、创建隧道、配置 DNS 三步 点击「启动隧道」，系统自动下载二进制并建立公网连接 复制公网地址，在手机或其他设备浏览器打开即可远程访问 隧道运行期间请勿关闭本程序",
+    "aria": null,
+    "tag": "div",
+    "cls": "page-container tunnel-page",
+    "fg": "rgb(74, 85, 104)",
+    "bg": "rgb(249, 253, 251)",
+    "width": 804,
+    "height": 1252,
+    "x": 220,
+    "right": 1024,
+    "y": 60,
+    "bottom": 1312,
+    "display": "flex"
+  },
+  "form": {
+    "text": "穿透服务 Cloudflare Tunnel（免注册） 免注册，自动分配 trycloudflare 域名。大陆访问可能不稳定。 隧道模式 快速模式（临时域名） 固定域名模式（需配置） 需 Cloudflare 账号 + 托管域名，一次性配置后域名永久固定 固定域名配置向导 授权登录 创建隧道 配置 DNS 固定域名配置完成！ 公网地址：https://news.example.com 保存配置后，点击「启动隧道」即可使用固定域名 本地端口 0 表示从应用端口（APP_PORT）继承，通常无需修改 二进制路径 离线环境可预先放置 cloudflared.exe / cpolar.exe 到 data 目录 开机自启动 开启后，后端服务启动时自动在后台线程启动隧道",
+    "aria": null,
+    "tag": "form",
+    "cls": "el-form el-form--default el-form--label-right config-form",
+    "fg": "rgb(74, 85, 104)",
+    "bg": "rgb(255, 255, 255)",
+    "width": 640,
+    "height": 631,
+    "x": 261,
+    "right": 901,
+    "y": 430,
+    "bottom": 1061,
+    "display": "block"
+  },
+  "cards": [
+    {
+      "text": "● 运行中 Cloudflare Tunnel 固定域名 https://morningbrief-ui-regression-with-a-very-long-random-subdomain-abcdefghijklmn.trycloudflare.com",
+      "aria": null,
+      "tag": "div",
+      "cls": "card-soft status-card",
+      "fg": "rgb(74, 85, 104)",
+      "bg": "rgb(255, 255, 255)",
+      "width": 772,
+      "height": 130,
+      "x": 236,
+      "right": 1008,
+      "y": 76,
+      "bottom": 206,
+      "display": "block"
+    },
+    {
+      "text": "Provider 配置 穿透服务 Cloudflare Tunnel（免注册） 免注册，自动分配 trycloudflare 域名。大陆访问可能不稳定。 隧道模式 快速模式（临时域名） 固定域名模式（需配置） 需 Cloudflare 账号 + 托管域名，一次性配置后域名永久固定 固定域名配置向导 授权登录 创建隧道 配置 DNS 固定域名配置完成！ 公网地址：https://news.example.com 保存配置后，点击「启动隧道」即可使用固定域名 本地端口 0 表示从应用端口（APP_PORT）继承，通常无需修改 二进制路径 离线环境可预先放置 cloudflared.exe / cpolar.exe 到 data 目录 开机自启动 开启后，后端服务启动时自动在后台线程启动隧道",
+      "aria": null,
+      "tag": "div",
+      "cls": "card-soft config-card",
+      "fg": "rgb(74, 85, 104)",
+      "bg": "rgb(255, 255, 255)",
+      "width": 772,
+      "height": 745,
+      "x": 236,
+      "right": 1008,
+      "y": 355,
+      "bottom": 1100,
+      "display": "block"
+    }
+  ],
+  "statusTagsText": "● 运行中 Cloudflare Tunnel 固定域名",
+  "statusUrlText": "https://morningbrief-ui-regression-with-a-very-long-random-subdomain-abcdefghijklmn.trycloudflare.com",
+  "urlTag": {
+    "text": "https://morningbrief-ui-regression-with-a-very-long-random-subdomain-abcdefghijklmn.trycloudflare.com",
+    "aria": null,
+    "tag": "span",
+    "cls": "el-tag el-tag--success el-tag--dark url-tag",
+    "fg": "rgb(31, 107, 69)",
+    "bg": "rgb(240, 249, 235)",
+    "width": 594,
+    "height": 24,
+    "x": 261,
+    "right": 855,
+    "y": 133,
+    "bottom": 157,
+    "display": "flex",
+    "scrollWidth": 687,
+    "clientWidth": 592,
+    "title": null,
+    "overflow": "hidden",
+    "textOverflow": "ellipsis"
+  },
+  "switch": {
+    "text": "",
+    "aria": null,
+    "tag": "div",
+    "cls": "el-switch is-checked",
+    "fg": "rgb(74, 85, 104)",
+    "bg": "rgb(255, 255, 255)",
+    "width": 40,
+    "height": 32,
+    "x": 401,
+    "right": 441,
+    "y": 979,
+    "bottom": 1011,
+    "display": "flex",
+    "inputAria": null,
+    "inputRole": "switch",
+    "inputChecked": true,
+    "inputName": null
+  },
+  "formFields": [
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": null,
+      "aria": null,
+      "role": "combobox",
+      "labels": [
+        "穿透服务"
+      ],
+      "formLabel": "穿透服务",
+      "width": 155,
+      "height": 24,
+      "visible": true
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "placeholder": null,
+      "aria": null,
+      "role": null,
+      "labels": [
+        "快速模式（临时域名）"
+      ],
+      "formLabel": "隧道模式",
+      "width": 14,
+      "height": 14,
+      "visible": true
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "placeholder": null,
+      "aria": null,
+      "role": null,
+      "labels": [
+        "固定域名模式（需配置）"
+      ],
+      "formLabel": "隧道模式",
+      "width": 14,
+      "height": 14,
+      "visible": true
+    },
+    {
+      "tag": "input",
+      "type": "number",
+      "placeholder": "0 表示从应用端口继承",
+      "aria": null,
+      "role": "spinbutton",
+      "labels": [
+        "本地端口"
+      ],
+      "formLabel": "本地端口",
+      "width": 416,
+      "height": 30,
+      "visible": true
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "留空自动下载，或指定手动放置路径",
+      "aria": null,
+      "role": null,
+      "labels": [
+        "二进制路径"
+      ],
+      "formLabel": "二进制路径",
+      "width": 478,
+      "height": 30,
+      "visible": true
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "placeholder": null,
+      "aria": null,
+      "role": "switch",
+      "labels": [
+        "开机自启动"
+      ],
+      "formLabel": "开机自启动",
+      "width": 0,
+      "height": 0,
+      "visible": false
+    }
+  ],
+  "wizard": {
+    "text": "固定域名配置向导 授权登录 创建隧道 配置 DNS 固定域名配置完成！ 公网地址：https://news.example.com 保存配置后，点击「启动隧道」即可使用固定域名",
+    "aria": null,
+    "tag": "div",
+    "cls": "named-tunnel-wizard",
+    "fg": "rgb(74, 85, 104)",
+    "bg": "rgb(255, 255, 255)",
+    "width": 500,
+    "height": 241,
+    "x": 401,
+    "right": 901,
+    "y": 574,
+    "bottom": 815,
+    "display": "block",
+    "marginLeft": "140px",
+    "steps": [
+      "授权登录",
+      "创建隧道",
+      "配置 DNS"
+    ],
+    "inputs": []
+  },
+  "buttons": [
+    {
+      "text": "",
+      "aria": "复制",
+      "tag": "button",
+      "cls": "el-button el-button--primary el-button--default is-link icon-btn el-tooltip__trigger el-tooltip__trigger",
+      "fg": "rgb(45, 107, 95)",
+      "bg": "rgb(255, 255, 255)",
+      "width": 20,
+      "height": 20,
+      "x": 261,
+      "right": 281,
+      "y": 165,
+      "bottom": 185,
+      "display": "flex"
+    },
+    {
+      "text": "",
+      "aria": "打开",
+      "tag": "button",
+      "cls": "el-button el-button--primary el-button--default is-link icon-btn el-tooltip__trigger el-tooltip__trigger",
+      "fg": "rgb(45, 107, 95)",
+      "bg": "rgb(255, 255, 255)",
+      "width": 20,
+      "height": 20,
+      "x": 301,
+      "right": 321,
+      "y": 165,
+      "bottom": 185,
+      "display": "flex"
+    },
+    {
+      "text": "",
+      "aria": "启动隧道",
+      "tag": "button",
+      "cls": "el-button el-button--primary el-button--default is-disabled icon-btn el-tooltip__trigger el-tooltip__trigger",
+      "fg": "rgb(90, 106, 126)",
+      "bg": "rgb(245, 247, 250)",
+      "width": 46,
+      "height": 32,
+      "x": 871,
+      "right": 917,
+      "y": 125,
+      "bottom": 157,
+      "display": "flex"
+    },
+    {
+      "text": "",
+      "aria": "停止",
+      "tag": "button",
+      "cls": "el-button el-button--danger el-button--default icon-btn el-tooltip__trigger el-tooltip__trigger",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(255, 154, 162)",
+      "width": 46,
+      "height": 32,
+      "x": 937,
+      "right": 983,
+      "y": 125,
+      "bottom": 157,
+      "display": "flex"
+    },
+    {
+      "text": "",
+      "aria": "保存配置",
+      "tag": "button",
+      "cls": "el-button el-button--primary el-button--default icon-btn el-tooltip__trigger el-tooltip__trigger",
+      "fg": "rgb(45, 107, 95)",
+      "bg": "rgb(126, 206, 193)",
+      "width": 46,
+      "height": 32,
+      "x": 401,
+      "right": 447,
+      "y": 1029,
+      "bottom": 1061,
+      "display": "flex"
+    }
+  ],
+  "tags": [
+    {
+      "text": "● 运行中",
+      "aria": null,
+      "tag": "span",
+      "cls": "el-tag el-tag--success el-tag--light",
+      "fg": "rgb(31, 107, 69)",
+      "bg": "rgb(240, 249, 235)",
+      "width": 67,
+      "height": 24,
+      "x": 261,
+      "right": 328,
+      "y": 97,
+      "bottom": 121,
+      "display": "flex"
+    },
+    {
+      "text": "Cloudflare Tunnel",
+      "aria": null,
+      "tag": "span",
+      "cls": "el-tag el-tag--warning el-tag--plain",
+      "fg": "rgb(138, 90, 0)",
+      "bg": "rgb(249, 253, 251)",
+      "width": 121,
+      "height": 24,
+      "x": 336,
+      "right": 457,
+      "y": 97,
+      "bottom": 121,
+      "display": "flex"
+    },
+    {
+      "text": "固定域名",
+      "aria": null,
+      "tag": "span",
+      "cls": "el-tag el-tag--success el-tag--dark",
+      "fg": "rgb(31, 107, 69)",
+      "bg": "rgb(240, 249, 235)",
+      "width": 68,
+      "height": 24,
+      "x": 465,
+      "right": 533,
+      "y": 97,
+      "bottom": 121,
+      "display": "flex"
+    },
+    {
+      "text": "https://morningbrief-ui-regression-with-a-very-long-random-subdomain-abcdefghijklmn.trycloudflare.com",
+      "aria": null,
+      "tag": "span",
+      "cls": "el-tag el-tag--success el-tag--dark url-tag",
+      "fg": "rgb(31, 107, 69)",
+      "bg": "rgb(240, 249, 235)",
+      "width": 594,
+      "height": 24,
+      "x": 261,
+      "right": 855,
+      "y": 133,
+      "bottom": 157,
+      "display": "flex"
+    }
+  ],
+  "alerts": [
+    {
+      "text": "已恢复本地未保存草稿（5 项与服务器值不同） 这些输入尚未保存到服务器。直接保存会把草稿写回线上；丢弃则用服务器值重填表单并删除本机草稿。 保留草稿 丢弃草稿，载入服务器值",
+      "aria": null,
+      "tag": "div",
+      "cls": "el-alert el-alert--warning is-light draft-restored",
+      "fg": "rgb(138, 90, 0)",
+      "bg": "rgb(253, 246, 236)",
+      "width": 772,
+      "height": 101,
+      "x": 236,
+      "right": 1008,
+      "y": 222,
+      "bottom": 323,
+      "display": "flex",
+      "title": "已恢复本地未保存草稿（5 项与服务器值不同）",
+      "testid": "draft-restored"
+    },
+    {
+      "text": "固定域名配置完成！ 公网地址：https://news.example.com 保存配置后，点击「启动隧道」即可使用固定域名",
+      "aria": null,
+      "tag": "div",
+      "cls": "el-alert el-alert--success is-light",
+      "fg": "rgb(31, 107, 69)",
+      "bg": "rgb(240, 249, 235)",
+      "width": 458,
+      "height": 82,
+      "x": 422,
+      "right": 880,
+      "y": 712,
+      "bottom": 794,
+      "display": "flex",
+      "title": "固定域名配置完成！",
+      "testid": null
+    },
+    {
+      "text": "使用说明 选择 Provider 并保存配置（cpolar 需填写 Authtoken） 按向导完成 Cloudflare 授权、创建隧道、配置 DNS 三步 点击「启动隧道」，系统自动下载二进制并建立公网连接 复制公网地址，在手机或其他设备浏览器打开即可远程访问 隧道运行期间请勿关闭本程序",
+      "aria": null,
+      "tag": "div",
+      "cls": "el-alert el-alert--info is-light alert-block",
+      "fg": "rgb(74, 85, 104)",
+      "bg": "rgb(244, 244, 245)",
+      "width": 772,
+      "height": 180,
+      "x": 236,
+      "right": 1008,
+      "y": 1116,
+      "bottom": 1296,
+      "display": "flex",
+      "title": "使用说明",
+      "testid": null
+    }
+  ],
+  "usageText": "选择 Provider 并保存配置（cpolar 需填写 Authtoken） 按向导完成 Cloudflare 授权、创建隧道、配置 DNS 三步 点击「启动隧道」，系统自动下载二进制并建立公网连接 复制公网地址，在手机或其他设备浏览器打开即可远程访问 隧道运行期间请勿关闭本程序",
+  "tagContrast": [
+    {
+      "text": "● 运行中",
+      "fg": "rgb(31, 107, 69)",
+      "bg": "rgb(240, 249, 235)",
+      "ratio": 5.99
+    },
+    {
+      "text": "Cloudflare Tunnel",
+      "fg": "rgb(138, 90, 0)",
+      "bg": "rgb(249, 253, 251)",
+      "ratio": 5.78
+    },
+    {
+      "text": "固定域名",
+      "fg": "rgb(31, 107, 69)",
+      "bg": "rgb(240, 249, 235)",
+      "ratio": 5.99
+    },
+    {
+      "text": "https://morningbrief-ui-regression-with-a-very-long-random-subdomain-abcdefghijklmn.trycloudflare.com",
+      "fg": "rgb(31, 107, 69)",
+      "bg": "rgb(240, 249, 235)",
+      "ratio": 5.99
+    }
+  ],
+  "buttonContrast": [
+    {
+      "aria": "复制",
+      "text": "",
+      "width": 20,
+      "fg": "rgb(45, 107, 95)",
+      "bg": "rgb(255, 255, 255)",
+      "ratio": 6.21
+    },
+    {
+      "aria": "打开",
+      "text": "",
+      "width": 20,
+      "fg": "rgb(45, 107, 95)",
+      "bg": "rgb(255, 255, 255)",
+      "ratio": 6.21
+    },
+    {
+      "aria": "启动隧道",
+      "text": "",
+      "width": 46,
+      "fg": "rgb(90, 106, 126)",
+      "bg": "rgb(245, 247, 250)",
+      "ratio": 5.15
+    },
+    {
+      "aria": "停止",
+      "text": "",
+      "width": 46,
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(255, 154, 162)",
+      "ratio": 2.02
+    },
+    {
+      "aria": "保存配置",
+      "text": "",
+      "width": 46,
+      "fg": "rgb(45, 107, 95)",
+      "bg": "rgb(126, 206, 193)",
+      "ratio": 3.4
+    }
+  ]
+}

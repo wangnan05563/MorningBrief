@@ -4,9 +4,9 @@
     <div class="card-soft status-card" v-loading="loading">
       <div class="status-row">
         <div class="status-left">
-          <div class="status-tags">
-            <el-tag :type="isRunning ? 'success' : 'info'" effect="light">
-              {{ isRunning ? '● 运行中' : '○ 已停止' }}
+          <div class="status-tags" role="status" aria-live="polite">
+            <el-tag :type="statusError ? 'warning' : (isRunning ? 'success' : 'info')" effect="light">
+              {{ statusError ? '? 状态未知' : (isRunning ? '● 运行中' : '○ 已停止') }}
             </el-tag>
             <el-tag v-if="status?.provider" type="warning" effect="plain">
               {{ providerLabel(status.provider) }}
@@ -14,13 +14,21 @@
             <el-tag v-if="isNamedTunnel" type="success" effect="dark">固定域名</el-tag>
           </div>
           <div class="status-url" v-if="status?.public_url">
-            <el-tag type="success" effect="dark" class="url-tag">{{ status.public_url }}</el-tag>
+            <el-tag
+              type="success"
+              effect="dark"
+              class="url-tag"
+              :title="status.public_url"
+              :aria-label="`公网地址 ${status.public_url}`"
+            >{{ status.public_url }}</el-tag>
             <IconButton
               link
               type="primary"
               label="复制"
               desc="复制公网地址到剪贴板"
+              inline-text="复制"
               :icon="CopyDocument"
+              :btn-style="linkActionStyle"
               @click="copyUrl(status.public_url)"
             />
             <IconButton
@@ -28,22 +36,26 @@
               type="primary"
               label="打开"
               desc="在新窗口打开公网地址"
+              inline-text="打开"
               :icon="Link"
+              :btn-style="linkActionStyle"
               @click="openUrl(status.public_url + (status.path_prefix || ''))"
             />
           </div>
           <div class="status-url text-muted" v-else>
-            隧道未启动，暂无公网地址
+            {{ statusError ? '隧道状态未知，暂时无法获取公网地址' : '隧道未启动，暂无公网地址' }}
           </div>
         </div>
         <div class="status-right">
           <IconButton
             type="primary"
             :loading="starting"
-            :disabled="isRunning"
+            :disabled="isRunning || statusError || !configReady"
             label="启动隧道"
             desc="启动隧道并建立公网连接"
+            inline-text="启动隧道"
             :icon="VideoPlay"
+            :btn-style="isRunning || statusError || !configReady ? null : primaryActionStyle"
             @click="handleStart"
           />
           <IconButton
@@ -52,12 +64,40 @@
             :disabled="!isRunning"
             label="停止"
             desc="停止当前隧道"
+            inline-text="停止"
             :icon="VideoPause"
+            :btn-style="!isRunning ? null : dangerActionStyle"
             @click="handleStop"
           />
         </div>
       </div>
     </div>
+
+    <!-- 状态接口失败：不能把「未知」伪装成「已停止」，否则用户会误判可安全启动 -->
+    <el-alert
+      v-if="statusError"
+      type="error"
+      :closable="false"
+      show-icon
+      class="alert-block"
+      data-testid="tunnel-status-error"
+      role="alert"
+    >
+      <template #title>隧道状态获取失败</template>
+      <div class="status-error">
+        <p>当前无法确认隧道是否在运行，启动/停止操作可能失败。请检查后端服务后重试。</p>
+        <IconButton
+          type="primary"
+          :loading="statusRetrying"
+          label="重试状态"
+          desc="重新拉取隧道运行状态"
+          inline-text="重试状态"
+          :icon="Refresh"
+          :btn-style="primaryActionStyle"
+          @click="retryStatus"
+        />
+      </div>
+    </el-alert>
 
     <!-- 下载失败指引 -->
     <el-alert
@@ -66,6 +106,7 @@
       :closable="false"
       show-icon
       class="alert-block"
+      role="alert"
     >
       <template #title>二进制下载失败</template>
       <div class="download-error">
@@ -79,21 +120,25 @@
             size="small"
             label="复制路径"
             desc="复制二进制放置路径"
+            inline-text="复制路径"
             :icon="CopyDocument"
+            :btn-style="linkActionStyle"
             @click="copyUrl(downloadError.data.manual_path)"
           />
         </div>
         <div class="download-links">
           <span class="text-muted">下载源：</span>
           <IconButton
-            v-for="url in downloadError.data.download_urls"
+            v-for="(url, index) in (downloadError.data.download_urls || [])"
             :key="url"
             link
             type="primary"
             size="small"
-            :label="url.length > 60 ? url.slice(0, 60) + '...' : url"
+            :label="downloadSourceText(url, index)"
             desc="打开该下载源"
+            :inline-text="downloadSourceText(url, index)"
             :icon="Link"
+            :btn-style="linkActionStyle"
             @click="openUrl(url)"
           />
         </div>
@@ -108,6 +153,7 @@
       :closable="false"
       show-icon
       class="alert-block"
+      role="alert"
     >
       <template #title>Tailscale Funnel 需要授权</template>
       <div class="tailscale-auth">
@@ -116,7 +162,9 @@
           type="primary"
           label="前往授权"
           desc="在浏览器打开授权地址"
+          inline-text="前往授权"
           :icon="ArrowRight"
+          :btn-style="primaryActionStyle"
           @click="openUrl(tailscaleAuthError.data.auth_url)"
         />
         <p class="text-muted">授权完成后，重新点击「启动隧道」</p>
@@ -192,7 +240,9 @@
                 :loading="loginLoading"
                 label="开始授权"
                 desc="启动 Cloudflare 授权流程"
+                inline-text="开始授权"
                 :icon="Key"
+                :btn-style="primaryActionStyle"
                 @click="handleCloudflareLogin"
               />
               <div v-if="loginResult?.auth_url" class="auth-url-box">
@@ -202,7 +252,9 @@
                   type="primary"
                   label="打开授权链接"
                   desc="手动打开授权页面"
+                  inline-text="打开授权链接"
                   :icon="Link"
+                  :btn-style="linkActionStyle"
                   @click="openUrl(loginResult.auth_url)"
                 />
               </div>
@@ -217,18 +269,23 @@
               <div class="step-desc">
                 授权成功！cert.pem 已保存。现在创建一个命名隧道。
               </div>
-              <el-input
-                v-model="createTunnelName"
-                placeholder="输入隧道名称（如 MorningBrief-tunnel）"
-                style="max-width: 320px"
-              />
+              <label class="step-field">
+                <span class="step-label">隧道名称</span>
+                <el-input
+                  v-model="createTunnelName"
+                  aria-label="隧道名称"
+                  placeholder="输入隧道名称（如 MorningBrief-tunnel）"
+                />
+              </label>
               <IconButton
                 type="primary"
                 :loading="createLoading"
                 :disabled="!createTunnelName.trim()"
                 label="创建隧道"
                 desc="创建 Cloudflare 命名隧道"
+                inline-text="创建隧道"
                 :icon="Plus"
+                :btn-style="!createTunnelName.trim() ? null : primaryActionStyle"
                 @click="handleCloudflareCreate"
               />
               <div v-if="config?.tunnel_id" class="create-result">
@@ -242,18 +299,23 @@
               <div class="step-desc">
                 隧道已创建！最后配置 DNS 路由，将你的域名指向此隧道。
               </div>
-              <el-input
-                v-model="routeHostname"
-                placeholder="输入域名（如 news.example.com）"
-                style="max-width: 320px"
-              />
+              <label class="step-field">
+                <span class="step-label">域名</span>
+                <el-input
+                  v-model="routeHostname"
+                  aria-label="域名"
+                  placeholder="输入域名（如 news.example.com）"
+                />
+              </label>
               <IconButton
                 type="primary"
                 :loading="routeLoading"
                 :disabled="!routeHostname.trim()"
                 label="配置 DNS"
                 desc="提交 DNS 路由配置"
+                inline-text="配置 DNS"
                 :icon="Check"
+                :btn-style="!routeHostname.trim() ? null : primaryActionStyle"
                 @click="handleCloudflareRouteDns"
               />
             </template>
@@ -328,7 +390,9 @@
             :disabled="!configReady"
             label="保存配置"
             desc="保存隧道配置，下次启动生效"
+            inline-text="保存配置"
             :icon="Check"
+            :btn-style="!configReady ? null : primaryActionStyle"
             @click="handleSaveConfig"
           />
         </el-form-item>
@@ -370,7 +434,7 @@ import { useConfigLoad } from '../../composables/useConfigLoad'
 import { ElMessage, notifyErrorOnce } from '../../utils/message'
 import {
   CopyDocument, Link, VideoPlay, VideoPause, Setting, Check,
-  MagicStick, Key, Loading, Plus, ArrowRight,
+  MagicStick, Key, Loading, Plus, ArrowRight, Refresh,
 } from '@element-plus/icons-vue'
 import api from '../../api'
 import { API_BASE_URL } from '../../utils/appPath'
@@ -386,6 +450,25 @@ const loading = ref(true)
 const starting = ref(false)
 const stopping = ref(false)
 const savingConfig = ref(false)
+// 状态接口失败与重试：失败时不能继续展示「已停止」，否则会把未知状态当成安全可启动
+const statusError = ref(false)
+const statusRetrying = ref(false)
+
+// 动作按钮配色：走主题语义 token，避免 Element 默认粉彩主色/主色在白底上低于 4.5:1。
+// 仅用于非禁用态；disabled 时传 null 保留 Element 的禁用灰态。
+const primaryActionStyle = {
+  background: 'var(--solid-primary)',
+  borderColor: 'var(--solid-primary)',
+  color: 'var(--on-solid)',
+}
+const dangerActionStyle = {
+  background: 'var(--tag-danger-bg)',
+  borderColor: 'var(--tag-danger-border)',
+  color: 'var(--tag-danger-fg)',
+}
+const linkActionStyle = {
+  color: 'var(--text-success-strong)',
+}
 
 // 配置表单（本地编辑态，保存后才生效）
 const form = ref({
@@ -481,10 +564,37 @@ async function loadStatus() {
   try {
     const data = await api.get('/tunnel/status', { silent: true })
     status.value = data
+    statusError.value = false
+    return true
   } catch (error) {
-    // 静默失败：状态查询失败不影响页面其他功能
+    // 状态失败必须显式暴露：页内提示 + 状态标签改为「状态未知」，不再伪装成已停止。
+    statusError.value = true
     console.error('加载隧道状态失败', error)
+    return false
   }
+}
+
+async function retryStatus() {
+  statusRetrying.value = true
+  try {
+    const ok = await loadStatus()
+    if (ok) ElMessage.success('隧道状态已刷新')
+    else ElMessage.error('仍无法获取隧道状态，请检查后端服务')
+  } finally {
+    statusRetrying.value = false
+  }
+}
+
+function downloadHost(url) {
+  try {
+    return new URL(url).host
+  } catch {
+    return '下载链接'
+  }
+}
+
+function downloadSourceText(url, index) {
+  return `下载源 ${index + 1}（${downloadHost(url)}）`
 }
 
 // 加载配置
@@ -841,12 +951,20 @@ onUnmounted(() => {
     gap: 8px;
     flex-wrap: wrap;
 
+    /* 长域名在 1024 下曾被 max-width+ellipsis+居中裁掉首尾，只剩 URL 中段；
+       改为左对齐、按任意字符换行，完整地址可读，同时保留 title 作为悬浮兜底 */
     .url-tag {
       font-size: 14px;
       font-weight: 600;
       max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      height: auto;
+      padding: 4px 10px;
+      line-height: 1.45;
+      white-space: normal;
+      word-break: break-all;
+      overflow-wrap: anywhere;
+      text-align: left;
+      justify-content: flex-start;
     }
   }
 
@@ -855,6 +973,13 @@ onUnmounted(() => {
     gap: 8px;
     flex-shrink: 0;
   }
+}
+
+.status-error {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
 }
 
 .alert-block {
@@ -873,8 +998,11 @@ onUnmounted(() => {
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
 
       code {
+        max-width: 100%;
+        overflow-wrap: anywhere;
         background: rgba(255, 154, 162, 0.15);
         padding: 4px 8px;
         border-radius: $radius-sm;
@@ -1000,6 +1128,20 @@ onUnmounted(() => {
       color: $color-text-secondary;
       font-size: 13px;
       line-height: 1.6;
+    }
+
+    .step-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
+      max-width: 320px;
+
+      .step-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: $color-text-primary;
+      }
     }
 
     .auth-url-box {

@@ -1,0 +1,291 @@
+{
+  "url": "http://localhost:5181/news/tunnel",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "scrollWidth": 1440,
+  "bodyScrollWidth": 1440,
+  "page": {
+    "text": "○ 已停止 Tailscale Funnel 隧道未启动，暂无公网地址 启动隧道 停止 Provider 配置 穿透服务 Tailscale Funnel（固定域名） 免费固定 ts.net 地址；需预装并登录 Tailscale。 本地端口 0 表示从应用端口（APP_PORT）继承，通常无需修改 二进制路径 指定 tailscale.exe 路径，留空则自动检测系统安装 开机自启动 开启后，后端服务启动时自动在后台线程启动隧道 保存配置 使用说明 选择 Provider 并保存配置（cpolar 需填写 Authtoken） 点击「启动隧道」，系统自动下载二进制并建立公网连接 复制公网地址，在手机或其他设备浏览器打开即可远程访问 隧道运行期间请勿关闭本程序 需先安装 Tailscale 并登录，首次启用 Funnel 需在浏览器完成授权",
+    "aria": null,
+    "tag": "div",
+    "cls": "page-container tunnel-page",
+    "fg": "rgb(74, 85, 104)",
+    "bg": "rgb(249, 253, 251)",
+    "width": 1220,
+    "height": 771,
+    "x": 220,
+    "right": 1440,
+    "y": 60,
+    "bottom": 831,
+    "display": "flex"
+  },
+  "form": {
+    "text": "穿透服务 Tailscale Funnel（固定域名） 免费固定 ts.net 地址；需预装并登录 Tailscale。 本地端口 0 表示从应用端口（APP_PORT）继承，通常无需修改 二进制路径 指定 tailscale.exe 路径，留空则自动检测系统安装 开机自启动 开启后，后端服务启动时自动在后台线程启动隧道 保存配置",
+    "aria": null,
+    "tag": "form",
+    "cls": "el-form el-form--default el-form--label-right config-form",
+    "fg": "rgb(74, 85, 104)",
+    "bg": "rgb(255, 255, 255)",
+    "width": 640,
+    "height": 298,
+    "x": 269,
+    "right": 909,
+    "y": 274,
+    "bottom": 572,
+    "display": "block"
+  },
+  "cards": [
+    {
+      "text": "○ 已停止 Tailscale Funnel 隧道未启动，暂无公网地址 启动隧道 停止",
+      "aria": null,
+      "tag": "div",
+      "cls": "card-soft status-card",
+      "fg": "rgb(74, 85, 104)",
+      "bg": "rgb(255, 255, 255)",
+      "width": 1172,
+      "height": 99,
+      "x": 244,
+      "right": 1416,
+      "y": 84,
+      "bottom": 183,
+      "display": "block"
+    },
+    {
+      "text": "Provider 配置 穿透服务 Tailscale Funnel（固定域名） 免费固定 ts.net 地址；需预装并登录 Tailscale。 本地端口 0 表示从应用端口（APP_PORT）继承，通常无需修改 二进制路径 指定 tailscale.exe 路径，留空则自动检测系统安装 开机自启动 开启后，后端服务启动时自动在后台线程启动隧道 保存配置",
+      "aria": null,
+      "tag": "div",
+      "cls": "card-soft config-card",
+      "fg": "rgb(74, 85, 104)",
+      "bg": "rgb(255, 255, 255)",
+      "width": 1172,
+      "height": 412,
+      "x": 244,
+      "right": 1416,
+      "y": 199,
+      "bottom": 611,
+      "display": "block"
+    }
+  ],
+  "statusTagsText": "○ 已停止 Tailscale Funnel",
+  "statusUrlText": "隧道未启动，暂无公网地址",
+  "urlTag": null,
+  "switch": {
+    "text": "",
+    "aria": null,
+    "tag": "div",
+    "cls": "el-switch is-checked",
+    "fg": "rgb(74, 85, 104)",
+    "bg": "rgb(255, 255, 255)",
+    "width": 40,
+    "height": 32,
+    "x": 409,
+    "right": 449,
+    "y": 490,
+    "bottom": 522,
+    "display": "flex",
+    "inputAria": null,
+    "inputRole": "switch",
+    "inputChecked": true,
+    "inputName": null
+  },
+  "formFields": [
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": null,
+      "aria": null,
+      "role": "combobox",
+      "labels": [
+        "穿透服务"
+      ],
+      "formLabel": "穿透服务",
+      "width": 155,
+      "height": 24,
+      "visible": true
+    },
+    {
+      "tag": "input",
+      "type": "number",
+      "placeholder": "0 表示从应用端口继承",
+      "aria": null,
+      "role": "spinbutton",
+      "labels": [
+        "本地端口"
+      ],
+      "formLabel": "本地端口",
+      "width": 416,
+      "height": 30,
+      "visible": true
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "留空自动下载，或指定手动放置路径",
+      "aria": null,
+      "role": null,
+      "labels": [
+        "二进制路径"
+      ],
+      "formLabel": "二进制路径",
+      "width": 478,
+      "height": 30,
+      "visible": true
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "placeholder": null,
+      "aria": null,
+      "role": "switch",
+      "labels": [
+        "开机自启动"
+      ],
+      "formLabel": "开机自启动",
+      "width": 0,
+      "height": 0,
+      "visible": false
+    }
+  ],
+  "wizard": null,
+  "buttons": [
+    {
+      "text": "启动隧道",
+      "aria": "启动隧道",
+      "tag": "button",
+      "cls": "el-button el-button--primary el-button--default icon-btn el-tooltip__trigger el-tooltip__trigger",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(47, 111, 99)",
+      "width": 104,
+      "height": 32,
+      "x": 1189,
+      "right": 1293,
+      "y": 118,
+      "bottom": 150,
+      "display": "flex"
+    },
+    {
+      "text": "停止",
+      "aria": "停止",
+      "tag": "button",
+      "cls": "el-button el-button--danger el-button--default is-disabled icon-btn el-tooltip__trigger el-tooltip__trigger",
+      "fg": "rgb(90, 106, 126)",
+      "bg": "rgb(245, 247, 250)",
+      "width": 78,
+      "height": 32,
+      "x": 1313,
+      "right": 1391,
+      "y": 118,
+      "bottom": 150,
+      "display": "flex"
+    },
+    {
+      "text": "保存配置",
+      "aria": "保存配置",
+      "tag": "button",
+      "cls": "el-button el-button--primary el-button--default icon-btn el-tooltip__trigger el-tooltip__trigger",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(47, 111, 99)",
+      "width": 104,
+      "height": 32,
+      "x": 409,
+      "right": 513,
+      "y": 540,
+      "bottom": 572,
+      "display": "flex"
+    }
+  ],
+  "tags": [
+    {
+      "text": "○ 已停止",
+      "aria": null,
+      "tag": "span",
+      "cls": "el-tag el-tag--info el-tag--light",
+      "fg": "rgb(74, 85, 104)",
+      "bg": "rgb(244, 244, 245)",
+      "width": 67,
+      "height": 24,
+      "x": 269,
+      "right": 336,
+      "y": 105,
+      "bottom": 129,
+      "display": "flex"
+    },
+    {
+      "text": "Tailscale Funnel",
+      "aria": null,
+      "tag": "span",
+      "cls": "el-tag el-tag--warning el-tag--plain",
+      "fg": "rgb(138, 90, 0)",
+      "bg": "rgb(249, 253, 251)",
+      "width": 109,
+      "height": 24,
+      "x": 344,
+      "right": 453,
+      "y": 105,
+      "bottom": 129,
+      "display": "flex"
+    }
+  ],
+  "alerts": [
+    {
+      "text": "使用说明 选择 Provider 并保存配置（cpolar 需填写 Authtoken） 点击「启动隧道」，系统自动下载二进制并建立公网连接 复制公网地址，在手机或其他设备浏览器打开即可远程访问 隧道运行期间请勿关闭本程序 需先安装 Tailscale 并登录，首次启用 Funnel 需在浏览器完成授权",
+      "aria": null,
+      "tag": "div",
+      "cls": "el-alert el-alert--info is-light alert-block",
+      "fg": "rgb(74, 85, 104)",
+      "bg": "rgb(244, 244, 245)",
+      "width": 1172,
+      "height": 180,
+      "x": 244,
+      "right": 1416,
+      "y": 627,
+      "bottom": 807,
+      "display": "flex",
+      "title": "使用说明",
+      "testid": null
+    }
+  ],
+  "usageText": "选择 Provider 并保存配置（cpolar 需填写 Authtoken） 点击「启动隧道」，系统自动下载二进制并建立公网连接 复制公网地址，在手机或其他设备浏览器打开即可远程访问 隧道运行期间请勿关闭本程序 需先安装 Tailscale 并登录，首次启用 Funnel 需在浏览器完成授权",
+  "tagContrast": [
+    {
+      "text": "○ 已停止",
+      "fg": "rgb(74, 85, 104)",
+      "bg": "rgb(244, 244, 245)",
+      "ratio": 6.85
+    },
+    {
+      "text": "Tailscale Funnel",
+      "fg": "rgb(138, 90, 0)",
+      "bg": "rgb(249, 253, 251)",
+      "ratio": 5.78
+    }
+  ],
+  "buttonContrast": [
+    {
+      "aria": "启动隧道",
+      "text": "启动隧道",
+      "width": 104,
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(47, 111, 99)",
+      "ratio": 5.87
+    },
+    {
+      "aria": "停止",
+      "text": "停止",
+      "width": 78,
+      "fg": "rgb(90, 106, 126)",
+      "bg": "rgb(245, 247, 250)",
+      "ratio": 5.15
+    },
+    {
+      "aria": "保存配置",
+      "text": "保存配置",
+      "width": 104,
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(47, 111, 99)",
+      "ratio": 5.87
+    }
+  ]
+}
