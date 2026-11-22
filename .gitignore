@@ -275,3 +275,10 @@ scripts/jmeter_test/full_api/results/
 release-notes-*.md
 # AI 预算运行时记录：每日用量本地累积，会随每次调用变化，不入库
 backend/data/ai_budget.json
+
+# 本地调试临时产物：审计脚本已归档到 apps/admin-web/scripts/audits，临时输出不入库
+apps/admin-web/.tmp-*
+apps/admin-web/debug-*.png
+backend/_uvicorn_start.err
+backend/_uvicorn_start.out
+.disk-probe.txt
