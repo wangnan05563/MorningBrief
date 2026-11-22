@@ -2,7 +2,7 @@
   <div data-guide="channels-page" class="page-container channel-management">
     <!-- 工具栏：新增按钮（仅 admin 可见），标题由顶部导航栏提供 -->
     <div class="top-bar">
-      <IconButton v-if="canOperate" type="primary" :icon="Plus" label="新增频道" desc="新建一个频道" @click="openCreate" />
+      <IconButton v-if="canOperate" type="primary" :icon="Plus" label="新增频道" desc="新建一个频道" inline-text="新增频道" @click="openCreate" />
     </div>
 
     <el-card shadow="never">
@@ -15,47 +15,31 @@
         @retry="retryLoadList"
       />
       <el-table data-guide="channels-table" :data="list" v-loading="loading" stripe>
-        <el-table-column prop="name" label="名称" min-width="120" show-overflow-tooltip />
-        <el-table-column prop="description" label="描述" min-width="200" show-overflow-tooltip />
-        <el-table-column label="类型" width="110">
+        <el-table-column prop="name" label="名称" width="102" show-overflow-tooltip />
+        <el-table-column prop="description" label="描述" width="116" show-overflow-tooltip />
+        <!-- UI 评审（2026-11-19）：类型与广告合并，避免 12 列在 1440 下把创建时间挤出视野；C23/T02504：type_label 是运营在表单里填的值，列表必须优先显示它，未填时回落到 channel_type 的字典文案 -->
+        <el-table-column label="类型 / 广告" width="124">
           <template #default="{ row }">
-            <!-- C23 / T02504：type_label 是运营在表单里填的值，列表必须优先显示它，
-                 否则「填了不显示」；未填时回落到 channel_type 的字典文案 -->
-            <el-tag :type="enumTagType(CHANNEL_TYPE, row.channel_type)" effect="plain">
+            <el-tag :type="enumTagType(CHANNEL_TYPE, row.channel_type)" effect="plain" size="small">
               {{ row.type_label || enumLabel(CHANNEL_TYPE, row.channel_type) }}
             </el-tag>
+            <span class="cell-subtext">{{ row.enable_ad === 0 ? '关闭' : '投放' }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="广告" width="80" align="center">
-          <template #default="{ row }">
-            <el-tag v-if="row.enable_ad === 0" type="info" effect="plain" size="small">关闭</el-tag>
-            <span v-else class="text-muted">投放</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="定时触发" width="110">
+        <el-table-column label="定时触发" width="104" show-overflow-tooltip>
           <template #default="{ row }">
             <span v-if="row.schedule_time">{{ row.schedule_time }}</span>
             <!-- C7：只写「默认」看不出实际触发时刻，排障时必须在列表上就能读到 05:00 -->
             <span v-else class="text-muted">默认 {{ DEFAULT_CRON_LABEL }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="段间静音" width="120">
+        <!-- UI 评审（2026-11-19）：段间静音 + 段间 BGM 合并为音频策略，保留两项信息并让创建时间可见 -->
+        <el-table-column label="静音 / BGM" width="142" show-overflow-tooltip>
           <template #default="{ row }">
-            <span v-if="row.segment_gap_sec !== null && row.segment_gap_sec !== undefined">
-              {{ row.segment_gap_sec }}s
-            </span>
-            <span v-else class="text-muted">继承全局</span>
+            <span>{{ audioSummary(row) }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="段间BGM" width="120">
-          <template #default="{ row }">
-            <span v-if="row.bgm_gap_mode === 'continuous'">连续衔接</span>
-            <span v-else-if="row.bgm_gap_mode === 'bridge'">BGM桥接</span>
-            <span v-else-if="row.bgm_gap_mode === 'silence'">真实静音</span>
-            <span v-else class="text-muted">继承全局</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="状态" width="100">
+        <el-table-column label="状态" width="76">
           <template #default="{ row }">
             <!-- active-value/inactive-value 必须匹配后端整数 0/1，否则 el-switch 用 === 比较始终判定为 inactive -->
             <el-switch
@@ -67,23 +51,25 @@
             />
           </template>
         </el-table-column>
-        <el-table-column label="展示排序" width="100" align="center">
+        <el-table-column label="展示排序" width="86" align="center">
           <template #default="{ row }">{{ row.display_order ?? 0 }}</template>
         </el-table-column>
-        <el-table-column label="素材回溯(天)" width="110" align="center">
+        <el-table-column label="回溯(天)" width="88" align="center" show-overflow-tooltip>
           <template #default="{ row }">
             <span v-if="row.material_lookback_days != null">{{ row.material_lookback_days }}</span>
             <span v-else class="text-muted">继承动态</span>
           </template>
         </el-table-column>
-        <el-table-column label="创建时间" min-width="170">
+        <el-table-column label="创建时间" width="170">
           <template #default="{ row }">{{ formatTime(row.created_at) }}</template>
         </el-table-column>
         <!-- T00894：操作列右侧冻结，横向滚动时保持可见 -->
-        <el-table-column v-if="canOperate" label="操作" width="160" fixed="right">
+        <el-table-column v-if="canOperate" label="操作" width="102" fixed="right">
           <template #default="{ row }">
-            <IconButton size="small" :icon="Edit" label="编辑" desc="编辑该频道" @click="openEdit(row)" />
-            <IconButton size="small" type="danger" :loading="deletingIds.has(row.id)" :icon="Delete" label="删除" desc="删除该频道" @click="handleDelete(row)" />
+            <div class="row-actions">
+              <IconButton size="small" :icon="Edit" label="编辑" desc="编辑该频道" @click="openEdit(row)" />
+              <IconButton size="small" type="danger" :loading="deletingIds.has(row.id)" :icon="Delete" label="删除" desc="删除该频道" @click="handleDelete(row)" />
+            </div>
           </template>
         </el-table-column>
         <template #empty>
@@ -93,7 +79,13 @@
     </el-card>
 
     <!-- 新增/编辑弹窗：复用同一 Dialog，通过 editing 标志区分 -->
-    <el-dialog v-model="dialogVisible" :title="editing ? '编辑频道' : '新增频道'" width="720px" :close-on-click-modal="false">
+    <el-dialog
+      v-model="dialogVisible"
+      :title="editing ? '编辑频道' : '新增频道'"
+      width="720px"
+      :close-on-click-modal="false"
+      :before-close="onBeforeDialogClose"
+    >
       <el-form ref="formRef" :model="form" :rules="rules" label-width="90px">
         <!-- C24：恢复草稿必须看得见——否则表单显示的值和库里不一致，用户没有任何线索
              知道这些改动来自上次未保存的编辑，也不知道保存前不会生效。 -->
@@ -169,23 +161,32 @@
         <el-form-item label="频道图标">
           <div class="icon-editor">
             <el-image
-              v-if="form.icon_url"
+              v-if="form.icon_url && !iconPreviewBroken"
               class="icon-preview"
               :src="assetPreviewUrl(form.icon_url)"
               fit="cover"
+              @load="onIconPreviewLoad"
+              @error="iconPreviewBroken = true"
             >
               <template #error>
                 <div class="icon-preview icon-preview-empty">加载失败</div>
               </template>
             </el-image>
-            <div v-else class="icon-preview icon-preview-empty">无图标</div>
+            <div v-else-if="form.icon_url" class="icon-preview icon-preview-empty icon-preview-broken" title="当前图标文件异常（小于 32×32），请重新上传或使用 AI 生成">
+              <span>图标异常</span>
+              <span class="icon-preview-note">&lt;32×32</span>
+            </div>
+            <div v-else class="icon-preview icon-preview-empty">
+              <span>无图标</span>
+              <span v-if="!editing" class="icon-preview-note">保存后配置</span>
+            </div>
             <div class="icon-actions">
               <el-upload
                 :show-file-list="false"
                 accept=".png,.jpg,.jpeg,.webp"
                 :http-request="doUploadIcon"
               >
-                <IconButton size="small" :loading="iconUploading" :disabled="!editing" :icon="Plus" label="上传图标" desc="上传频道图标（PNG/JPG/WebP）" />
+                <IconButton size="small" :loading="iconUploading" :disabled="!editing" :icon="Plus" label="上传图标" inline-text="上传" desc="上传频道图标（PNG/JPG/WebP）" />
               </el-upload>
               <div class="ai-gen-row">
                 <el-input
@@ -203,11 +204,20 @@
                   :disabled="!editing || !iconPrompt"
                   :icon="Refresh"
                   label="AI 生成"
+                  inline-text="AI 生成"
                   desc="调用 AI 生成频道图标"
                   @click="onGenerateIcon"
                 />
               </div>
-              <span class="form-tip">PNG/JPG/WebP ≤2MB；AI 生成为圆角方形图标，生成后自动设为频道图标（可再次生成替换）</span>
+              <!-- 异常提示优先展示，避免被下方的长说明挤出折叠线 -->
+              <span v-if="iconPreviewBroken" class="form-tip form-tip--warning">
+                当前图标文件异常（小于 32×32），请重新上传或使用 AI 生成
+              </span>
+              <span class="form-tip">
+                {{ editing
+                  ? 'PNG/JPG/WebP ≤2MB；AI 生成为圆角方形图标，生成后自动设为频道图标（可再次生成替换）'
+                  : 'PNG/JPG/WebP ≤2MB；新频道保存后才能上传或 AI 生成图标' }}
+              </span>
             </div>
           </div>
         </el-form-item>
@@ -558,8 +568,8 @@
         <span v-if="immediateSaved.length" class="immediate-saved-tip" data-guide="channel-immediate-saved">
           已即时生效：{{ immediateSaved.join('、') }}
         </span>
-        <IconButton :icon="Close" label="取消" desc="关闭弹窗；未保存的手动修改将丢弃，已即时生效的 AI 推荐不会被撤销" @click="onCancelDialog" />
-        <IconButton type="primary" :loading="submitting" :icon="Check" label="确认" desc="保存频道配置" @click="handleSubmit" />
+        <IconButton :icon="Close" label="取消" desc="关闭弹窗；编辑态会保留本地草稿，已即时生效的 AI 推荐不会被撤销" inline-text="取消" @click="onCancelDialog" />
+        <IconButton type="primary" :loading="submitting" :icon="Check" label="确认" desc="保存频道配置" :inline-text="editing ? '保存' : '创建'" @click="handleSubmit" />
       </template>
 
       <!-- T00656：讲书稿素材池弹窗（与「讲书稿素材池」页面映射同一组件与数据） -->
@@ -622,6 +632,15 @@ import { CHANNEL_TYPE, enumLabel, enumTagType, enumOptions } from '../../constan
 import { DEFAULT_CRON_LABEL } from '../../constants/schedule'
 
 const channelTypeOptions = enumOptions(CHANNEL_TYPE)
+// 列表把两个音频字段合并展示：值保持短标签，完整含义在列标题与编辑弹窗里
+const BGM_GAP_LABELS = { continuous: '连续衔接', bridge: '桥接', silence: '真实静音' }
+function audioSummary(row) {
+  const gap = row.segment_gap_sec !== null && row.segment_gap_sec !== undefined
+    ? `${row.segment_gap_sec}s`
+    : '继承'
+  const bgm = BGM_GAP_LABELS[row.bgm_gap_mode] || '继承'
+  return `${gap} / ${bgm}`
+}
 // 角色控制：直接读 localStorage，operator 隐藏增删改操作
 const role = localStorage.getItem('admin_role') || ''
 const canOperate = role === 'admin'
@@ -836,6 +855,8 @@ function resetForm() {
   // 所以从不复位——声明里缺一个字段，resetForm 就得自己认账。
   form.book_rss_sources = []
   form.icon_url = ''
+  iconPreviewBroken.value = false
+  iconPrompt.value = ''
   form.keywords = ''
   // 素材回溯：默认不勾选自定义，material_lookback_days 置 null 表示继承动态回溯
   form.material_lookback_days = null
@@ -875,6 +896,16 @@ function openCreate() {
 const iconUploading = ref(false)
 const iconGenerating = ref(false)
 const iconPrompt = ref('')
+// 真实数据里存在 1×1 占位图标：加载成功但视觉为空白，必须显式提示文件异常而不是静默空白
+const iconPreviewBroken = ref(false)
+
+function onIconPreviewLoad(e) {
+  const img = e?.target
+  if (!img) return
+  if ((img.naturalWidth || 0) < 32 || (img.naturalHeight || 0) < 32) {
+    iconPreviewBroken.value = true
+  }
+}
 
 // ===== T00731 预制封面选择 =====
 const coverPickerVisible = ref(false)
@@ -932,6 +963,7 @@ async function doUploadIcon(opt) {
   try {
     const res = await uploadChannelIcon(form.id, opt.file)
     form.icon_url = res?.icon_url || form.icon_url
+    iconPreviewBroken.value = false
     ElMessage.success('图标已上传')
   } catch (e) {
     // 错误提示由拦截器统一处理
@@ -946,6 +978,7 @@ async function onGenerateIcon() {
   try {
     const res = await generateChannelIcon(form.id, iconPrompt.value.trim())
     form.icon_url = res?.icon_url || form.icon_url
+    iconPreviewBroken.value = false
     ElMessage.success('AI 图标已生成并设为频道图标')
   } catch (e) {
     // 失败提示由拦截器统一处理（含网络不可达的明确文案）
@@ -1048,6 +1081,8 @@ function openEdit(row) {
   // T00656：读取讲书稿模式状态（驱动数据源配置区的灰显与素材池链接）
   loadBookPoolState(row.id)
   form.icon_url = row.icon_url || ''
+  iconPreviewBroken.value = false
+  iconPrompt.value = ''
   form.keywords = row.keywords || ''
   // 素材回溯：后端返回 null 表示继承动态回溯，对应不勾选自定义；
   // 非 null 则回填天数并勾选自定义，使 el-input-number 可编辑
@@ -1222,7 +1257,7 @@ async function handleSubmit() {
 // T00828：取消关闭弹窗时保存未提交草稿（仅编辑态、有 id 时），供同频道重开恢复
 // C18：弹窗里若有「已即时生效」的 AI 推荐项，取消必须如实说明这些不会被撤销——
 // 旧文案承诺「放弃修改」，实际上一半配置已经写进库了。
-async function onCancelDialog() {
+async function prepareCloseDialog() {
   if (immediateSaved.value.length) {
     const goOn = await ElMessageBox.confirm(
       `以下配置已由 AI 推荐并即时保存到频道，点「仍要关闭」不会撤销它们：\n${immediateSaved.value
@@ -1231,7 +1266,7 @@ async function onCancelDialog() {
       '有配置已即时生效',
       { type: 'warning', confirmButtonText: '仍要关闭', cancelButtonText: '继续编辑' },
     ).then(() => true).catch(() => false)
-    if (!goOn) return
+    if (!goOn) return false
   }
   if (editing.value && form.id) {
     try {
@@ -1239,7 +1274,16 @@ async function onCancelDialog() {
     } catch { /* localStorage 不可用时降级：不保存草稿 */ }
   }
   immediateSaved.value = []
-  dialogVisible.value = false
+  return true
+}
+
+async function onCancelDialog() {
+  if (await prepareCloseDialog()) dialogVisible.value = false
+}
+
+// 右上角 X / Esc 也走同一收口：不能绕过草稿保存与「已即时生效」提醒
+async function onBeforeDialogClose(done) {
+  if (await prepareCloseDialog()) done()
 }
 
 async function handleToggle(row, val) {
@@ -1468,7 +1512,9 @@ onMounted(() => {
   }
 
   :deep(.el-tabs__content) {
-    max-height: 56vh;
+    /* 62vh：1440×1000 走查时图标异常说明会被 56vh 裁在折叠线下方；
+       放宽后基础信息页签无需滚动即可看到「保存后才能上传/AI 生成」与图标异常原因 */
+    max-height: 62vh;
     overflow-y: auto;
   }
 }
@@ -1484,10 +1530,29 @@ onMounted(() => {
     color: $color-text-secondary;
   }
 
+  // 合并列里的次要值：类型/广告
+  .cell-subtext {
+    margin-left: 6px;
+    font-size: 12px;
+    color: $color-text-secondary;
+    white-space: nowrap;
+  }
+
+  .row-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    justify-content: flex-end;
+  }
+
   .form-tip {
     margin-left: 12px;
     font-size: 12px;
     color: $color-text-secondary;
+  }
+
+  .form-tip--warning {
+    color: var(--el-color-warning);
   }
 
   // BGM 控制区：按钮组横向排列，避免换行错乱
@@ -1557,11 +1622,26 @@ onMounted(() => {
 }
 .icon-preview-empty {
   display: flex;
+  flex-direction: column;
+  gap: 2px;
   align-items: center;
   justify-content: center;
   color: var(--el-text-color-secondary);
   font-size: 12px;
   background: var(--el-fill-color-light);
+}
+.icon-preview-note {
+  color: var(--el-text-color-placeholder);
+  font-size: 10px;
+  line-height: 1.2;
+}
+.icon-preview-broken {
+  color: var(--el-color-warning);
+  background: var(--el-color-warning-light-9);
+  border-color: var(--el-color-warning-light-5);
+}
+.icon-preview-broken .icon-preview-note {
+  color: var(--el-color-warning);
 }
 .icon-actions {
   display: flex;

@@ -1,0 +1,68 @@
+{
+  "apiRow": [
+    {
+      "id": 1,
+      "name": "科技前沿",
+      "cover_url": "/channel-assets/channel_1.jpg",
+      "icon_url": "/channel-assets/channel_1_icon.png",
+      "channel_type": "news"
+    },
+    {
+      "id": 2,
+      "name": "财经观察",
+      "cover_url": "/channel-assets/channel_2.jpg",
+      "icon_url": "/channel-assets/channel_2_icon.png",
+      "channel_type": "news"
+    }
+  ],
+  "images": {
+    "cover": {
+      "src": "/news/channel-assets/channel_1.jpg",
+      "complete": true,
+      "naturalWidth": 768,
+      "naturalHeight": 1024
+    },
+    "icon": {
+      "src": "/news/channel-assets/channel_1_icon.png",
+      "complete": true,
+      "naturalWidth": 1,
+      "naturalHeight": 1
+    }
+  },
+  "coverPicker": {
+    "itemCount": 12,
+    "names": [
+      "#1 科技前沿",
+      "#2 财经观察",
+      "#3 体育速递",
+      "#4 娱乐焦点"
+    ],
+    "images": [
+      {
+        "src": "/news/channel-assets/channel_1.jpg?v=1789663850",
+        "complete": true,
+        "nw": 768,
+        "nh": 1024
+      },
+      {
+        "src": "/news/channel-assets/channel_2.jpg?v=1789664433",
+        "complete": true,
+        "nw": 768,
+        "nh": 1024
+      },
+      {
+        "src": "/news/channel-assets/channel_3.jpg?v=1789663908",
+        "complete": true,
+        "nw": 768,
+        "nh": 1024
+      },
+      {
+        "src": "/news/channel-assets/channel_4.jpg?v=1789663935",
+        "complete": true,
+        "nw": 768,
+        "nh": 1024
+      }
+    ],
+    "empty": null
+  }
+}

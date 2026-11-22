@@ -22,6 +22,10 @@ test.describe('频道管理', () => {
   // test.use({ expect: { timeout } }) 在 Playwright 1.61 是空选项，会被静默忽略（T02778）
 
   test.beforeEach(async ({ page }) => {
+    // 路由 history base 是 /news/，且认证已迁移到 HttpOnly Cookie；先用兜底路由挡住其它 API 的 401 跳登录
+    await page.route('**/admin/api/v1/**', (route) =>
+      route.fulfill({ json: { code: 0, message: 'success', data: { total: 0, list: [], items: [] } } }),
+    )
     // 频道列表 + 单频道操作：glob 的 * 不匹配 /，需用 ** 覆盖子路径
     // GET /channels          → 列表
     // POST /channels         → 新增
@@ -39,7 +43,7 @@ test.describe('频道管理', () => {
 
   test('列表加载显示频道', async ({ page }) => {
     await setLoginState(page, 'admin')
-    await page.goto('/channels')
+    await page.goto('/news/channels')
 
     await expect(page.getByText('频道管理').first()).toBeVisible({ timeout: 30000 })
     // 表格应展示 mock 数据
@@ -49,14 +53,14 @@ test.describe('频道管理', () => {
 
   test('admin 显示新增按钮', async ({ page }) => {
     await setLoginState(page, 'admin')
-    await page.goto('/channels')
+    await page.goto('/news/channels')
 
     await expect(page.getByRole('button', { name: '新增频道' })).toBeVisible({ timeout: 30000 })
   })
 
   test('operator 无新增与操作按钮', async ({ page }) => {
     await setLoginState(page, 'operator')
-    await page.goto('/channels')
+    await page.goto('/news/channels')
 
     // operator 不应看到新增按钮
     await expect(page.getByRole('button', { name: '新增频道' })).toHaveCount(0, { timeout: 30000 })
@@ -67,7 +71,7 @@ test.describe('频道管理', () => {
 
   test('新增频道表单校验', async ({ page }) => {
     await setLoginState(page, 'admin')
-    await page.goto('/channels')
+    await page.goto('/news/channels')
 
     await page.getByRole('button', { name: '新增频道' }).click()
 
@@ -82,7 +86,7 @@ test.describe('频道管理', () => {
 
   test('新增频道成功', async ({ page }) => {
     await setLoginState(page, 'admin')
-    await page.goto('/channels')
+    await page.goto('/news/channels')
 
     await page.getByRole('button', { name: '新增频道' }).click()
     await expect(page.locator('.el-dialog').filter({ hasText: '新增频道' })).toBeVisible({ timeout: 30000 })
@@ -107,7 +111,7 @@ test.describe('频道管理', () => {
 
   test('编辑频道预填数据', async ({ page }) => {
     await setLoginState(page, 'admin')
-    await page.goto('/channels')
+    await page.goto('/news/channels')
 
     // 点击第一行的编辑按钮
     await page.getByRole('button', { name: '编辑' }).first().click()
@@ -130,7 +134,7 @@ test.describe('频道管理', () => {
       })
     )
     await setLoginState(page, 'admin')
-    await page.goto('/channels')
+    await page.goto('/news/channels')
 
     // 等待表格加载完成
     await expect(page.getByText('科技频道')).toBeVisible({ timeout: 30000 })
@@ -152,7 +156,7 @@ test.describe('频道管理', () => {
 
   test('启用/停用切换', async ({ page }) => {
     await setLoginState(page, 'admin')
-    await page.goto('/channels')
+    await page.goto('/news/channels')
 
     // 等待表格加载完成
     await expect(page.getByText('科技频道')).toBeVisible({ timeout: 30000 })
@@ -177,7 +181,7 @@ test.describe('频道管理', () => {
   // T00732 编辑弹窗布局重构：20+ 字段按语义拆 4 页签，防止回退为单页长滚动
   test('编辑弹窗按 4 页签分组展示', async ({ page }) => {
     await setLoginState(page, 'admin')
-    await page.goto('/channels')
+    await page.goto('/news/channels')
 
     await expect(page.getByText('科技频道')).toBeVisible({ timeout: 30000 })
     await page.getByRole('button', { name: '编辑' }).first().click()

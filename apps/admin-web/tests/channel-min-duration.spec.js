@@ -22,6 +22,10 @@ const CHANNEL = {
 
 async function mockChannels(page, row) {
   const state = { row: { ...row } }
+  // 路由 history base 是 /news/，且认证已迁移到 HttpOnly Cookie；先挡其它 API 的 401 跳登录
+  await page.route('**/admin/api/v1/**', (route) =>
+    route.fulfill({ json: { code: 0, message: 'success', data: { total: 0, list: [], items: [] } } }),
+  )
   await page.route('**/admin/api/v1/channels**', async (route) => {
     const req = route.request()
     if (req.method() === 'GET') {
@@ -55,7 +59,7 @@ test.describe('频道最短时长（T02928）', () => {
   test('编辑填 900 → 保存 → 重开显示 900', async ({ page }) => {
     const state = await mockChannels(page, CHANNEL)
     await setLoginState(page, 'admin')
-    await page.goto('/channels')
+    await page.goto('/news/channels')
     await expect(page.getByText('听书频道')).toBeVisible({ timeout: 30000 })
 
     const dialog = await openAudioTab(page)
@@ -87,7 +91,7 @@ test.describe('频道最短时长（T02928）', () => {
   test('取消勾选 → 显式提交 null（清除覆盖），重开显示未配置', async ({ page }) => {
     const state = await mockChannels(page, { ...CHANNEL, min_duration_sec: 900 })
     await setLoginState(page, 'admin')
-    await page.goto('/channels')
+    await page.goto('/news/channels')
     await expect(page.getByText('听书频道')).toBeVisible({ timeout: 30000 })
 
     const dialog = await openAudioTab(page)
@@ -114,7 +118,7 @@ test.describe('频道最短时长（T02928）', () => {
   test('新增表单同样可配置（POST 携带 min_duration_sec）', async ({ page }) => {
     await mockChannels(page, CHANNEL)
     await setLoginState(page, 'admin')
-    await page.goto('/channels')
+    await page.goto('/news/channels')
 
     await page.getByRole('button', { name: '新增频道' }).click()
     const dialog = page.locator('.el-dialog').filter({ hasText: '新增频道' })
