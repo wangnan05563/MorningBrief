@@ -55,6 +55,12 @@ export const REVIEW_STATUS = {
   replaced: { label: '已替换', type: 'info' },
 }
 
+export const SCRIPT_STATUS = {
+  draft: { label: '草稿', type: 'info' },
+  approved: { label: '已通过', type: 'success' },
+  rejected: { label: '已打回', type: 'danger' },
+}
+
 /**
  * 用户反馈处理状态（T02703）
  *
@@ -142,6 +148,7 @@ export const BACKEND_ENUM_OF = {
   WORKFLOW_STEP_STATUS: 'WorkflowStepStatus',
   WORKFLOW_SOURCE: 'WorkflowSource',
   REVIEW_STATUS: 'ReviewStatus',
+  SCRIPT_STATUS: 'ScriptStatus',
   MATERIAL_STATUS: 'MaterialStatus',
   MATERIAL_MEDIA_TYPE: 'MaterialMediaType',
   MATERIAL_SOURCE_TYPE: 'MaterialSourceType',

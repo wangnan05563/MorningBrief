@@ -11,6 +11,7 @@
         :loading="retrying"
         label="重新加载"
         desc="重新拉取服务端配置，成功后才能保存"
+        inline-text="重新加载"
         :icon="Refresh"
         @click="emit('retry')"
       />

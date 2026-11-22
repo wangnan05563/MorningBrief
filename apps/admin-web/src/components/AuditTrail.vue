@@ -1,7 +1,7 @@
 <template>
-  <section class="audit-trail" :data-guide="guide">
+  <section class="audit-trail" role="region" :data-guide="guide" :aria-label="title">
     <div class="audit-trail__head">
-      <h3 class="audit-trail__title">{{ title }}</h3>
+      <component :is="`h${level}`" class="audit-trail__title">{{ title }}</component>
       <button
         type="button"
         class="audit-trail__refresh"
@@ -57,6 +57,12 @@ const props = defineProps({
   limit: { type: Number, default: 5 },
   title: { type: String, default: '最近操作审计' },
   guide: { type: String, default: 'module-audit' },
+  // 默认 h3 保持既有页面层级；整页一级区块的场景传 2，避免 h1 → h3 跳级
+  level: {
+    type: Number,
+    default: 3,
+    validator: (v) => [2, 3, 4].includes(v),
+  },
 })
 
 const items = ref([])
@@ -109,7 +115,8 @@ defineExpose({ reload: load })
   }
 
   &__refresh {
-    padding: 2px 10px;
+    padding: 4px 10px;
+    min-height: 28px;
     font-size: 12px;
     /* EP 的 --el-color-primary 在本主题里被调成浅青（rgb(126,206,193)），
        白底上只有 1.83:1；--m-primary-strong 是同一品牌的深档，过 AA */

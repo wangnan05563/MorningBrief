@@ -99,6 +99,7 @@ test('C103：加入待讲书单必须带归属频道，后端校验非法频道�
   const finder = read(`${SRC}views/ebooks/BookFinder.vue`)
   assert.match(finder, /channel_id: planChannelId\.value/, '前端仍不传 channel_id → 落库 NULL，书「消失」')
   assert.match(finder, /if \(!planChannelId\.value\) \{/, '未选频道时前端没有拦住提交')
+  assert.match(finder, /channel_type === 'audiobook'/, '频道下拉未限定听书频道，会把书写进新闻/课程频道')
   assert.match(finder, /import \{ listChannels \}/, '频道列表未接真实接口')
 })
 
@@ -157,7 +158,7 @@ test('C84：候选书籍可翻页，总数取后端 total 而不是本页已加�
   assert.match(panel, /import \{ PANEL_PAGE_SIZE_OPTIONS \} from '..\/..\/constants\/pagination'/)
   assert.deepEqual(PANEL_PAGE_SIZE_OPTIONS, [20, 50, 100])
   assert.ok(PANEL_PAGE_SIZE_OPTIONS.every((n) => n <= MAX_PAGE_SIZE), '选项越过后端上限会被静默钳回')
-  assert.match(panel, /本书可加入/, '界面没有把总数说给运营')
+  assert.match(panel, /本频道共 \{\{ candidateTotal \}\} 本候选书/, '界面没有把总数说给运营')
   assert.match(panel, /onCandidateSearch/, '搜索没有回到第 1 页的入口')
 })
 

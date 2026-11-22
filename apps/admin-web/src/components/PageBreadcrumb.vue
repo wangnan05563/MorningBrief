@@ -88,11 +88,13 @@ function onItemClick(event, item) {
   }
 
   .page-breadcrumb__link {
-    color: var(--el-color-primary);
+    // 主题 primary 是浅薄荷色，白底仅 1.78:1；面包屑是导航文本，必须用深色
+    color: var(--color-primary-dark);
     cursor: pointer;
     text-decoration: none;
 
     &:hover {
+      color: var(--text-primary);
       text-decoration: underline;
     }
   }

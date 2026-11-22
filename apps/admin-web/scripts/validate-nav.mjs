@@ -540,44 +540,34 @@ const METRIC_HELPER_RE = /\bmetric(?:Label|Value|Text|Number)\s*\(/
 export const METRIC_UNIT_ALLOW = [
   {
     file: 'views/ad/AdMaterials.vue',
-    lines: [44, 120],
+    lines: [55, 153],
     reason: '素材时长是表格列/表单输入，duration 字段本身以秒存储且接口没有 meta',
   },
   {
     file: 'views/ai/AIConfig.vue',
-    lines: [114, 180, 190, 418],
+    lines: [118, 187, 197, 430],
     reason: '配置项的输入单位（留白/超时），写的是用户要填的量纲，不是后端指标的展示口径',
   },
   {
     file: 'views/ai/AIConfig.vue',
-    lines: [1321],
+    lines: [1404],
     reason: '字数反算公式（总字数 = 目标时长 × 210 × 倍率 / 60），换算的是字数而不是展示单位',
   },
   {
     file: 'views/ai/AIConfig.vue',
-    lines: [634, 725],
+    lines: [650, 743],
     reason: '下载进度百分比由前端按已下载/总字节算，不是后端指标 meta',
   },
   {
     file: 'views/channel/ChannelManagement.vue',
-    // T04111 在该文件模板上方新增「全网搜索提示词」折叠项，整段下移 3 行（498/520 → 501/523）
-    lines: [501, 523],
+    // UI 评审合并表格列后模板行号前移；仍保留 T04111 的原意：单位在字段语义中，没有接口 meta
+    lines: [511, 533],
     reason: '频道级停顿时长/最短时长的输入单位，字段以秒存储且没有 meta',
   },
   {
     file: 'views/help/Help.vue',
-    lines: [353, 901],
+    lines: [369, 918],
     reason: '帮助正文讲解公式与填写说明，单位是文档语义，不是页面渲染值',
-  },
-  {
-    file: 'views/tools/ParamCalculator.vue',
-    lines: [20],
-    reason: '公式说明：时长(秒) = 总字数 ÷ (210 × 倍率) × 60，解释的是换算关系本身',
-  },
-  {
-    file: 'views/tools/ParamCalculator.vue',
-    lines: [295, 296],
-    reason: '计算器把秒显示成 mm:ss 供输入对照，属工具自身的记法，不是指标单位标签',
   },
   {
     file: 'views/workflow/WorkflowDetail.vue',
@@ -590,13 +580,8 @@ export const METRIC_UNIT_ALLOW = [
     reason: '本地 hh:mm:ss 排版（不产出单位标签），与 formatDuration 显示形不同；统一口径见派生单',
   },
   {
-    file: 'views/queue/QueueManagement.vue',
-    lines: [413, 414, 416, 417],
-    reason: '本地 hh:mm:ss 排版（不产出单位标签），与 formatDuration 显示形不同；统一口径见派生单',
-  },
-  {
     file: 'views/review/ReviewDetail.vue',
-    lines: [300, 301],
+    lines: [364, 365],
     reason: '本地 mm:ss 排版（音频精确到秒的时长展示），不产出单位标签',
   },
   {

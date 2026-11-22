@@ -116,19 +116,19 @@ const routes = [
         path: 'channels/book-pool',
         name: 'BookPool',
         component: () => import('../views/channel/BookPool.vue'),
-        meta: { title: '讲书稿素材池', icon: 'Collection', group: '内容运营' },
+        meta: { title: '讲书稿素材池', icon: 'Collection', group: '内容运营', requireRole: 'admin' },
       },
       {
         path: 'materials',
         name: 'Materials',
         component: () => import('../views/channel/CourseMaterials.vue'),
-        meta: { title: '素材录入', icon: 'Files', group: '内容运营' },
+        meta: { title: '素材录入', icon: 'Files', group: '内容运营', requireRole: 'admin' },
       },
       {
         path: 'ebooks',
         name: 'BookFinder',
         component: () => import('../views/ebooks/BookFinder.vue'),
-        meta: { title: '找书工具', icon: 'Search', group: '内容运营' },
+        meta: { title: '找书工具', icon: 'Search', group: '内容运营', requireRole: 'admin' },
       },
       {
         path: 'queue',

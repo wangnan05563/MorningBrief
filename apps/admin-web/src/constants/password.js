@@ -4,3 +4,6 @@
  * help-fact-claims 门禁会比对「后端常量 / 本文件 / 帮助页正文」三者，改一处必须三处一起改。
  */
 export const MIN_ADMIN_PASSWORD_LEN = 8
+
+// 与后端 MAX_ADMIN_PASSWORD_LEN 同口径：bcrypt 只取前 72 字节，后端上限 64。
+export const MAX_ADMIN_PASSWORD_LEN = 64

@@ -24,7 +24,7 @@ export const GUIDE_STEPS = {
     { s: ['[data-guide="review-pagination"]'], t: '分页浏览', d: '待审核内容较多时分页查看，可调整每页条数。' },
   ],
   '/ads/materials': [
-    { s: ['[data-guide="ads-materials-page"]'], t: '广告素材', d: '管理广告图文素材，支持上传、编辑与删除。' },
+    { s: ['[data-guide="ads-materials-page"]'], t: '广告素材', d: '管理广告音频素材，支持按名称检索、新增、试听与删除。' },
     { s: ['[data-guide="ads-materials-table"]'], t: '素材列表', d: '素材名称与描述过长时会悬浮显示完整内容。' },
   ],
   '/ads/placements': [
@@ -33,19 +33,19 @@ export const GUIDE_STEPS = {
   ],
   '/ads/schedule': [
     { s: ['[data-guide="ads-schedule-page"]'], t: '排期日历', d: '以日历视角查看各广告位的投放排期。' },
-    { s: ['[data-guide="ads-schedule-calendar"]'], t: '日历视图', d: '点击日期可查看当天排期详情。' },
+    { s: ['[data-guide="ads-schedule-calendar"]'], t: '日历视图', d: '每日按开头/中间/结尾三格显示排期；同日同广告位重叠时出现「+N 条重叠」角标。' },
   ],
   '/stats': [
     { s: ['[data-guide="stats-page"]'], t: '数据统计', d: '平台核心指标总览，如节目数、播放量、素材池规模。' },
     { s: ['[data-guide="stats-metric-card"]'], t: '指标卡片', d: '关键指标以卡片形式呈现，方便一眼掌握运行状态。' },
   ],
   '/stats/channel-health': [
-    { s: ['[data-guide="channel-health-page"]'], t: '频道健康度', d: '各频道抓取与生成成功率，异常频道会高亮提示。' },
-    { s: ['[data-guide="channel-health-cards"]'], skipWhenEmpty: '[data-guide="channel-health-empty"]', t: '频道卡片', d: '每个频道一张卡片，按成功率排列，便于定位需要关注的频道。' },
+    { s: ['[data-guide="channel-health-page"]'], t: '频道健康度', d: '按频道统计近 N 天入库连续性与今日待改写量，异常频道会高亮提示。' },
+    { s: ['[data-guide="channel-health-cards"]'], skipWhenEmpty: '[data-guide="channel-health-empty"]', t: '频道卡片', d: '每个频道一张卡片，严重、警告频道优先排列，便于定位需要关注的频道。' },
   ],
   '/stats/rss-health': [
     { s: ['[data-guide="rss-health-page"]'], t: 'RSS 源状态', d: '每个 RSS 源的可达性与解析状态。' },
-    { s: ['[data-guide="rss-health-table"]'], t: '源列表', d: '异常源会标注失败原因，便于排查。' },
+    { s: ['[data-guide="rss-health-table"]'], t: '源列表', d: '失败源优先排列，每页 20 条；点「诊断」查看完整 URL、错误信息与修复建议。' },
   ],
   '/stats/llm-metrics': [
     { s: ['[data-guide="llm-metrics-page"]'], t: 'LLM 重试指标', d: 'LLM 调用重试与命中率指标，评估模型服务稳定性。' },

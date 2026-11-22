@@ -23,14 +23,34 @@ export function useLoadState(loader, options = {}) {
   const state = ref('loading')
   const errorMessage = ref('')
   const retrying = ref(false)
+  // 并发请求序号：筛选条件快速切换时，旧请求晚到不能覆盖新结果，
+  // 也不能把已经进入 ready 的新请求重新写回 error。
+  let attemptSeq = 0
 
   const isLoading = computed(() => state.value === 'loading')
   const isError = computed(() => state.value === 'error')
   const isReady = computed(() => state.value === 'ready')
 
-  async function attempt() {
+  function apiMessageOf(error) {
+    const body = error?.response?.data
+    const message = body?.message ?? body?.detail
+    return typeof message === 'string' ? message.trim() : ''
+  }
+
+  function isTransportNoise(message) {
+    return (
+      !message ||
+      /^Request failed with status code \d+$/i.test(message) ||
+      /^(Network Error|Failed to fetch|Load failed)$/i.test(message) ||
+      /^timeout of \d+ms exceeded$/i.test(message)
+    )
+  }
+
+  async function attempt(seq) {
     try {
       const data = await loader()
+      // 旧请求已作废：不写状态、不写错误，由最新一次 attempt 收口。
+      if (seq !== attemptSeq) return false
       if (data === null || data === undefined) {
         state.value = 'error'
         errorMessage.value = emptyMessage
@@ -40,22 +60,27 @@ export function useLoadState(loader, options = {}) {
       errorMessage.value = ''
       return true
     } catch (e) {
+      if (seq !== attemptSeq) return false
       state.value = 'error'
-      errorMessage.value = e?.message || failMessage
+      // 后端 HTTP 错误通常把可读原因放在 response.data.message（detail 为 FastAPI 默认字段）。
+      // 优先展示它，别再让页内错误退回一句泛化的「加载失败」。
+      const raw = String(apiMessageOf(e) || e?.message || '').trim()
+      errorMessage.value = isTransportNoise(raw) ? failMessage : raw
       return false
     }
   }
 
   async function load() {
+    const seq = ++attemptSeq
     state.value = 'loading'
     errorMessage.value = ''
-    return attempt()
+    return attempt(seq)
   }
 
   async function retry() {
     retrying.value = true
     try {
-      return await attempt()
+      return await attempt(attemptSeq)
     } finally {
       retrying.value = false
     }

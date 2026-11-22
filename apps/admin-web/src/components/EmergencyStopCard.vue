@@ -50,7 +50,7 @@
            过滤，停服写的是 category='mobile'，值班在外面停完服回头查不到是谁、因为什么。
            这条列表把「谁 / 何时 / 因为什么」就地读出来。 -->
       <section class="m-alert__audit" data-guide="emergency-audit">
-        <div class="m-alert__audit-title">停服 / 恢复记录</div>
+        <h3 class="m-alert__audit-title">停服 / 恢复记录</h3>
         <div v-if="auditError" class="m-alert__audit-empty">记录读取失败：{{ auditError }}</div>
         <div v-else-if="!audit.length" class="m-alert__audit-empty">暂无记录</div>
         <ol v-else class="m-alert__audit-list" data-guide="emergency-audit-list">
@@ -339,6 +339,7 @@ onMounted(reload)
 }
 
 .m-alert__audit-title {
+  margin: 0;
   font-size: 13px;
   font-weight: 600;
   color: var(--m-text);

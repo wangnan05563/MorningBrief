@@ -447,6 +447,12 @@
     background-color: #1E1E2A !important;
     border-color: rgba(0, 229, 255, 0.2) !important;
   }
+  /* 暗色 Tooltip：EP 的 .el-popper.is-dark 正文默认取 --el-bg-color，
+     showcase 下该变量是卡片底色 #15151F，等于深字压深底（#15151F on #1E1E2A
+     实测约 1.1:1）。这里显式钉白字，配 #1E1E2A 实底实测 16.48:1。 */
+  .el-popper.is-dark {
+    color: #FFFFFF !important;
+  }
   .el-select-dropdown__item {
     color: var(--color-text-primary) !important;
     &:hover {
@@ -558,12 +564,14 @@
   }
 }
 
-/* === macaron 主题：薄荷青按钮较浅，按钮文字改用 primary-dark 确保可读 === */
+/* === macaron 主题：薄荷青按钮较浅，按钮文字改用 --on-primary 确保可读 ===
+ * #2D6B5F（--color-primary-dark）压在 #7ECEC1 上只有 3.40:1，14px 正文不达 AA；
+ * --on-primary 是专门给「主色实底」配的深字（马卡龙 #1B4A42，实测 5.46:1）。 */
 [data-theme='macaron'] {
   .el-button--primary {
-    color: var(--color-primary-dark);
+    color: var(--on-primary);
     &:hover {
-      color: var(--color-primary-dark);
+      color: var(--on-primary);
     }
   }
 }

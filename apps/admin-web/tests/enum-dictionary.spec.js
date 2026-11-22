@@ -69,6 +69,22 @@ async function mockQueue(page) {
     route.fulfill({ json: { code: 0, message: 'success', data: { mode: 'serial', max_concurrency: 1 } } }),
   )
   await page.route('**/admin/api/v1/queue/tasks*', (route) => route.fulfill({ json: tasksResponse }))
+  await page.route('**/admin/api/v1/workflows/**', (route) => {
+    const id = route.request().url().split('/').pop()
+    const item = tasksResponse.data.items.find((it) => it.id === id)
+    return route.fulfill({
+      json: {
+        code: 0,
+        message: 'success',
+        data: {
+          workflow_id: id,
+          status: item?.status || 'success',
+          error: item?.error || null,
+          steps: item?.steps || [],
+        },
+      },
+    })
+  })
   await page.route('**/admin/api/v1/channels*', (route) => route.fulfill({ json: { code: 0, message: 'success', data: [] } }))
 }
 
@@ -104,8 +120,8 @@ test.describe('枚举文案统一', () => {
     await page.locator('.el-table__row').first().getByRole('button', { name: '详情' }).click()
     const drawer = page.locator('.el-drawer')
     await expect(drawer.getByText('步骤时间线')).toBeVisible({ timeout: NAV_TIMEOUT })
-    await expect(drawer.locator('.step-name')).toHaveText(['爬虫采集', '质量审核', '语音合成'])
-    await expect(drawer.locator('.step-status')).toHaveText(['成功', '重试中', '等待中'])
+    await expect(drawer.locator('.step-name')).toHaveText(['爬虫采集', 'LLM改写', '质量审核', '语音合成', '音频拼接', '创建审核'])
+    await expect(drawer.locator('.step-status')).toHaveText(['成功', '等待中', '重试中', '等待中', '等待中', '等待中'])
     await expect(drawer.getByText(/retrying|pending|quality_check|tts/)).toHaveCount(0)
   })
 

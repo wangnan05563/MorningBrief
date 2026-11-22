@@ -146,6 +146,33 @@ html, body {
   border-color: var(--el-border-color-lighter, #ebeef5) !important;
 }
 
+/* === 行内链接按钮：类型色不能直接吃主题粉彩 ===
+ * EP 的 .el-button--warning / --danger 把 --el-color-warning(#FFE5B4)、
+ * --el-color-danger(#FF9AA2) 当文字色；白底实测 1.20:1 / 1.94:1，
+ * 表格里的「禁用」「删除」几乎看不见。改用 variables.scss 已定义的强语义文字色，
+ * 暗色主题由 themes.scss 覆盖 --m-* 后自动反相。
+ * html 前缀用于压过按需 chunk 的加载顺序（同 global.scss 其它 EP 覆盖）。 */
+html .el-button.is-link.el-button--warning:not(.is-disabled) {
+  color: var(--m-warning);
+  --el-button-text-color: var(--m-warning);
+  --el-button-hover-text-color: var(--m-warning);
+  --el-button-active-text-color: var(--m-warning);
+}
+
+html .el-button.is-link.el-button--danger:not(.is-disabled) {
+  color: var(--m-danger);
+  --el-button-text-color: var(--m-danger);
+  --el-button-hover-text-color: var(--m-danger);
+  --el-button-active-text-color: var(--m-danger);
+}
+
+html .el-button.is-link.el-button--success:not(.is-disabled) {
+  color: var(--m-success);
+  --el-button-text-color: var(--m-success);
+  --el-button-hover-text-color: var(--m-success);
+  --el-button-active-text-color: var(--m-success);
+}
+
 /* === 全局提示：正文/图形改用强语义 token（T03330） ===
  * 根因：variables.scss 把 --el-color-success/warning/danger/info 指向主题粉彩，
  *       而 EP 的 .el-message--success 用 --el-color-success 当**正文色**、light-9

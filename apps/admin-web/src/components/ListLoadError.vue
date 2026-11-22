@@ -1,7 +1,15 @@
 <template>
-  <el-alert type="error" :closable="false" show-icon class="list-load-error">
+  <el-alert
+    type="error"
+    :closable="false"
+    show-icon
+    class="list-load-error"
+    role="alert"
+    aria-live="assertive"
+    aria-atomic="true"
+  >
     <template #title>
-      加载失败：{{ message || '未知错误' }}
+      {{ subject ? `${subject}加载失败` : '加载失败' }}：{{ message || '未知错误' }}
     </template>
     <div class="list-load-error__body">
       <p class="list-load-error__note">{{ note }}</p>
@@ -10,6 +18,7 @@
         plain
         :loading="retrying"
         label="重试"
+        inline-text="重试"
         desc="重新发起请求，成功后恢复列表"
         :icon="Refresh"
         @click="emit('retry')"
@@ -36,6 +45,8 @@ import { Refresh } from '@element-plus/icons-vue'
 
 const props = defineProps({
   message: { type: String, default: '' },
+  // 页面传入对象名，避免所有失败态都只说「加载失败」而不知道加载的是什么
+  subject: { type: String, default: '' },
   retrying: { type: Boolean, default: false },
   // 列表已有旧数据时由页面传入：此时不能声称「没有数据」，只是没刷新成功
   stale: { type: Boolean, default: false },

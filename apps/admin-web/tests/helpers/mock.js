@@ -412,6 +412,10 @@ export const rssHealthResponse = {
     // T02508（FR-UX-503）：巡检状态存在进程内存里，接口回传累计口径字段
     started_at: '2026-07-18T09:30:00',
     pid: 4321,
+    meta: {
+      latency_ms: statsMetricMeta.latency_ms,
+      consecutive_failures: statsMetricMeta.consecutive_failures,
+    },
     sources: [
       {
         name: '人民网-国内',
@@ -432,6 +436,7 @@ export const rssHealthResponse = {
         consecutive_failures: 3,
         last_check: '2026-07-21T05:00:00+00:00',
         last_error: 'ConnectError: DNS resolution failed',
+        suggestion: 'rsshub.app 公共实例在大陆被 DNS 污染，建议改用原生 RSS 或自建 RSSHub',
       },
       {
         name: '未巡检源',
@@ -753,14 +758,53 @@ export const channelCreateSuccessResponse = {
  * 注入登录态到 localStorage
  * 用于跳过登录页直接进入受保护路由，简化非登录场景的测试
  */
+/**
+ * 测试登录态：NFR-M103 之后服务端会话是 HttpOnly Cookie。只写 localStorage 时前端路由能进页面，
+ * 但任何没被 route mock 住的请求都会 401，随后被拦截器踢回 /login 或 /m/login——表现为
+ * 「页面刚加载就跳登录」。这里对 admin 走一次真实登录拿 cookie；operator 仍用测试 token
+ * （现有 RBAC 用例都自带 route mock，不依赖服务端会话）。
+ */
+let adminTokenPromise
+async function getAdminToken(page) {
+  adminTokenPromise ||= page.context().request
+    .post('http://localhost:5181/news/admin/api/v1/auth/login', {
+      data: { username: 'admin', password: 'admin123' },
+    })
+    .then(async (response) => {
+      if (!response.ok()) throw new Error(`测试登录失败：HTTP ${response.status()}`)
+      const body = await response.json()
+      const token = body?.data?.token
+      if (!token) throw new Error('测试登录失败：响应里没有 token')
+      return token
+    })
+    // Playwright 的 webServer 只起 Vite，CI/纯 mock 环境可能没有本地后端。
+    // 这时退回旧测试 token，至少不让所有用例卡在测试夹具的登录请求上；
+    // 真正依赖真实接口的用例仍会在后续请求里如实失败。
+    .catch((error) => {
+      console.warn(`[e2e] admin 真实登录不可用，回退测试 token：${error.message}`)
+      return 'test-token-admin'
+    })
+  return adminTokenPromise
+}
+
 export async function setLoginState(page, role = 'admin') {
-  await page.addInitScript(([role]) => {
-    const token = role === 'admin' ? 'test-token-admin' : 'test-token-operator'
-    const username = role === 'admin' ? 'admin' : 'operator01'
-    window.localStorage.setItem('admin_token', token)
-    window.localStorage.setItem('admin_username', username)
-    window.localStorage.setItem('admin_role', role)
-  }, [role])
+  const username = role === 'admin' ? 'admin' : 'operator01'
+  const token = role === 'admin' ? await getAdminToken(page) : 'test-token-operator'
+  await page.addInitScript(([role, token, username]) => {
+    localStorage.setItem('admin_token', token)
+    localStorage.setItem('admin_username', username)
+    localStorage.setItem('admin_role', role)
+  }, [role, token, username])
+  // context.request 与 browser context 共用 cookie jar；登录响应里的 HttpOnly admin_token
+  // 已自动落到上下文，页面后续请求会带上。这里再显式补一次，避免 request 上下文差异。
+  await page.context().addCookies([{
+    name: 'admin_token',
+    value: token,
+    domain: 'localhost',
+    path: '/',
+    httpOnly: true,
+    sameSite: 'Lax',
+  }])
 }
 
 /**
