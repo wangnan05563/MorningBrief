@@ -14,7 +14,7 @@
         "callSites": [
           {
             "file": "views/maintenance/DatabaseAdmin.vue",
-            "line": 779,
+            "line": 917,
             "fn": "updateRow",
             "fieldCount": 1,
             "unresolved": [
@@ -63,9 +63,9 @@
         "callSites": [
           {
             "file": "views/ad/AdMaterials.vue",
-            "line": 234,
+            "line": 385,
             "fn": "api.post",
-            "fieldCount": 4,
+            "fieldCount": 6,
             "unresolved": []
           }
         ],
@@ -175,7 +175,7 @@
         "callSites": [
           {
             "file": "views/ai/KnowledgeQA.vue",
-            "line": 554,
+            "line": 636,
             "fn": "callAiChat",
             "fieldCount": 2,
             "unresolved": []
@@ -226,7 +226,7 @@
         "callSites": [
           {
             "file": "views/ai/AIConfig.vue",
-            "line": 1250,
+            "line": 1332,
             "fn": "api.post",
             "fieldCount": 5,
             "unresolved": []
@@ -275,14 +275,14 @@
         "callSites": [
           {
             "file": "views/ai/AIConfig.vue",
-            "line": 1578,
+            "line": 1661,
             "fn": "api.post",
             "fieldCount": 2,
             "unresolved": []
           },
           {
             "file": "views/ai/KnowledgeQA.vue",
-            "line": 455,
+            "line": 537,
             "fn": "api.post",
             "fieldCount": 0,
             "unresolved": []
@@ -349,7 +349,7 @@
         "callSites": [
           {
             "file": "views/ai/AIConfig.vue",
-            "line": 1721,
+            "line": 1804,
             "fn": "api.post",
             "fieldCount": 26,
             "unresolved": []
@@ -439,7 +439,7 @@
         "callSites": [
           {
             "file": "views/ai/KnowledgeQA.vue",
-            "line": 496,
+            "line": 578,
             "fn": "api.post",
             "fieldCount": 1,
             "unresolved": []
@@ -481,7 +481,7 @@
         "callSites": [
           {
             "file": "views/ai/AIConfig.vue",
-            "line": 1491,
+            "line": 1574,
             "fn": "api.post",
             "fieldCount": 3,
             "unresolved": []
@@ -527,7 +527,7 @@
         "callSites": [
           {
             "file": "views/ai/AIConfig.vue",
-            "line": 1601,
+            "line": 1684,
             "fn": "api.post",
             "fieldCount": 3,
             "unresolved": []
@@ -582,7 +582,7 @@
         "callSites": [
           {
             "file": "views/ai/AIConfig.vue",
-            "line": 1638,
+            "line": 1721,
             "fn": "api.post",
             "fieldCount": 12,
             "unresolved": []
@@ -685,7 +685,7 @@
         "callSites": [
           {
             "file": "views/ai/KnowledgeQA.vue",
-            "line": 400,
+            "line": 482,
             "fn": "executeAssistantAction",
             "fieldCount": 2,
             "unresolved": []
@@ -728,7 +728,7 @@
         "callSites": [
           {
             "file": "views/ai/KnowledgeQA.vue",
-            "line": 349,
+            "line": 431,
             "fn": "planAssistantAction",
             "fieldCount": 2,
             "unresolved": [
@@ -864,7 +864,7 @@
         "callSites": [
           {
             "file": "views/system/AdminUsers.vue",
-            "line": 384,
+            "line": 521,
             "fn": "createAdminUser",
             "fieldCount": 5,
             "unresolved": []
@@ -983,7 +983,7 @@
         "callSites": [
           {
             "file": "views/channel/ChannelManagement.vue",
-            "line": 1182,
+            "line": 1286,
             "fn": "createChannel",
             "fieldCount": 24,
             "unresolved": [
@@ -1107,7 +1107,7 @@
         "callSites": [
           {
             "file": "views/channel/BookPoolPanel.vue",
-            "line": 472,
+            "line": 486,
             "fn": "addBooksToPool",
             "fieldCount": 1,
             "unresolved": [
@@ -1116,7 +1116,7 @@
           },
           {
             "file": "views/channel/BookPoolPanel.vue",
-            "line": 595,
+            "line": 609,
             "fn": "addBooksToPool",
             "fieldCount": 1,
             "unresolved": []
@@ -1158,7 +1158,7 @@
         "callSites": [
           {
             "file": "views/channel/ChannelManagement.vue",
-            "line": 947,
+            "line": 1048,
             "fn": "generateChannelIcon",
             "fieldCount": 1,
             "unresolved": []
@@ -1344,14 +1344,14 @@
         "callSites": [
           {
             "file": "views/maintenance/DatabaseAdmin.vue",
-            "line": 807,
+            "line": 945,
             "fn": "cascadePreview",
             "fieldCount": 1,
             "unresolved": []
           },
           {
             "file": "views/maintenance/DatabaseAdmin.vue",
-            "line": 827,
+            "line": 965,
             "fn": "cascadePreview",
             "fieldCount": 1,
             "unresolved": []
@@ -1397,7 +1397,7 @@
         "callSites": [
           {
             "file": "views/maintenance/DatabaseAdmin.vue",
-            "line": 931,
+            "line": 1069,
             "fn": "importRows",
             "fieldCount": 4,
             "unresolved": []
@@ -1450,7 +1450,7 @@
         "callSites": [
           {
             "file": "views/maintenance/DatabaseAdmin.vue",
-            "line": 900,
+            "line": 1038,
             "fn": "previewImport",
             "fieldCount": 3,
             "unresolved": []
@@ -1498,7 +1498,7 @@
         "callSites": [
           {
             "file": "views/maintenance/DatabaseAdmin.vue",
-            "line": 771,
+            "line": 909,
             "fn": "createRow",
             "fieldCount": 1,
             "unresolved": []
@@ -1542,7 +1542,7 @@
         "callSites": [
           {
             "file": "views/maintenance/DatabaseAdmin.vue",
-            "line": 847,
+            "line": 985,
             "fn": "batchDelete",
             "fieldCount": 2,
             "unresolved": [
@@ -1593,7 +1593,7 @@
         "callSites": [
           {
             "file": "views/ebooks/BookFinder.vue",
-            "line": 341,
+            "line": 396,
             "fn": "createDraftMaterial",
             "fieldCount": 5,
             "unresolved": []
@@ -2002,21 +2002,21 @@
         "callSites": [
           {
             "file": "views/channel/CourseMaterials.vue",
-            "line": 363,
+            "line": 369,
             "fn": "createMaterial",
             "fieldCount": 8,
             "unresolved": []
           },
           {
             "file": "views/channel/MaterialLibrary.vue",
-            "line": 728,
+            "line": 755,
             "fn": "createMaterial",
             "fieldCount": 10,
             "unresolved": []
           },
           {
             "file": "views/workflow/WorkflowDetail.vue",
-            "line": 774,
+            "line": 828,
             "fn": "createMaterial",
             "fieldCount": 6,
             "unresolved": []
@@ -2099,14 +2099,14 @@
         "callSites": [
           {
             "file": "views/channel/MaterialLibrary.vue",
-            "line": 822,
+            "line": 849,
             "fn": "batchDeleteMaterials",
             "fieldCount": 3,
             "unresolved": []
           },
           {
             "file": "views/channel/MaterialLibrary.vue",
-            "line": 848,
+            "line": 875,
             "fn": "batchDeleteMaterials",
             "fieldCount": 2,
             "unresolved": []
@@ -2154,7 +2154,7 @@
         "callSites": [
           {
             "file": "views/channel/CourseMaterials.vue",
-            "line": 325,
+            "line": 331,
             "fn": "importFromCos",
             "fieldCount": 4,
             "unresolved": []
@@ -2241,7 +2241,7 @@
         "callSites": [
           {
             "file": "views/channel/CourseMaterials.vue",
-            "line": 396,
+            "line": 402,
             "fn": "importFromUrl",
             "fieldCount": 5,
             "unresolved": []
@@ -2322,7 +2322,7 @@
         "callSites": [
           {
             "file": "views/channel/CourseMaterials.vue",
-            "line": 420,
+            "line": 426,
             "fn": "sharePreview",
             "fieldCount": 2,
             "unresolved": []
@@ -2407,7 +2407,7 @@
         "callSites": [
           {
             "file": "views/queue/QueueManagement.vue",
-            "line": 688,
+            "line": 836,
             "fn": "batchDeleteTasks",
             "fieldCount": 1,
             "unresolved": [
@@ -2464,14 +2464,14 @@
           },
           {
             "file": "views/review/ReviewDetail.vue",
-            "line": 368,
+            "line": 452,
             "fn": "api.post",
             "fieldCount": 3,
             "unresolved": []
           },
           {
             "file": "views/workflow/WorkflowDetail.vue",
-            "line": 1076,
+            "line": 1130,
             "fn": "handleReviewAction",
             "fieldCount": 3,
             "unresolved": [
@@ -2529,7 +2529,7 @@
           },
           {
             "file": "views/review/ReviewList.vue",
-            "line": 616,
+            "line": 644,
             "fn": "batchHandleReviewAction",
             "fieldCount": 3,
             "unresolved": [
@@ -2538,7 +2538,7 @@
           },
           {
             "file": "views/review/ReviewList.vue",
-            "line": 660,
+            "line": 688,
             "fn": "batchHandleReviewAction",
             "fieldCount": 3,
             "unresolved": [
@@ -2586,7 +2586,7 @@
         "callSites": [
           {
             "file": "views/tunnel/Tunnel.vue",
-            "line": 674,
+            "line": 784,
             "fn": "api.post",
             "fieldCount": 1,
             "unresolved": []
@@ -2631,7 +2631,7 @@
         "callSites": [
           {
             "file": "views/tunnel/Tunnel.vue",
-            "line": 694,
+            "line": 804,
             "fn": "api.post",
             "fieldCount": 2,
             "unresolved": []
@@ -2686,7 +2686,7 @@
         "callSites": [
           {
             "file": "views/tunnel/Tunnel.vue",
-            "line": 592,
+            "line": 702,
             "fn": "api.post",
             "fieldCount": 11,
             "unresolved": []
@@ -2824,7 +2824,7 @@
         "callSites": [
           {
             "file": "views/workflow/WorkflowDetail.vue",
-            "line": 1097,
+            "line": 1151,
             "fn": "api.post",
             "fieldCount": 1,
             "unresolved": []
@@ -2867,7 +2867,7 @@
         "callSites": [
           {
             "file": "views/workflow/WorkflowList.vue",
-            "line": 685,
+            "line": 736,
             "fn": "api.post",
             "fieldCount": 1,
             "unresolved": []
@@ -2909,7 +2909,7 @@
         "callSites": [
           {
             "file": "views/queue/QueueManagement.vue",
-            "line": 666,
+            "line": 814,
             "fn": "batchDeletePreview",
             "fieldCount": 1,
             "unresolved": [
@@ -2918,7 +2918,7 @@
           },
           {
             "file": "views/workflow/WorkflowList.vue",
-            "line": 663,
+            "line": 714,
             "fn": "batchDeletePreview",
             "fieldCount": 1,
             "unresolved": [
@@ -2965,14 +2965,14 @@
         "callSites": [
           {
             "file": "views/workflow/WorkflowList.vue",
-            "line": 557,
+            "line": 608,
             "fn": "triggerWorkflow",
             "fieldCount": 3,
             "unresolved": []
           },
           {
             "file": "views/workflow/WorkflowList.vue",
-            "line": 610,
+            "line": 661,
             "fn": "triggerWorkflow",
             "fieldCount": 3,
             "unresolved": []
@@ -3059,7 +3059,7 @@
           },
           {
             "file": "views/ad/AdSchedule.vue",
-            "line": 213,
+            "line": 289,
             "fn": "api.put",
             "fieldCount": 1,
             "unresolved": []
@@ -3168,7 +3168,7 @@
         "callSites": [
           {
             "file": "views/ai/AIConfig.vue",
-            "line": 1461,
+            "line": 1544,
             "fn": "api.put",
             "fieldCount": 4,
             "unresolved": []
@@ -3303,21 +3303,21 @@
         "callSites": [
           {
             "file": "views/system/AdminUsers.vue",
-            "line": 469,
+            "line": 606,
             "fn": "updateAdminUser",
             "fieldCount": 4,
             "unresolved": []
           },
           {
             "file": "views/system/AdminUsers.vue",
-            "line": 503,
+            "line": 644,
             "fn": "updateAdminUser",
             "fieldCount": 2,
             "unresolved": []
           },
           {
             "file": "views/system/AdminUsers.vue",
-            "line": 535,
+            "line": 680,
             "fn": "updateAdminUser",
             "fieldCount": 2,
             "unresolved": []
@@ -3466,7 +3466,7 @@
         "callSites": [
           {
             "file": "views/channel/ChannelManagement.vue",
-            "line": 1148,
+            "line": 1252,
             "fn": "updateChannel",
             "fieldCount": 27,
             "unresolved": [
@@ -3475,21 +3475,21 @@
           },
           {
             "file": "views/channel/ChannelManagement.vue",
-            "line": 1248,
+            "line": 1361,
             "fn": "updateChannel",
             "fieldCount": 1,
             "unresolved": []
           },
           {
             "file": "views/channel/ChannelManagement.vue",
-            "line": 1397,
+            "line": 1510,
             "fn": "updateChannel",
             "fieldCount": 2,
             "unresolved": []
           },
           {
             "file": "views/channel/ChannelManagement.vue",
-            "line": 1436,
+            "line": 1549,
             "fn": "updateChannel",
             "fieldCount": 2,
             "unresolved": []
@@ -3644,7 +3644,7 @@
         "callSites": [
           {
             "file": "views/channel/BookPoolPanel.vue",
-            "line": 387,
+            "line": 401,
             "fn": "setScriptMode",
             "fieldCount": 1,
             "unresolved": [
@@ -3653,7 +3653,7 @@
           },
           {
             "file": "views/channel/ChannelManagement.vue",
-            "line": 1000,
+            "line": 1102,
             "fn": "setScriptMode",
             "fieldCount": 1,
             "unresolved": [
@@ -3698,7 +3698,7 @@
         "callSites": [
           {
             "file": "views/channel/BookPoolPanel.vue",
-            "line": 399,
+            "line": 413,
             "fn": "updateBookPoolSchedule",
             "fieldCount": 2,
             "unresolved": []
@@ -3862,14 +3862,14 @@
         "callSites": [
           {
             "file": "views/channel/MaterialLibrary.vue",
-            "line": 691,
+            "line": 714,
             "fn": "updateMaterial",
             "fieldCount": 8,
             "unresolved": []
           },
           {
             "file": "views/workflow/WorkflowDetail.vue",
-            "line": 763,
+            "line": 817,
             "fn": "updateMaterial",
             "fieldCount": 5,
             "unresolved": []
@@ -4121,7 +4121,7 @@
         "callSites": [
           {
             "file": "views/queue/QueueManagement.vue",
-            "line": 464,
+            "line": 573,
             "fn": "updateQueueConfig",
             "fieldCount": 2,
             "unresolved": []
@@ -4167,7 +4167,7 @@
         "callSites": [
           {
             "file": "views/queue/QueueManagement.vue",
-            "line": 613,
+            "line": 730,
             "fn": "updatePriority",
             "fieldCount": 1,
             "unresolved": []
@@ -4210,7 +4210,7 @@
         "callSites": [
           {
             "file": "views/workflow/WorkflowDetail.vue",
-            "line": 893,
+            "line": 947,
             "fn": "updateSegments",
             "fieldCount": 1,
             "unresolved": []

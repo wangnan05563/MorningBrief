@@ -8,7 +8,7 @@
       "sites": [
         {
           "file": "views/ad/AdMaterials.vue",
-          "line": 255,
+          "line": 412,
           "fn": "api.delete",
           "fieldCount": 0,
           "unresolved": []
@@ -58,7 +58,7 @@
       "sites": [
         {
           "file": "views/system/AdminUsers.vue",
-          "line": 554,
+          "line": 703,
           "fn": "deleteAdminUser",
           "fieldCount": 1,
           "unresolved": []
@@ -73,7 +73,7 @@
       "sites": [
         {
           "file": "views/channel/ChannelManagement.vue",
-          "line": 1284,
+          "line": 1397,
           "fn": "deleteChannel",
           "fieldCount": 0,
           "unresolved": []
@@ -88,7 +88,7 @@
       "sites": [
         {
           "file": "views/channel/BookPoolPanel.vue",
-          "line": 524,
+          "line": 538,
           "fn": "removeBookFromPool",
           "fieldCount": 0,
           "unresolved": []
@@ -144,7 +144,7 @@
       "sites": [
         {
           "file": "views/maintenance/DatabaseAdmin.vue",
-          "line": 846,
+          "line": 984,
           "fn": "deleteRow",
           "fieldCount": 2,
           "unresolved": [
@@ -167,7 +167,7 @@
       "sites": [
         {
           "file": "views/channel/MaterialLibrary.vue",
-          "line": 783,
+          "line": 810,
           "fn": "deleteMaterialsBySource",
           "fieldCount": 3,
           "unresolved": [
@@ -186,14 +186,14 @@
       "sites": [
         {
           "file": "views/channel/MaterialLibrary.vue",
-          "line": 760,
+          "line": 787,
           "fn": "deleteMaterial",
           "fieldCount": 1,
           "unresolved": []
         },
         {
           "file": "views/workflow/WorkflowDetail.vue",
-          "line": 804,
+          "line": 858,
           "fn": "deleteMaterial",
           "fieldCount": 1,
           "unresolved": []
@@ -208,7 +208,7 @@
       "sites": [
         {
           "file": "views/workflow/WorkflowDetail.vue",
-          "line": 861,
+          "line": 915,
           "fn": "deleteScript",
           "fieldCount": 0,
           "unresolved": []
@@ -223,7 +223,7 @@
       "sites": [
         {
           "file": "views/workflow/WorkflowDetail.vue",
-          "line": 1022,
+          "line": 1076,
           "fn": "deleteEpisodeAudio",
           "fieldCount": 0,
           "unresolved": []
@@ -238,7 +238,7 @@
       "sites": [
         {
           "file": "views/workflow/WorkflowDetail.vue",
-          "line": 1001,
+          "line": 1055,
           "fn": "deleteTtsAudio",
           "fieldCount": 0,
           "unresolved": []
@@ -249,21 +249,27 @@
       "method": "GET",
       "url": "/about",
       "fields": [],
-      "unresolved": [],
+      "unresolved": [
+        "变量 config 无可解析的声明"
+      ],
       "sites": [
         {
           "file": "views/about/About.vue",
-          "line": 307,
+          "line": 376,
           "fn": "getAbout",
           "fieldCount": 0,
-          "unresolved": []
+          "unresolved": [
+            "变量 config 无可解析的声明"
+          ]
         },
         {
           "file": "views/help/Help.vue",
-          "line": 1124,
+          "line": 1141,
           "fn": "getAbout",
           "fieldCount": 0,
-          "unresolved": []
+          "unresolved": [
+            "变量 config 无可解析的声明"
+          ]
         }
       ]
     },
@@ -271,21 +277,27 @@
       "method": "GET",
       "url": "/about/check-update",
       "fields": [],
-      "unresolved": [],
+      "unresolved": [
+        "变量 config 无可解析的声明"
+      ],
       "sites": [
         {
           "file": "layouts/Layout.vue",
           "line": 200,
           "fn": "checkUpdate",
           "fieldCount": 0,
-          "unresolved": []
+          "unresolved": [
+            "变量 config 无可解析的声明"
+          ]
         },
         {
           "file": "views/about/About.vue",
-          "line": 336,
+          "line": 409,
           "fn": "checkUpdate",
           "fieldCount": 0,
-          "unresolved": []
+          "unresolved": [
+            "变量 config 无可解析的声明"
+          ]
         }
       ]
     },
@@ -297,7 +309,7 @@
       "sites": [
         {
           "file": "views/about/About.vue",
-          "line": 454,
+          "line": 527,
           "fn": "getUpgradeStatus",
           "fieldCount": 0,
           "unresolved": []
@@ -317,7 +329,7 @@
       "sites": [
         {
           "file": "views/ad/AdMaterials.vue",
-          "line": 168,
+          "line": 216,
           "fn": "api.get",
           "fieldCount": 4,
           "unresolved": []
@@ -369,7 +381,7 @@
       "sites": [
         {
           "file": "views/ad/AdSchedule.vue",
-          "line": 227,
+          "line": 305,
           "fn": "api.get",
           "fieldCount": 2,
           "unresolved": []
@@ -384,7 +396,7 @@
       "sites": [
         {
           "file": "views/ai/AIConfig.vue",
-          "line": 1346,
+          "line": 1429,
           "fn": "api.get",
           "fieldCount": 0,
           "unresolved": []
@@ -399,7 +411,7 @@
       "sites": [
         {
           "file": "views/ai/AIConfig.vue",
-          "line": 1341,
+          "line": 1424,
           "fn": "api.get",
           "fieldCount": 0,
           "unresolved": []
@@ -418,7 +430,7 @@
       "sites": [
         {
           "file": "views/ai/AIConfig.vue",
-          "line": 1264,
+          "line": 1346,
           "fn": "api.get",
           "fieldCount": 3,
           "unresolved": []
@@ -433,7 +445,7 @@
       "sites": [
         {
           "file": "views/ai/AIConfig.vue",
-          "line": 1342,
+          "line": 1425,
           "fn": "api.get",
           "fieldCount": 0,
           "unresolved": []
@@ -450,7 +462,7 @@
       "sites": [
         {
           "file": "views/ai/KnowledgeQA.vue",
-          "line": 485,
+          "line": 567,
           "fn": "api.get",
           "fieldCount": 1,
           "unresolved": []
@@ -465,7 +477,7 @@
       "sites": [
         {
           "file": "views/ai/AIConfig.vue",
-          "line": 1752,
+          "line": 1836,
           "fn": "api.get",
           "fieldCount": 0,
           "unresolved": []
@@ -483,7 +495,7 @@
       "sites": [
         {
           "file": "views/ai/AIConfig.vue",
-          "line": 1394,
+          "line": 1477,
           "fn": "api.get",
           "fieldCount": 2,
           "unresolved": []
@@ -536,7 +548,7 @@
       "sites": [
         {
           "file": "views/system/AdminUsers.vue",
-          "line": 348,
+          "line": 453,
           "fn": "listAdminUsers",
           "fieldCount": 1,
           "unresolved": []
@@ -603,35 +615,35 @@
       "sites": [
         {
           "file": "views/channel/BookPool.vue",
-          "line": 72,
+          "line": 73,
           "fn": "listChannels",
           "fieldCount": 2,
           "unresolved": []
         },
         {
           "file": "views/channel/ChannelManagement.vue",
-          "line": 762,
+          "line": 850,
           "fn": "listChannels",
           "fieldCount": 2,
           "unresolved": []
         },
         {
           "file": "views/channel/CourseMaterials.vue",
-          "line": 451,
+          "line": 457,
           "fn": "listChannels",
           "fieldCount": 2,
           "unresolved": []
         },
         {
           "file": "views/channel/MaterialLibrary.vue",
-          "line": 872,
+          "line": 899,
           "fn": "listChannels",
           "fieldCount": 2,
           "unresolved": []
         },
         {
           "file": "views/ebooks/BookFinder.vue",
-          "line": 485,
+          "line": 371,
           "fn": "listChannels",
           "fieldCount": 2,
           "unresolved": []
@@ -645,21 +657,21 @@
         },
         {
           "file": "views/queue/QueueManagement.vue",
-          "line": 476,
+          "line": 585,
           "fn": "listChannels",
           "fieldCount": 2,
           "unresolved": []
         },
         {
           "file": "views/review/ReviewList.vue",
-          "line": 529,
+          "line": 557,
           "fn": "listChannels",
           "fieldCount": 2,
           "unresolved": []
         },
         {
           "file": "views/workflow/WorkflowList.vue",
-          "line": 428,
+          "line": 467,
           "fn": "listChannels",
           "fieldCount": 2,
           "unresolved": []
@@ -674,7 +686,7 @@
       "sites": [
         {
           "file": "views/channel/BookPoolPanel.vue",
-          "line": 342,
+          "line": 356,
           "fn": "listBookPool",
           "fieldCount": 0,
           "unresolved": []
@@ -694,7 +706,7 @@
       "sites": [
         {
           "file": "views/channel/BookPoolPanel.vue",
-          "line": 544,
+          "line": 558,
           "fn": "listBookCandidates",
           "fieldCount": 4,
           "unresolved": []
@@ -711,7 +723,7 @@
       "sites": [
         {
           "file": "views/channel/ChannelManagement.vue",
-          "line": 1263,
+          "line": 1376,
           "fn": "deleteChannelPreview",
           "fieldCount": 1,
           "unresolved": []
@@ -726,14 +738,14 @@
       "sites": [
         {
           "file": "views/channel/BookPoolPanel.vue",
-          "line": 328,
+          "line": 342,
           "fn": "getScriptMode",
           "fieldCount": 0,
           "unresolved": []
         },
         {
           "file": "views/channel/ChannelManagement.vue",
-          "line": 965,
+          "line": 1067,
           "fn": "getScriptMode",
           "fieldCount": 0,
           "unresolved": []
@@ -748,7 +760,7 @@
       "sites": [
         {
           "file": "views/channel/ChannelManagement.vue",
-          "line": 787,
+          "line": 875,
           "fn": "listBgmFiles",
           "fieldCount": 0,
           "unresolved": []
@@ -763,7 +775,7 @@
       "sites": [
         {
           "file": "views/channel/ChannelManagement.vue",
-          "line": 805,
+          "line": 893,
           "fn": "listBookRssSources",
           "fieldCount": 0,
           "unresolved": []
@@ -778,7 +790,7 @@
       "sites": [
         {
           "file": "views/channel/ChannelManagement.vue",
-          "line": 890,
+          "line": 990,
           "fn": "listCoverPresets",
           "fieldCount": 0,
           "unresolved": []
@@ -793,7 +805,7 @@
       "sites": [
         {
           "file": "views/channel/ChannelManagement.vue",
-          "line": 796,
+          "line": 884,
           "fn": "listRssSources",
           "fieldCount": 0,
           "unresolved": []
@@ -945,22 +957,23 @@
       "url": "/db-admin/audit-log",
       "fields": [
         "params",
-        "params.limit"
+        "params.limit",
+        "silent"
       ],
       "unresolved": [],
       "sites": [
         {
           "file": "components/AuditTrail.vue",
-          "line": 75,
+          "line": 90,
           "fn": "listAuditLogs",
-          "fieldCount": 2,
+          "fieldCount": 3,
           "unresolved": []
         },
         {
           "file": "views/maintenance/DatabaseAdmin.vue",
-          "line": 965,
+          "line": 1104,
           "fn": "listAuditLogs",
-          "fieldCount": 2,
+          "fieldCount": 3,
           "unresolved": []
         }
       ]
@@ -968,14 +981,16 @@
     {
       "method": "GET",
       "url": "/db-admin/tables",
-      "fields": [],
+      "fields": [
+        "silent"
+      ],
       "unresolved": [],
       "sites": [
         {
           "file": "views/maintenance/DatabaseAdmin.vue",
-          "line": 606,
+          "line": 704,
           "fn": "listTables",
-          "fieldCount": 0,
+          "fieldCount": 1,
           "unresolved": []
         }
       ]
@@ -992,7 +1007,7 @@
       "sites": [
         {
           "file": "views/maintenance/DatabaseAdmin.vue",
-          "line": 877,
+          "line": 1015,
           "fn": "exportRows",
           "fieldCount": 3,
           "unresolved": []
@@ -1003,15 +1018,16 @@
       "method": "GET",
       "url": "/db-admin/tables/*/rows",
       "fields": [
-        "params"
+        "params",
+        "silent"
       ],
       "unresolved": [],
       "sites": [
         {
           "file": "views/maintenance/DatabaseAdmin.vue",
-          "line": 643,
+          "line": 767,
           "fn": "listRows",
-          "fieldCount": 1,
+          "fieldCount": 2,
           "unresolved": []
         }
       ]
@@ -1019,14 +1035,16 @@
     {
       "method": "GET",
       "url": "/db-admin/tables/*/schema",
-      "fields": [],
+      "fields": [
+        "silent"
+      ],
       "unresolved": [],
       "sites": [
         {
           "file": "views/maintenance/DatabaseAdmin.vue",
-          "line": 629,
+          "line": 749,
           "fn": "getTableSchema",
-          "fieldCount": 0,
+          "fieldCount": 1,
           "unresolved": []
         }
       ]
@@ -1042,7 +1060,7 @@
       "sites": [
         {
           "file": "views/ebooks/BookFinder.vue",
-          "line": 314,
+          "line": 346,
           "fn": "getEbookCategories",
           "fieldCount": 2,
           "unresolved": []
@@ -1057,7 +1075,7 @@
       "sites": [
         {
           "file": "views/ebooks/BookFinder.vue",
-          "line": 451,
+          "line": 526,
           "fn": "getEbookIndexStatus",
           "fieldCount": 0,
           "unresolved": []
@@ -1069,15 +1087,16 @@
       "url": "/ebooks/random",
       "fields": [
         "params",
-        "params.limit"
+        "params.limit",
+        "silent"
       ],
       "unresolved": [],
       "sites": [
         {
           "file": "views/ebooks/BookFinder.vue",
-          "line": 393,
+          "line": 462,
           "fn": "getRandomEbooks",
-          "fieldCount": 2,
+          "fieldCount": 3,
           "unresolved": []
         }
       ]
@@ -1088,7 +1107,9 @@
       "fields": [
         "params",
         "params.keyword",
-        "params.limit"
+        "params.limit",
+        "silent",
+        "timeout"
       ],
       "unresolved": [
         "展开 paramsConditionalExpression"
@@ -1096,9 +1117,9 @@
       "sites": [
         {
           "file": "views/ebooks/BookFinder.vue",
-          "line": 420,
+          "line": 492,
           "fn": "searchEbooks",
-          "fieldCount": 3,
+          "fieldCount": 5,
           "unresolved": [
             "展开 paramsConditionalExpression"
           ]
@@ -1200,7 +1221,9 @@
     {
       "method": "GET",
       "url": "/maintenance/status",
-      "fields": [],
+      "fields": [
+        "silent"
+      ],
       "unresolved": [],
       "sites": [
         {
@@ -1240,9 +1263,9 @@
         },
         {
           "file": "views/maintenance/Maintenance.vue",
-          "line": 524,
+          "line": 626,
           "fn": "api.get",
-          "fieldCount": 0,
+          "fieldCount": 1,
           "unresolved": []
         }
       ]
@@ -1255,7 +1278,7 @@
       "sites": [
         {
           "file": "views/maintenance/Maintenance.vue",
-          "line": 458,
+          "line": 546,
           "fn": "getMaintenanceTask",
           "fieldCount": 0,
           "unresolved": []
@@ -1281,14 +1304,14 @@
       "sites": [
         {
           "file": "views/channel/MaterialLibrary.vue",
-          "line": 546,
+          "line": 569,
           "fn": "listMaterials",
           "fieldCount": 10,
           "unresolved": []
         },
         {
           "file": "views/workflow/WorkflowDetail.vue",
-          "line": 693,
+          "line": 747,
           "fn": "listMaterials",
           "fieldCount": 4,
           "unresolved": []
@@ -1303,21 +1326,21 @@
       "sites": [
         {
           "file": "views/channel/MaterialLibrary.vue",
-          "line": 659,
+          "line": 682,
           "fn": "getMaterial",
           "fieldCount": 0,
           "unresolved": []
         },
         {
           "file": "views/workflow/WorkflowDetail.vue",
-          "line": 733,
+          "line": 787,
           "fn": "getMaterial",
           "fieldCount": 0,
           "unresolved": []
         },
         {
           "file": "views/workflow/WorkflowDetail.vue",
-          "line": 811,
+          "line": 865,
           "fn": "getMaterial",
           "fieldCount": 0,
           "unresolved": []
@@ -1339,7 +1362,7 @@
       "sites": [
         {
           "file": "views/channel/MaterialLibrary.vue",
-          "line": 533,
+          "line": 556,
           "fn": "aggregateMaterials",
           "fieldCount": 6,
           "unresolved": []
@@ -1358,7 +1381,7 @@
       "sites": [
         {
           "file": "views/channel/MaterialLibrary.vue",
-          "line": 600,
+          "line": 623,
           "fn": "exportMaterialsCsv",
           "fieldCount": 3,
           "unresolved": []
@@ -1420,7 +1443,7 @@
       "sites": [
         {
           "file": "views/queue/QueueManagement.vue",
-          "line": 437,
+          "line": 546,
           "fn": "getQueueConfig",
           "fieldCount": 0,
           "unresolved": []
@@ -1444,7 +1467,7 @@
         },
         {
           "file": "views/queue/QueueManagement.vue",
-          "line": 428,
+          "line": 532,
           "fn": "getQueueStats",
           "fieldCount": 1,
           "unresolved": []
@@ -1476,7 +1499,7 @@
         },
         {
           "file": "views/queue/QueueManagement.vue",
-          "line": 499,
+          "line": 611,
           "fn": "listQueueTasks",
           "fieldCount": 9,
           "unresolved": []
@@ -1508,14 +1531,14 @@
         },
         {
           "file": "views/review/ReviewList.vue",
-          "line": 412,
+          "line": 440,
           "fn": "api.get",
           "fieldCount": 9,
           "unresolved": []
         },
         {
           "file": "views/workflow/WorkflowDetail.vue",
-          "line": 1038,
+          "line": 1092,
           "fn": "listReviews",
           "fieldCount": 1,
           "unresolved": []
@@ -1537,7 +1560,7 @@
         },
         {
           "file": "views/review/ReviewDetail.vue",
-          "line": 225,
+          "line": 256,
           "fn": "api.get",
           "fieldCount": 0,
           "unresolved": []
@@ -1555,7 +1578,7 @@
       "sites": [
         {
           "file": "views/workflow/WorkflowDetail.vue",
-          "line": 832,
+          "line": 886,
           "fn": "getScriptByWorkflow",
           "fieldCount": 2,
           "unresolved": []
@@ -1569,14 +1592,18 @@
         "params",
         "params.range_days"
       ],
-      "unresolved": [],
+      "unresolved": [
+        "展开 config（静态不可定）"
+      ],
       "sites": [
         {
           "file": "views/stats/ChannelHealth.vue",
-          "line": 145,
+          "line": 188,
           "fn": "getChannelHealth",
           "fieldCount": 2,
-          "unresolved": []
+          "unresolved": [
+            "展开 config（静态不可定）"
+          ]
         }
       ]
     },
@@ -1588,7 +1615,7 @@
       "sites": [
         {
           "file": "views/stats/LlmMetrics.vue",
-          "line": 137,
+          "line": 161,
           "fn": "getLlmMetrics",
           "fieldCount": 0,
           "unresolved": []
@@ -1606,7 +1633,7 @@
       "sites": [
         {
           "file": "views/stats/StatsOverview.vue",
-          "line": 293,
+          "line": 328,
           "fn": "getOverview",
           "fieldCount": 2,
           "unresolved": []
@@ -1623,7 +1650,7 @@
       "sites": [
         {
           "file": "views/stats/RssHealth.vue",
-          "line": 308,
+          "line": 498,
           "fn": "getRssHealth",
           "fieldCount": 0,
           "unresolved": [
@@ -1632,7 +1659,7 @@
         },
         {
           "file": "views/stats/RssHealth.vue",
-          "line": 328,
+          "line": 518,
           "fn": "getRssHealth",
           "fieldCount": 0,
           "unresolved": [
@@ -1653,7 +1680,7 @@
       "sites": [
         {
           "file": "views/stats/StatsOverview.vue",
-          "line": 307,
+          "line": 348,
           "fn": "getTrend",
           "fieldCount": 3,
           "unresolved": []
@@ -1668,7 +1695,7 @@
       "sites": [
         {
           "file": "views/tunnel/Tunnel.vue",
-          "line": 646,
+          "line": 756,
           "fn": "api.get",
           "fieldCount": 0,
           "unresolved": []
@@ -1683,7 +1710,7 @@
       "sites": [
         {
           "file": "views/tunnel/Tunnel.vue",
-          "line": 494,
+          "line": 604,
           "fn": "api.get",
           "fieldCount": 0,
           "unresolved": []
@@ -1700,7 +1727,7 @@
       "sites": [
         {
           "file": "views/tunnel/Tunnel.vue",
-          "line": 482,
+          "line": 565,
           "fn": "api.get",
           "fieldCount": 1,
           "unresolved": []
@@ -1735,7 +1762,7 @@
       "sites": [
         {
           "file": "views/workflow/WorkflowList.vue",
-          "line": 480,
+          "line": 530,
           "fn": "api.get",
           "fieldCount": 2,
           "unresolved": []
@@ -1751,8 +1778,15 @@
       "unresolved": [],
       "sites": [
         {
+          "file": "views/queue/QueueManagement.vue",
+          "line": 778,
+          "fn": "getWorkflowDetail",
+          "fieldCount": 1,
+          "unresolved": []
+        },
+        {
           "file": "views/workflow/WorkflowDetail.vue",
-          "line": 628,
+          "line": 682,
           "fn": "api.get",
           "fieldCount": 1,
           "unresolved": []
@@ -1767,7 +1801,7 @@
       "sites": [
         {
           "file": "views/workflow/WorkflowDetail.vue",
-          "line": 914,
+          "line": 968,
           "fn": "listAudioFiles",
           "fieldCount": 0,
           "unresolved": []
@@ -1786,7 +1820,7 @@
       "sites": [
         {
           "file": "views/maintenance/DatabaseAdmin.vue",
-          "line": 779,
+          "line": 917,
           "fn": "updateRow",
           "fieldCount": 1,
           "unresolved": [
@@ -1803,7 +1837,7 @@
       "sites": [
         {
           "file": "views/about/About.vue",
-          "line": 433,
+          "line": 506,
           "fn": "startUpgrade",
           "fieldCount": 0,
           "unresolved": []
@@ -1823,9 +1857,9 @@
       "sites": [
         {
           "file": "views/ad/AdMaterials.vue",
-          "line": 234,
+          "line": 385,
           "fn": "api.post",
-          "fieldCount": 4,
+          "fieldCount": 6,
           "unresolved": []
         }
       ]
@@ -1861,7 +1895,7 @@
       "sites": [
         {
           "file": "views/ai/KnowledgeQA.vue",
-          "line": 554,
+          "line": 636,
           "fn": "callAiChat",
           "fieldCount": 2,
           "unresolved": []
@@ -1882,7 +1916,7 @@
       "sites": [
         {
           "file": "views/ai/AIConfig.vue",
-          "line": 1250,
+          "line": 1332,
           "fn": "api.post",
           "fieldCount": 5,
           "unresolved": []
@@ -1900,14 +1934,14 @@
       "sites": [
         {
           "file": "views/ai/AIConfig.vue",
-          "line": 1578,
+          "line": 1661,
           "fn": "api.post",
           "fieldCount": 2,
           "unresolved": []
         },
         {
           "file": "views/ai/KnowledgeQA.vue",
-          "line": 455,
+          "line": 537,
           "fn": "api.post",
           "fieldCount": 0,
           "unresolved": []
@@ -1949,7 +1983,7 @@
       "sites": [
         {
           "file": "views/ai/AIConfig.vue",
-          "line": 1721,
+          "line": 1804,
           "fn": "api.post",
           "fieldCount": 26,
           "unresolved": []
@@ -1964,7 +1998,7 @@
       "sites": [
         {
           "file": "views/ai/AIConfig.vue",
-          "line": 1544,
+          "line": 1627,
           "fn": "api.post",
           "fieldCount": 0,
           "unresolved": []
@@ -1981,7 +2015,7 @@
       "sites": [
         {
           "file": "views/ai/KnowledgeQA.vue",
-          "line": 496,
+          "line": 578,
           "fn": "api.post",
           "fieldCount": 1,
           "unresolved": []
@@ -2000,7 +2034,7 @@
       "sites": [
         {
           "file": "views/ai/AIConfig.vue",
-          "line": 1491,
+          "line": 1574,
           "fn": "api.post",
           "fieldCount": 3,
           "unresolved": []
@@ -2019,7 +2053,7 @@
       "sites": [
         {
           "file": "views/ai/AIConfig.vue",
-          "line": 1601,
+          "line": 1684,
           "fn": "api.post",
           "fieldCount": 3,
           "unresolved": []
@@ -2047,7 +2081,7 @@
       "sites": [
         {
           "file": "views/ai/AIConfig.vue",
-          "line": 1638,
+          "line": 1721,
           "fn": "api.post",
           "fieldCount": 12,
           "unresolved": []
@@ -2082,7 +2116,7 @@
       "sites": [
         {
           "file": "views/ai/KnowledgeQA.vue",
-          "line": 400,
+          "line": 482,
           "fn": "executeAssistantAction",
           "fieldCount": 2,
           "unresolved": []
@@ -2102,7 +2136,7 @@
       "sites": [
         {
           "file": "views/ai/KnowledgeQA.vue",
-          "line": 349,
+          "line": 431,
           "fn": "planAssistantAction",
           "fieldCount": 2,
           "unresolved": [
@@ -2176,7 +2210,7 @@
       "sites": [
         {
           "file": "views/system/AdminUsers.vue",
-          "line": 384,
+          "line": 521,
           "fn": "createAdminUser",
           "fieldCount": 5,
           "unresolved": []
@@ -2233,7 +2267,7 @@
       "sites": [
         {
           "file": "views/channel/ChannelManagement.vue",
-          "line": 1182,
+          "line": 1286,
           "fn": "createChannel",
           "fieldCount": 24,
           "unresolved": [
@@ -2254,7 +2288,7 @@
       "sites": [
         {
           "file": "views/channel/BookPoolPanel.vue",
-          "line": 472,
+          "line": 486,
           "fn": "addBooksToPool",
           "fieldCount": 1,
           "unresolved": [
@@ -2263,7 +2297,7 @@
         },
         {
           "file": "views/channel/BookPoolPanel.vue",
-          "line": 595,
+          "line": 609,
           "fn": "addBooksToPool",
           "fieldCount": 1,
           "unresolved": []
@@ -2280,7 +2314,7 @@
       "sites": [
         {
           "file": "views/channel/BookPoolPanel.vue",
-          "line": 508,
+          "line": 522,
           "fn": "moveBookInPool",
           "fieldCount": 0,
           "unresolved": [
@@ -2297,7 +2331,7 @@
       "sites": [
         {
           "file": "views/channel/BookPoolPanel.vue",
-          "line": 485,
+          "line": 499,
           "fn": "previewNextBook",
           "fieldCount": 0,
           "unresolved": []
@@ -2312,7 +2346,7 @@
       "sites": [
         {
           "file": "views/channel/BookPoolPanel.vue",
-          "line": 501,
+          "line": 515,
           "fn": "resetBookPoolProgress",
           "fieldCount": 0,
           "unresolved": []
@@ -2327,7 +2361,7 @@
       "sites": [
         {
           "file": "views/channel/ChannelManagement.vue",
-          "line": 1311,
+          "line": 1424,
           "fn": "generateChannelPrompts",
           "fieldCount": 0,
           "unresolved": []
@@ -2344,7 +2378,7 @@
       "sites": [
         {
           "file": "views/channel/ChannelManagement.vue",
-          "line": 933,
+          "line": 1033,
           "fn": "uploadChannelIcon",
           "fieldCount": 0,
           "unresolved": [
@@ -2363,7 +2397,7 @@
       "sites": [
         {
           "file": "views/channel/ChannelManagement.vue",
-          "line": 947,
+          "line": 1048,
           "fn": "generateChannelIcon",
           "fieldCount": 1,
           "unresolved": []
@@ -2378,7 +2412,7 @@
       "sites": [
         {
           "file": "views/channel/ChannelManagement.vue",
-          "line": 1391,
+          "line": 1504,
           "fn": "recommendChannelBgm",
           "fieldCount": 0,
           "unresolved": []
@@ -2393,7 +2427,7 @@
       "sites": [
         {
           "file": "views/channel/ChannelManagement.vue",
-          "line": 1419,
+          "line": 1532,
           "fn": "recommendChannelSources",
           "fieldCount": 0,
           "unresolved": []
@@ -2410,7 +2444,7 @@
       "sites": [
         {
           "file": "views/channel/ChannelManagement.vue",
-          "line": 1372,
+          "line": 1485,
           "fn": "uploadBgmFile",
           "fieldCount": 0,
           "unresolved": [
@@ -2541,14 +2575,14 @@
       "sites": [
         {
           "file": "views/maintenance/DatabaseAdmin.vue",
-          "line": 807,
+          "line": 945,
           "fn": "cascadePreview",
           "fieldCount": 1,
           "unresolved": []
         },
         {
           "file": "views/maintenance/DatabaseAdmin.vue",
-          "line": 827,
+          "line": 965,
           "fn": "cascadePreview",
           "fieldCount": 1,
           "unresolved": []
@@ -2568,7 +2602,7 @@
       "sites": [
         {
           "file": "views/maintenance/DatabaseAdmin.vue",
-          "line": 931,
+          "line": 1069,
           "fn": "importRows",
           "fieldCount": 4,
           "unresolved": []
@@ -2587,7 +2621,7 @@
       "sites": [
         {
           "file": "views/maintenance/DatabaseAdmin.vue",
-          "line": 900,
+          "line": 1038,
           "fn": "previewImport",
           "fieldCount": 3,
           "unresolved": []
@@ -2604,7 +2638,7 @@
       "sites": [
         {
           "file": "views/maintenance/DatabaseAdmin.vue",
-          "line": 771,
+          "line": 909,
           "fn": "createRow",
           "fieldCount": 1,
           "unresolved": []
@@ -2624,7 +2658,7 @@
       "sites": [
         {
           "file": "views/maintenance/DatabaseAdmin.vue",
-          "line": 847,
+          "line": 985,
           "fn": "batchDelete",
           "fieldCount": 2,
           "unresolved": [
@@ -2647,7 +2681,7 @@
       "sites": [
         {
           "file": "views/ebooks/BookFinder.vue",
-          "line": 341,
+          "line": 396,
           "fn": "createDraftMaterial",
           "fieldCount": 5,
           "unresolved": []
@@ -2662,7 +2696,7 @@
       "sites": [
         {
           "file": "views/ebooks/BookFinder.vue",
-          "line": 471,
+          "line": 546,
           "fn": "rebuildEbookIndex",
           "fieldCount": 0,
           "unresolved": []
@@ -2746,21 +2780,21 @@
       "sites": [
         {
           "file": "views/channel/CourseMaterials.vue",
-          "line": 363,
+          "line": 369,
           "fn": "createMaterial",
           "fieldCount": 8,
           "unresolved": []
         },
         {
           "file": "views/channel/MaterialLibrary.vue",
-          "line": 728,
+          "line": 755,
           "fn": "createMaterial",
           "fieldCount": 10,
           "unresolved": []
         },
         {
           "file": "views/workflow/WorkflowDetail.vue",
-          "line": 774,
+          "line": 828,
           "fn": "createMaterial",
           "fieldCount": 6,
           "unresolved": []
@@ -2780,14 +2814,14 @@
       "sites": [
         {
           "file": "views/channel/MaterialLibrary.vue",
-          "line": 822,
+          "line": 849,
           "fn": "batchDeleteMaterials",
           "fieldCount": 3,
           "unresolved": []
         },
         {
           "file": "views/channel/MaterialLibrary.vue",
-          "line": 848,
+          "line": 875,
           "fn": "batchDeleteMaterials",
           "fieldCount": 2,
           "unresolved": []
@@ -2807,7 +2841,7 @@
       "sites": [
         {
           "file": "views/channel/CourseMaterials.vue",
-          "line": 325,
+          "line": 331,
           "fn": "importFromCos",
           "fieldCount": 4,
           "unresolved": []
@@ -2828,7 +2862,7 @@
       "sites": [
         {
           "file": "views/channel/CourseMaterials.vue",
-          "line": 396,
+          "line": 402,
           "fn": "importFromUrl",
           "fieldCount": 5,
           "unresolved": []
@@ -2846,7 +2880,7 @@
       "sites": [
         {
           "file": "views/channel/CourseMaterials.vue",
-          "line": 420,
+          "line": 426,
           "fn": "sharePreview",
           "fieldCount": 2,
           "unresolved": []
@@ -2863,7 +2897,7 @@
       "sites": [
         {
           "file": "views/channel/CourseMaterials.vue",
-          "line": 287,
+          "line": 293,
           "fn": "uploadMaterialFile",
           "fieldCount": 0,
           "unresolved": [
@@ -2934,7 +2968,7 @@
         },
         {
           "file": "views/queue/QueueManagement.vue",
-          "line": 599,
+          "line": 716,
           "fn": "cancelTask",
           "fieldCount": 0,
           "unresolved": []
@@ -2956,7 +2990,7 @@
         },
         {
           "file": "views/queue/QueueManagement.vue",
-          "line": 638,
+          "line": 755,
           "fn": "retryTask",
           "fieldCount": 0,
           "unresolved": []
@@ -2975,7 +3009,7 @@
       "sites": [
         {
           "file": "views/queue/QueueManagement.vue",
-          "line": 688,
+          "line": 836,
           "fn": "batchDeleteTasks",
           "fieldCount": 1,
           "unresolved": [
@@ -3007,14 +3041,14 @@
         },
         {
           "file": "views/review/ReviewDetail.vue",
-          "line": 368,
+          "line": 452,
           "fn": "api.post",
           "fieldCount": 3,
           "unresolved": []
         },
         {
           "file": "views/workflow/WorkflowDetail.vue",
-          "line": 1076,
+          "line": 1130,
           "fn": "handleReviewAction",
           "fieldCount": 3,
           "unresolved": [
@@ -3046,7 +3080,7 @@
         },
         {
           "file": "views/review/ReviewList.vue",
-          "line": 616,
+          "line": 644,
           "fn": "batchHandleReviewAction",
           "fieldCount": 3,
           "unresolved": [
@@ -3055,7 +3089,7 @@
         },
         {
           "file": "views/review/ReviewList.vue",
-          "line": 660,
+          "line": 688,
           "fn": "batchHandleReviewAction",
           "fieldCount": 3,
           "unresolved": [
@@ -3074,7 +3108,7 @@
       "sites": [
         {
           "file": "views/tunnel/Tunnel.vue",
-          "line": 674,
+          "line": 784,
           "fn": "api.post",
           "fieldCount": 1,
           "unresolved": []
@@ -3089,7 +3123,7 @@
       "sites": [
         {
           "file": "views/tunnel/Tunnel.vue",
-          "line": 625,
+          "line": 735,
           "fn": "api.post",
           "fieldCount": 0,
           "unresolved": []
@@ -3107,7 +3141,7 @@
       "sites": [
         {
           "file": "views/tunnel/Tunnel.vue",
-          "line": 694,
+          "line": 804,
           "fn": "api.post",
           "fieldCount": 2,
           "unresolved": []
@@ -3134,7 +3168,7 @@
       "sites": [
         {
           "file": "views/tunnel/Tunnel.vue",
-          "line": 592,
+          "line": 702,
           "fn": "api.post",
           "fieldCount": 11,
           "unresolved": []
@@ -3149,7 +3183,7 @@
       "sites": [
         {
           "file": "views/tunnel/Tunnel.vue",
-          "line": 545,
+          "line": 655,
           "fn": "api.post",
           "fieldCount": 0,
           "unresolved": []
@@ -3164,7 +3198,7 @@
       "sites": [
         {
           "file": "views/tunnel/Tunnel.vue",
-          "line": 573,
+          "line": 683,
           "fn": "api.post",
           "fieldCount": 0,
           "unresolved": []
@@ -3202,7 +3236,7 @@
       "sites": [
         {
           "file": "views/workflow/WorkflowDetail.vue",
-          "line": 1097,
+          "line": 1151,
           "fn": "api.post",
           "fieldCount": 1,
           "unresolved": []
@@ -3219,7 +3253,7 @@
       "sites": [
         {
           "file": "views/workflow/WorkflowList.vue",
-          "line": 685,
+          "line": 736,
           "fn": "api.post",
           "fieldCount": 1,
           "unresolved": []
@@ -3238,7 +3272,7 @@
       "sites": [
         {
           "file": "views/queue/QueueManagement.vue",
-          "line": 666,
+          "line": 814,
           "fn": "batchDeletePreview",
           "fieldCount": 1,
           "unresolved": [
@@ -3247,7 +3281,7 @@
         },
         {
           "file": "views/workflow/WorkflowList.vue",
-          "line": 663,
+          "line": 714,
           "fn": "batchDeletePreview",
           "fieldCount": 1,
           "unresolved": [
@@ -3268,14 +3302,14 @@
       "sites": [
         {
           "file": "views/workflow/WorkflowList.vue",
-          "line": 557,
+          "line": 608,
           "fn": "triggerWorkflow",
           "fieldCount": 3,
           "unresolved": []
         },
         {
           "file": "views/workflow/WorkflowList.vue",
-          "line": 610,
+          "line": 661,
           "fn": "triggerWorkflow",
           "fieldCount": 3,
           "unresolved": []
@@ -3290,7 +3324,7 @@
       "sites": [
         {
           "file": "views/workflow/WorkflowList.vue",
-          "line": 583,
+          "line": 634,
           "fn": "triggerAllWorkflows",
           "fieldCount": 0,
           "unresolved": []
@@ -3316,7 +3350,7 @@
         },
         {
           "file": "views/ad/AdSchedule.vue",
-          "line": 213,
+          "line": 289,
           "fn": "api.put",
           "fieldCount": 1,
           "unresolved": []
@@ -3345,7 +3379,7 @@
       "sites": [
         {
           "file": "views/ai/AIConfig.vue",
-          "line": 1461,
+          "line": 1544,
           "fn": "api.put",
           "fieldCount": 4,
           "unresolved": []
@@ -3366,21 +3400,21 @@
       "sites": [
         {
           "file": "views/system/AdminUsers.vue",
-          "line": 469,
+          "line": 606,
           "fn": "updateAdminUser",
           "fieldCount": 4,
           "unresolved": []
         },
         {
           "file": "views/system/AdminUsers.vue",
-          "line": 503,
+          "line": 644,
           "fn": "updateAdminUser",
           "fieldCount": 2,
           "unresolved": []
         },
         {
           "file": "views/system/AdminUsers.vue",
-          "line": 535,
+          "line": 680,
           "fn": "updateAdminUser",
           "fieldCount": 2,
           "unresolved": []
@@ -3446,7 +3480,7 @@
       "sites": [
         {
           "file": "views/channel/ChannelManagement.vue",
-          "line": 1148,
+          "line": 1252,
           "fn": "updateChannel",
           "fieldCount": 27,
           "unresolved": [
@@ -3455,21 +3489,21 @@
         },
         {
           "file": "views/channel/ChannelManagement.vue",
-          "line": 1248,
+          "line": 1361,
           "fn": "updateChannel",
           "fieldCount": 1,
           "unresolved": []
         },
         {
           "file": "views/channel/ChannelManagement.vue",
-          "line": 1397,
+          "line": 1510,
           "fn": "updateChannel",
           "fieldCount": 2,
           "unresolved": []
         },
         {
           "file": "views/channel/ChannelManagement.vue",
-          "line": 1436,
+          "line": 1549,
           "fn": "updateChannel",
           "fieldCount": 2,
           "unresolved": []
@@ -3495,7 +3529,7 @@
       "sites": [
         {
           "file": "views/channel/BookPoolPanel.vue",
-          "line": 387,
+          "line": 401,
           "fn": "setScriptMode",
           "fieldCount": 1,
           "unresolved": [
@@ -3504,7 +3538,7 @@
         },
         {
           "file": "views/channel/ChannelManagement.vue",
-          "line": 1000,
+          "line": 1102,
           "fn": "setScriptMode",
           "fieldCount": 1,
           "unresolved": [
@@ -3524,7 +3558,7 @@
       "sites": [
         {
           "file": "views/channel/BookPoolPanel.vue",
-          "line": 399,
+          "line": 413,
           "fn": "updateBookPoolSchedule",
           "fieldCount": 2,
           "unresolved": []
@@ -3591,14 +3625,14 @@
       "sites": [
         {
           "file": "views/channel/MaterialLibrary.vue",
-          "line": 691,
+          "line": 714,
           "fn": "updateMaterial",
           "fieldCount": 8,
           "unresolved": []
         },
         {
           "file": "views/workflow/WorkflowDetail.vue",
-          "line": 763,
+          "line": 817,
           "fn": "updateMaterial",
           "fieldCount": 5,
           "unresolved": []
@@ -3678,7 +3712,7 @@
       "sites": [
         {
           "file": "views/queue/QueueManagement.vue",
-          "line": 464,
+          "line": 573,
           "fn": "updateQueueConfig",
           "fieldCount": 2,
           "unresolved": []
@@ -3695,7 +3729,7 @@
       "sites": [
         {
           "file": "views/queue/QueueManagement.vue",
-          "line": 613,
+          "line": 730,
           "fn": "updatePriority",
           "fieldCount": 1,
           "unresolved": []
@@ -3712,7 +3746,7 @@
       "sites": [
         {
           "file": "views/workflow/WorkflowDetail.vue",
-          "line": 893,
+          "line": 947,
           "fn": "updateSegments",
           "fieldCount": 1,
           "unresolved": []
@@ -3726,9 +3760,29 @@
       "method": "get",
       "url": "/about",
       "file": "api/about.js",
-      "line": 43,
-      "argNames": [],
-      "payloadExpr": null,
+      "line": 45,
+      "argNames": [
+        null
+      ],
+      "payloadExpr": {
+        "type": "Identifier",
+        "start": 1438,
+        "end": 1444,
+        "loc": {
+          "start": {
+            "line": 45,
+            "column": 27,
+            "index": 1438
+          },
+          "end": {
+            "line": 45,
+            "column": 33,
+            "index": 1444
+          },
+          "identifierName": "config"
+        },
+        "name": "config"
+      },
       "defIndex": {
         "decls": [],
         "assigns": []
@@ -3739,9 +3793,29 @@
       "method": "get",
       "url": "/about/check-update",
       "file": "api/about.js",
-      "line": 51,
-      "argNames": [],
-      "payloadExpr": null,
+      "line": 55,
+      "argNames": [
+        null
+      ],
+      "payloadExpr": {
+        "type": "Identifier",
+        "start": 1688,
+        "end": 1694,
+        "loc": {
+          "start": {
+            "line": 55,
+            "column": 40,
+            "index": 1688
+          },
+          "end": {
+            "line": 55,
+            "column": 46,
+            "index": 1694
+          },
+          "identifierName": "config"
+        },
+        "name": "config"
+      },
       "defIndex": {
         "decls": [],
         "assigns": []
@@ -3752,7 +3826,7 @@
       "method": "post",
       "url": "/about/upgrade",
       "file": "api/about.js",
-      "line": 59,
+      "line": 63,
       "argNames": [],
       "payloadExpr": null,
       "defIndex": {
@@ -3765,7 +3839,7 @@
       "method": "get",
       "url": "/about/upgrade/status",
       "file": "api/about.js",
-      "line": 67,
+      "line": 71,
       "argNames": [],
       "payloadExpr": null,
       "defIndex": {
@@ -4858,58 +4932,58 @@
       "method": "get",
       "url": "/db-admin/audit-log",
       "file": "api/dbAdmin.js",
-      "line": 114,
+      "line": 116,
       "argNames": [
         null
       ],
       "payloadExpr": {
         "type": "ObjectExpression",
-        "start": 2663,
-        "end": 2684,
+        "start": 2812,
+        "end": 2847,
         "loc": {
           "start": {
-            "line": 114,
+            "line": 116,
             "column": 40,
-            "index": 2663
+            "index": 2812
           },
           "end": {
-            "line": 114,
-            "column": 61,
-            "index": 2684
+            "line": 116,
+            "column": 75,
+            "index": 2847
           }
         },
         "properties": [
           {
             "type": "ObjectProperty",
-            "start": 2665,
-            "end": 2682,
+            "start": 2814,
+            "end": 2831,
             "loc": {
               "start": {
-                "line": 114,
+                "line": 116,
                 "column": 42,
-                "index": 2665
+                "index": 2814
               },
               "end": {
-                "line": 114,
+                "line": 116,
                 "column": 59,
-                "index": 2682
+                "index": 2831
               }
             },
             "method": false,
             "key": {
               "type": "Identifier",
-              "start": 2665,
-              "end": 2671,
+              "start": 2814,
+              "end": 2820,
               "loc": {
                 "start": {
-                  "line": 114,
+                  "line": 116,
                   "column": 42,
-                  "index": 2665
+                  "index": 2814
                 },
                 "end": {
-                  "line": 114,
+                  "line": 116,
                   "column": 48,
-                  "index": 2671
+                  "index": 2820
                 },
                 "identifierName": "params"
               },
@@ -4919,52 +4993,52 @@
             "shorthand": false,
             "value": {
               "type": "ObjectExpression",
-              "start": 2673,
-              "end": 2682,
+              "start": 2822,
+              "end": 2831,
               "loc": {
                 "start": {
-                  "line": 114,
+                  "line": 116,
                   "column": 50,
-                  "index": 2673
+                  "index": 2822
                 },
                 "end": {
-                  "line": 114,
+                  "line": 116,
                   "column": 59,
-                  "index": 2682
+                  "index": 2831
                 }
               },
               "properties": [
                 {
                   "type": "ObjectProperty",
-                  "start": 2675,
-                  "end": 2680,
+                  "start": 2824,
+                  "end": 2829,
                   "loc": {
                     "start": {
-                      "line": 114,
+                      "line": 116,
                       "column": 52,
-                      "index": 2675
+                      "index": 2824
                     },
                     "end": {
-                      "line": 114,
+                      "line": 116,
                       "column": 57,
-                      "index": 2680
+                      "index": 2829
                     }
                   },
                   "method": false,
                   "key": {
                     "type": "Identifier",
-                    "start": 2675,
-                    "end": 2680,
+                    "start": 2824,
+                    "end": 2829,
                     "loc": {
                       "start": {
-                        "line": 114,
+                        "line": 116,
                         "column": 52,
-                        "index": 2675
+                        "index": 2824
                       },
                       "end": {
-                        "line": 114,
+                        "line": 116,
                         "column": 57,
-                        "index": 2680
+                        "index": 2829
                       },
                       "identifierName": "limit"
                     },
@@ -4974,18 +5048,18 @@
                   "shorthand": true,
                   "value": {
                     "type": "Identifier",
-                    "start": 2675,
-                    "end": 2680,
+                    "start": 2824,
+                    "end": 2829,
                     "loc": {
                       "start": {
-                        "line": 114,
+                        "line": 116,
                         "column": 52,
-                        "index": 2675
+                        "index": 2824
                       },
                       "end": {
-                        "line": 114,
+                        "line": 116,
                         "column": 57,
-                        "index": 2680
+                        "index": 2829
                       },
                       "identifierName": "limit"
                     },
@@ -4997,6 +5071,63 @@
                 }
               ]
             }
+          },
+          {
+            "type": "ObjectProperty",
+            "start": 2833,
+            "end": 2845,
+            "loc": {
+              "start": {
+                "line": 116,
+                "column": 61,
+                "index": 2833
+              },
+              "end": {
+                "line": 116,
+                "column": 73,
+                "index": 2845
+              }
+            },
+            "method": false,
+            "key": {
+              "type": "Identifier",
+              "start": 2833,
+              "end": 2839,
+              "loc": {
+                "start": {
+                  "line": 116,
+                  "column": 61,
+                  "index": 2833
+                },
+                "end": {
+                  "line": 116,
+                  "column": 67,
+                  "index": 2839
+                },
+                "identifierName": "silent"
+              },
+              "name": "silent"
+            },
+            "computed": false,
+            "shorthand": false,
+            "value": {
+              "type": "BooleanLiteral",
+              "start": 2841,
+              "end": 2845,
+              "loc": {
+                "start": {
+                  "line": 116,
+                  "column": 69,
+                  "index": 2841
+                },
+                "end": {
+                  "line": 116,
+                  "column": 73,
+                  "index": 2845
+                }
+              },
+              "value": true
+            }
           }
         ]
       },
@@ -5006,19 +5137,19 @@
           {
             "base": "link",
             "prop": "href",
-            "line": 81,
+            "line": 82,
             "scope": {
-              "start": 1600,
-              "end": 2034
+              "start": 1708,
+              "end": 2142
             }
           },
           {
             "base": "link",
             "prop": "download",
-            "line": 82,
+            "line": 83,
             "scope": {
-              "start": 1600,
-              "end": 2034
+              "start": 1708,
+              "end": 2142
             }
           }
         ]
@@ -8736,28 +8867,103 @@
       "method": "get",
       "url": "/db-admin/tables",
       "file": "api/dbAdmin.js",
-      "line": 16,
+      "line": 17,
       "argNames": [],
-      "payloadExpr": null,
+      "payloadExpr": {
+        "type": "ObjectExpression",
+        "start": 393,
+        "end": 409,
+        "loc": {
+          "start": {
+            "line": 17,
+            "column": 37,
+            "index": 393
+          },
+          "end": {
+            "line": 17,
+            "column": 53,
+            "index": 409
+          }
+        },
+        "properties": [
+          {
+            "type": "ObjectProperty",
+            "start": 395,
+            "end": 407,
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 39,
+                "index": 395
+              },
+              "end": {
+                "line": 17,
+                "column": 51,
+                "index": 407
+              }
+            },
+            "method": false,
+            "key": {
+              "type": "Identifier",
+              "start": 395,
+              "end": 401,
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 39,
+                  "index": 395
+                },
+                "end": {
+                  "line": 17,
+                  "column": 45,
+                  "index": 401
+                },
+                "identifierName": "silent"
+              },
+              "name": "silent"
+            },
+            "computed": false,
+            "shorthand": false,
+            "value": {
+              "type": "BooleanLiteral",
+              "start": 403,
+              "end": 407,
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 47,
+                  "index": 403
+                },
+                "end": {
+                  "line": 17,
+                  "column": 51,
+                  "index": 407
+                }
+              },
+              "value": true
+            }
+          }
+        ]
+      },
       "defIndex": {
         "decls": [],
         "assigns": [
           {
             "base": "link",
             "prop": "href",
-            "line": 81,
+            "line": 82,
             "scope": {
-              "start": 1600,
-              "end": 2034
+              "start": 1708,
+              "end": 2142
             }
           },
           {
             "base": "link",
             "prop": "download",
-            "line": 82,
+            "line": 83,
             "scope": {
-              "start": 1600,
-              "end": 2034
+              "start": 1708,
+              "end": 2142
             }
           }
         ]
@@ -8768,30 +8974,105 @@
       "method": "get",
       "url": "/db-admin/tables/*/schema",
       "file": "api/dbAdmin.js",
-      "line": 21,
+      "line": 22,
       "argNames": [
         "table"
       ],
-      "payloadExpr": null,
+      "payloadExpr": {
+        "type": "ObjectExpression",
+        "start": 525,
+        "end": 541,
+        "loc": {
+          "start": {
+            "line": 22,
+            "column": 53,
+            "index": 525
+          },
+          "end": {
+            "line": 22,
+            "column": 69,
+            "index": 541
+          }
+        },
+        "properties": [
+          {
+            "type": "ObjectProperty",
+            "start": 527,
+            "end": 539,
+            "loc": {
+              "start": {
+                "line": 22,
+                "column": 55,
+                "index": 527
+              },
+              "end": {
+                "line": 22,
+                "column": 67,
+                "index": 539
+              }
+            },
+            "method": false,
+            "key": {
+              "type": "Identifier",
+              "start": 527,
+              "end": 533,
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 55,
+                  "index": 527
+                },
+                "end": {
+                  "line": 22,
+                  "column": 61,
+                  "index": 533
+                },
+                "identifierName": "silent"
+              },
+              "name": "silent"
+            },
+            "computed": false,
+            "shorthand": false,
+            "value": {
+              "type": "BooleanLiteral",
+              "start": 535,
+              "end": 539,
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 63,
+                  "index": 535
+                },
+                "end": {
+                  "line": 22,
+                  "column": 67,
+                  "index": 539
+                }
+              },
+              "value": true
+            }
+          }
+        ]
+      },
       "defIndex": {
         "decls": [],
         "assigns": [
           {
             "base": "link",
             "prop": "href",
-            "line": 81,
+            "line": 82,
             "scope": {
-              "start": 1600,
-              "end": 2034
+              "start": 1708,
+              "end": 2142
             }
           },
           {
             "base": "link",
             "prop": "download",
-            "line": 82,
+            "line": 83,
             "scope": {
-              "start": 1600,
-              "end": 2034
+              "start": 1708,
+              "end": 2142
             }
           }
         ]
@@ -8802,59 +9083,59 @@
       "method": "get",
       "url": "/db-admin/tables/*/rows",
       "file": "api/dbAdmin.js",
-      "line": 28,
+      "line": 29,
       "argNames": [
         "table",
         null
       ],
       "payloadExpr": {
         "type": "ObjectExpression",
-        "start": 584,
-        "end": 594,
+        "start": 678,
+        "end": 702,
         "loc": {
           "start": {
-            "line": 28,
+            "line": 29,
             "column": 51,
-            "index": 584
+            "index": 678
           },
           "end": {
-            "line": 28,
-            "column": 61,
-            "index": 594
+            "line": 29,
+            "column": 75,
+            "index": 702
           }
         },
         "properties": [
           {
             "type": "ObjectProperty",
-            "start": 586,
-            "end": 592,
+            "start": 680,
+            "end": 686,
             "loc": {
               "start": {
-                "line": 28,
+                "line": 29,
                 "column": 53,
-                "index": 586
+                "index": 680
               },
               "end": {
-                "line": 28,
+                "line": 29,
                 "column": 59,
-                "index": 592
+                "index": 686
               }
             },
             "method": false,
             "key": {
               "type": "Identifier",
-              "start": 586,
-              "end": 592,
+              "start": 680,
+              "end": 686,
               "loc": {
                 "start": {
-                  "line": 28,
+                  "line": 29,
                   "column": 53,
-                  "index": 586
+                  "index": 680
                 },
                 "end": {
-                  "line": 28,
+                  "line": 29,
                   "column": 59,
-                  "index": 592
+                  "index": 686
                 },
                 "identifierName": "params"
               },
@@ -8864,18 +9145,18 @@
             "shorthand": true,
             "value": {
               "type": "Identifier",
-              "start": 586,
-              "end": 592,
+              "start": 680,
+              "end": 686,
               "loc": {
                 "start": {
-                  "line": 28,
+                  "line": 29,
                   "column": 53,
-                  "index": 586
+                  "index": 680
                 },
                 "end": {
-                  "line": 28,
+                  "line": 29,
                   "column": 59,
-                  "index": 592
+                  "index": 686
                 },
                 "identifierName": "params"
               },
@@ -8883,6 +9164,63 @@
             },
             "extra": {
               "shorthand": true
+            }
+          },
+          {
+            "type": "ObjectProperty",
+            "start": 688,
+            "end": 700,
+            "loc": {
+              "start": {
+                "line": 29,
+                "column": 61,
+                "index": 688
+              },
+              "end": {
+                "line": 29,
+                "column": 73,
+                "index": 700
+              }
+            },
+            "method": false,
+            "key": {
+              "type": "Identifier",
+              "start": 688,
+              "end": 694,
+              "loc": {
+                "start": {
+                  "line": 29,
+                  "column": 61,
+                  "index": 688
+                },
+                "end": {
+                  "line": 29,
+                  "column": 67,
+                  "index": 694
+                },
+                "identifierName": "silent"
+              },
+              "name": "silent"
+            },
+            "computed": false,
+            "shorthand": false,
+            "value": {
+              "type": "BooleanLiteral",
+              "start": 696,
+              "end": 700,
+              "loc": {
+                "start": {
+                  "line": 29,
+                  "column": 69,
+                  "index": 696
+                },
+                "end": {
+                  "line": 29,
+                  "column": 73,
+                  "index": 700
+                }
+              },
+              "value": true
             }
           }
         ]
@@ -8893,19 +9231,19 @@
           {
             "base": "link",
             "prop": "href",
-            "line": 81,
+            "line": 82,
             "scope": {
-              "start": 1600,
-              "end": 2034
+              "start": 1708,
+              "end": 2142
             }
           },
           {
             "base": "link",
             "prop": "download",
-            "line": 82,
+            "line": 83,
             "scope": {
-              "start": 1600,
-              "end": 2034
+              "start": 1708,
+              "end": 2142
             }
           }
         ]
@@ -8916,59 +9254,59 @@
       "method": "post",
       "url": "/db-admin/tables/*/rows",
       "file": "api/dbAdmin.js",
-      "line": 35,
+      "line": 36,
       "argNames": [
         "table",
         "values"
       ],
       "payloadExpr": {
         "type": "ObjectExpression",
-        "start": 727,
-        "end": 737,
+        "start": 835,
+        "end": 845,
         "loc": {
           "start": {
-            "line": 35,
+            "line": 36,
             "column": 52,
-            "index": 727
+            "index": 835
           },
           "end": {
-            "line": 35,
+            "line": 36,
             "column": 62,
-            "index": 737
+            "index": 845
           }
         },
         "properties": [
           {
             "type": "ObjectProperty",
-            "start": 729,
-            "end": 735,
+            "start": 837,
+            "end": 843,
             "loc": {
               "start": {
-                "line": 35,
+                "line": 36,
                 "column": 54,
-                "index": 729
+                "index": 837
               },
               "end": {
-                "line": 35,
+                "line": 36,
                 "column": 60,
-                "index": 735
+                "index": 843
               }
             },
             "method": false,
             "key": {
               "type": "Identifier",
-              "start": 729,
-              "end": 735,
+              "start": 837,
+              "end": 843,
               "loc": {
                 "start": {
-                  "line": 35,
+                  "line": 36,
                   "column": 54,
-                  "index": 729
+                  "index": 837
                 },
                 "end": {
-                  "line": 35,
+                  "line": 36,
                   "column": 60,
-                  "index": 735
+                  "index": 843
                 },
                 "identifierName": "values"
               },
@@ -8978,18 +9316,18 @@
             "shorthand": true,
             "value": {
               "type": "Identifier",
-              "start": 729,
-              "end": 735,
+              "start": 837,
+              "end": 843,
               "loc": {
                 "start": {
-                  "line": 35,
+                  "line": 36,
                   "column": 54,
-                  "index": 729
+                  "index": 837
                 },
                 "end": {
-                  "line": 35,
+                  "line": 36,
                   "column": 60,
-                  "index": 735
+                  "index": 843
                 },
                 "identifierName": "values"
               },
@@ -9007,19 +9345,19 @@
           {
             "base": "link",
             "prop": "href",
-            "line": 81,
+            "line": 82,
             "scope": {
-              "start": 1600,
-              "end": 2034
+              "start": 1708,
+              "end": 2142
             }
           },
           {
             "base": "link",
             "prop": "download",
-            "line": 82,
+            "line": 83,
             "scope": {
-              "start": 1600,
-              "end": 2034
+              "start": 1708,
+              "end": 2142
             }
           }
         ]
@@ -9030,7 +9368,7 @@
       "method": "patch",
       "url": "/db-admin/tables/*/rows/*",
       "file": "api/dbAdmin.js",
-      "line": 40,
+      "line": 41,
       "argNames": [
         "table",
         "pkValue",
@@ -9038,52 +9376,52 @@
       ],
       "payloadExpr": {
         "type": "ObjectExpression",
-        "start": 878,
-        "end": 888,
+        "start": 986,
+        "end": 996,
         "loc": {
           "start": {
-            "line": 40,
+            "line": 41,
             "column": 64,
-            "index": 878
+            "index": 986
           },
           "end": {
-            "line": 40,
+            "line": 41,
             "column": 74,
-            "index": 888
+            "index": 996
           }
         },
         "properties": [
           {
             "type": "ObjectProperty",
-            "start": 880,
-            "end": 886,
+            "start": 988,
+            "end": 994,
             "loc": {
               "start": {
-                "line": 40,
+                "line": 41,
                 "column": 66,
-                "index": 880
+                "index": 988
               },
               "end": {
-                "line": 40,
+                "line": 41,
                 "column": 72,
-                "index": 886
+                "index": 994
               }
             },
             "method": false,
             "key": {
               "type": "Identifier",
-              "start": 880,
-              "end": 886,
+              "start": 988,
+              "end": 994,
               "loc": {
                 "start": {
-                  "line": 40,
+                  "line": 41,
                   "column": 66,
-                  "index": 880
+                  "index": 988
                 },
                 "end": {
-                  "line": 40,
+                  "line": 41,
                   "column": 72,
-                  "index": 886
+                  "index": 994
                 },
                 "identifierName": "values"
               },
@@ -9093,18 +9431,18 @@
             "shorthand": true,
             "value": {
               "type": "Identifier",
-              "start": 880,
-              "end": 886,
+              "start": 988,
+              "end": 994,
               "loc": {
                 "start": {
-                  "line": 40,
+                  "line": 41,
                   "column": 66,
-                  "index": 880
+                  "index": 988
                 },
                 "end": {
-                  "line": 40,
+                  "line": 41,
                   "column": 72,
-                  "index": 886
+                  "index": 994
                 },
                 "identifierName": "values"
               },
@@ -9122,19 +9460,19 @@
           {
             "base": "link",
             "prop": "href",
-            "line": 81,
+            "line": 82,
             "scope": {
-              "start": 1600,
-              "end": 2034
+              "start": 1708,
+              "end": 2142
             }
           },
           {
             "base": "link",
             "prop": "download",
-            "line": 82,
+            "line": 83,
             "scope": {
-              "start": 1600,
-              "end": 2034
+              "start": 1708,
+              "end": 2142
             }
           }
         ]
@@ -9145,7 +9483,7 @@
       "method": "delete",
       "url": "/db-admin/tables/*/rows/*",
       "file": "api/dbAdmin.js",
-      "line": 45,
+      "line": 46,
       "argNames": [
         "table",
         "pkValue",
@@ -9153,52 +9491,52 @@
       ],
       "payloadExpr": {
         "type": "ObjectExpression",
-        "start": 1044,
-        "end": 1092,
+        "start": 1152,
+        "end": 1200,
         "loc": {
           "start": {
-            "line": 45,
+            "line": 46,
             "column": 65,
-            "index": 1044
+            "index": 1152
           },
           "end": {
-            "line": 47,
+            "line": 48,
             "column": 3,
-            "index": 1092
+            "index": 1200
           }
         },
         "properties": [
           {
             "type": "ObjectProperty",
-            "start": 1050,
-            "end": 1087,
+            "start": 1158,
+            "end": 1195,
             "loc": {
               "start": {
-                "line": 46,
+                "line": 47,
                 "column": 4,
-                "index": 1050
+                "index": 1158
               },
               "end": {
-                "line": 46,
+                "line": 47,
                 "column": 41,
-                "index": 1087
+                "index": 1195
               }
             },
             "method": false,
             "key": {
               "type": "Identifier",
-              "start": 1050,
-              "end": 1056,
+              "start": 1158,
+              "end": 1164,
               "loc": {
                 "start": {
-                  "line": 46,
+                  "line": 47,
                   "column": 4,
-                  "index": 1050
+                  "index": 1158
                 },
                 "end": {
-                  "line": 46,
+                  "line": 47,
                   "column": 10,
-                  "index": 1056
+                  "index": 1164
                 },
                 "identifierName": "params"
               },
@@ -9208,52 +9546,52 @@
             "shorthand": false,
             "value": {
               "type": "ObjectExpression",
-              "start": 1058,
-              "end": 1087,
+              "start": 1166,
+              "end": 1195,
               "loc": {
                 "start": {
-                  "line": 46,
+                  "line": 47,
                   "column": 12,
-                  "index": 1058
+                  "index": 1166
                 },
                 "end": {
-                  "line": 46,
+                  "line": 47,
                   "column": 41,
-                  "index": 1087
+                  "index": 1195
                 }
               },
               "properties": [
                 {
                   "type": "ObjectProperty",
-                  "start": 1060,
-                  "end": 1085,
+                  "start": 1168,
+                  "end": 1193,
                   "loc": {
                     "start": {
-                      "line": 46,
+                      "line": 47,
                       "column": 14,
-                      "index": 1060
+                      "index": 1168
                     },
                     "end": {
-                      "line": 46,
+                      "line": 47,
                       "column": 39,
-                      "index": 1085
+                      "index": 1193
                     }
                   },
                   "method": false,
                   "key": {
                     "type": "Identifier",
-                    "start": 1060,
-                    "end": 1072,
+                    "start": 1168,
+                    "end": 1180,
                     "loc": {
                       "start": {
-                        "line": 46,
+                        "line": 47,
                         "column": 14,
-                        "index": 1060
+                        "index": 1168
                       },
                       "end": {
-                        "line": 46,
+                        "line": 47,
                         "column": 26,
-                        "index": 1072
+                        "index": 1180
                       },
                       "identifierName": "confirm_text"
                     },
@@ -9263,18 +9601,18 @@
                   "shorthand": false,
                   "value": {
                     "type": "Identifier",
-                    "start": 1074,
-                    "end": 1085,
+                    "start": 1182,
+                    "end": 1193,
                     "loc": {
                       "start": {
-                        "line": 46,
+                        "line": 47,
                         "column": 28,
-                        "index": 1074
+                        "index": 1182
                       },
                       "end": {
-                        "line": 46,
+                        "line": 47,
                         "column": 39,
-                        "index": 1085
+                        "index": 1193
                       },
                       "identifierName": "confirmText"
                     },
@@ -9286,7 +9624,7 @@
           }
         ],
         "extra": {
-          "trailingComma": 1087
+          "trailingComma": 1195
         }
       },
       "defIndex": {
@@ -9295,19 +9633,19 @@
           {
             "base": "link",
             "prop": "href",
-            "line": 81,
+            "line": 82,
             "scope": {
-              "start": 1600,
-              "end": 2034
+              "start": 1708,
+              "end": 2142
             }
           },
           {
             "base": "link",
             "prop": "download",
-            "line": 82,
+            "line": 83,
             "scope": {
-              "start": 1600,
-              "end": 2034
+              "start": 1708,
+              "end": 2142
             }
           }
         ]
@@ -9318,7 +9656,7 @@
       "method": "post",
       "url": "/db-admin/tables/*/rows/batch-delete",
       "file": "api/dbAdmin.js",
-      "line": 52,
+      "line": 53,
       "argNames": [
         "table",
         "ids",
@@ -9326,52 +9664,52 @@
       ],
       "payloadExpr": {
         "type": "ObjectExpression",
-        "start": 1242,
-        "end": 1287,
+        "start": 1350,
+        "end": 1395,
         "loc": {
           "start": {
-            "line": 52,
+            "line": 53,
             "column": 65,
-            "index": 1242
+            "index": 1350
           },
           "end": {
-            "line": 55,
+            "line": 56,
             "column": 3,
-            "index": 1287
+            "index": 1395
           }
         },
         "properties": [
           {
             "type": "ObjectProperty",
-            "start": 1248,
-            "end": 1251,
+            "start": 1356,
+            "end": 1359,
             "loc": {
               "start": {
-                "line": 53,
+                "line": 54,
                 "column": 4,
-                "index": 1248
+                "index": 1356
               },
               "end": {
-                "line": 53,
+                "line": 54,
                 "column": 7,
-                "index": 1251
+                "index": 1359
               }
             },
             "method": false,
             "key": {
               "type": "Identifier",
-              "start": 1248,
-              "end": 1251,
+              "start": 1356,
+              "end": 1359,
               "loc": {
                 "start": {
-                  "line": 53,
+                  "line": 54,
                   "column": 4,
-                  "index": 1248
+                  "index": 1356
                 },
                 "end": {
-                  "line": 53,
+                  "line": 54,
                   "column": 7,
-                  "index": 1251
+                  "index": 1359
                 },
                 "identifierName": "ids"
               },
@@ -9381,18 +9719,18 @@
             "shorthand": true,
             "value": {
               "type": "Identifier",
-              "start": 1248,
-              "end": 1251,
+              "start": 1356,
+              "end": 1359,
               "loc": {
                 "start": {
-                  "line": 53,
+                  "line": 54,
                   "column": 4,
-                  "index": 1248
+                  "index": 1356
                 },
                 "end": {
-                  "line": 53,
+                  "line": 54,
                   "column": 7,
-                  "index": 1251
+                  "index": 1359
                 },
                 "identifierName": "ids"
               },
@@ -9404,35 +9742,35 @@
           },
           {
             "type": "ObjectProperty",
-            "start": 1257,
-            "end": 1282,
+            "start": 1365,
+            "end": 1390,
             "loc": {
               "start": {
-                "line": 54,
+                "line": 55,
                 "column": 4,
-                "index": 1257
+                "index": 1365
               },
               "end": {
-                "line": 54,
+                "line": 55,
                 "column": 29,
-                "index": 1282
+                "index": 1390
               }
             },
             "method": false,
             "key": {
               "type": "Identifier",
-              "start": 1257,
-              "end": 1269,
+              "start": 1365,
+              "end": 1377,
               "loc": {
                 "start": {
-                  "line": 54,
+                  "line": 55,
                   "column": 4,
-                  "index": 1257
+                  "index": 1365
                 },
                 "end": {
-                  "line": 54,
+                  "line": 55,
                   "column": 16,
-                  "index": 1269
+                  "index": 1377
                 },
                 "identifierName": "confirm_text"
               },
@@ -9442,18 +9780,18 @@
             "shorthand": false,
             "value": {
               "type": "Identifier",
-              "start": 1271,
-              "end": 1282,
+              "start": 1379,
+              "end": 1390,
               "loc": {
                 "start": {
-                  "line": 54,
+                  "line": 55,
                   "column": 18,
-                  "index": 1271
+                  "index": 1379
                 },
                 "end": {
-                  "line": 54,
+                  "line": 55,
                   "column": 29,
-                  "index": 1282
+                  "index": 1390
                 },
                 "identifierName": "confirmText"
               },
@@ -9462,7 +9800,7 @@
           }
         ],
         "extra": {
-          "trailingComma": 1282
+          "trailingComma": 1390
         }
       },
       "defIndex": {
@@ -9471,19 +9809,19 @@
           {
             "base": "link",
             "prop": "href",
-            "line": 81,
+            "line": 82,
             "scope": {
-              "start": 1600,
-              "end": 2034
+              "start": 1708,
+              "end": 2142
             }
           },
           {
             "base": "link",
             "prop": "download",
-            "line": 82,
+            "line": 83,
             "scope": {
-              "start": 1600,
-              "end": 2034
+              "start": 1708,
+              "end": 2142
             }
           }
         ]
@@ -9494,59 +9832,59 @@
       "method": "post",
       "url": "/db-admin/tables/*/cascade-preview",
       "file": "api/dbAdmin.js",
-      "line": 67,
+      "line": 68,
       "argNames": [
         "table",
         "ids"
       ],
       "payloadExpr": {
         "type": "ObjectExpression",
-        "start": 1519,
-        "end": 1526,
+        "start": 1627,
+        "end": 1634,
         "loc": {
           "start": {
-            "line": 67,
+            "line": 68,
             "column": 63,
-            "index": 1519
+            "index": 1627
           },
           "end": {
-            "line": 67,
+            "line": 68,
             "column": 70,
-            "index": 1526
+            "index": 1634
           }
         },
         "properties": [
           {
             "type": "ObjectProperty",
-            "start": 1521,
-            "end": 1524,
+            "start": 1629,
+            "end": 1632,
             "loc": {
               "start": {
-                "line": 67,
+                "line": 68,
                 "column": 65,
-                "index": 1521
+                "index": 1629
               },
               "end": {
-                "line": 67,
+                "line": 68,
                 "column": 68,
-                "index": 1524
+                "index": 1632
               }
             },
             "method": false,
             "key": {
               "type": "Identifier",
-              "start": 1521,
-              "end": 1524,
+              "start": 1629,
+              "end": 1632,
               "loc": {
                 "start": {
-                  "line": 67,
+                  "line": 68,
                   "column": 65,
-                  "index": 1521
+                  "index": 1629
                 },
                 "end": {
-                  "line": 67,
+                  "line": 68,
                   "column": 68,
-                  "index": 1524
+                  "index": 1632
                 },
                 "identifierName": "ids"
               },
@@ -9556,18 +9894,18 @@
             "shorthand": true,
             "value": {
               "type": "Identifier",
-              "start": 1521,
-              "end": 1524,
+              "start": 1629,
+              "end": 1632,
               "loc": {
                 "start": {
-                  "line": 67,
+                  "line": 68,
                   "column": 65,
-                  "index": 1521
+                  "index": 1629
                 },
                 "end": {
-                  "line": 67,
+                  "line": 68,
                   "column": 68,
-                  "index": 1524
+                  "index": 1632
                 },
                 "identifierName": "ids"
               },
@@ -9585,19 +9923,19 @@
           {
             "base": "link",
             "prop": "href",
-            "line": 81,
+            "line": 82,
             "scope": {
-              "start": 1600,
-              "end": 2034
+              "start": 1708,
+              "end": 2142
             }
           },
           {
             "base": "link",
             "prop": "download",
-            "line": 82,
+            "line": 83,
             "scope": {
-              "start": 1600,
-              "end": 2034
+              "start": 1708,
+              "end": 2142
             }
           }
         ]
@@ -9608,59 +9946,59 @@
       "method": "get",
       "url": "/db-admin/tables/*/export",
       "file": "api/dbAdmin.js",
-      "line": 74,
+      "line": 75,
       "argNames": [
         "table",
         null
       ],
       "payloadExpr": {
         "type": "ObjectExpression",
-        "start": 1720,
-        "end": 1775,
+        "start": 1828,
+        "end": 1883,
         "loc": {
           "start": {
-            "line": 74,
+            "line": 75,
             "column": 69,
-            "index": 1720
+            "index": 1828
           },
           "end": {
-            "line": 77,
+            "line": 78,
             "column": 3,
-            "index": 1775
+            "index": 1883
           }
         },
         "properties": [
           {
             "type": "ObjectProperty",
-            "start": 1726,
-            "end": 1744,
+            "start": 1834,
+            "end": 1852,
             "loc": {
               "start": {
-                "line": 75,
+                "line": 76,
                 "column": 4,
-                "index": 1726
+                "index": 1834
               },
               "end": {
-                "line": 75,
+                "line": 76,
                 "column": 22,
-                "index": 1744
+                "index": 1852
               }
             },
             "method": false,
             "key": {
               "type": "Identifier",
-              "start": 1726,
-              "end": 1732,
+              "start": 1834,
+              "end": 1840,
               "loc": {
                 "start": {
-                  "line": 75,
+                  "line": 76,
                   "column": 4,
-                  "index": 1726
+                  "index": 1834
                 },
                 "end": {
-                  "line": 75,
+                  "line": 76,
                   "column": 10,
-                  "index": 1732
+                  "index": 1840
                 },
                 "identifierName": "params"
               },
@@ -9670,52 +10008,52 @@
             "shorthand": false,
             "value": {
               "type": "ObjectExpression",
-              "start": 1734,
-              "end": 1744,
+              "start": 1842,
+              "end": 1852,
               "loc": {
                 "start": {
-                  "line": 75,
+                  "line": 76,
                   "column": 12,
-                  "index": 1734
+                  "index": 1842
                 },
                 "end": {
-                  "line": 75,
+                  "line": 76,
                   "column": 22,
-                  "index": 1744
+                  "index": 1852
                 }
               },
               "properties": [
                 {
                   "type": "ObjectProperty",
-                  "start": 1736,
-                  "end": 1742,
+                  "start": 1844,
+                  "end": 1850,
                   "loc": {
                     "start": {
-                      "line": 75,
+                      "line": 76,
                       "column": 14,
-                      "index": 1736
+                      "index": 1844
                     },
                     "end": {
-                      "line": 75,
+                      "line": 76,
                       "column": 20,
-                      "index": 1742
+                      "index": 1850
                     }
                   },
                   "method": false,
                   "key": {
                     "type": "Identifier",
-                    "start": 1736,
-                    "end": 1742,
+                    "start": 1844,
+                    "end": 1850,
                     "loc": {
                       "start": {
-                        "line": 75,
+                        "line": 76,
                         "column": 14,
-                        "index": 1736
+                        "index": 1844
                       },
                       "end": {
-                        "line": 75,
+                        "line": 76,
                         "column": 20,
-                        "index": 1742
+                        "index": 1850
                       },
                       "identifierName": "format"
                     },
@@ -9725,18 +10063,18 @@
                   "shorthand": true,
                   "value": {
                     "type": "Identifier",
-                    "start": 1736,
-                    "end": 1742,
+                    "start": 1844,
+                    "end": 1850,
                     "loc": {
                       "start": {
-                        "line": 75,
+                        "line": 76,
                         "column": 14,
-                        "index": 1736
+                        "index": 1844
                       },
                       "end": {
-                        "line": 75,
+                        "line": 76,
                         "column": 20,
-                        "index": 1742
+                        "index": 1850
                       },
                       "identifierName": "format"
                     },
@@ -9751,35 +10089,35 @@
           },
           {
             "type": "ObjectProperty",
-            "start": 1750,
-            "end": 1770,
+            "start": 1858,
+            "end": 1878,
             "loc": {
               "start": {
-                "line": 76,
+                "line": 77,
                 "column": 4,
-                "index": 1750
+                "index": 1858
               },
               "end": {
-                "line": 76,
+                "line": 77,
                 "column": 24,
-                "index": 1770
+                "index": 1878
               }
             },
             "method": false,
             "key": {
               "type": "Identifier",
-              "start": 1750,
-              "end": 1762,
+              "start": 1858,
+              "end": 1870,
               "loc": {
                 "start": {
-                  "line": 76,
+                  "line": 77,
                   "column": 4,
-                  "index": 1750
+                  "index": 1858
                 },
                 "end": {
-                  "line": 76,
+                  "line": 77,
                   "column": 16,
-                  "index": 1762
+                  "index": 1870
                 },
                 "identifierName": "responseType"
               },
@@ -9789,18 +10127,18 @@
             "shorthand": false,
             "value": {
               "type": "StringLiteral",
-              "start": 1764,
-              "end": 1770,
+              "start": 1872,
+              "end": 1878,
               "loc": {
                 "start": {
-                  "line": 76,
+                  "line": 77,
                   "column": 18,
-                  "index": 1764
+                  "index": 1872
                 },
                 "end": {
-                  "line": 76,
+                  "line": 77,
                   "column": 24,
-                  "index": 1770
+                  "index": 1878
                 }
               },
               "extra": {
@@ -9812,7 +10150,7 @@
           }
         ],
         "extra": {
-          "trailingComma": 1770
+          "trailingComma": 1878
         }
       },
       "defIndex": {
@@ -9821,19 +10159,19 @@
           {
             "base": "link",
             "prop": "href",
-            "line": 81,
+            "line": 82,
             "scope": {
-              "start": 1600,
-              "end": 2034
+              "start": 1708,
+              "end": 2142
             }
           },
           {
             "base": "link",
             "prop": "download",
-            "line": 82,
+            "line": 83,
             "scope": {
-              "start": 1600,
-              "end": 2034
+              "start": 1708,
+              "end": 2142
             }
           }
         ]
@@ -9844,7 +10182,7 @@
       "method": "post",
       "url": "/db-admin/tables/*/import/preview",
       "file": "api/dbAdmin.js",
-      "line": 93,
+      "line": 94,
       "argNames": [
         "table",
         "content",
@@ -9853,52 +10191,52 @@
       ],
       "payloadExpr": {
         "type": "ObjectExpression",
-        "start": 2241,
-        "end": 2281,
+        "start": 2349,
+        "end": 2389,
         "loc": {
           "start": {
-            "line": 93,
+            "line": 94,
             "column": 62,
-            "index": 2241
+            "index": 2349
           },
           "end": {
-            "line": 97,
+            "line": 98,
             "column": 3,
-            "index": 2281
+            "index": 2389
           }
         },
         "properties": [
           {
             "type": "ObjectProperty",
-            "start": 2247,
-            "end": 2254,
+            "start": 2355,
+            "end": 2362,
             "loc": {
               "start": {
-                "line": 94,
+                "line": 95,
                 "column": 4,
-                "index": 2247
+                "index": 2355
               },
               "end": {
-                "line": 94,
+                "line": 95,
                 "column": 11,
-                "index": 2254
+                "index": 2362
               }
             },
             "method": false,
             "key": {
               "type": "Identifier",
-              "start": 2247,
-              "end": 2254,
+              "start": 2355,
+              "end": 2362,
               "loc": {
                 "start": {
-                  "line": 94,
+                  "line": 95,
                   "column": 4,
-                  "index": 2247
+                  "index": 2355
                 },
                 "end": {
-                  "line": 94,
+                  "line": 95,
                   "column": 11,
-                  "index": 2254
+                  "index": 2362
                 },
                 "identifierName": "content"
               },
@@ -9908,18 +10246,18 @@
             "shorthand": true,
             "value": {
               "type": "Identifier",
-              "start": 2247,
-              "end": 2254,
+              "start": 2355,
+              "end": 2362,
               "loc": {
                 "start": {
-                  "line": 94,
+                  "line": 95,
                   "column": 4,
-                  "index": 2247
+                  "index": 2355
                 },
                 "end": {
-                  "line": 94,
+                  "line": 95,
                   "column": 11,
-                  "index": 2254
+                  "index": 2362
                 },
                 "identifierName": "content"
               },
@@ -9931,35 +10269,35 @@
           },
           {
             "type": "ObjectProperty",
-            "start": 2260,
-            "end": 2266,
+            "start": 2368,
+            "end": 2374,
             "loc": {
               "start": {
-                "line": 95,
+                "line": 96,
                 "column": 4,
-                "index": 2260
+                "index": 2368
               },
               "end": {
-                "line": 95,
+                "line": 96,
                 "column": 10,
-                "index": 2266
+                "index": 2374
               }
             },
             "method": false,
             "key": {
               "type": "Identifier",
-              "start": 2260,
-              "end": 2266,
+              "start": 2368,
+              "end": 2374,
               "loc": {
                 "start": {
-                  "line": 95,
+                  "line": 96,
                   "column": 4,
-                  "index": 2260
+                  "index": 2368
                 },
                 "end": {
-                  "line": 95,
+                  "line": 96,
                   "column": 10,
-                  "index": 2266
+                  "index": 2374
                 },
                 "identifierName": "format"
               },
@@ -9969,18 +10307,18 @@
             "shorthand": true,
             "value": {
               "type": "Identifier",
-              "start": 2260,
-              "end": 2266,
+              "start": 2368,
+              "end": 2374,
               "loc": {
                 "start": {
-                  "line": 95,
+                  "line": 96,
                   "column": 4,
-                  "index": 2260
+                  "index": 2368
                 },
                 "end": {
-                  "line": 95,
+                  "line": 96,
                   "column": 10,
-                  "index": 2266
+                  "index": 2374
                 },
                 "identifierName": "format"
               },
@@ -9992,35 +10330,35 @@
           },
           {
             "type": "ObjectProperty",
-            "start": 2272,
-            "end": 2276,
+            "start": 2380,
+            "end": 2384,
             "loc": {
               "start": {
-                "line": 96,
+                "line": 97,
                 "column": 4,
-                "index": 2272
+                "index": 2380
               },
               "end": {
-                "line": 96,
+                "line": 97,
                 "column": 8,
-                "index": 2276
+                "index": 2384
               }
             },
             "method": false,
             "key": {
               "type": "Identifier",
-              "start": 2272,
-              "end": 2276,
+              "start": 2380,
+              "end": 2384,
               "loc": {
                 "start": {
-                  "line": 96,
+                  "line": 97,
                   "column": 4,
-                  "index": 2272
+                  "index": 2380
                 },
                 "end": {
-                  "line": 96,
+                  "line": 97,
                   "column": 8,
-                  "index": 2276
+                  "index": 2384
                 },
                 "identifierName": "mode"
               },
@@ -10030,18 +10368,18 @@
             "shorthand": true,
             "value": {
               "type": "Identifier",
-              "start": 2272,
-              "end": 2276,
+              "start": 2380,
+              "end": 2384,
               "loc": {
                 "start": {
-                  "line": 96,
+                  "line": 97,
                   "column": 4,
-                  "index": 2272
+                  "index": 2380
                 },
                 "end": {
-                  "line": 96,
+                  "line": 97,
                   "column": 8,
-                  "index": 2276
+                  "index": 2384
                 },
                 "identifierName": "mode"
               },
@@ -10053,7 +10391,7 @@
           }
         ],
         "extra": {
-          "trailingComma": 2276
+          "trailingComma": 2384
         }
       },
       "defIndex": {
@@ -10062,19 +10400,19 @@
           {
             "base": "link",
             "prop": "href",
-            "line": 81,
+            "line": 82,
             "scope": {
-              "start": 1600,
-              "end": 2034
+              "start": 1708,
+              "end": 2142
             }
           },
           {
             "base": "link",
             "prop": "download",
-            "line": 82,
+            "line": 83,
             "scope": {
-              "start": 1600,
-              "end": 2034
+              "start": 1708,
+              "end": 2142
             }
           }
         ]
@@ -10085,7 +10423,7 @@
       "method": "post",
       "url": "/db-admin/tables/*/import",
       "file": "api/dbAdmin.js",
-      "line": 102,
+      "line": 103,
       "argNames": [
         "table",
         "content",
@@ -10094,52 +10432,52 @@
       ],
       "payloadExpr": {
         "type": "ObjectExpression",
-        "start": 2467,
-        "end": 2535,
+        "start": 2575,
+        "end": 2643,
         "loc": {
           "start": {
-            "line": 102,
+            "line": 103,
             "column": 54,
-            "index": 2467
+            "index": 2575
           },
           "end": {
-            "line": 107,
+            "line": 108,
             "column": 3,
-            "index": 2535
+            "index": 2643
           }
         },
         "properties": [
           {
             "type": "ObjectProperty",
-            "start": 2473,
-            "end": 2480,
+            "start": 2581,
+            "end": 2588,
             "loc": {
               "start": {
-                "line": 103,
+                "line": 104,
                 "column": 4,
-                "index": 2473
+                "index": 2581
               },
               "end": {
-                "line": 103,
+                "line": 104,
                 "column": 11,
-                "index": 2480
+                "index": 2588
               }
             },
             "method": false,
             "key": {
               "type": "Identifier",
-              "start": 2473,
-              "end": 2480,
+              "start": 2581,
+              "end": 2588,
               "loc": {
                 "start": {
-                  "line": 103,
+                  "line": 104,
                   "column": 4,
-                  "index": 2473
+                  "index": 2581
                 },
                 "end": {
-                  "line": 103,
+                  "line": 104,
                   "column": 11,
-                  "index": 2480
+                  "index": 2588
                 },
                 "identifierName": "content"
               },
@@ -10149,18 +10487,18 @@
             "shorthand": true,
             "value": {
               "type": "Identifier",
-              "start": 2473,
-              "end": 2480,
+              "start": 2581,
+              "end": 2588,
               "loc": {
                 "start": {
-                  "line": 103,
+                  "line": 104,
                   "column": 4,
-                  "index": 2473
+                  "index": 2581
                 },
                 "end": {
-                  "line": 103,
+                  "line": 104,
                   "column": 11,
-                  "index": 2480
+                  "index": 2588
                 },
                 "identifierName": "content"
               },
@@ -10172,35 +10510,35 @@
           },
           {
             "type": "ObjectProperty",
-            "start": 2486,
-            "end": 2492,
+            "start": 2594,
+            "end": 2600,
             "loc": {
               "start": {
-                "line": 104,
+                "line": 105,
                 "column": 4,
-                "index": 2486
+                "index": 2594
               },
               "end": {
-                "line": 104,
+                "line": 105,
                 "column": 10,
-                "index": 2492
+                "index": 2600
               }
             },
             "method": false,
             "key": {
               "type": "Identifier",
-              "start": 2486,
-              "end": 2492,
+              "start": 2594,
+              "end": 2600,
               "loc": {
                 "start": {
-                  "line": 104,
+                  "line": 105,
                   "column": 4,
-                  "index": 2486
+                  "index": 2594
                 },
                 "end": {
-                  "line": 104,
+                  "line": 105,
                   "column": 10,
-                  "index": 2492
+                  "index": 2600
                 },
                 "identifierName": "format"
               },
@@ -10210,18 +10548,18 @@
             "shorthand": true,
             "value": {
               "type": "Identifier",
-              "start": 2486,
-              "end": 2492,
+              "start": 2594,
+              "end": 2600,
               "loc": {
                 "start": {
-                  "line": 104,
+                  "line": 105,
                   "column": 4,
-                  "index": 2486
+                  "index": 2594
                 },
                 "end": {
-                  "line": 104,
+                  "line": 105,
                   "column": 10,
-                  "index": 2492
+                  "index": 2600
                 },
                 "identifierName": "format"
               },
@@ -10233,35 +10571,35 @@
           },
           {
             "type": "ObjectProperty",
-            "start": 2498,
-            "end": 2502,
+            "start": 2606,
+            "end": 2610,
             "loc": {
               "start": {
-                "line": 105,
+                "line": 106,
                 "column": 4,
-                "index": 2498
+                "index": 2606
               },
               "end": {
-                "line": 105,
+                "line": 106,
                 "column": 8,
-                "index": 2502
+                "index": 2610
               }
             },
             "method": false,
             "key": {
               "type": "Identifier",
-              "start": 2498,
-              "end": 2502,
+              "start": 2606,
+              "end": 2610,
               "loc": {
                 "start": {
-                  "line": 105,
+                  "line": 106,
                   "column": 4,
-                  "index": 2498
+                  "index": 2606
                 },
                 "end": {
-                  "line": 105,
+                  "line": 106,
                   "column": 8,
-                  "index": 2502
+                  "index": 2610
                 },
                 "identifierName": "mode"
               },
@@ -10271,18 +10609,18 @@
             "shorthand": true,
             "value": {
               "type": "Identifier",
-              "start": 2498,
-              "end": 2502,
+              "start": 2606,
+              "end": 2610,
               "loc": {
                 "start": {
-                  "line": 105,
+                  "line": 106,
                   "column": 4,
-                  "index": 2498
+                  "index": 2606
                 },
                 "end": {
-                  "line": 105,
+                  "line": 106,
                   "column": 8,
-                  "index": 2502
+                  "index": 2610
                 },
                 "identifierName": "mode"
               },
@@ -10294,35 +10632,35 @@
           },
           {
             "type": "ObjectProperty",
-            "start": 2508,
-            "end": 2530,
+            "start": 2616,
+            "end": 2638,
             "loc": {
               "start": {
-                "line": 106,
+                "line": 107,
                 "column": 4,
-                "index": 2508
+                "index": 2616
               },
               "end": {
-                "line": 106,
+                "line": 107,
                 "column": 26,
-                "index": 2530
+                "index": 2638
               }
             },
             "method": false,
             "key": {
               "type": "Identifier",
-              "start": 2508,
-              "end": 2520,
+              "start": 2616,
+              "end": 2628,
               "loc": {
                 "start": {
-                  "line": 106,
+                  "line": 107,
                   "column": 4,
-                  "index": 2508
+                  "index": 2616
                 },
                 "end": {
-                  "line": 106,
+                  "line": 107,
                   "column": 16,
-                  "index": 2520
+                  "index": 2628
                 },
                 "identifierName": "confirm_text"
               },
@@ -10332,18 +10670,18 @@
             "shorthand": false,
             "value": {
               "type": "StringLiteral",
-              "start": 2522,
-              "end": 2530,
+              "start": 2630,
+              "end": 2638,
               "loc": {
                 "start": {
-                  "line": 106,
+                  "line": 107,
                   "column": 18,
-                  "index": 2522
+                  "index": 2630
                 },
                 "end": {
-                  "line": 106,
+                  "line": 107,
                   "column": 26,
-                  "index": 2530
+                  "index": 2638
                 }
               },
               "extra": {
@@ -10355,7 +10693,7 @@
           }
         ],
         "extra": {
-          "trailingComma": 2530
+          "trailingComma": 2638
         }
       },
       "defIndex": {
@@ -10364,19 +10702,19 @@
           {
             "base": "link",
             "prop": "href",
-            "line": 81,
+            "line": 82,
             "scope": {
-              "start": 1600,
-              "end": 2034
+              "start": 1708,
+              "end": 2142
             }
           },
           {
             "base": "link",
             "prop": "download",
-            "line": 82,
+            "line": 83,
             "scope": {
-              "start": 1600,
-              "end": 2034
+              "start": 1708,
+              "end": 2142
             }
           }
         ]
@@ -10539,58 +10877,58 @@
       "method": "get",
       "url": "/ebooks/search",
       "file": "api/ebooks.js",
-      "line": 17,
+      "line": 19,
       "argNames": [
         null
       ],
       "payloadExpr": {
         "type": "ObjectExpression",
-        "start": 524,
-        "end": 596,
+        "start": 653,
+        "end": 763,
         "loc": {
           "start": {
-            "line": 17,
+            "line": 19,
             "column": 28,
-            "index": 524
+            "index": 653
           },
           "end": {
-            "line": 19,
+            "line": 23,
             "column": 3,
-            "index": 596
+            "index": 763
           }
         },
         "properties": [
           {
             "type": "ObjectProperty",
-            "start": 530,
-            "end": 591,
+            "start": 659,
+            "end": 720,
             "loc": {
               "start": {
-                "line": 18,
+                "line": 20,
                 "column": 4,
-                "index": 530
+                "index": 659
               },
               "end": {
-                "line": 18,
+                "line": 20,
                 "column": 65,
-                "index": 591
+                "index": 720
               }
             },
             "method": false,
             "key": {
               "type": "Identifier",
-              "start": 530,
-              "end": 536,
+              "start": 659,
+              "end": 665,
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 20,
                   "column": 4,
-                  "index": 530
+                  "index": 659
                 },
                 "end": {
-                  "line": 18,
+                  "line": 20,
                   "column": 10,
-                  "index": 536
+                  "index": 665
                 },
                 "identifierName": "params"
               },
@@ -10600,52 +10938,52 @@
             "shorthand": false,
             "value": {
               "type": "ObjectExpression",
-              "start": 538,
-              "end": 591,
+              "start": 667,
+              "end": 720,
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 20,
                   "column": 12,
-                  "index": 538
+                  "index": 667
                 },
                 "end": {
-                  "line": 18,
+                  "line": 20,
                   "column": 65,
-                  "index": 591
+                  "index": 720
                 }
               },
               "properties": [
                 {
                   "type": "ObjectProperty",
-                  "start": 540,
-                  "end": 547,
+                  "start": 669,
+                  "end": 676,
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 20,
                       "column": 14,
-                      "index": 540
+                      "index": 669
                     },
                     "end": {
-                      "line": 18,
+                      "line": 20,
                       "column": 21,
-                      "index": 547
+                      "index": 676
                     }
                   },
                   "method": false,
                   "key": {
                     "type": "Identifier",
-                    "start": 540,
-                    "end": 547,
+                    "start": 669,
+                    "end": 676,
                     "loc": {
                       "start": {
-                        "line": 18,
+                        "line": 20,
                         "column": 14,
-                        "index": 540
+                        "index": 669
                       },
                       "end": {
-                        "line": 18,
+                        "line": 20,
                         "column": 21,
-                        "index": 547
+                        "index": 676
                       },
                       "identifierName": "keyword"
                     },
@@ -10655,18 +10993,18 @@
                   "shorthand": true,
                   "value": {
                     "type": "Identifier",
-                    "start": 540,
-                    "end": 547,
+                    "start": 669,
+                    "end": 676,
                     "loc": {
                       "start": {
-                        "line": 18,
+                        "line": 20,
                         "column": 14,
-                        "index": 540
+                        "index": 669
                       },
                       "end": {
-                        "line": 18,
+                        "line": 20,
                         "column": 21,
-                        "index": 547
+                        "index": 676
                       },
                       "identifierName": "keyword"
                     },
@@ -10678,50 +11016,50 @@
                 },
                 {
                   "type": "SpreadElement",
-                  "start": 549,
-                  "end": 582,
+                  "start": 678,
+                  "end": 711,
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 20,
                       "column": 23,
-                      "index": 549
+                      "index": 678
                     },
                     "end": {
-                      "line": 18,
+                      "line": 20,
                       "column": 56,
-                      "index": 582
+                      "index": 711
                     }
                   },
                   "argument": {
                     "type": "ConditionalExpression",
-                    "start": 553,
-                    "end": 581,
+                    "start": 682,
+                    "end": 710,
                     "loc": {
                       "start": {
-                        "line": 18,
+                        "line": 20,
                         "column": 27,
-                        "index": 553
+                        "index": 682
                       },
                       "end": {
-                        "line": 18,
+                        "line": 20,
                         "column": 55,
-                        "index": 581
+                        "index": 710
                       }
                     },
                     "test": {
                       "type": "Identifier",
-                      "start": 553,
-                      "end": 561,
+                      "start": 682,
+                      "end": 690,
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 20,
                           "column": 27,
-                          "index": 553
+                          "index": 682
                         },
                         "end": {
-                          "line": 18,
+                          "line": 20,
                           "column": 35,
-                          "index": 561
+                          "index": 690
                         },
                         "identifierName": "category"
                       },
@@ -10729,52 +11067,52 @@
                     },
                     "consequent": {
                       "type": "ObjectExpression",
-                      "start": 564,
-                      "end": 576,
+                      "start": 693,
+                      "end": 705,
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 20,
                           "column": 38,
-                          "index": 564
+                          "index": 693
                         },
                         "end": {
-                          "line": 18,
+                          "line": 20,
                           "column": 50,
-                          "index": 576
+                          "index": 705
                         }
                       },
                       "properties": [
                         {
                           "type": "ObjectProperty",
-                          "start": 566,
-                          "end": 574,
+                          "start": 695,
+                          "end": 703,
                           "loc": {
                             "start": {
-                              "line": 18,
+                              "line": 20,
                               "column": 40,
-                              "index": 566
+                              "index": 695
                             },
                             "end": {
-                              "line": 18,
+                              "line": 20,
                               "column": 48,
-                              "index": 574
+                              "index": 703
                             }
                           },
                           "method": false,
                           "key": {
                             "type": "Identifier",
-                            "start": 566,
-                            "end": 574,
+                            "start": 695,
+                            "end": 703,
                             "loc": {
                               "start": {
-                                "line": 18,
+                                "line": 20,
                                 "column": 40,
-                                "index": 566
+                                "index": 695
                               },
                               "end": {
-                                "line": 18,
+                                "line": 20,
                                 "column": 48,
-                                "index": 574
+                                "index": 703
                               },
                               "identifierName": "category"
                             },
@@ -10784,18 +11122,18 @@
                           "shorthand": true,
                           "value": {
                             "type": "Identifier",
-                            "start": 566,
-                            "end": 574,
+                            "start": 695,
+                            "end": 703,
                             "loc": {
                               "start": {
-                                "line": 18,
+                                "line": 20,
                                 "column": 40,
-                                "index": 566
+                                "index": 695
                               },
                               "end": {
-                                "line": 18,
+                                "line": 20,
                                 "column": 48,
-                                "index": 574
+                                "index": 703
                               },
                               "identifierName": "category"
                             },
@@ -10809,59 +11147,59 @@
                     },
                     "alternate": {
                       "type": "ObjectExpression",
-                      "start": 579,
-                      "end": 581,
+                      "start": 708,
+                      "end": 710,
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 20,
                           "column": 53,
-                          "index": 579
+                          "index": 708
                         },
                         "end": {
-                          "line": 18,
+                          "line": 20,
                           "column": 55,
-                          "index": 581
+                          "index": 710
                         }
                       },
                       "properties": []
                     },
                     "extra": {
                       "parenthesized": true,
-                      "parenStart": 552
+                      "parenStart": 681
                     }
                   }
                 },
                 {
                   "type": "ObjectProperty",
-                  "start": 584,
-                  "end": 589,
+                  "start": 713,
+                  "end": 718,
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 20,
                       "column": 58,
-                      "index": 584
+                      "index": 713
                     },
                     "end": {
-                      "line": 18,
+                      "line": 20,
                       "column": 63,
-                      "index": 589
+                      "index": 718
                     }
                   },
                   "method": false,
                   "key": {
                     "type": "Identifier",
-                    "start": 584,
-                    "end": 589,
+                    "start": 713,
+                    "end": 718,
                     "loc": {
                       "start": {
-                        "line": 18,
+                        "line": 20,
                         "column": 58,
-                        "index": 584
+                        "index": 713
                       },
                       "end": {
-                        "line": 18,
+                        "line": 20,
                         "column": 63,
-                        "index": 589
+                        "index": 718
                       },
                       "identifierName": "limit"
                     },
@@ -10871,18 +11209,18 @@
                   "shorthand": true,
                   "value": {
                     "type": "Identifier",
-                    "start": 584,
-                    "end": 589,
+                    "start": 713,
+                    "end": 718,
                     "loc": {
                       "start": {
-                        "line": 18,
+                        "line": 20,
                         "column": 58,
-                        "index": 584
+                        "index": 713
                       },
                       "end": {
-                        "line": 18,
+                        "line": 20,
                         "column": 63,
-                        "index": 589
+                        "index": 718
                       },
                       "identifierName": "limit"
                     },
@@ -10894,10 +11232,128 @@
                 }
               ]
             }
+          },
+          {
+            "type": "ObjectProperty",
+            "start": 726,
+            "end": 740,
+            "loc": {
+              "start": {
+                "line": 21,
+                "column": 4,
+                "index": 726
+              },
+              "end": {
+                "line": 21,
+                "column": 18,
+                "index": 740
+              }
+            },
+            "method": false,
+            "key": {
+              "type": "Identifier",
+              "start": 726,
+              "end": 733,
+              "loc": {
+                "start": {
+                  "line": 21,
+                  "column": 4,
+                  "index": 726
+                },
+                "end": {
+                  "line": 21,
+                  "column": 11,
+                  "index": 733
+                },
+                "identifierName": "timeout"
+              },
+              "name": "timeout"
+            },
+            "computed": false,
+            "shorthand": false,
+            "value": {
+              "type": "NumericLiteral",
+              "start": 735,
+              "end": 740,
+              "loc": {
+                "start": {
+                  "line": 21,
+                  "column": 13,
+                  "index": 735
+                },
+                "end": {
+                  "line": 21,
+                  "column": 18,
+                  "index": 740
+                }
+              },
+              "extra": {
+                "rawValue": 30000,
+                "raw": "30000"
+              },
+              "value": 30000
+            }
+          },
+          {
+            "type": "ObjectProperty",
+            "start": 746,
+            "end": 758,
+            "loc": {
+              "start": {
+                "line": 22,
+                "column": 4,
+                "index": 746
+              },
+              "end": {
+                "line": 22,
+                "column": 16,
+                "index": 758
+              }
+            },
+            "method": false,
+            "key": {
+              "type": "Identifier",
+              "start": 746,
+              "end": 752,
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 4,
+                  "index": 746
+                },
+                "end": {
+                  "line": 22,
+                  "column": 10,
+                  "index": 752
+                },
+                "identifierName": "silent"
+              },
+              "name": "silent"
+            },
+            "computed": false,
+            "shorthand": false,
+            "value": {
+              "type": "BooleanLiteral",
+              "start": 754,
+              "end": 758,
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 12,
+                  "index": 754
+                },
+                "end": {
+                  "line": 22,
+                  "column": 16,
+                  "index": 758
+                }
+              },
+              "value": true
+            }
           }
         ],
         "extra": {
-          "trailingComma": 591
+          "trailingComma": 758
         }
       },
       "defIndex": {
@@ -10910,58 +11366,58 @@
       "method": "get",
       "url": "/ebooks/random",
       "file": "api/ebooks.js",
-      "line": 23,
+      "line": 27,
       "argNames": [
         null
       ],
       "payloadExpr": {
         "type": "ObjectExpression",
-        "start": 724,
-        "end": 745,
+        "start": 891,
+        "end": 926,
         "loc": {
           "start": {
-            "line": 23,
+            "line": 27,
             "column": 28,
-            "index": 724
+            "index": 891
           },
           "end": {
-            "line": 23,
-            "column": 49,
-            "index": 745
+            "line": 27,
+            "column": 63,
+            "index": 926
           }
         },
         "properties": [
           {
             "type": "ObjectProperty",
-            "start": 726,
-            "end": 743,
+            "start": 893,
+            "end": 910,
             "loc": {
               "start": {
-                "line": 23,
+                "line": 27,
                 "column": 30,
-                "index": 726
+                "index": 893
               },
               "end": {
-                "line": 23,
+                "line": 27,
                 "column": 47,
-                "index": 743
+                "index": 910
               }
             },
             "method": false,
             "key": {
               "type": "Identifier",
-              "start": 726,
-              "end": 732,
+              "start": 893,
+              "end": 899,
               "loc": {
                 "start": {
-                  "line": 23,
+                  "line": 27,
                   "column": 30,
-                  "index": 726
+                  "index": 893
                 },
                 "end": {
-                  "line": 23,
+                  "line": 27,
                   "column": 36,
-                  "index": 732
+                  "index": 899
                 },
                 "identifierName": "params"
               },
@@ -10971,52 +11427,52 @@
             "shorthand": false,
             "value": {
               "type": "ObjectExpression",
-              "start": 734,
-              "end": 743,
+              "start": 901,
+              "end": 910,
               "loc": {
                 "start": {
-                  "line": 23,
+                  "line": 27,
                   "column": 38,
-                  "index": 734
+                  "index": 901
                 },
                 "end": {
-                  "line": 23,
+                  "line": 27,
                   "column": 47,
-                  "index": 743
+                  "index": 910
                 }
               },
               "properties": [
                 {
                   "type": "ObjectProperty",
-                  "start": 736,
-                  "end": 741,
+                  "start": 903,
+                  "end": 908,
                   "loc": {
                     "start": {
-                      "line": 23,
+                      "line": 27,
                       "column": 40,
-                      "index": 736
+                      "index": 903
                     },
                     "end": {
-                      "line": 23,
+                      "line": 27,
                       "column": 45,
-                      "index": 741
+                      "index": 908
                     }
                   },
                   "method": false,
                   "key": {
                     "type": "Identifier",
-                    "start": 736,
-                    "end": 741,
+                    "start": 903,
+                    "end": 908,
                     "loc": {
                       "start": {
-                        "line": 23,
+                        "line": 27,
                         "column": 40,
-                        "index": 736
+                        "index": 903
                       },
                       "end": {
-                        "line": 23,
+                        "line": 27,
                         "column": 45,
-                        "index": 741
+                        "index": 908
                       },
                       "identifierName": "limit"
                     },
@@ -11026,18 +11482,18 @@
                   "shorthand": true,
                   "value": {
                     "type": "Identifier",
-                    "start": 736,
-                    "end": 741,
+                    "start": 903,
+                    "end": 908,
                     "loc": {
                       "start": {
-                        "line": 23,
+                        "line": 27,
                         "column": 40,
-                        "index": 736
+                        "index": 903
                       },
                       "end": {
-                        "line": 23,
+                        "line": 27,
                         "column": 45,
-                        "index": 741
+                        "index": 908
                       },
                       "identifierName": "limit"
                     },
@@ -11048,6 +11504,63 @@
                   }
                 }
               ]
+            }
+          },
+          {
+            "type": "ObjectProperty",
+            "start": 912,
+            "end": 924,
+            "loc": {
+              "start": {
+                "line": 27,
+                "column": 49,
+                "index": 912
+              },
+              "end": {
+                "line": 27,
+                "column": 61,
+                "index": 924
+              }
+            },
+            "method": false,
+            "key": {
+              "type": "Identifier",
+              "start": 912,
+              "end": 918,
+              "loc": {
+                "start": {
+                  "line": 27,
+                  "column": 49,
+                  "index": 912
+                },
+                "end": {
+                  "line": 27,
+                  "column": 55,
+                  "index": 918
+                },
+                "identifierName": "silent"
+              },
+              "name": "silent"
+            },
+            "computed": false,
+            "shorthand": false,
+            "value": {
+              "type": "BooleanLiteral",
+              "start": 920,
+              "end": 924,
+              "loc": {
+                "start": {
+                  "line": 27,
+                  "column": 57,
+                  "index": 920
+                },
+                "end": {
+                  "line": 27,
+                  "column": 61,
+                  "index": 924
+                }
+              },
+              "value": true
             }
           }
         ]
@@ -11062,7 +11575,7 @@
       "method": "get",
       "url": "/ebooks/index/status",
       "file": "api/ebooks.js",
-      "line": 26,
+      "line": 30,
       "argNames": [],
       "payloadExpr": null,
       "defIndex": {
@@ -11075,7 +11588,7 @@
       "method": "post",
       "url": "/ebooks/index/rebuild",
       "file": "api/ebooks.js",
-      "line": 29,
+      "line": 33,
       "argNames": [],
       "payloadExpr": null,
       "defIndex": {
@@ -11088,24 +11601,24 @@
       "method": "post",
       "url": "/ebooks/draft-material",
       "file": "api/ebooks.js",
-      "line": 32,
+      "line": 36,
       "argNames": [
         "payload"
       ],
       "payloadExpr": {
         "type": "Identifier",
-        "start": 1084,
-        "end": 1091,
+        "start": 1265,
+        "end": 1272,
         "loc": {
           "start": {
-            "line": 32,
+            "line": 36,
             "column": 83,
-            "index": 1084
+            "index": 1265
           },
           "end": {
-            "line": 32,
+            "line": 36,
             "column": 90,
-            "index": 1091
+            "index": 1272
           },
           "identifierName": "payload"
         },
@@ -15695,56 +16208,57 @@
       "file": "api/stats.js",
       "line": 19,
       "argNames": [
-        "rangeDays"
+        "rangeDays",
+        null
       ],
       "payloadExpr": {
         "type": "ObjectExpression",
-        "start": 504,
-        "end": 541,
+        "start": 554,
+        "end": 602,
         "loc": {
           "start": {
             "line": 19,
             "column": 35,
-            "index": 504
+            "index": 554
           },
           "end": {
             "line": 19,
-            "column": 72,
-            "index": 541
+            "column": 83,
+            "index": 602
           }
         },
         "properties": [
           {
             "type": "ObjectProperty",
-            "start": 506,
-            "end": 539,
+            "start": 556,
+            "end": 589,
             "loc": {
               "start": {
                 "line": 19,
                 "column": 37,
-                "index": 506
+                "index": 556
               },
               "end": {
                 "line": 19,
                 "column": 70,
-                "index": 539
+                "index": 589
               }
             },
             "method": false,
             "key": {
               "type": "Identifier",
-              "start": 506,
-              "end": 512,
+              "start": 556,
+              "end": 562,
               "loc": {
                 "start": {
                   "line": 19,
                   "column": 37,
-                  "index": 506
+                  "index": 556
                 },
                 "end": {
                   "line": 19,
                   "column": 43,
-                  "index": 512
+                  "index": 562
                 },
                 "identifierName": "params"
               },
@@ -15754,52 +16268,52 @@
             "shorthand": false,
             "value": {
               "type": "ObjectExpression",
-              "start": 514,
-              "end": 539,
+              "start": 564,
+              "end": 589,
               "loc": {
                 "start": {
                   "line": 19,
                   "column": 45,
-                  "index": 514
+                  "index": 564
                 },
                 "end": {
                   "line": 19,
                   "column": 70,
-                  "index": 539
+                  "index": 589
                 }
               },
               "properties": [
                 {
                   "type": "ObjectProperty",
-                  "start": 516,
-                  "end": 537,
+                  "start": 566,
+                  "end": 587,
                   "loc": {
                     "start": {
                       "line": 19,
                       "column": 47,
-                      "index": 516
+                      "index": 566
                     },
                     "end": {
                       "line": 19,
                       "column": 68,
-                      "index": 537
+                      "index": 587
                     }
                   },
                   "method": false,
                   "key": {
                     "type": "Identifier",
-                    "start": 516,
-                    "end": 526,
+                    "start": 566,
+                    "end": 576,
                     "loc": {
                       "start": {
                         "line": 19,
                         "column": 47,
-                        "index": 516
+                        "index": 566
                       },
                       "end": {
                         "line": 19,
                         "column": 57,
-                        "index": 526
+                        "index": 576
                       },
                       "identifierName": "range_days"
                     },
@@ -15809,18 +16323,18 @@
                   "shorthand": false,
                   "value": {
                     "type": "Identifier",
-                    "start": 528,
-                    "end": 537,
+                    "start": 578,
+                    "end": 587,
                     "loc": {
                       "start": {
                         "line": 19,
                         "column": 59,
-                        "index": 528
+                        "index": 578
                       },
                       "end": {
                         "line": 19,
                         "column": 68,
-                        "index": 537
+                        "index": 587
                       },
                       "identifierName": "rangeDays"
                     },
@@ -15828,6 +16342,42 @@
                   }
                 }
               ]
+            }
+          },
+          {
+            "type": "SpreadElement",
+            "start": 591,
+            "end": 600,
+            "loc": {
+              "start": {
+                "line": 19,
+                "column": 72,
+                "index": 591
+              },
+              "end": {
+                "line": 19,
+                "column": 81,
+                "index": 600
+              }
+            },
+            "argument": {
+              "type": "Identifier",
+              "start": 594,
+              "end": 600,
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 75,
+                  "index": 594
+                },
+                "end": {
+                  "line": 19,
+                  "column": 81,
+                  "index": 600
+                },
+                "identifierName": "config"
+              },
+              "name": "config"
             }
           }
         ]
@@ -15848,18 +16398,18 @@
       ],
       "payloadExpr": {
         "type": "Identifier",
-        "start": 661,
-        "end": 668,
+        "start": 722,
+        "end": 729,
         "loc": {
           "start": {
             "line": 23,
             "column": 31,
-            "index": 661
+            "index": 722
           },
           "end": {
             "line": 23,
             "column": 38,
-            "index": 668
+            "index": 729
           },
           "identifierName": "options"
         },
@@ -16116,57 +16666,57 @@
       }
     },
     {
-      "fn": "triggerWorkflow",
-      "method": "post",
-      "url": "/workflows/trigger",
+      "fn": "getWorkflowDetail",
+      "method": "get",
+      "url": "/workflows/*",
       "file": "api/workflow.js",
-      "line": 23,
+      "line": 20,
       "argNames": [
-        "channelId",
-        null
+        "workflowId",
+        "config"
       ],
       "payloadExpr": {
         "type": "Identifier",
-        "start": 776,
-        "end": 783,
+        "start": 494,
+        "end": 500,
         "loc": {
           "start": {
-            "line": 23,
-            "column": 40,
-            "index": 776
+            "line": 20,
+            "column": 58,
+            "index": 494
           },
           "end": {
-            "line": 23,
-            "column": 47,
-            "index": 783
+            "line": 20,
+            "column": 64,
+            "index": 500
           },
-          "identifierName": "payload"
+          "identifierName": "config"
         },
-        "name": "payload"
+        "name": "config"
       },
       "defIndex": {
         "decls": [
           {
             "name": "payload",
-            "line": 19,
+            "line": 32,
             "scope": {
-              "start": 515,
-              "end": 814
+              "start": 897,
+              "end": 1196
             },
             "node": {
               "type": "ObjectExpression",
-              "start": 564,
-              "end": 566,
+              "start": 946,
+              "end": 948,
               "loc": {
                 "start": {
-                  "line": 19,
+                  "line": 32,
                   "column": 18,
-                  "index": 564
+                  "index": 946
                 },
                 "end": {
-                  "line": 19,
+                  "line": 32,
                   "column": 20,
-                  "index": 566
+                  "index": 948
                 }
               },
               "properties": []
@@ -16177,28 +16727,117 @@
           {
             "base": "payload",
             "prop": "channel_id",
-            "line": 20,
+            "line": 33,
             "scope": {
-              "start": 515,
-              "end": 814
+              "start": 897,
+              "end": 1196
             }
           },
           {
             "base": "payload",
             "prop": "skip_crawl",
-            "line": 21,
+            "line": 34,
             "scope": {
-              "start": 515,
-              "end": 814
+              "start": 897,
+              "end": 1196
             }
           },
           {
             "base": "payload",
             "prop": "episode_date",
-            "line": 22,
+            "line": 35,
             "scope": {
-              "start": 515,
-              "end": 814
+              "start": 897,
+              "end": 1196
+            }
+          }
+        ]
+      }
+    },
+    {
+      "fn": "triggerWorkflow",
+      "method": "post",
+      "url": "/workflows/trigger",
+      "file": "api/workflow.js",
+      "line": 36,
+      "argNames": [
+        "channelId",
+        null
+      ],
+      "payloadExpr": {
+        "type": "Identifier",
+        "start": 1158,
+        "end": 1165,
+        "loc": {
+          "start": {
+            "line": 36,
+            "column": 40,
+            "index": 1158
+          },
+          "end": {
+            "line": 36,
+            "column": 47,
+            "index": 1165
+          },
+          "identifierName": "payload"
+        },
+        "name": "payload"
+      },
+      "defIndex": {
+        "decls": [
+          {
+            "name": "payload",
+            "line": 32,
+            "scope": {
+              "start": 897,
+              "end": 1196
+            },
+            "node": {
+              "type": "ObjectExpression",
+              "start": 946,
+              "end": 948,
+              "loc": {
+                "start": {
+                  "line": 32,
+                  "column": 18,
+                  "index": 946
+                },
+                "end": {
+                  "line": 32,
+                  "column": 20,
+                  "index": 948
+                }
+              },
+              "properties": []
+            }
+          }
+        ],
+        "assigns": [
+          {
+            "base": "payload",
+            "prop": "channel_id",
+            "line": 33,
+            "scope": {
+              "start": 897,
+              "end": 1196
+            }
+          },
+          {
+            "base": "payload",
+            "prop": "skip_crawl",
+            "line": 34,
+            "scope": {
+              "start": 897,
+              "end": 1196
+            }
+          },
+          {
+            "base": "payload",
+            "prop": "episode_date",
+            "line": 35,
+            "scope": {
+              "start": 897,
+              "end": 1196
             }
           }
         ]
@@ -16209,22 +16848,22 @@
       "method": "post",
       "url": "/workflows/trigger-all",
       "file": "api/workflow.js",
-      "line": 36,
+      "line": 49,
       "argNames": [],
       "payloadExpr": {
         "type": "ObjectExpression",
-        "start": 1127,
-        "end": 1129,
+        "start": 1509,
+        "end": 1511,
         "loc": {
           "start": {
-            "line": 36,
+            "line": 49,
             "column": 37,
-            "index": 1127
+            "index": 1509
           },
           "end": {
-            "line": 36,
+            "line": 49,
             "column": 39,
-            "index": 1129
+            "index": 1511
           }
         },
         "properties": []
@@ -16233,25 +16872,25 @@
         "decls": [
           {
             "name": "payload",
-            "line": 19,
+            "line": 32,
             "scope": {
-              "start": 515,
-              "end": 814
+              "start": 897,
+              "end": 1196
             },
             "node": {
               "type": "ObjectExpression",
-              "start": 564,
-              "end": 566,
+              "start": 946,
+              "end": 948,
               "loc": {
                 "start": {
-                  "line": 19,
+                  "line": 32,
                   "column": 18,
-                  "index": 564
+                  "index": 946
                 },
                 "end": {
-                  "line": 19,
+                  "line": 32,
                   "column": 20,
-                  "index": 566
+                  "index": 948
                 }
               },
               "properties": []
@@ -16262,28 +16901,28 @@
           {
             "base": "payload",
             "prop": "channel_id",
-            "line": 20,
+            "line": 33,
             "scope": {
-              "start": 515,
-              "end": 814
+              "start": 897,
+              "end": 1196
             }
           },
           {
             "base": "payload",
             "prop": "skip_crawl",
-            "line": 21,
+            "line": 34,
             "scope": {
-              "start": 515,
-              "end": 814
+              "start": 897,
+              "end": 1196
             }
           },
           {
             "base": "payload",
             "prop": "episode_date",
-            "line": 22,
+            "line": 35,
             "scope": {
-              "start": 515,
-              "end": 814
+              "start": 897,
+              "end": 1196
             }
           }
         ]
@@ -16294,59 +16933,59 @@
       "method": "post",
       "url": "/workflows/batch-delete/preview",
       "file": "api/workflow.js",
-      "line": 49,
+      "line": 62,
       "argNames": [
         "workflowIds",
         "config"
       ],
       "payloadExpr": {
         "type": "ObjectExpression",
-        "start": 1585,
-        "end": 1614,
+        "start": 1967,
+        "end": 1996,
         "loc": {
           "start": {
-            "line": 49,
+            "line": 62,
             "column": 46,
-            "index": 1585
+            "index": 1967
           },
           "end": {
-            "line": 49,
+            "line": 62,
             "column": 75,
-            "index": 1614
+            "index": 1996
           }
         },
         "properties": [
           {
             "type": "ObjectProperty",
-            "start": 1587,
-            "end": 1612,
+            "start": 1969,
+            "end": 1994,
             "loc": {
               "start": {
-                "line": 49,
+                "line": 62,
                 "column": 48,
-                "index": 1587
+                "index": 1969
               },
               "end": {
-                "line": 49,
+                "line": 62,
                 "column": 73,
-                "index": 1612
+                "index": 1994
               }
             },
             "method": false,
             "key": {
               "type": "Identifier",
-              "start": 1587,
-              "end": 1599,
+              "start": 1969,
+              "end": 1981,
               "loc": {
                 "start": {
-                  "line": 49,
+                  "line": 62,
                   "column": 48,
-                  "index": 1587
+                  "index": 1969
                 },
                 "end": {
-                  "line": 49,
+                  "line": 62,
                   "column": 60,
-                  "index": 1599
+                  "index": 1981
                 },
                 "identifierName": "workflow_ids"
               },
@@ -16356,18 +16995,18 @@
             "shorthand": false,
             "value": {
               "type": "Identifier",
-              "start": 1601,
-              "end": 1612,
+              "start": 1983,
+              "end": 1994,
               "loc": {
                 "start": {
-                  "line": 49,
+                  "line": 62,
                   "column": 62,
-                  "index": 1601
+                  "index": 1983
                 },
                 "end": {
-                  "line": 49,
+                  "line": 62,
                   "column": 73,
-                  "index": 1612
+                  "index": 1994
                 },
                 "identifierName": "workflowIds"
               },
@@ -16380,25 +17019,25 @@
         "decls": [
           {
             "name": "payload",
-            "line": 19,
+            "line": 32,
             "scope": {
-              "start": 515,
-              "end": 814
+              "start": 897,
+              "end": 1196
             },
             "node": {
               "type": "ObjectExpression",
-              "start": 564,
-              "end": 566,
+              "start": 946,
+              "end": 948,
               "loc": {
                 "start": {
-                  "line": 19,
+                  "line": 32,
                   "column": 18,
-                  "index": 564
+                  "index": 946
                 },
                 "end": {
-                  "line": 19,
+                  "line": 32,
                   "column": 20,
-                  "index": 566
+                  "index": 948
                 }
               },
               "properties": []
@@ -16409,33 +17048,33 @@
           {
             "base": "payload",
             "prop": "channel_id",
-            "line": 20,
+            "line": 33,
             "scope": {
-              "start": 515,
-              "end": 814
+              "start": 897,
+              "end": 1196
             }
           },
           {
             "base": "payload",
             "prop": "skip_crawl",
-            "line": 21,
+            "line": 34,
             "scope": {
-              "start": 515,
-              "end": 814
+              "start": 897,
+              "end": 1196
             }
           },
           {
             "base": "payload",
             "prop": "episode_date",
-            "line": 22,
+            "line": 35,
             "scope": {
-              "start": 515,
-              "end": 814
+              "start": 897,
+              "end": 1196
             }
           }
         ]
       }
     }
   ],
-  "rawSites": 236
+  "rawSites": 237
 }

@@ -22,7 +22,7 @@ const adSchedule = read(`${SRC}ad/AdSchedule.vue`)
 const statsOverview = read(`${SRC}stats/StatsOverview.vue`)
 
 test('D6：素材列表接服务端关键词检索，并把条件变化重置到第 1 页', () => {
-  assert.match(adMaterials, /keyword:\s*keyword\.value\.trim\(\) \|\| undefined/, '列表请求必须带 keyword')
+  assert.match(adMaterials, /keyword:\s*queryKeyword\.value\.trim\(\) \|\| undefined/, '列表请求必须带 keyword')
   assert.match(adMaterials, /function onSearch\(\)\s*\{[\s\S]*?page\.value = 1/, '检索必须回到第 1 页')
   assert.match(adMaterials, /data-guide="ads-materials-search"/, '检索入口必须在页面上')
 })
@@ -32,9 +32,9 @@ test('D6：补创建时间列，取接口已下发的 created_at', () => {
   assert.match(adMaterials, /formatTime\(row\.created_at\)/)
 })
 
-test('D83：素材空态不再指向不存在的「右上角」按钮', () => {
-  assert.match(adMaterials, /点击左上角「新增素材」/)
-  assert.doesNotMatch(adMaterials, /点击右上角「新增素材」/)
+test('D83：素材空态指向真实存在的「右上角」新增按钮', () => {
+  assert.match(adMaterials, /点击右上角「新增素材」/)
+  assert.doesNotMatch(adMaterials, /点击左上角「新增素材」/)
 })
 
 test('D83：投放规则空态的按钮名与位置与工具栏一致', () => {

@@ -100,10 +100,12 @@
         <span class="list-total">共 {{ filteredList.length }} 个频道</span>
         <el-pagination
           v-model:current-page="page"
-          :page-size="PAGE_SIZE"
+          v-model:page-size="pageSize"
+          :page-sizes="PAGE_SIZE_OPTIONS"
           :total="filteredList.length"
-          layout="prev, pager, next"
+          layout="sizes, prev, pager, next"
           background
+          @size-change="page = 1"
         />
       </div>
     </el-card>
@@ -682,7 +684,9 @@ const loading = ref(false)
 const keyword = ref('')
 const statusFilter = ref('all')
 const page = ref(1)
-const PAGE_SIZE = 10
+// NFR-UX-03：分页必须可选档位且全部 ≤ 100；默认 10 条，保持真实 14 条时两页。
+const PAGE_SIZE_OPTIONS = [10, 20, 50]
+const pageSize = ref(PAGE_SIZE_OPTIONS[0])
 // 1280 桌面内容区约 987px：el-table 按列声明的 width 计算总宽，单纯 CSS 隐藏列仍会撑出滚动条，
 // 因此按视口条件直接卸载「回溯/创建时间」两列，1440 及以上保持 10 列完整展示。
 const compactTable = ref(false)
@@ -702,14 +706,14 @@ const filteredList = computed(() => {
   })
 })
 const pagedList = computed(() => {
-  const start = (page.value - 1) * PAGE_SIZE
-  return filteredList.value.slice(start, start + PAGE_SIZE)
+  const start = (page.value - 1) * pageSize.value
+  return filteredList.value.slice(start, start + pageSize.value)
 })
 watch([keyword, statusFilter], () => {
   page.value = 1
 })
 watch(filteredList, () => {
-  const maxPage = Math.max(1, Math.ceil(filteredList.value.length / PAGE_SIZE))
+  const maxPage = Math.max(1, Math.ceil(filteredList.value.length / pageSize.value))
   if (page.value > maxPage) page.value = maxPage
 })
 // T02496（FR-UX-302）：非空即「这次请求没成功」，页面据此显示错误态而非空态

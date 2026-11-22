@@ -67,7 +67,8 @@ test('D39：广告曝光必须自证为推算值，且脚注随卡片渲染', ()
 
   // 页面从 meta 取 note，不能按 key 写死：后端改口径时页面会跟着变
   assert.match(STATS_VIEW, /note:\s*meta\?\.note\s*\|\|\s*''/)
-  assert.match(STATS_VIEW, /v-if="m\.note"[^>]*class="metric-note"/)
+  assert.match(STATS_VIEW, /const metricNotes = computed\(\(\) => metrics\.value\.filter\(\(m\) => m\.note\)\)/)
+  assert.match(STATS_VIEW, /v-for="m in metricNotes"[\s\S]*?class="metric-note"/)
   assert.doesNotMatch(STATS_VIEW, /key === 'ad_impression'/, '按 key 写死口径＝第二份事实来源')
 })
 

@@ -560,8 +560,8 @@ export const METRIC_UNIT_ALLOW = [
   },
   {
     file: 'views/channel/ChannelManagement.vue',
-    // UI 评审合并表格列后模板行号前移；仍保留 T04111 的原意：单位在字段语义中，没有接口 meta
-    lines: [541, 563],
+    // UI 评审合并表格列、频道分页补 sizes 后模板行号再次前移；仍保留 T04111 原意：单位在字段语义中，没有接口 meta
+    lines: [543, 565],
     reason: '频道级停顿时长/最短时长的输入单位，字段以秒存储且没有 meta',
   },
   {

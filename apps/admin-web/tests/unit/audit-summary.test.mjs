@@ -117,7 +117,8 @@ describe('接线守卫：摘要逻辑只有一份（T03670）', () => {
 
   it('组件确实改用公共拍平函数（不是"改了但没接上"）', () => {
     assert.match(scriptBlock, /import \{ summarizeAuditDetail \} from '..\/utils\/format'/)
-    assert.match(source, /\{\{ summarizeAuditDetail\(row\.detail\) \}\}/)
+    assert.match(source, /\{\{ summarizeRow\(row\) \}\}/)
+    assert.match(scriptBlock, /props\.summarize \? props\.summarize\(row\) : summarizeAuditDetail\(row\.detail\)/)
   })
 
   it('长串兜底样式在位：字符上限之外还要能换行', () => {

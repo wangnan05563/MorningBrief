@@ -535,13 +535,13 @@ describe('T02626 列表/详情错误态接线（11 页）', () => {
       rel: 'views/stats/LlmMetrics.vue',
       flag: /v-if="llmLoadError"/,
       // 空态与「有数据」两半都要被压住：否则失败时要么显示「暂无调用」，要么渲染一组 0 卡片
-      extra: /v-else-if="!llmLoadError"/,
+      extra: /v-if="!loading && !llmLoadError && metrics\.total_calls === 0"[\s\S]*?v-else-if="!llmLoadError \|\| metrics\.total_calls > 0"/,
     },
     {
       rel: 'views/stats/RssHealth.vue',
       flag: /v-if="listError"/,
       // 汇总卡与筛选计数在失败时必须一起压住，否则「失败 0 个」会被读成巡检结论
-      extra: /<el-row v-if="!listError \|\| rawData\.sources\.length > 0"/,
+      extra: /<el-row\s+v-if="!listError \|\| rawData\.sources\.length > 0"/,
     },
     {
       rel: 'views/system/AutoReviewConfig.vue',

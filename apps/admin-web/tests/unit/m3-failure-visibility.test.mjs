@@ -153,11 +153,11 @@ test('I15：移动端首页不得再用 0 兜住接口失败', () => {
 test('M71：维护页状态失败要走页内错误态，旧值靠 stale 说明过期', () => {
   const vue = read(`${SRC}views/maintenance/Maintenance.vue`)
   assert.doesNotMatch(vue, /console\.error\('加载存储状态失败'/)
-  assert.match(vue, /statusError\.value = error\?\.message/)
+  assert.match(vue, /statusError\.value = (?:error\?\.message|describeStatusError\(error\))/)
   assert.match(vue, /<ListLoadError[\s\S]*?:stale="!!status"/)
   // 首次失败时三卡必须撤下：`?? 0` 会把「不知道」写成「0 条日志、无需清理」，
   // 只加一条错误横幅而留着断言，等于没修 M71
-  assert.match(vue, /<div v-if="status" class="status-section"/)
+  assert.match(vue, /<div\s+v-if="status"\s+class="status-section"/)
 })
 
 test('C73：讲书稿面板切频道先清残留，失败聚合进一条错误态', () => {
