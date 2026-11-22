@@ -1,0 +1,258 @@
+{
+  "url": "http://localhost:5181/news/tools/calculator",
+  "viewport": {
+    "w": 1440,
+    "h": 900
+  },
+  "overflow": {
+    "docScrollWidth": 1440,
+    "docClientWidth": 1440
+  },
+  "page": {
+    "x": 220,
+    "y": 60,
+    "w": 1220,
+    "h": 488,
+    "right": 1440,
+    "bottom": 548,
+    "text": "新闻语音三参数关系：时长(秒) = 总字数 / (210 × 倍率) × 60。固定一项由其他两项计算得出，基础语速 210 字/分为项目常量。\n时长\n时长\n当前值\n10分0秒\n总字数\n计算中\n由其他参数计算得出\n2100 字\n语速倍率\n倍率\n当前值\n1.00x (≈210字/分)\n预设方案\n新闻速递\n标准节目\n完整节目\n快节奏精华"
+  },
+  "topButtons": [
+    {
+      "text": "",
+      "aria": "应用到 AI 配置",
+      "color": "rgb(27, 74, 66)",
+      "bg": "rgb(126, 206, 193)",
+      "ratio": 5.46,
+      "x": 1370,
+      "y": 84,
+      "w": 46,
+      "h": 32,
+      "right": 1416,
+      "bottom": 116
+    }
+  ],
+  "headerButtons": [
+    {
+      "card": "时长",
+      "lock": {
+        "text": "时长",
+        "aria": "锁定此项",
+        "color": "rgb(74, 85, 104)",
+        "bg": "rgb(249, 253, 251)",
+        "ratio": 7.34,
+        "x": 535,
+        "y": 211,
+        "w": 68,
+        "h": 24,
+        "right": 603,
+        "bottom": 235
+      },
+      "tag": null
+    },
+    {
+      "card": "总字数",
+      "lock": null,
+      "tag": "计算中"
+    },
+    {
+      "card": "语速倍率",
+      "lock": {
+        "text": "倍率",
+        "aria": "锁定此项",
+        "color": "rgb(74, 85, 104)",
+        "bg": "rgb(249, 253, 251)",
+        "ratio": 7.34,
+        "x": 1327,
+        "y": 211,
+        "w": 68,
+        "h": 24,
+        "right": 1395,
+        "bottom": 235
+      },
+      "tag": null
+    }
+  ],
+  "inputs": [
+    {
+      "value": "600",
+      "type": "number",
+      "role": "spinbutton",
+      "aria": null,
+      "labels": [],
+      "min": "60",
+      "max": "1800",
+      "disabled": false,
+      "x": 280,
+      "y": 275,
+      "w": 281,
+      "h": 30,
+      "right": 561,
+      "bottom": 305
+    },
+    {
+      "value": "2100",
+      "type": "number",
+      "role": "spinbutton",
+      "aria": null,
+      "labels": [],
+      "min": "200",
+      "max": "10000",
+      "disabled": true,
+      "x": 676,
+      "y": 271,
+      "w": 281,
+      "h": 30,
+      "right": 957,
+      "bottom": 301
+    },
+    {
+      "value": "1.00",
+      "type": "number",
+      "role": "spinbutton",
+      "aria": null,
+      "labels": [],
+      "min": "0.5",
+      "max": "2.5",
+      "disabled": false,
+      "x": 1280,
+      "y": 275,
+      "w": 100,
+      "h": 30,
+      "right": 1380,
+      "bottom": 305
+    }
+  ],
+  "results": [
+    {
+      "text": "当前值 10分0秒",
+      "x": 265,
+      "y": 318,
+      "w": 338,
+      "h": 33,
+      "right": 603,
+      "bottom": 351
+    },
+    {
+      "text": "由其他参数计算得出 2100 字",
+      "x": 661,
+      "y": 314,
+      "w": 338,
+      "h": 33,
+      "right": 999,
+      "bottom": 347
+    },
+    {
+      "text": "当前值 1.00x (≈210字/分)",
+      "x": 1057,
+      "y": 318,
+      "w": 338,
+      "h": 33,
+      "right": 1395,
+      "bottom": 351
+    }
+  ],
+  "presets": [
+    {
+      "text": "新闻速递",
+      "aria": "新闻速递",
+      "color": "rgb(74, 85, 104)",
+      "bg": "rgb(249, 253, 251)",
+      "ratio": 7.34,
+      "x": 265,
+      "y": 471,
+      "w": 104,
+      "h": 32,
+      "right": 369,
+      "bottom": 503
+    },
+    {
+      "text": "标准节目",
+      "aria": "标准节目",
+      "color": "rgb(74, 85, 104)",
+      "bg": "rgb(249, 253, 251)",
+      "ratio": 7.34,
+      "x": 393,
+      "y": 471,
+      "w": 104,
+      "h": 32,
+      "right": 497,
+      "bottom": 503
+    },
+    {
+      "text": "完整节目",
+      "aria": "完整节目",
+      "color": "rgb(74, 85, 104)",
+      "bg": "rgb(249, 253, 251)",
+      "ratio": 7.34,
+      "x": 521,
+      "y": 471,
+      "w": 104,
+      "h": 32,
+      "right": 625,
+      "bottom": 503
+    },
+    {
+      "text": "快节奏精华",
+      "aria": "快节奏精华",
+      "color": "rgb(74, 85, 104)",
+      "bg": "rgb(249, 253, 251)",
+      "ratio": 7.34,
+      "x": 649,
+      "y": 471,
+      "w": 117,
+      "h": 32,
+      "right": 766,
+      "bottom": 503
+    }
+  ],
+  "alert": {
+    "text": "新闻语音三参数关系：时长(秒) = 总字数 / (210 × 倍率) × 60。固定一项由其他两项计算得出，基础语速 210 字/分为项目常量。",
+    "title": {
+      "text": "新闻语音三参数关系：时长(秒) = 总字数 / (210 × 倍率) × 60。固定一项由其他两项计算得出，基础语速 210 字/分为项目常量。",
+      "aria": null,
+      "color": "rgb(74, 85, 104)",
+      "bg": "rgb(244, 244, 245)",
+      "ratio": 6.85,
+      "x": 284,
+      "y": 140,
+      "w": 799,
+      "h": 24,
+      "right": 1083,
+      "bottom": 164
+    },
+    "desc": null
+  },
+  "cards": [
+    {
+      "cls": "el-card is-never-shadow param-card",
+      "x": 244,
+      "y": 192,
+      "w": 380,
+      "h": 180,
+      "right": 624,
+      "bottom": 372
+    },
+    {
+      "cls": "el-card is-never-shadow param-card locked",
+      "x": 640,
+      "y": 192,
+      "w": 380,
+      "h": 180,
+      "right": 1020,
+      "bottom": 372
+    },
+    {
+      "cls": "el-card is-never-shadow param-card",
+      "x": 1036,
+      "y": 192,
+      "w": 380,
+      "h": 180,
+      "right": 1416,
+      "bottom": 372
+    }
+  ],
+  "headings": [],
+  "regions": [],
+  "consoleErrors": []
+}
