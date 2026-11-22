@@ -74,6 +74,11 @@ test.describe('素材库管理', () => {
   // test.use({ expect: { timeout } }) 在 Playwright 1.61 是空选项，会被静默忽略（T02778）
 
   test.beforeEach(async ({ page }) => {
+    // 假登录 token 不是有效 Cookie；/about/check-update 定时探活一旦 401，
+    // 全局拦截器会把页面踢回登录页（与素材库无关，但会打断 30s+ 的用例）。
+    await page.route('**/admin/api/v1/about/check-update**', (route) =>
+      route.fulfill({ json: json({ latest: false, current: 'test' }) }),
+    )
     await page.route('**/admin/api/v1/channels**', (route) =>
       route.fulfill({ json: channelsListResponse }),
     )
@@ -116,7 +121,7 @@ test.describe('素材库管理', () => {
     await page.goto('/channels/material-library?channelId=1')
     await expect(page.getByText('一条文化资讯')).toBeVisible({ timeout: 30000 })
 
-    await page.locator('.filter-form .el-select').filter({ hasText: '全部渠道' }).click()
+    await page.locator('.filter-form .el-select').filter({ hasText: '全部来源' }).click()
     await page.getByRole('option', { name: '书稿文档（上传/手动录入）' }).click()
 
     // 书稿保留，RSS 资讯被排除（请求带 source_type=list）

@@ -9,10 +9,12 @@
                「素材录入」是按渠道（上传书稿 / URL / 二维码）入库。两处此前都叫「手动录入」，
                首次用户无法判断「库 / 池 / 录入」到底是几个东西。 -->
           <IconButton
+            v-if="canOperate"
             type="primary"
             size="small"
             :icon="Plus"
             label="库内手工新增素材"
+            inline-text="手工新增"
             desc="在素材库里直接补一条记录；上传书稿/文档请走菜单「素材录入」"
             :disabled="!!loadError"
             @click="openCreate"
@@ -55,7 +57,7 @@
         <el-form-item label="来源类型">
           <el-select
             v-model="filters.source_type"
-            placeholder="全部渠道"
+            placeholder="全部来源"
             clearable
             style="width: 210px"
             @change="onSearch"
@@ -72,15 +74,16 @@
           <el-input v-model="filters.keyword" placeholder="标题 / 来源" clearable style="width: 220px" @keyup.enter="onSearch" />
         </el-form-item>
         <el-form-item>
-          <IconButton type="primary" :loading="loading" :icon="Search" label="搜索" desc="按当前条件查询素材" @click="onSearch" />
-          <IconButton :loading="loading" :icon="Refresh" label="刷新" desc="重新加载当前条件下的素材（跨页改动需手动刷新）" @click="load" />
-          <IconButton :icon="RefreshLeft" label="重置" desc="重置筛选条件" @click="onReset" />
+          <IconButton type="primary" :loading="loading" :icon="Search" label="搜索" inline-text="搜索" desc="按当前条件查询素材" @click="onSearch" />
+          <IconButton :loading="loading" :icon="Refresh" label="刷新" inline-text="刷新" desc="重新加载当前条件下的素材（跨页改动需手动刷新）" @click="load" />
+          <IconButton :icon="RefreshLeft" label="重置" inline-text="重置" desc="重置筛选条件" @click="onReset" />
           <!-- C117：导出必须与当前筛选同口径（列表/聚合视图支持的筛选项不同） -->
           <IconButton
             data-guide="materials-export"
             :loading="exporting"
             :icon="Download"
             label="导出 CSV"
+            inline-text="导出 CSV"
             desc="按当前筛选导出全部匹配素材（不受分页限制）"
             @click="onExportCsv"
           />
@@ -105,7 +108,7 @@
       <!-- T02517（FR-UX-703 / C52）：两张表都补勾选列 + 批量删除。
            此前只能一行一行点删除，清理一本误入库的书要重复几十次同样动作。
            明细表按素材 ID 批删，聚合表按书名（含当前频道筛选）整本批删。 -->
-      <div v-if="selectedCount > 0" class="batch-bar">
+      <div v-if="canOperate && selectedCount > 0" class="batch-bar">
         <span class="batch-info">
           已选 {{ selectedCount }} {{ viewMode === 'book' ? '本书' : '条素材' }}
           <template v-if="viewMode === 'book' && selectedChapters">（共 {{ selectedChapters }} 章）</template>
@@ -119,6 +122,7 @@
             :loading="batchDeleting"
             :disabled="!!loadError"
             label="批量删除"
+            inline-text="批量删除"
             desc="删除勾选的素材，需二次确认且不可恢复"
             @click="onBatchDelete"
           />
@@ -127,6 +131,7 @@
             link
             :icon="Close"
             label="取消选择"
+            inline-text="取消选择"
             desc="清空当前勾选"
             @click="clearSelection"
           />
@@ -143,32 +148,32 @@
         style="width: 100%"
         @selection-change="onItemSelectionChange"
       >
-        <el-table-column type="selection" width="44" />
-        <el-table-column prop="id" label="ID" width="70" />
-        <el-table-column prop="title" label="标题" min-width="240" show-overflow-tooltip />
-        <el-table-column label="来源" width="150" show-overflow-tooltip>
+        <el-table-column v-if="canOperate" type="selection" width="44" />
+        <el-table-column prop="id" label="ID" width="64" />
+        <el-table-column prop="title" label="标题" width="210" show-overflow-tooltip />
+        <el-table-column label="来源" width="120" show-overflow-tooltip>
           <template #default="{ row }">
             <!-- T00775：点来源即按该来源（书名）精确过滤，从"看到一条"到"看到整本书"只需一次点击 -->
             <el-link v-if="row.source" type="primary" @click="drilldownBook(row.source)">{{ row.source }}</el-link>
             <span v-else>-</span>
           </template>
         </el-table-column>
-        <el-table-column prop="category" label="分类" width="110" />
-        <el-table-column label="状态" width="96">
+        <el-table-column prop="category" label="分类" width="90" show-overflow-tooltip />
+        <el-table-column label="状态" width="86">
           <template #default="{ row }">
             <el-tag :type="statusTagType(row.status)" size="small">{{ statusLabel(row.status) }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="创建时间" width="170">
+        <el-table-column label="创建时间" width="170" show-overflow-tooltip>
           <template #default="{ row }">{{ formatTime(row.crawled_at) }}</template>
         </el-table-column>
         <!-- T00716：媒体类型列 + 预览列（图片缩略图 / 视频徽标） -->
-        <el-table-column label="类型" width="80" align="center">
+        <el-table-column label="类型" width="70" align="center">
           <template #default="{ row }">
             <el-tag size="small" :type="mediaTagType(row.media_type)">{{ mediaLabel(row.media_type) }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="预览" width="96" align="center">
+        <el-table-column label="预览" width="80" align="center">
           <template #default="{ row }">
             <el-image
               v-if="row.media_type === 'image' && row.media_url"
@@ -184,28 +189,44 @@
         </el-table-column>
         <!-- T05732/T05733：操作栏补「下载」（打开书源/来源链接，占位书稿据此取件）与
              「上传书稿」（book_plan 占位行直达素材录入并预填书名，补齐空书单的上传入口） -->
-        <el-table-column label="操作" width="210" fixed="right">
+        <el-table-column v-if="canOperate" label="操作" width="190" fixed="right">
           <template #default="{ row }">
-            <IconButton
-              v-if="row.source_type === 'book_plan'"
-              size="small"
-              type="primary"
-              plain
-              :icon="Upload"
-              label="上传书稿"
-              desc="跳转素材录入并预填该书名与频道，上传 EPUB/DOCX 后章节自动归入此书"
-              @click="goUploadBook(row)"
-            />
-            <IconButton
-              size="small"
-              :icon="Download"
-              :disabled="!row.url"
-              :label="row.url ? '下载' : '下载（无来源链接）'"
-              :desc="row.url ? '打开素材来源链接（书源网盘/网页），取件后到素材录入上传' : '该素材没有来源链接，无法下载'"
-              @click="openSourceUrl(row)"
-            />
-            <IconButton size="small" :icon="Edit" :disabled="!!loadError" label="编辑" desc="编辑该素材" @click="openEdit(row)" />
-            <IconButton size="small" type="danger" plain :icon="Delete" :disabled="!!loadError" label="删除" desc="删除该素材" @click="onDelete(row)" />
+            <div class="row-actions">
+              <IconButton
+                v-if="row.source_type === 'book_plan'"
+                size="small"
+                type="primary"
+                plain
+                :icon="Upload"
+                label="上传书稿"
+                desc="跳转素材录入并预填该书名与频道，上传 EPUB/DOCX 后章节自动归入此书"
+                @click="goUploadBook(row)"
+              />
+              <IconButton
+                size="small"
+                :icon="Download"
+                :disabled="!row.url"
+                :label="row.url ? '下载' : '下载（无来源链接）'"
+                :desc="row.url ? '打开素材来源链接（书源网盘/网页），取件后到素材录入上传' : '该素材没有来源链接，无法下载'"
+                @click="openSourceUrl(row)"
+              />
+              <IconButton size="small" :icon="Edit" :disabled="!!loadError" label="编辑" desc="编辑该素材" @click="openEdit(row)" />
+              <IconButton size="small" type="danger" plain :icon="Delete" :disabled="!!loadError" label="删除" desc="删除该素材" @click="onDelete(row)" />
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column v-else label="操作" width="60" fixed="right">
+          <template #default="{ row }">
+            <div class="row-actions">
+              <IconButton
+                size="small"
+                :icon="Download"
+                :disabled="!row.url"
+                :label="row.url ? '下载' : '下载（无来源链接）'"
+                :desc="row.url ? '打开素材来源链接（书源网盘/网页）' : '该素材没有来源链接，无法下载'"
+                @click="openSourceUrl(row)"
+              />
+            </div>
           </template>
         </el-table-column>
         <!-- T02626：失败态不出「没有匹配的素材」 -->
@@ -234,31 +255,33 @@
         </el-table-column>
         <!-- T05733：空书单（全部为 book_plan 占位、尚无正文章节）直接给「上传书稿」入口，
              不再要求用户自己想到去「素材录入」补齐——链路在 UI 上闭环 -->
-        <el-table-column label="操作" width="240" fixed="right">
+        <el-table-column label="操作" :width="canOperate ? 240 : 80" fixed="right">
           <template #default="{ row }">
-            <IconButton size="small" :icon="View" label="查看章节" desc="下钻查看该书的章节素材" @click="drilldownBook(row.source)" />
-            <IconButton
-              v-if="row.all_placeholder"
-              size="small"
-              type="primary"
-              plain
-              :icon="Upload"
-              label="上传书稿"
-              desc="该书尚无正文（仅占位）：跳转素材录入并预填书名与频道，上传 EPUB/DOCX 后自动归入此书"
-              @click="goUploadBook(row)"
-            />
-            <!-- T00895：删除整本书聚合（仅 admin 显示）；点击弹二次确认 -->
-            <IconButton
-              v-if="canOperate"
-              size="small"
-              type="danger"
-              :loading="deletingBook === row.source"
-              :icon="Delete"
-              :disabled="!!loadError"
-              label="删除"
-              desc="删除该书名下全部章节素材"
-              @click="onDeleteBook(row)"
-            />
+            <div class="row-actions">
+              <IconButton size="small" :icon="View" label="查看章节" desc="下钻查看该书的章节素材" @click="drilldownBook(row.source)" />
+              <IconButton
+                v-if="canOperate && row.all_placeholder"
+                size="small"
+                type="primary"
+                plain
+                :icon="Upload"
+                label="上传书稿"
+                desc="该书尚无正文（仅占位）：跳转素材录入并预填书名与频道，上传 EPUB/DOCX 后自动归入此书"
+                @click="goUploadBook(row)"
+              />
+              <!-- T00895：删除整本书聚合（仅 admin 显示）；点击弹二次确认 -->
+              <IconButton
+                v-if="canOperate"
+                size="small"
+                type="danger"
+                :loading="deletingBook === row.source"
+                :icon="Delete"
+                :disabled="!!loadError"
+                label="删除"
+                desc="删除该书名下全部章节素材"
+                @click="onDeleteBook(row)"
+              />
+            </div>
           </template>
         </el-table-column>
         <template #empty>
@@ -279,9 +302,9 @@
     </el-card>
 
     <!-- 编辑弹窗 -->
-    <el-dialog v-model="editVisible" title="编辑素材" width="640px">
+    <el-dialog v-model="editVisible" title="编辑素材" width="640px" :close-on-click-modal="false">
       <el-form label-width="80px">
-        <el-form-item label="标题">
+        <el-form-item label="标题" required>
           <el-input v-model="editForm.title" maxlength="256" />
         </el-form-item>
         <el-form-item label="来源">
@@ -320,24 +343,24 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <IconButton :icon="Close" label="取消" desc="关闭弹窗，放弃修改" @click="editVisible = false" />
-        <IconButton type="primary" :loading="saving" :icon="Check" label="保存" desc="保存素材修改" @click="onSaveEdit" />
+        <IconButton :icon="Close" label="取消" inline-text="取消" desc="关闭弹窗，放弃修改" @click="editVisible = false" />
+        <IconButton type="primary" :loading="saving" :icon="Check" label="保存" inline-text="保存" desc="保存素材修改" @click="onSaveEdit" />
       </template>
     </el-dialog>
 
     <!-- 新增弹窗（库内手工补一条记录；渠道入库见菜单「素材录入」，C45 术语分工） -->
-    <el-dialog v-model="createVisible" title="库内手工新增素材" width="640px">
+    <el-dialog v-model="createVisible" title="库内手工新增素材" width="640px" :close-on-click-modal="false">
       <el-form label-width="80px">
-        <el-form-item label="频道">
-          <el-select v-model="createForm.channel_id" filterable style="width: 100%">
+        <el-form-item label="频道" required>
+          <el-select v-model="createForm.channel_id" filterable placeholder="请选择频道" style="width: 100%">
             <el-option v-for="c in channels" :key="c.id" :label="c.name" :value="c.id" />
           </el-select>
         </el-form-item>
         <el-form-item label="来源">
           <el-input v-model="createForm.source" maxlength="64" placeholder="书稿类请填书名（讲书稿按书名聚合整本章节）" />
         </el-form-item>
-        <el-form-item label="标题">
-          <el-input v-model="createForm.title" maxlength="256" />
+        <el-form-item label="标题" required>
+          <el-input v-model="createForm.title" maxlength="256" placeholder="素材标题（必填）" />
         </el-form-item>
         <el-form-item label="分类">
           <el-input v-model="createForm.category" maxlength="64" />
@@ -351,13 +374,13 @@
         <el-form-item v-if="createForm.media_type !== 'text'" label="媒体 URL">
           <el-input v-model="createForm.media_url" placeholder="图片/视频资源 URL" style="width: 400px" />
         </el-form-item>
-        <el-form-item label="正文">
+        <el-form-item label="正文" required>
           <el-input v-model="createForm.content" type="textarea" :rows="8" placeholder="素材正文全文（必填）" />
         </el-form-item>
       </el-form>
       <template #footer>
-        <IconButton :icon="Close" label="取消" desc="关闭弹窗，放弃新增" @click="createVisible = false" />
-        <IconButton type="primary" :loading="saving" :icon="Check" label="保存" desc="保存这条素材（C45：这是库内补录，渠道入库见菜单「素材录入」）" @click="onSaveCreate" />
+        <IconButton :icon="Close" label="取消" inline-text="取消" desc="关闭弹窗，放弃新增" @click="createVisible = false" />
+        <IconButton type="primary" :loading="saving" :icon="Check" label="保存" inline-text="保存" desc="保存这条素材（C45：这是库内补录，渠道入库见菜单「素材录入」）" @click="onSaveCreate" />
       </template>
     </el-dialog>
   </div>
@@ -719,6 +742,10 @@ function openCreate() {
 }
 
 async function onSaveCreate() {
+  if (!createForm.channel_id) {
+    ElMessage.warning('请选择频道')
+    return
+  }
   if (!createForm.title.trim() || !createForm.content.trim()) {
     ElMessage.warning('标题与正文为必填项')
     return
@@ -947,6 +974,16 @@ function applyDeepLink(values) {
 .batch-actions {
   display: flex;
   gap: 8px;
+}
+/* 表格操作列：用紧凑间距塞下 4 颗图标按钮，避免固定列覆盖「预览」 */
+.row-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-wrap: nowrap;
+}
+.row-actions :deep(.el-button + .el-button) {
+  margin-left: 0;
 }
 .filter-form {
   margin-bottom: 4px;
