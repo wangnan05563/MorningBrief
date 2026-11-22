@@ -53,6 +53,15 @@
                 <span v-else class="material-ref" :title="materialUrl(material)">
                   {{ materialTitle(material) }}
                 </span>
+                <button
+                  v-if="!isExternalMaterial(material)"
+                  type="button"
+                  class="material-copy"
+                  :aria-label="`复制引用 ${materialTitle(material)}`"
+                  @click="copyMaterial(material)"
+                >
+                  复制引用
+                </button>
               </li>
             </ul>
           </div>
@@ -309,6 +318,17 @@ function isExternalMaterial(material) {
   return /^https?:\/\//i.test(materialUrl(material))
 }
 
+async function copyMaterial(material) {
+  const raw = materialUrl(material)
+  if (!raw) return
+  try {
+    await navigator.clipboard.writeText(raw)
+    ElMessage.success('引用已复制')
+  } catch {
+    ElMessage.error('复制失败，请手动选择引用地址')
+  }
+}
+
 // B12（FR-UX-602）：试听音频必须走 /audio/proxy（JWT + 私有桶），不能把远端 URL 直接塞进 <audio>。
 // 直连时 403/CORS 在界面上没有任何反馈，审核员会「没听到就盲批」。
 const audioEl = ref(null)
@@ -560,6 +580,14 @@ onBeforeUnmount(() => {
   list-style: none;
   padding: 0;
 
+  li {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 2px 0;
+  }
+
   li a {
     color: $color-primary-dark;
     text-decoration: none;
@@ -577,6 +605,22 @@ onBeforeUnmount(() => {
     color: $color-text-secondary;
     font-size: 13px;
     overflow-wrap: anywhere;
+  }
+
+  .material-copy {
+    padding: 2px 4px;
+    border: 0;
+    background: none;
+    color: $color-primary-dark;
+    font-size: 12px;
+    line-height: 1.4;
+    text-decoration: underline;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid $color-primary-dark;
+      outline-offset: 2px;
+    }
   }
 }
 

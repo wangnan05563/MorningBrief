@@ -27,7 +27,7 @@
         <span class="audit-trail__time">{{ formatTime(row.created_at) }}</span>
         <span class="audit-trail__who">{{ row.operator || '系统' }}</span>
         <span class="audit-trail__what">{{ row.action }}{{ row.target ? ` · ${row.target}` : '' }}</span>
-        <span class="audit-trail__why">{{ summarizeAuditDetail(row.detail) }}</span>
+        <span class="audit-trail__why">{{ summarizeRow(row) }}</span>
       </li>
     </ul>
   </section>
@@ -63,6 +63,11 @@ const props = defineProps({
     default: 3,
     validator: (v) => [2, 3, 4].includes(v),
   },
+  // 模块可传自己的摘要口径；未传时保持通用字段拍平
+  summarize: {
+    type: Function,
+    default: null,
+  },
 })
 
 const items = ref([])
@@ -72,6 +77,10 @@ const error = ref('')
 function formatTime(iso) {
   if (!iso) return '-'
   return iso.replace('T', ' ').slice(0, 19)
+}
+
+function summarizeRow(row) {
+  return props.summarize ? props.summarize(row) : summarizeAuditDetail(row.detail)
 }
 
 async function load() {

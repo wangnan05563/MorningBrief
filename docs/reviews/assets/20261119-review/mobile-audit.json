@@ -1,0 +1,229 @@
+{
+  "list": {
+    "url": "http://localhost:5181/news/m/review",
+    "viewport": {
+      "w": 375,
+      "h": 812
+    },
+    "document": {
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "scrollHeight": 812
+    },
+    "content": {
+      "clientWidth": 375,
+      "scrollWidth": 375
+    },
+    "header": "全部待审 待审 51 跨频道 / 工作流的待审内容，每条卡片下方标注其归属。 一键全部审批（51）",
+    "count": 51,
+    "firstCard": {
+      "x": 12,
+      "y": 197,
+      "w": 351,
+      "h": 237,
+      "right": 363,
+      "bottom": 434
+    },
+    "firstTitle": "开场白",
+    "firstMeta": "AI 学习课堂 wf-20261122-0013 course 成品 11 分 4 秒",
+    "firstTitleRow": {
+      "x": 26,
+      "y": 211,
+      "w": 323,
+      "h": 44,
+      "right": 349,
+      "bottom": 255
+    },
+    "firstText": {
+      "x": 26,
+      "y": 309,
+      "w": 323,
+      "h": 59,
+      "right": 349,
+      "bottom": 368
+    },
+    "firstActions": [
+      {
+        "text": "驳回",
+        "x": 26,
+        "y": 380,
+        "w": 157,
+        "h": 40,
+        "right": 183,
+        "bottom": 420
+      },
+      {
+        "text": "通过",
+        "x": 193,
+        "y": 380,
+        "w": 157,
+        "h": 40,
+        "right": 349,
+        "bottom": 420
+      }
+    ],
+    "approveAll": {
+      "x": 26,
+      "y": 133,
+      "w": 323,
+      "h": 40,
+      "right": 349,
+      "bottom": 173,
+      "text": "一键全部审批（51）",
+      "disabled": false
+    }
+  },
+  "detailTop": {
+    "url": "http://localhost:5181/news/m/review",
+    "viewport": {
+      "w": 375,
+      "h": 812
+    },
+    "document": {
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "scrollHeight": 812
+    },
+    "content": {
+      "clientWidth": 375,
+      "scrollWidth": 375
+    },
+    "detail": {
+      "x": 26,
+      "y": 313,
+      "w": 323,
+      "h": 4791,
+      "right": 349,
+      "bottom": 5104
+    },
+    "detailText": {
+      "x": 26,
+      "y": 531,
+      "w": 323,
+      "h": 320,
+      "right": 349,
+      "bottom": 851,
+      "clientWidth": 323,
+      "scrollWidth": 323
+    },
+    "fields": {
+      "x": 26,
+      "y": 378,
+      "w": 323,
+      "h": 118,
+      "right": 349,
+      "bottom": 496,
+      "columns": "155.5px 155.5px"
+    },
+    "actions": {
+      "x": 26,
+      "y": 5116,
+      "w": 323,
+      "h": 40,
+      "right": 349,
+      "bottom": 5156,
+      "buttons": [
+        {
+          "text": "驳回",
+          "x": 26,
+          "y": 5116,
+          "w": 157,
+          "h": 40,
+          "right": 183,
+          "bottom": 5156
+        },
+        {
+          "text": "通过",
+          "x": 193,
+          "y": 5116,
+          "w": 157,
+          "h": 40,
+          "right": 349,
+          "bottom": 5156
+        }
+      ]
+    },
+    "sections": [
+      "完整文本",
+      "分段明细（12）",
+      "分类 / 引用素材"
+    ]
+  },
+  "detailAction": {
+    "url": "http://localhost:5181/news/m/review",
+    "viewport": {
+      "w": 375,
+      "h": 812
+    },
+    "document": {
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "scrollHeight": 812
+    },
+    "content": {
+      "clientWidth": 375,
+      "scrollWidth": 375
+    },
+    "detail": {
+      "x": 26,
+      "y": -4418,
+      "w": 323,
+      "h": 4791,
+      "right": 349,
+      "bottom": 373
+    },
+    "detailText": {
+      "x": 26,
+      "y": -4200,
+      "w": 323,
+      "h": 320,
+      "right": 349,
+      "bottom": -3880,
+      "clientWidth": 323,
+      "scrollWidth": 323
+    },
+    "fields": {
+      "x": 26,
+      "y": -4353,
+      "w": 323,
+      "h": 118,
+      "right": 349,
+      "bottom": -4235,
+      "columns": "155.5px 155.5px"
+    },
+    "actions": {
+      "x": 26,
+      "y": 385,
+      "w": 323,
+      "h": 40,
+      "right": 349,
+      "bottom": 425,
+      "buttons": [
+        {
+          "text": "驳回",
+          "x": 26,
+          "y": 385,
+          "w": 157,
+          "h": 40,
+          "right": 183,
+          "bottom": 425
+        },
+        {
+          "text": "通过",
+          "x": 193,
+          "y": 385,
+          "w": 157,
+          "h": 40,
+          "right": 349,
+          "bottom": 425
+        }
+      ]
+    },
+    "sections": [
+      "完整文本",
+      "分段明细（12）",
+      "分类 / 引用素材"
+    ]
+  },
+  "consoleErrors": []
+}

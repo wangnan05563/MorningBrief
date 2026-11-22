@@ -242,7 +242,13 @@
 
     <!-- T02909：审核直接决定节目是否上线，但这类审计此前在任何界面都读不到。
          强制过审/批量打回后，值班要能在本页看到「谁在什么时候以什么理由做的」 -->
-    <AuditTrail category="review" guide="review-audit" title="最近审核审计" :limit="5" />
+    <AuditTrail
+      category="review"
+      guide="review-audit"
+      title="最近审核审计"
+      :limit="5"
+      :summarize="reviewAuditSummary"
+    />
   </div>
 </template>
 
@@ -277,6 +283,26 @@ import { useUrlState } from '../../composables/useUrlState'
 import { detailLocation, validateIsoDate, validateDateRange } from '../../utils/urlState'
 import ListLoadError from '../../components/ListLoadError.vue'
 import AuditTrail from '../../components/AuditTrail.vue'
+import { summarizeAuditDetail } from '../../utils/format'
+
+/**
+ * 批量审核的 detail 是结构化对象（review_ids / succeeded / skipped / failed）。
+ * 通用拍平会把数组和对象原样展开，值班看到的是 `review_ids=[…] · succeeded=[{…}]`。
+ * 审核页自己知道这些字段的业务含义，换成一句能直接读的结论。
+ */
+function reviewAuditSummary(row) {
+  const detail = row?.detail
+  if (!detail || typeof detail !== 'object') return summarizeAuditDetail(detail)
+  if (Array.isArray(detail.review_ids) && detail.review_ids.length) {
+    const count = (value, fallbackKey) => {
+      if (Array.isArray(value)) return value.length
+      const n = Number(detail[fallbackKey] ?? 0)
+      return Number.isFinite(n) ? n : 0
+    }
+    return `审核 ${detail.review_ids.length} 条 · 成功 ${count(detail.succeeded, 'succeeded_count')} / 跳过 ${count(detail.skipped, 'skipped_count')} / 失败 ${count(detail.failed, 'failed_count')}`
+  }
+  return summarizeAuditDetail(detail)
+}
 
 const route = useRoute()
 const router = useRouter()

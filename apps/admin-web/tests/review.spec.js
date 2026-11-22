@@ -220,6 +220,39 @@ test.describe('审核流程', () => {
     await expect(material).toHaveAttribute('title', 'list://14/abc')
     // 旧实现会把对象 JSON 整个渲染成文本
     await expect(page.getByText(/"title":/)).toHaveCount(0)
+    // 内部引用不能打开，但必须能复制原始 list:// 地址供排查/回填
+    await expect(page.getByRole('button', { name: '复制引用 课程讲义·第 1 讲' })).toBeVisible()
+  })
+
+  test('最近审核审计把批量 detail 摘要成业务语言', async ({ page }) => {
+    await page.route('**/admin/api/v1/audit-logs**', (route) =>
+      route.fulfill({
+        json: {
+          code: 0,
+          message: 'success',
+          data: {
+            items: [{
+              id: 1,
+              created_at: '2026-11-19T18:30:00',
+              operator: 'admin',
+              action: 'batch_approve',
+              target: '审核队列',
+              detail: {
+                review_ids: [101, 102],
+                succeeded: [{ id: 101 }, { id: 102 }],
+                skipped: [],
+                failed: [],
+              },
+            }],
+          },
+        },
+      }),
+    )
+    await page.goto('/news/review')
+
+    const trail = page.locator('.audit-trail')
+    await expect(trail.getByText('审核 2 条 · 成功 2 / 跳过 0 / 失败 0')).toBeVisible({ timeout: 30000 })
+    await expect(trail).not.toContainText('review_ids=')
   })
 
   test('稿件全文只渲染文本，不执行注入的 HTML', async ({ page }) => {
