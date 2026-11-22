@@ -1,0 +1,98 @@
+{
+  "wf-20261121-0010": {
+    "status": 200,
+    "body": {
+      "code": 0,
+      "message": "success",
+      "data": {
+        "workflow_id": "wf-20261121-0010",
+        "episode_date": "2026-11-21",
+        "source": "cron",
+        "status": "failed",
+        "channel_id": 10,
+        "channel_name": "历史今天",
+        "started_at": "2026-11-21T05:00:58.341718",
+        "finished_at": "2026-11-21T06:17:06.793727",
+        "error": "步骤 crawl 失败: 爬虫未获取到有效素材（原始 0 条，提取 0 条，入库 0 条）",
+        "steps": [
+          {
+            "name": "crawl",
+            "status": "failed",
+            "started_at": "2026-11-21T06:15:31.262693",
+            "finished_at": "2026-11-21T06:17:06.597379",
+            "retry_count": 3,
+            "error": "爬虫未获取到有效素材（原始 0 条，提取 0 条，入库 0 条）"
+          }
+        ]
+      }
+    }
+  },
+  "wf-20261121-0008": {
+    "status": 200,
+    "body": {
+      "code": 0,
+      "message": "success",
+      "data": {
+        "workflow_id": "wf-20261121-0008",
+        "episode_date": "2026-11-21",
+        "source": "cron",
+        "status": "success",
+        "channel_id": 8,
+        "channel_name": "教育资讯",
+        "started_at": "2026-11-21T05:00:58.304858",
+        "finished_at": "2026-11-21T06:17:06.851181",
+        "error": null,
+        "steps": [
+          {
+            "name": "crawl",
+            "status": "success",
+            "started_at": "2026-11-21T06:06:29.055958",
+            "finished_at": "2026-11-21T06:08:23.645568",
+            "retry_count": 0,
+            "error": null
+          },
+          {
+            "name": "rewrite",
+            "status": "success",
+            "started_at": "2026-11-21T06:08:23.655426",
+            "finished_at": "2026-11-21T06:12:13.700790",
+            "retry_count": 1,
+            "error": "(sqlite3.OperationalError) database is locked\n[SQL: INSERT INTO script (workflow_id, episode_date, full_text, segments, total_words, estimated_duration, referenced_materials, categories, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id, created_at]\n[parameters: ('wf-20261121-0008', '2026-11-21', '今天是11月21日星期六，欢迎收听教育资讯，我是您的专属播报员。在这里，我们深入解读最新教育政策，分享高效学习方法，并提供权威的升学留学指南。助您把握教育脉搏，规划清晰未来。接下来，让我们一同关注今日的教育热点与重要动态。\\n\\n来看今天教育圈的一条重要消息。一所院校，如何培养出更多懂国际规则的高 ... (1088 characters truncated) ... 为贯通学习、培养与留学的成长通道。未来，海外学子可按此路径稳步迈向中国校园，实现语言能力提升与学业发展的双向奔赴。\\n\\n感谢您的聆听。教育之路，我们与您同行。如果您觉得本期内容对您有帮助，欢迎分享给身边的家长或学子。期待在下一期节目中再次与您相遇，共同探索教育的无限可能，祝您生活愉快，学业进步。', '[{\"seq\": 1, \"title\": \"\\\\u5f00\\\\u573a\\\\u767d\", \"content\": \"\\\\u4eca\\\\u5929\\\\u662f11\\\\u670821\\\\u65e5\\\\u661f\\\\u671f\\\\u516d\\\\uff0c\\\\u6b22\\\\u8fce\\\\u6536\\\\u ... (10324 characters truncated) ... d\\\\uff0c\\\\u795d\\\\u60a8\\\\u751f\\\\u6d3b\\\\u6109\\\\u5feb\\\\uff0c\\\\u5b66\\\\u4e1a\\\\u8fdb\\\\u6b65\\\\u3002\", \"start_sec\": 229, \"end_sec\": 245, \"material_ids\": []}]', 1362, 247, '[{\"title\": \"\\\\u4e2d\\\\u56fd\\\\u9ad8\\\\u5c42\\\\u6b21\\\\u56fd\\\\u9645\\\\u5316\\\\u4eba\\\\u624d\\\\u57f9\\\\u517b\\\\u521b\\\\u65b0\\\\u5b9e\\\\u8df5\\\\u9879\\\\u76ee\\\\u60e0\\\\u5 ... (1049 characters truncated) ... \\\\u6559\\\\u5e08\\\\u57f9\\\\u4f18\\\\u8ba1\\\\u5212\\\\u6e56\\\\u5357\\\\u7ad9\\\\u5f00\\\\u73ed\", \"url\": \"https://www.chinanews.com.cn/edu/2026/11-16/10732888.shtml\"}]', '[\"\\\\u6559\\\\u80b2\"]', <ScriptStatus.draft: 'draft'>)]\n(Background on this error at: https://sqlalche.me/e/20/e3q8)"
+          },
+          {
+            "name": "quality_check",
+            "status": "success",
+            "started_at": "2026-11-21T06:12:18.758182",
+            "finished_at": "2026-11-21T06:12:43.768095",
+            "retry_count": 0,
+            "error": null
+          },
+          {
+            "name": "tts",
+            "status": "success",
+            "started_at": "2026-11-21T06:12:43.775107",
+            "finished_at": "2026-11-21T06:14:08.112230",
+            "retry_count": 0,
+            "error": null
+          },
+          {
+            "name": "stitch",
+            "status": "success",
+            "started_at": "2026-11-21T06:14:08.126064",
+            "finished_at": "2026-11-21T06:17:06.540859",
+            "retry_count": 0,
+            "error": null
+          },
+          {
+            "name": "review",
+            "status": "success",
+            "started_at": "2026-11-21T06:17:06.551386",
+            "finished_at": "2026-11-21T06:17:06.810739",
+            "retry_count": 0,
+            "error": null
+          }
+        ]
+      }
+    }
+  }
+}

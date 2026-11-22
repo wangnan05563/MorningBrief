@@ -57,25 +57,30 @@
         <IconButton :icon="RefreshLeft" label="重置" desc="清空筛选条件并刷新列表" @click="resetFilters" />
       </div>
       <div class="top-actions">
-        <!-- 全频道启动：仅 admin 可见，醒目绿色按钮，确认弹窗防误操作 -->
-        <IconButton
-          v-if="userStore.isAdmin"
-          type="success"
-          :loading="triggeringAll"
-          :icon="VideoPlay"
-          label="全频道启动"
-          desc="立即触发所有活跃频道的工作流"
-          @click="handleTriggerAll"
-        />
-        <IconButton
-          v-if="userStore.isAdmin"
-          type="primary"
-          :loading="triggering"
-          :icon="VideoPlay"
-          label="手动触发"
-          desc="立即触发一期工作流"
-          @click="handleTrigger"
-        />
+        <!-- 全频道启动 / 手动触发：两者图标相同，必须同时给出可见文字。
+             仅图标时只能靠 hover Tooltip 区分，且白色图标压在浅绿底上实测 1.34:1。 -->
+        <span v-if="userStore.isAdmin" class="trigger-all-wrap">
+          <IconButton
+            type="success"
+            inline-text="全频道启动"
+            :loading="triggeringAll"
+            :icon="VideoPlay"
+            label="全频道启动"
+            desc="立即触发所有活跃频道的工作流"
+            @click="handleTriggerAll"
+          />
+        </span>
+        <span v-if="userStore.isAdmin" class="trigger-one-wrap">
+          <IconButton
+            type="primary"
+            inline-text="手动触发"
+            :loading="triggering"
+            :icon="VideoPlay"
+            label="手动触发"
+            desc="立即触发一期工作流"
+            @click="handleTrigger"
+          />
+        </span>
         <!-- 跳过爬虫开关：文档/手动选题场景素材已入库，工作流从 rewrite 开始。
              课程/资料类频道手动触发须开启；新闻频道开启会因无素材而失败（运营自负）。-->
         <el-tooltip
@@ -88,17 +93,20 @@
             <span class="switch-label">跳过爬虫</span>
           </span>
         </el-tooltip>
-        <!-- 批量删除：仅 admin 可见，未选中时禁用；选中时显示计数 -->
-        <IconButton
-          v-if="userStore.isAdmin"
-          type="danger"
-          :disabled="selectedRows.length === 0 || deleting"
-          :loading="deleting"
-          :icon="Delete"
-          label="批量删除"
-          desc="删除选中的工作流及其关联记录"
-          @click="handleBatchDelete"
-        />
+        <!-- 批量删除：仅 admin 可见，未选中时禁用；选中时显示计数。
+             破坏性动作同样需要可见文字，不能只留一个垃圾桶图标。 -->
+        <span v-if="userStore.isAdmin" class="batch-delete-wrap">
+          <IconButton
+            type="danger"
+            inline-text="批量删除"
+            :disabled="selectedRows.length === 0 || deleting"
+            :loading="deleting"
+            :icon="Delete"
+            label="批量删除"
+            desc="删除选中的工作流及其关联记录"
+            @click="handleBatchDelete"
+          />
+        </span>
         <!-- 选中计数提示：让用户明确即将删除的范围，避免误操作 -->
         <span v-if="selectedRows.length > 0" class="selected-count">
           已选 {{ selectedRows.length }} 项
@@ -118,8 +126,21 @@
       :description="invalidParams.map((p) => `${p.key}=${p.raw}（${p.reason}）`).join('；')"
     />
 
-    <!-- 工作流列表 -->
-    <el-card shadow="never">
+    <!-- T02516（FR-UX-702）：SSE 断流与轮询失败是「持续性状态」，用健康度条常驻表达，
+         并给出「立即重连并刷新」入口；下面的 ListLoadError 只表达这一次请求失败 -->
+    <FeedHealthBanner :feed="feed" @refresh="feed.refreshNow()" />
+    <!-- T02496（FR-UX-302 / E1）：请求失败必须显示错误态，不能落到「暂无工作流」空态 -->
+    <ListLoadError
+      v-if="listError"
+      :message="listError"
+      :retrying="retryingList"
+      :stale="list.length > 0"
+      @retry="retryLoadList"
+    />
+
+    <!-- 工作流列表。首屏失败且无旧数据时不渲染空表：否则表格会用默认文案
+         「暂无数据」与上方错误条同时出现，等于把请求失败说成没有数据。 -->
+    <el-card v-if="showListTable" shadow="never">
       <!--
         el-table 多选模式：
         - row-key + reserve-selection：列表刷新后选中状态自动保留（按 id 匹配而非对象引用）
@@ -127,17 +148,6 @@
         - @selection-change 同步选中行到 selectedRows
         - ref 用于删除后调用 clearSelection() 重置选中状态
       -->
-      <!-- T02516（FR-UX-702）：SSE 断流与轮询失败是「持续性状态」，用健康度条常驻表达，
-           并给出「立即重连并刷新」入口；下面的 ListLoadError 只表达这一次请求失败 -->
-      <FeedHealthBanner :feed="feed" @refresh="feed.refreshNow()" />
-      <!-- T02496（FR-UX-302 / E1）：请求失败必须显示错误态，不能落到「暂无工作流」空态 -->
-      <ListLoadError
-        v-if="listError"
-        :message="listError"
-        :retrying="retryingList"
-        :stale="list.length > 0"
-        @retry="retryLoadList"
-      />
       <el-table data-guide="workflows-table"
         ref="tableRef"
         :data="list"
@@ -146,35 +156,42 @@
         stripe
         @selection-change="handleSelectionChange"
       >
-        <el-table-column type="selection" width="48" :reserve-selection="true" />
-        <el-table-column label="工作流 ID" width="180">
+        <el-table-column type="selection" width="40" :reserve-selection="true" />
+        <el-table-column label="工作流 ID" :width="isCompact ? 180 : 160" show-overflow-tooltip>
           <template #default="{ row }">
             <!-- 点击跳详情：push 进入并挂 ?from=（T02512），详情页返回时按它带回这里的筛选 -->
             <el-link type="primary" underline="hover" @click="goDetail(row.id)">{{ row.id }}</el-link>
           </template>
         </el-table-column>
-        <el-table-column label="频道" width="130">
+        <el-table-column label="频道" :width="isCompact ? 100 : 120">
           <template #default="{ row }">
             <!-- channel_id 悬空（频道被删除）时显示占位，避免空白列 -->
-            <el-tag v-if="row.channel_name" size="small" type="info">{{ row.channel_name }}</el-tag>
+            <el-tooltip
+              v-if="row.channel_name"
+              :content="row.channel_name"
+              placement="top"
+              :show-after="300"
+            >
+              <el-tag size="small" type="info" class="channel-tag">{{ row.channel_name }}</el-tag>
+            </el-tooltip>
             <span v-else class="text-muted">默认</span>
           </template>
         </el-table-column>
-        <el-table-column prop="episode_date" label="节目日期" width="130" />
-        <el-table-column prop="source" label="来源" width="100">
+        <el-table-column prop="episode_date" label="节目日期" :width="isCompact ? 110 : 110" />
+        <el-table-column v-if="!isCompact" prop="source" label="来源" width="64">
           <template #default="{ row }">
             <el-tag size="small" :type="enumTagType(WORKFLOW_SOURCE, row.source)">
               {{ enumLabel(WORKFLOW_SOURCE, row.source, '-') }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="状态" width="110">
+        <el-table-column label="状态" :width="isCompact ? 64 : 72">
           <template #default="{ row }">
             <el-tag :type="statusTagType(row.status)">{{ statusLabel(row.status) }}</el-tag>
           </template>
         </el-table-column>
-        <!-- 进度条列：5 阶段状态灯可视化，点击 failed 灯可看错误详情 -->
-        <el-table-column label="进度" min-width="280">
+        <!-- 进度列：6 个阶段状态灯可视化，点击 failed 灯可看错误详情 -->
+        <el-table-column label="进度" min-width="220">
           <template #default="{ row }">
             <WorkflowProgressIndicator
               :steps="row.steps_summary"
@@ -183,19 +200,26 @@
             />
           </template>
         </el-table-column>
-        <el-table-column label="开始时间" min-width="170">
+        <el-table-column v-if="!isCompact" label="开始时间" width="170">
           <template #default="{ row }">{{ formatTime(row.started_at) }}</template>
         </el-table-column>
-        <el-table-column label="结束时间" min-width="170">
+        <el-table-column v-if="!isCompact" label="结束时间" width="170">
           <template #default="{ row }">{{ formatTime(row.finished_at) }}</template>
         </el-table-column>
         <template #empty>
-          <el-empty v-if="!listError" description="暂无工作流" :image-size="90" />
+          <!-- v-else 的占位 span 不能删：空 slot 会让 el-table 回落到默认「暂无数据」，
+              首屏慢请求时就会在 loading 遮罩下透出假空态。 -->
+          <el-empty
+            v-if="!loading && !listError"
+            :description="emptyDescription"
+            :image-size="90"
+          />
+          <span v-else class="table-empty-placeholder" aria-hidden="true" />
         </template>
       </el-table>
 
-      <!-- 分页 -->
-      <div class="pagination">
+      <!-- 分页：首屏加载中还没有 total，不显示「共 0 条」误导用户 -->
+      <div v-if="!loading || list.length > 0" class="pagination">
         <!-- 分页事件用箭头函数绑定：el-pagination 会把新的 size/page 作为实参传进来，
              直接写 loadList 等于 loadList(20)——第一参是 silent，翻页/改页长会被当成
              静默轮询（不显示遮罩、跳过页码修正，T02512 之后还会漏掉 URL 回写） -->
@@ -205,7 +229,7 @@
           :total="total"
           :page-sizes="PAGE_SIZE_OPTIONS"
           layout="total, sizes, prev, pager, next"
-          @size-change="() => loadList()"
+          @size-change="handleSizeChange"
           @current-change="() => loadList()"
         />
       </div>
@@ -330,6 +354,11 @@ const retryingList = ref(false)
 const feed = useFeedHealth({ onRefresh: () => loadList() })
 const page = ref(1)
 const size = ref(20)
+// 1440 下当前 9 列合计 1318px，但内容区只有 1130px；结束时间被横向滚动藏掉。
+// 收窄为可容纳的列宽，并在 <1380px 时折叠「来源/开始/结束时间」，优先保住
+// ID、频道、日期、状态、进度这五类监控信息。
+const isCompact = ref(typeof window !== 'undefined' && window.innerWidth < 1380)
+const showListTable = computed(() => !listError.value || list.value.length > 0)
 
 // 多选状态：selectedRows 保存选中行，tableRef 用于清除选中
 const selectedRows = ref([])
@@ -341,6 +370,16 @@ const filterChannelId = ref(null)
 const filterEpisodeDate = ref(null)
 const filterStatus = ref(null)
 const filterSource = ref(null)
+
+const hasActiveFilters = computed(() =>
+  filterChannelId.value !== null ||
+  Boolean(filterEpisodeDate.value) ||
+  Boolean(filterStatus.value) ||
+  Boolean(filterSource.value)
+)
+const emptyDescription = computed(() =>
+  hasActiveFilters.value ? '当前筛选条件下暂无工作流' : '暂无工作流'
+)
 
 /**
  * 筛选与分页写入 URL（T02512 / FR-UX-603「返回时保留来源筛选」）
@@ -437,6 +476,17 @@ function handleFilterChange() {
   loadList()
 }
 
+/**
+ * 改每页条数必须回到第 1 页。
+ * 旧实现直接把新 size 发出去：第 9 页 × 100 条越界后先发一次空请求，
+ * 再靠 loadList 的页码修正落到最后一页（实测请求 9→2，用户看到莫名跳页）。
+ */
+function handleSizeChange() {
+  page.value = 1
+  pageClamp.value = null
+  loadList()
+}
+
 function resetFilters() {
   filterChannelId.value = null
   filterEpisodeDate.value = null
@@ -516,9 +566,10 @@ async function loadList(silent = false, isPageCorrection = false) {
     // silent 轮询时打断轮询链，首屏时留下「暂无工作流」的空态误导。
     // 拦截器已弹过一次 toast，这里只落页内错误态，不重复弹。
     listError.value = e?.message || '工作流列表加载失败'
-    // silent 轮询失败时拦截器不弹 toast（silent 抑制一切提示），
-    // 失败只能由这里落到常驻的健康度条上——否则轮询整晚挂掉页面毫无痕迹。
-    feed.markPollFailure(e)
+    // 只有后台轮询失败才记到健康度条：非 silent 的加载/刷新失败已经由 ListLoadError
+    // 明确表达，再记一次会让首屏或手动刷新同时出现「自动刷新失败」+「加载失败」两条，
+    // 且把用户主动刷新误称为自动刷新。
+    if (silent) feed.markPollFailure(e)
   } finally {
     if (!silent) loading.value = false
   }
@@ -781,10 +832,11 @@ function handleVisibilityChange() {
 }
 
 function handleResize() {
-  // 预留：窗口尺寸变化时的响应式处理
+  isCompact.value = window.innerWidth < 1380
 }
 
 onMounted(() => {
+  handleResize()
   // 兜底：进入页面时清理可能的残留 mask（来自其他页面的最小化过程）
   cleanupLoadingMasks()
   // 深链优先：地址上有筛选/分页就先按地址起（详情页返回、分享链接、刷新都走这条路），
@@ -837,7 +889,7 @@ onUnmounted(() => {
     .top-actions {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 8px;
 
       // 跳过爬虫开关：与按钮同高对齐，标签用次要文字色
       .skip-crawl-switch {
@@ -851,6 +903,47 @@ onUnmounted(() => {
         .switch-label {
           white-space: nowrap;
         }
+      }
+
+      .trigger-all-wrap,
+      .trigger-one-wrap,
+      .batch-delete-wrap {
+        display: inline-flex;
+      }
+
+      // 浅绿底 + 白图标实测仅 1.34:1，白图标几乎消失。改为深绿底 + 白字；
+      // 同时「全频道启动 / 手动触发 / 批量删除」三个图标按钮都带可见文字。
+      .trigger-all-wrap :deep(.el-button:not(.is-disabled)) {
+        --el-button-bg-color: var(--solid-success);
+        --el-button-border-color: var(--solid-success);
+        --el-button-text-color: var(--on-solid);
+        --el-button-hover-bg-color: color-mix(in srgb, var(--solid-success) 85%, #000);
+        --el-button-hover-border-color: color-mix(in srgb, var(--solid-success) 85%, #000);
+        --el-button-hover-text-color: var(--on-solid);
+        --el-button-active-bg-color: color-mix(in srgb, var(--solid-success) 78%, #000);
+        --el-button-active-border-color: color-mix(in srgb, var(--solid-success) 78%, #000);
+        --el-button-active-text-color: var(--on-solid);
+      }
+
+      .trigger-one-wrap :deep(.el-button:not(.is-disabled)) {
+        // 浅薄荷底上 14px 文字需 4.5:1：主题的 --on-primary(#2D6B5F) 只有 3.4:1，
+        // 这里用更深的青绿，实测 6.3:1。
+        color: #123c35 !important;
+        --el-button-text-color: #123c35;
+        --el-button-hover-text-color: #123c35;
+        --el-button-active-text-color: #123c35;
+      }
+
+      .batch-delete-wrap :deep(.el-button:not(.is-disabled)) {
+        --el-button-bg-color: var(--text-danger-strong);
+        --el-button-border-color: var(--text-danger-strong);
+        --el-button-text-color: var(--on-solid);
+        --el-button-hover-bg-color: color-mix(in srgb, var(--text-danger-strong) 85%, #000);
+        --el-button-hover-border-color: color-mix(in srgb, var(--text-danger-strong) 85%, #000);
+        --el-button-hover-text-color: var(--on-solid);
+        --el-button-active-bg-color: color-mix(in srgb, var(--text-danger-strong) 78%, #000);
+        --el-button-active-border-color: color-mix(in srgb, var(--text-danger-strong) 78%, #000);
+        --el-button-active-text-color: var(--on-solid);
       }
     }
 
@@ -867,10 +960,27 @@ onUnmounted(() => {
     color: $color-text-secondary;
   }
 
+  // 频道名可能很长（如「银行从业资格考试课堂」），在窄列里用省略号 + Tooltip，
+  // 不能让 el-tag 被表格单元格直接裁掉半个字。
+  .channel-tag {
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+
   .pagination {
     display: flex;
     justify-content: flex-end;
     margin-top: 16px;
+  }
+
+  // 加载中 / 错误态下占住空表区域，避免空 slot 回落到 el-table 默认「暂无数据」
+  .table-empty-placeholder {
+    display: block;
+    min-height: 112px;
   }
 }
 </style>

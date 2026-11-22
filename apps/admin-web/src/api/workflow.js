@@ -7,6 +7,19 @@
 import api from '../api'
 
 /**
+ * 工作流详情（含步骤时间线、每步错误与重试次数）
+ *
+ * 队列页的「任务详情」抽屉与工作流详情页共用同一份后端详情，
+ * 不能只拿列表行里的基础字段渲染——列表接口不下发 steps/error 明细，
+ * 否则抽屉会永远显示「暂无步骤数据」，失败任务也看不到原因。
+ *
+ * @param {string} workflowId 工作流 ID
+ * @param {object} [config] axios 配置；调用方可传 `{ silent: true }` 自行渲染错误态
+ */
+export const getWorkflowDetail = (workflowId, config) =>
+  api.get(`/workflows/${encodeURIComponent(workflowId)}`, config)
+
+/**
  * 手动触发单个频道工作流
  * @param {number|null} channelId 频道 ID，为空时使用默认提示词
  * @param {object} [options]

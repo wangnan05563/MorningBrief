@@ -41,14 +41,14 @@
       <el-alert
         v-if="detail.error"
         class="error-alert"
-        :title="detail.error"
+        :title="detailErrorText"
         type="error"
         :closable="false"
         show-icon
       />
     </el-card>
 
-    <!-- 步骤进度条：5 步流水线可视化 -->
+    <!-- 步骤进度条：6 步流水线可视化 -->
     <el-card v-if="!detailError || !!detail.workflow_id" shadow="never" class="steps-card">
       <el-steps :active="activeStep" align-center>
         <el-step
@@ -64,25 +64,43 @@
     <!-- 步骤详情表格 -->
     <el-card v-if="!detailError || !!detail.workflow_id" shadow="never" class="table-card">
       <el-table :data="orderedSteps" stripe>
-        <el-table-column label="步骤" width="160">
+        <el-table-column label="步骤" :width="isCompact ? 110 : 160">
           <template #default="{ row }">{{ stepLabel(row.name) }}</template>
         </el-table-column>
-        <el-table-column label="状态" width="120">
+        <el-table-column label="状态" :width="isCompact ? 82 : 120">
           <template #default="{ row }">
             <el-tag :type="stepTagType(row.status)" size="small">{{ stepStatusText(row.status) }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="开始时间" min-width="170">
+        <el-table-column label="开始时间" :width="isCompact ? 136 : 170">
           <template #default="{ row }">{{ formatTime(row.started_at) }}</template>
         </el-table-column>
-        <el-table-column label="结束时间" min-width="170">
+        <el-table-column v-if="!isCompact" label="结束时间" width="170">
           <template #default="{ row }">{{ formatTime(row.finished_at) }}</template>
         </el-table-column>
-        <el-table-column label="耗时(秒)" width="110">
+        <el-table-column label="耗时(秒)" :width="isCompact ? 76 : 110">
           <template #default="{ row }">{{ formatDuration(row) }}</template>
         </el-table-column>
-        <el-table-column prop="retry_count" label="重试次数" width="100" />
-        <el-table-column prop="error" label="错误信息" min-width="200" show-overflow-tooltip />
+        <el-table-column prop="retry_count" label="重试次数" :width="isCompact ? 84 : 100" />
+        <!-- 成功步骤的 error 是「重试前的历史错误」，不是当前错误。
+             不标注会把一条成功记录配上整段 SQLite 报错，读起来像失败。 -->
+        <el-table-column label="错误信息" :min-width="isCompact ? 170 : 200">
+          <template #default="{ row }">
+            <el-tooltip
+              v-if="row.error"
+              :content="row.error"
+              placement="top"
+              :show-after="200"
+              popper-class="workflow-error-tooltip"
+            >
+              <div class="step-error" :class="{ 'is-history': row.status === 'success' }">
+                <span v-if="row.status === 'success'" class="step-error__label">重试前错误</span>
+                <span class="step-error__text">{{ row.error }}</span>
+              </div>
+            </el-tooltip>
+            <span v-else class="text-muted">-</span>
+          </template>
+        </el-table-column>
       </el-table>
     </el-card>
 
@@ -133,8 +151,12 @@
                   <IconButton size="small" link type="danger" :icon="Delete" :disabled="!!materials.error" label="删除" desc="删除该素材" @click="handleDeleteMaterial(row)" />
                 </template>
               </el-table-column>
-              <!-- T02626：失败态下不得再出「尚未关联素材」——那是把接口挂了说成空库 -->
-              <template #empty><el-empty v-if="!materials.error" description="本工作流尚未关联素材" :image-size="80" /></template>
+              <!-- T02626：失败态下不得再出「尚未关联素材」——那是把接口挂了说成空库；
+                   else 占位防止 el-table 回落到默认「暂无数据」。 -->
+              <template #empty>
+                <el-empty v-if="!materials.error" description="本工作流尚未关联素材" :image-size="80" />
+                <span v-else class="table-empty-placeholder" aria-hidden="true" />
+              </template>
             </el-table>
             <!-- T02517（FR-UX-703 / B3 同类）：面板分页同样给出尺寸选择器。
                  此前 `:page-size="20"` 写死且 layout 里没有 sizes，
@@ -177,12 +199,18 @@
                   <el-descriptions-item label="总字数">{{ script.data.total_words }}</el-descriptions-item>
                   <el-descriptions-item label="估算时长">{{ script.data.estimated_duration }}s</el-descriptions-item>
                   <el-descriptions-item label="状态">
-                    <el-tag size="small">{{ script.data.status }}</el-tag>
+                    <el-tag size="small" :type="scriptStatusType(script.data.status)">
+                      {{ scriptStatusLabel(script.data.status) }}
+                    </el-tag>
                   </el-descriptions-item>
                 </el-descriptions>
                 <div class="panel-toolbar">
-                  <IconButton size="small" type="primary" :icon="Edit" :disabled="!!script.error" label="编辑分段" desc="编辑稿件各分段标题与内容" @click="openSegmentsEditor" />
-                  <IconButton size="small" type="danger" :icon="Delete" :disabled="!!script.error" label="删除稿件" desc="删除该稿件" @click="handleDeleteScript" />
+                  <span class="script-edit-wrap">
+                    <IconButton size="small" type="primary" inline-text="编辑分段" :icon="Edit" :disabled="!!script.error" label="编辑分段" desc="编辑稿件各分段标题与内容" @click="openSegmentsEditor" />
+                  </span>
+                  <span class="script-delete-wrap">
+                    <IconButton size="small" type="danger" inline-text="删除稿件" :icon="Delete" :disabled="!!script.error" label="删除稿件" desc="删除该稿件" @click="handleDeleteScript" />
+                  </span>
                 </div>
                 <el-table :data="script.data.segments" size="small" stripe>
                   <el-table-column prop="seq" label="#" width="50" />
@@ -365,24 +393,28 @@
                   <el-descriptions-item label="创建时间">{{ formatTime(review.data.created_at) }}</el-descriptions-item>
                 </el-descriptions>
                 <div class="panel-toolbar">
-                  <IconButton
-                    v-if="review.data.status === 'pending'"
-                    size="small" type="success"
-                    :disabled="!!review.error"
-                    :icon="Check"
-                    label="通过"
-                    desc="审核通过该稿件"
-                    @click="onReviewAction('approve')"
-                  />
-                  <IconButton
-                    v-if="review.data.status === 'pending'"
-                    size="small" type="danger"
-                    :disabled="!!review.error"
-                    :icon="Close"
-                    label="打回"
-                    desc="打回该稿件"
-                    @click="onReviewAction('reject')"
-                  />
+                  <span v-if="review.data.status === 'pending'" class="review-approve-wrap">
+                    <IconButton
+                      size="small" type="success"
+                      inline-text="通过"
+                      :disabled="!!review.error"
+                      :icon="Check"
+                      label="通过"
+                      desc="审核通过该稿件"
+                      @click="onReviewAction('approve')"
+                    />
+                  </span>
+                  <span v-if="review.data.status === 'pending'" class="review-reject-wrap">
+                    <IconButton
+                      size="small" type="danger"
+                      inline-text="打回"
+                      :disabled="!!review.error"
+                      :icon="Close"
+                      label="打回"
+                      desc="打回该稿件"
+                      @click="onReviewAction('reject')"
+                    />
+                  </span>
                 </div>
               </template>
               <el-empty v-else-if="!review.loading && !review.error" description="该工作流暂无审核记录" />
@@ -392,22 +424,26 @@
       </el-collapse>
     </el-card>
 
-    <!-- 底部操作区：选步骤重跑 -->
-    <el-card shadow="never" class="action-card">
+    <!-- 底部操作区：选步骤重跑。没拿到详情时不能露出「选择步骤重跑」，
+         否则用户可以对一个不存在/未加载的工作流发起写操作。 -->
+    <el-card v-if="showActionCard" shadow="never" class="action-card">
       <div class="action-bar">
         <span class="action-label">从指定步骤重跑：</span>
         <el-select v-model="retryStep" placeholder="选择步骤" style="width: 200px">
           <el-option v-for="s in STEP_ORDER" :key="s" :label="stepLabel(s)" :value="s" />
         </el-select>
-        <IconButton
-          type="primary"
-          :disabled="!retryStep"
-          :loading="retrying"
-          :icon="Refresh"
-          label="重跑"
-          desc="从指定步骤断点续跑该工作流"
-          @click="handleRetry"
-        />
+        <span class="rerun-wrap">
+          <IconButton
+            type="primary"
+            inline-text="重跑"
+            :disabled="!retryStep"
+            :loading="retrying"
+            :icon="Refresh"
+            label="重跑"
+            desc="从指定步骤断点续跑该工作流"
+            @click="handleRetry"
+          />
+        </span>
       </div>
     </el-card>
 
@@ -523,6 +559,7 @@ import {
   WORKFLOW_STEP_NAME,
   WORKFLOW_STEP_STATUS,
   REVIEW_STATUS,
+  SCRIPT_STATUS,
   MATERIAL_STATUS,
   enumLabel,
   enumTagType,
@@ -570,6 +607,10 @@ const detailError = ref('')
 // （用户主动触发的非 silent 刷新），不新增任何定时器——NFR-UX-03。
 const feed = useFeedHealth({ onRefresh: () => loadDetail() })
 const retryStep = ref('')
+// 与列表页同一断点：<1380px 折叠「结束时间」，收窄步骤列，避免 1024 下
+// 表格 innerScrollWidth 1030 > 视口 730、重试/错误列被藏在无可见滚动条的区域。
+const isCompact = ref(typeof window !== 'undefined' && window.innerWidth < 1380)
+const showActionCard = computed(() => !!detail.value.workflow_id)
 
 // 详情页 6 阶段时间线只展示产出可见的 6 步（publish 不产素材，后端仍会返回其状态）；
 // 步骤名/状态文案一律取自 src/constants/enums.js（FR-UX-405 / T02504）
@@ -582,6 +623,19 @@ const stepLabel = (name) => enumLabel(WORKFLOW_STEP_NAME, name)
 const stepElStatus = (s) => enumStepStatus(WORKFLOW_STEP_STATUS, s)
 const stepStatusText = (s) => enumLabel(WORKFLOW_STEP_STATUS, s)
 const stepTagType = (s) => enumTagType(WORKFLOW_STEP_STATUS, s)
+const scriptStatusLabel = (s) => enumLabel(SCRIPT_STATUS, s, '-')
+const scriptStatusType = (s) => enumTagType(SCRIPT_STATUS, s)
+
+/**
+ * 后端把步骤 key 直接拼进错误文案（如「步骤 crawl 失败: ...」），
+ * 页面不能把它原样展示成英文。仅替换开头的 `步骤 <key> 失败`，
+ * 后面的业务原因保持原样，不做过度改写。
+ */
+const detailErrorText = computed(() => {
+  const raw = detail.value.error
+  if (!raw) return ''
+  return raw.replace(/^步骤\s+([a-z_]+)\s+失败/, (_, name) => `步骤 ${stepLabel(name)} 失败`)
+})
 
 const orderedSteps = computed(() => {
   const steps = detail.value.steps || []
@@ -631,9 +685,9 @@ async function loadDetail(silent = false) {
     // 根据最新状态启停轮询：工作流非终态时启动，终态时停止
     startPollingIfNeeded()
   } catch (e) {
-    // T02516（FR-UX-702）：silent 模式下拦截器把提示一并抑制了，
-    // 「轮询整晚挂掉、页面一直显示旧进度」此前零痕迹——失败只能在这里落到健康度条。
-    feed.markPollFailure(e)
+    // 非 silent 的加载失败由 ListLoadError 表达；再记健康度条会让首屏/手动刷新
+    // 同时出现「自动刷新失败」与「加载失败」两条，且把主动刷新误称为自动刷新。
+    if (silent) feed.markPollFailure(e)
     if (!silent) {
       detailError.value = e?.response?.data?.message || e?.message || '工作流详情加载失败'
       console.error('[workflow-detail] 详情加载失败', {
@@ -1144,6 +1198,10 @@ function startPollingIfNeeded() {
 }
 
 // 页面恢复可见时刷新：弥补隐藏期间错过的 SSE 事件
+function handleResize() {
+  isCompact.value = window.innerWidth < 1380
+}
+
 // 根因：页面最小化时浏览器暂停 CSS transition 和 setTimeout，
 // Element Plus v-loading 指令的 mask 隐藏流程不执行，DOM 残留。
 // 之前用 toggle (true→nextTick→false) 修复不可靠：值未变化时 watch 不触发，
@@ -1169,14 +1227,17 @@ function handleVisibilityChange() {
 }
 
 onMounted(() => {
+  handleResize()
   loadDetail()
   setupSSE()
+  window.addEventListener('resize', handleResize)
   document.addEventListener('visibilitychange', handleVisibilityChange)
 })
 
 onUnmounted(() => {
   unsubscribeSseHandlers.forEach((fn) => fn())
   unsubscribeSseHandlers = []
+  window.removeEventListener('resize', handleResize)
   document.removeEventListener('visibilitychange', handleVisibilityChange)
   if (pollTimer) {
     clearInterval(pollTimer)
@@ -1211,6 +1272,111 @@ onUnmounted(() => {
   }
 
   .error-alert { margin-top: 12px; }
+
+  // 主题的成功色 #B5EAD7 直接当文字色只有 1.30:1（白底），打勾圆环也几乎看不见。
+  // 步骤条的状态文字/图标改用语义强色，底色仍由 Element Plus 的浅色承担。
+  .steps-card {
+    :deep(.el-step__title.is-success),
+    :deep(.el-step__description.is-success) {
+      color: var(--text-success-strong);
+    }
+    :deep(.el-step__head.is-success .el-step__icon) {
+      color: var(--text-success-strong);
+      border-color: var(--text-success-strong);
+    }
+    :deep(.el-step__title.is-error),
+    :deep(.el-step__description.is-error) {
+      color: var(--text-danger-strong);
+    }
+    :deep(.el-step__head.is-error .el-step__icon) {
+      color: var(--text-danger-strong);
+      border-color: var(--text-danger-strong);
+    }
+    :deep(.el-step__title.is-process),
+    :deep(.el-step__description.is-process) {
+      color: var(--color-primary-dark);
+    }
+    :deep(.el-step__head.is-process .el-step__icon) {
+      color: var(--color-primary-dark);
+      border-color: var(--color-primary-dark);
+    }
+  }
+
+  // 成功步骤里保留的 error 是「重试前错误」，用一个小标记说明，避免被读成当前失败
+  .step-error {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+    line-height: 1.4;
+  }
+
+  .step-error__label {
+    flex: none;
+    padding: 1px 5px;
+    font-size: 11px;
+    color: var(--text-warning-strong);
+    background: #fff8e8;
+    border: 1px solid #f5dfb6;
+    border-radius: 4px;
+  }
+
+  .step-error__text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .step-error.is-history .step-error__text {
+    color: $color-text-secondary;
+  }
+
+  .table-empty-placeholder {
+    display: block;
+    min-height: 96px;
+  }
+
+  .review-approve-wrap,
+  .review-reject-wrap,
+  .script-edit-wrap,
+  .script-delete-wrap,
+  .rerun-wrap {
+    display: inline-flex;
+  }
+
+  // 审核通过/打回/重跑/编辑/删除稿件都是写操作，除补可见文字外还要保证填充按钮的文字对比度
+  .review-approve-wrap :deep(.el-button:not(.is-disabled)) {
+    --el-button-bg-color: var(--solid-success);
+    --el-button-border-color: var(--solid-success);
+    --el-button-text-color: var(--on-solid);
+    --el-button-hover-bg-color: color-mix(in srgb, var(--solid-success) 85%, #000);
+    --el-button-hover-border-color: color-mix(in srgb, var(--solid-success) 85%, #000);
+    --el-button-hover-text-color: var(--on-solid);
+  }
+
+  .review-reject-wrap :deep(.el-button:not(.is-disabled)),
+  .script-delete-wrap :deep(.el-button:not(.is-disabled)) {
+    --el-button-bg-color: var(--text-danger-strong);
+    --el-button-border-color: var(--text-danger-strong);
+    --el-button-text-color: var(--on-solid);
+    --el-button-hover-bg-color: color-mix(in srgb, var(--text-danger-strong) 85%, #000);
+    --el-button-hover-border-color: color-mix(in srgb, var(--text-danger-strong) 85%, #000);
+    --el-button-hover-text-color: var(--on-solid);
+  }
+
+  .script-edit-wrap :deep(.el-button:not(.is-disabled)) {
+    color: #123c35 !important;
+    --el-button-text-color: #123c35;
+    --el-button-hover-text-color: #123c35;
+    --el-button-active-text-color: #123c35;
+  }
+
+  .rerun-wrap :deep(.el-button:not(.is-disabled)) {
+    --el-button-text-color: var(--on-primary);
+    --el-button-hover-text-color: var(--on-primary);
+    --el-button-active-text-color: var(--on-primary);
+  }
 
   .card-title {
     font-size: 15px;

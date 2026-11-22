@@ -1,0 +1,126 @@
+{
+  "tableBox": {
+    "x": 265,
+    "y": 153,
+    "w": 1130,
+    "h": 890
+  },
+  "tableInner": [
+    {
+      "cls": "el-table__header-wrapper",
+      "scrollWidth": 1318,
+      "clientWidth": 1130
+    },
+    {
+      "cls": "el-table__body-wrapper",
+      "scrollWidth": 1130,
+      "clientWidth": 1130
+    }
+  ],
+  "scrollers": [
+    {
+      "cls": "el-scrollbar__wrap el-scrollbar__wrap--hidden-default",
+      "scrollWidth": 1318,
+      "clientWidth": 1130
+    }
+  ],
+  "headerCells": [
+    {
+      "text": "",
+      "x": 265,
+      "w": 48,
+      "right": 313
+    },
+    {
+      "text": "工作流 ID",
+      "x": 313,
+      "w": 180,
+      "right": 493
+    },
+    {
+      "text": "频道",
+      "x": 493,
+      "w": 130,
+      "right": 623
+    },
+    {
+      "text": "节目日期",
+      "x": 623,
+      "w": 130,
+      "right": 753
+    },
+    {
+      "text": "来源",
+      "x": 753,
+      "w": 100,
+      "right": 853
+    },
+    {
+      "text": "状态",
+      "x": 853,
+      "w": 110,
+      "right": 963
+    },
+    {
+      "text": "进度",
+      "x": 963,
+      "w": 280,
+      "right": 1243
+    },
+    {
+      "text": "开始时间",
+      "x": 1243,
+      "w": 170,
+      "right": 1413
+    },
+    {
+      "text": "结束时间",
+      "x": 1413,
+      "w": 170,
+      "right": 1583
+    }
+  ],
+  "idLinkColor": "rgb(45, 107, 95)",
+  "idLinkFont": "14px",
+  "buttons": [
+    {
+      "aria": "全频道启动",
+      "text": "",
+      "icon": "svg",
+      "box": {
+        "x": 1132,
+        "y": 84,
+        "w": 46,
+        "h": 32
+      },
+      "bg": "rgb(181, 234, 215)",
+      "color": "rgb(255, 255, 255)"
+    },
+    {
+      "aria": "手动触发",
+      "text": "",
+      "icon": "svg",
+      "box": {
+        "x": 1202,
+        "y": 84,
+        "w": 46,
+        "h": 32
+      },
+      "bg": "rgb(126, 206, 193)",
+      "color": "rgb(45, 107, 95)"
+    },
+    {
+      "aria": "批量删除",
+      "text": "",
+      "icon": "svg",
+      "box": {
+        "x": 1370,
+        "y": 84,
+        "w": 46,
+        "h": 32
+      },
+      "bg": "rgb(245, 247, 250)",
+      "color": "rgb(90, 106, 126)"
+    }
+  ]
+}
