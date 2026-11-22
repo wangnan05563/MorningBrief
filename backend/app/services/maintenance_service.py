@@ -908,8 +908,10 @@ class MaintenanceService:
         """扫描 __pycache__ 目录统计。"""
         count = 0
         total_size = 0
-        # 排除第三方依赖目录，避免误删虚拟环境缓存
-        exclude_dirs = {".venv", "venv", "node_modules", ".git", "__pycache__"}
+        # 排除第三方依赖目录，避免把虚拟环境里的缓存算进来；
+        # 注意不能把 __pycache__ 也剪掉——它本身就是统计目标，剪枝后
+        # basename 判断永远不成立，状态接口会稳定报 0。
+        exclude_dirs = {".venv", "venv", "node_modules", ".git"}
 
         try:
             for dirpath, dirnames, filenames in os.walk(root):

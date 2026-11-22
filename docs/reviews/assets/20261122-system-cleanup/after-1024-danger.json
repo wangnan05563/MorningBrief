@@ -1,0 +1,419 @@
+{
+  "url": "http://localhost:5181/news/maintenance",
+  "viewport": {
+    "w": 1024,
+    "h": 900
+  },
+  "page": {
+    "x": 220,
+    "y": 60,
+    "w": 804,
+    "h": 2067,
+    "right": 1024,
+    "bottom": 2127
+  },
+  "main": {
+    "x": 220,
+    "y": 60,
+    "w": 804,
+    "h": 840,
+    "right": 1024,
+    "bottom": 900,
+    "scrollTop": 0,
+    "scrollHeight": 2067,
+    "clientHeight": 840
+  },
+  "overflow": {
+    "docScrollWidth": 1024,
+    "docClientWidth": 1024
+  },
+  "headings": [
+    {
+      "tag": "H1",
+      "text": "系统清理",
+      "cls": "sr-only"
+    },
+    {
+      "tag": "H2",
+      "text": "存储状态",
+      "cls": "section-title"
+    },
+    {
+      "tag": "H3",
+      "text": "数据库",
+      "cls": "stat-title"
+    },
+    {
+      "tag": "H3",
+      "text": "日志文件",
+      "cls": "stat-title"
+    },
+    {
+      "tag": "H3",
+      "text": "缓存",
+      "cls": "stat-title"
+    },
+    {
+      "tag": "H2",
+      "text": "缓存清理",
+      "cls": "card-header"
+    },
+    {
+      "tag": "H2",
+      "text": "数据库清理",
+      "cls": "card-header"
+    },
+    {
+      "tag": "H2",
+      "text": "日志清理",
+      "cls": "card-header"
+    },
+    {
+      "tag": "H2",
+      "text": "应急停服",
+      "cls": "card-header"
+    },
+    {
+      "tag": "H3",
+      "text": "停服 / 恢复记录",
+      "cls": "m-alert__audit-title"
+    },
+    {
+      "tag": "H2",
+      "text": "最近清理审计",
+      "cls": "audit-trail__title"
+    },
+    {
+      "tag": "H2",
+      "text": "使用说明",
+      "cls": "usage-title"
+    }
+  ],
+  "buttons": [
+    {
+      "text": "刷新状态",
+      "aria": "刷新状态",
+      "title": null,
+      "iconOnly": false,
+      "disabled": false,
+      "x": 904,
+      "y": 76,
+      "w": 104,
+      "h": 32,
+      "right": 1008,
+      "bottom": 108
+    },
+    {
+      "text": "预览清理",
+      "aria": "预览清理",
+      "title": null,
+      "iconOnly": false,
+      "disabled": false,
+      "x": 261,
+      "y": 646,
+      "w": 104,
+      "h": 32,
+      "right": 365,
+      "bottom": 678
+    },
+    {
+      "text": "立即执行清理（不可恢复）",
+      "aria": "立即执行清理",
+      "title": null,
+      "iconOnly": false,
+      "disabled": false,
+      "x": 655,
+      "y": 762,
+      "w": 208,
+      "h": 32,
+      "right": 863,
+      "bottom": 794
+    },
+    {
+      "text": "预览清理",
+      "aria": "预览清理",
+      "title": null,
+      "iconOnly": false,
+      "disabled": false,
+      "x": 261,
+      "y": 1238,
+      "w": 104,
+      "h": 32,
+      "right": 365,
+      "bottom": 1270
+    },
+    {
+      "text": "应急停服",
+      "aria": null,
+      "title": null,
+      "iconOnly": false,
+      "disabled": false,
+      "x": 261,
+      "y": 1535,
+      "w": 722,
+      "h": 46,
+      "right": 983,
+      "bottom": 1581
+    },
+    {
+      "text": "刷新",
+      "aria": null,
+      "title": null,
+      "iconOnly": false,
+      "disabled": false,
+      "x": 945,
+      "y": 1701,
+      "w": 46,
+      "h": 28,
+      "right": 991,
+      "bottom": 1729
+    }
+  ],
+  "cards": [
+    {
+      "cls": "card-soft cleanup-card",
+      "x": 236,
+      "y": 410,
+      "w": 378,
+      "h": 423,
+      "right": 614,
+      "bottom": 833,
+      "text": "缓存清理 清理目标 全部缓存 预览模式 仅预览，不实际删除 预览清理"
+    },
+    {
+      "cls": "card-soft cleanup-card",
+      "x": 630,
+      "y": 410,
+      "w": 378,
+      "h": 423,
+      "right": 1008,
+      "bottom": 833,
+      "text": "数据库清理 清理目标 全部清理（不含无主素材治理） 保留天数 清理超过此天数的记录（1-365） 预览模式 将执行真实删除 立即执行清理（不可恢复）"
+    },
+    {
+      "cls": "card-soft cleanup-card",
+      "x": 236,
+      "y": 849,
+      "w": 378,
+      "h": 459,
+      "right": 614,
+      "bottom": 1309,
+      "text": "日志清理 清理目标 旧日志文件（按天数） 正在写入的最新日志文件（MorningBrief_*.log）不会被清理 保留天数 清理超过此天数的日志文件（1-365） 预览模式 仅预览，不实际删除 预览清理"
+    },
+    {
+      "cls": "card-soft cleanup-card emergency-stop-section",
+      "x": 236,
+      "y": 1325,
+      "w": 772,
+      "h": 331,
+      "right": 1008,
+      "bottom": 1656,
+      "text": "应急停服 生产运行正常 未处于维护态，新任务可正常触发。 应急停服将暂停所有新任务触发（返回 409），不影响已在执行中的任务；恢复后自动放行。 该操作仅超级管理员可用，且必须填写原因。 停服不会自动到期恢复，必须在这里手动解除。 应急停服 停服 / 恢复记录 暂无记录"
+    }
+  ],
+  "cleanupCards": [
+    {
+      "title": "缓存清理",
+      "x": 236,
+      "y": 410,
+      "w": 378,
+      "h": 423,
+      "right": 614,
+      "bottom": 833,
+      "contentWidth": 330
+    },
+    {
+      "title": "数据库清理",
+      "x": 630,
+      "y": 410,
+      "w": 378,
+      "h": 423,
+      "right": 1008,
+      "bottom": 833,
+      "contentWidth": 330
+    },
+    {
+      "title": "日志清理",
+      "x": 236,
+      "y": 849,
+      "w": 378,
+      "h": 459,
+      "right": 614,
+      "bottom": 1309,
+      "contentWidth": 330
+    }
+  ],
+  "statusCards": [
+    {
+      "x": 236,
+      "y": 124,
+      "w": 247,
+      "h": 266,
+      "right": 483,
+      "bottom": 390,
+      "text": "数据库 12.50 MB 播放日志 8121 条 工作流 30 条 审核 44 条 黑名单 2 条 爬虫去重 188 条 AI 用量 900 条 收件箱 21 条"
+    },
+    {
+      "x": 499,
+      "y": 124,
+      "w": 247,
+      "h": 266,
+      "right": 745,
+      "bottom": 390,
+      "text": "日志文件 3.20 MB 文件数 7 个 最早 2026-10-01"
+    },
+    {
+      "x": 761,
+      "y": 124,
+      "w": 247,
+      "h": 266,
+      "right": 1008,
+      "bottom": 390,
+      "text": "缓存 5 条 TTLCache PyCache 3 目录 · 430.1 KB 临时文件 2 个"
+    }
+  ],
+  "selects": [
+    {
+      "x": 261,
+      "y": 516,
+      "w": 328,
+      "h": 32,
+      "right": 589,
+      "bottom": 548,
+      "text": "全部缓存"
+    },
+    {
+      "x": 655,
+      "y": 516,
+      "w": 328,
+      "h": 32,
+      "right": 983,
+      "bottom": 548,
+      "text": "全部清理（不含无主素材治理）"
+    },
+    {
+      "x": 261,
+      "y": 956,
+      "w": 328,
+      "h": 32,
+      "right": 589,
+      "bottom": 988,
+      "text": "旧日志文件（按天数）"
+    }
+  ],
+  "statusSection": {
+    "x": 236,
+    "y": 124,
+    "w": 772,
+    "h": 266,
+    "right": 1008,
+    "bottom": 390
+  },
+  "statusLoading": null,
+  "results": [],
+  "taskProgress": null,
+  "dialogs": [],
+  "toasts": [],
+  "loadError": null,
+  "statusStamp": null,
+  "audit": "最近清理审计 刷新 2026-11-21 09:30:00 admin cleanup_database · old_playlogs reason=磁盘告警，清理过期播放日志 · days=30 · cleaned_count=8 2026-11-20 18:05:00 ops01 cleanup_cache · pycache cleaned_count=3",
+  "emergency": "应急停服 生产运行正常 未处于维护态，新任务可正常触发。 应急停服将暂停所有新任务触发（返回 409），不影响已在执行中的任务；恢复后自动放行。 该操作仅超级管理员可用，且必须填写原因。 停服不会自动到期恢复，必须在这里手动解除。 应急停服 停服 / 恢复记录 暂无记录",
+  "alert": "使用说明 建议先用「预览模式」查看将清理的内容，确认无误后关闭预览再执行 数据库清理的「保留天数」仅对按时间清理的目标生效（VACUUM 和过期黑名单除外） 审核记录仅清理已完结状态（approved/rejected/replaced），pending 状态不会被清理 工作流记录仅清理已完结状态（success/failed/cancelled），running 状态不会被清理 「指定工作流全链清理」按工作流 ID 删除其稿件/节目/",
+  "controls": [
+    {
+      "role": "combobox",
+      "aria": "缓存清理目标",
+      "snapshot": "- combobox \"缓存清理目标\""
+    },
+    {
+      "role": "combobox",
+      "aria": "数据库清理目标",
+      "snapshot": "- combobox \"数据库清理目标\""
+    },
+    {
+      "role": "combobox",
+      "aria": "日志清理目标",
+      "snapshot": "- combobox \"日志清理目标\""
+    },
+    {
+      "role": "switch",
+      "aria": "缓存清理预览模式",
+      "snapshot": "- switch \"缓存清理预览模式\" [checked]"
+    },
+    {
+      "role": "switch",
+      "aria": "数据库清理预览模式",
+      "snapshot": "- switch \"数据库清理预览模式\""
+    },
+    {
+      "role": "switch",
+      "aria": "日志清理预览模式",
+      "snapshot": "- switch \"日志清理预览模式\" [checked]"
+    },
+    {
+      "role": "spinbutton",
+      "aria": "数据库清理保留天数",
+      "snapshot": "- spinbutton \"数据库清理保留天数\": \"30\""
+    },
+    {
+      "role": "spinbutton",
+      "aria": "日志清理保留天数",
+      "snapshot": "- spinbutton \"日志清理保留天数\": \"7\""
+    },
+    {
+      "role": "button",
+      "aria": null,
+      "snapshot": "- button \"A admin 管理员\""
+    },
+    {
+      "role": "button",
+      "aria": "刷新状态",
+      "snapshot": "- button \"刷新状态\":"
+    },
+    {
+      "role": "button",
+      "aria": "预览清理",
+      "snapshot": "- button \"预览清理\":"
+    },
+    {
+      "role": "button",
+      "aria": "减少数值",
+      "snapshot": "- button \"减少数值\":"
+    },
+    {
+      "role": "button",
+      "aria": "增加数值",
+      "snapshot": "- button \"增加数值\":"
+    },
+    {
+      "role": "button",
+      "aria": "立即执行清理",
+      "snapshot": "- button \"立即执行清理\":"
+    },
+    {
+      "role": "button",
+      "aria": "减少数值",
+      "snapshot": "- button \"减少数值\":"
+    },
+    {
+      "role": "button",
+      "aria": "增加数值",
+      "snapshot": "- button \"增加数值\":"
+    },
+    {
+      "role": "button",
+      "aria": "预览清理",
+      "snapshot": "- button \"预览清理\":"
+    },
+    {
+      "role": "button",
+      "aria": null,
+      "snapshot": "- button \"应急停服\""
+    },
+    {
+      "role": "button",
+      "aria": null,
+      "snapshot": "- button \"刷新\""
+    }
+  ]
+}

@@ -1,10 +1,14 @@
 <template>
   <div data-guide="maintenance-page" class="page-container maintenance-page">
-    <!-- 顶部工具栏（T00811：移除与导航栏重复的页面标题） -->
+    <h1 class="sr-only">系统清理</h1>
+    <!-- 顶部工具栏（T00811：移除与导航栏重复的页面标题；这里保留本节标题，
+         让「存储状态」与下方三块清理任务有可见的层级区分） -->
     <div class="toolbar">
+      <h2 id="maintenance-status-heading" class="section-title">存储状态</h2>
       <IconButton
         label="刷新状态"
         desc="重新拉取存储状态"
+        inline-text="刷新状态"
         :icon="Refresh"
         :loading="loadingStatus"
         @click="loadStatus"
@@ -15,26 +19,47 @@
          要靠 stale 把口径改成「下方为上次成功加载的数据，可能已过期」。 -->
     <ListLoadError
       v-if="statusError"
+      subject="存储状态"
       :message="statusError"
       :retrying="retryingStatus"
       :stale="!!status"
       @retry="retryLoadStatus"
     />
     <p v-if="statusError && status && lastSuccessAt" class="status-stamp">
-      上次成功获取：{{ lastSuccessAt.toLocaleTimeString() }}
+      上次成功获取：{{ lastSuccessAt.toLocaleString('zh-CN', { hour12: false }) }}
     </p>
+
+    <!-- 首次加载没有卡片宿主，v-loading 不会渲染；单独给一条占位，
+         避免页面在等接口时只剩一个转圈的图标、然后整排卡片突然插入。 -->
+    <div
+      v-if="!status && loadingStatus"
+      class="card-soft status-loading"
+      data-guide="status-loading"
+      role="status"
+      aria-live="polite"
+    >
+      <el-icon class="is-loading"><Loading /></el-icon>
+      <span>正在读取存储状态…</span>
+    </div>
 
     <!-- 存储状态卡片 -->
     <!-- M71：只在真的拿到过 status 时才渲染。首次加载失败时 status 为 null，卡片会用
          `?? 0` 把「不知道」写成「数据库 0 条日志、无需清理」——错误态与假干净同时在场，
          用户读到的仍是那句断言。二次失败时 status 有旧值，卡片保留、由 stale 错误态说明过期。 -->
-    <div v-if="status" class="status-section" v-loading="loadingStatus">
+    <div
+      v-if="status"
+      class="status-section"
+      v-loading="loadingStatus"
+      role="region"
+      aria-labelledby="maintenance-status-heading"
+      :aria-busy="loadingStatus ? 'true' : 'false'"
+    >
       <el-row :gutter="16">
         <el-col :span="8">
           <div class="card-soft stat-card">
             <div class="stat-header">
               <el-icon class="stat-icon db-icon"><Coin /></el-icon>
-              <span class="stat-title">数据库</span>
+              <h3 class="stat-title">数据库</h3>
             </div>
             <div class="stat-value">{{ formatMb(status?.db?.db_size_mb) }}</div>
             <div class="stat-detail">
@@ -42,6 +67,8 @@
               <span>工作流 {{ status?.db?.workflow_count ?? 0 }} 条</span>
               <span>审核 {{ status?.db?.review_count ?? 0 }} 条</span>
               <span>黑名单 {{ status?.db?.blacklist_count ?? 0 }} 条</span>
+              <span>爬虫去重 {{ status?.db?.dedup_count ?? 0 }} 条</span>
+              <span>AI 用量 {{ status?.db?.ai_usage_count ?? 0 }} 条</span>
               <span>收件箱 {{ status?.db?.inbox_count ?? 0 }} 条</span>
             </div>
           </div>
@@ -50,7 +77,7 @@
           <div class="card-soft stat-card">
             <div class="stat-header">
               <el-icon class="stat-icon log-icon"><Document /></el-icon>
-              <span class="stat-title">日志文件</span>
+              <h3 class="stat-title">日志文件</h3>
             </div>
             <div class="stat-value">{{ formatMb(status?.logs?.total_size_mb) }}</div>
             <div class="stat-detail">
@@ -63,11 +90,17 @@
           <div class="card-soft stat-card">
             <div class="stat-header">
               <el-icon class="stat-icon cache-icon"><Cpu /></el-icon>
-              <span class="stat-title">缓存</span>
+              <h3 class="stat-title">缓存</h3>
             </div>
-            <div class="stat-value">{{ status?.cache?.ttlcache_count ?? 0 }} 条</div>
+            <div class="stat-value">
+              {{ status?.cache?.ttlcache_count ?? 0 }}
+              <span class="stat-unit">条 TTLCache</span>
+            </div>
             <div class="stat-detail">
-              <span>PyCache {{ status?.cache?.pycache_count ?? 0 }} 目录</span>
+              <span>
+                PyCache {{ status?.cache?.pycache_count ?? 0 }} 目录
+                <template v-if="(status?.cache?.pycache_count ?? 0) > 0 && status?.cache?.pycache_mb != null">· {{ formatMb(status.cache.pycache_mb) }}</template>
+              </span>
               <span>临时文件 {{ status?.cache?.temp_files ?? 0 }} 个</span>
             </div>
           </div>
@@ -75,18 +108,24 @@
       </el-row>
     </div>
 
+
     <!-- 三列清理卡片 -->
-    <el-row :gutter="16" class="cleanup-section">
+    <el-row class="cleanup-section">
       <!-- 缓存清理 -->
       <el-col :span="8">
-        <div class="card-soft cleanup-card">
-          <div class="card-header">
+        <section class="card-soft cleanup-card" aria-labelledby="cache-cleanup-heading">
+          <h2 id="cache-cleanup-heading" class="card-header">
             <el-icon class="header-icon cache-icon"><Cpu /></el-icon>
             <span>缓存清理</span>
-          </div>
+          </h2>
           <el-form data-guide="maintenance-form" :model="cacheForm" label-position="top" class="cleanup-form">
             <el-form-item label="清理目标">
-              <el-select v-model="cacheForm.target" style="width: 100%">
+              <el-select
+                v-model="cacheForm.target"
+                aria-label="缓存清理目标"
+                style="width: 100%"
+                :disabled="cacheLoading || isTaskActive('cache')"
+              >
                 <el-option label="全部缓存" value="all" />
                 <el-option label="TTLCache（进程内缓存）" value="ttlcache" />
                 <el-option label="__pycache__ 目录" value="pycache" />
@@ -95,7 +134,11 @@
             </el-form-item>
             <el-form-item label="预览模式">
               <div class="dry-run-wrap">
-                <el-switch v-model="cacheForm.dry_run" />
+                <el-switch
+                  v-model="cacheForm.dry_run"
+                  aria-label="缓存清理预览模式"
+                  :disabled="cacheLoading || isTaskActive('cache')"
+                />
                 <el-tag v-if="!cacheForm.dry_run" type="danger" size="small" effect="dark">
                   将执行真实删除
                 </el-tag>
@@ -120,19 +163,24 @@
             :target-label="targetLabel('cache', tasks.cache.target)"
           />
           <CleanupResult v-if="cacheResult" :result="cacheResult" />
-        </div>
+        </section>
       </el-col>
 
       <!-- 数据库清理 -->
       <el-col :span="8">
-        <div class="card-soft cleanup-card">
-          <div class="card-header">
+        <section class="card-soft cleanup-card" aria-labelledby="database-cleanup-heading">
+          <h2 id="database-cleanup-heading" class="card-header">
             <el-icon class="header-icon db-icon"><Coin /></el-icon>
             <span>数据库清理</span>
-          </div>
+          </h2>
           <el-form :model="dbForm" label-position="top" class="cleanup-form">
             <el-form-item label="清理目标">
-              <el-select v-model="dbForm.target" style="width: 100%">
+              <el-select
+                v-model="dbForm.target"
+                aria-label="数据库清理目标"
+                style="width: 100%"
+                :disabled="dbLoading || isTaskActive('database')"
+              >
                 <el-option label="全部清理（不含无主素材治理）" value="all" />
                 <el-option label="旧播放日志" value="old_playlogs" />
                 <el-option label="旧工作流记录" value="old_workflows" />
@@ -157,8 +205,10 @@
             <el-form-item v-if="isWorkflowChain" label="工作流 ID">
               <el-input
                 v-model="dbForm.workflow_id"
+                aria-label="要清理的工作流 ID"
                 clearable
                 placeholder="粘贴工作流 ID"
+                :disabled="dbLoading || isTaskActive('database')"
               />
               <div class="form-tip">
                 仅 success / failed / cancelled 状态的工作流允许清理；运行中会被拒绝
@@ -167,9 +217,11 @@
             <el-form-item v-if="showDbDays" label="保留天数">
               <el-input-number
                 v-model="dbForm.days"
+                aria-label="数据库清理保留天数"
                 :min="1"
                 :max="365"
                 style="width: 100%"
+                :disabled="dbLoading || isTaskActive('database')"
               />
               <div class="form-tip">清理超过此天数的记录（1-365）</div>
               <div v-if="dbForm.target === 'old_inbox'" class="form-tip">
@@ -179,7 +231,11 @@
             </el-form-item>
             <el-form-item label="预览模式">
               <div class="dry-run-wrap">
-                <el-switch v-model="dbForm.dry_run" />
+                <el-switch
+                  v-model="dbForm.dry_run"
+                  aria-label="数据库清理预览模式"
+                  :disabled="dbLoading || isTaskActive('database')"
+                />
                 <el-tag v-if="!dbForm.dry_run" type="danger" size="small" effect="dark">
                   将执行真实删除
                 </el-tag>
@@ -204,19 +260,24 @@
             :target-label="targetLabel('database', tasks.database.target)"
           />
           <CleanupResult v-if="dbResult" :result="dbResult" />
-        </div>
+        </section>
       </el-col>
 
       <!-- 日志清理 -->
       <el-col :span="8">
-        <div class="card-soft cleanup-card">
-          <div class="card-header">
+        <section class="card-soft cleanup-card" aria-labelledby="log-cleanup-heading">
+          <h2 id="log-cleanup-heading" class="card-header">
             <el-icon class="header-icon log-icon"><Document /></el-icon>
             <span>日志清理</span>
-          </div>
+          </h2>
           <el-form :model="logForm" label-position="top" class="cleanup-form">
             <el-form-item label="清理目标">
-              <el-select v-model="logForm.target" style="width: 100%">
+              <el-select
+                v-model="logForm.target"
+                aria-label="日志清理目标"
+                style="width: 100%"
+                :disabled="logLoading || isTaskActive('logs')"
+              >
                 <el-option label="全部清理" value="all" />
                 <el-option label="旧日志文件（按天数）" value="old_logs" />
                 <el-option label="大日志文件（>10MB）" value="large_logs" />
@@ -227,15 +288,21 @@
             <el-form-item v-if="showLogDays" label="保留天数">
               <el-input-number
                 v-model="logForm.days"
+                aria-label="日志清理保留天数"
                 :min="1"
                 :max="365"
                 style="width: 100%"
+                :disabled="logLoading || isTaskActive('logs')"
               />
               <div class="form-tip">清理超过此天数的日志文件（1-365）</div>
             </el-form-item>
             <el-form-item label="预览模式">
               <div class="dry-run-wrap">
-                <el-switch v-model="logForm.dry_run" />
+                <el-switch
+                  v-model="logForm.dry_run"
+                  aria-label="日志清理预览模式"
+                  :disabled="logLoading || isTaskActive('logs')"
+                />
                 <el-tag v-if="!logForm.dry_run" type="danger" size="small" effect="dark">
                   将执行真实删除
                 </el-tag>
@@ -260,27 +327,27 @@
             :target-label="targetLabel('logs', tasks.logs.target)"
           />
           <CleanupResult v-if="logResult" :result="logResult" />
-        </div>
+        </section>
       </el-col>
     </el-row>
 
     <!-- T02613：应急停服原先只有移动端入口（/m/manage/alert），PC 值班要停服得先切到移动布局
          或掏手机——高危动作的操作路径反而最长。这里挂的是同一份卡片组件，两端共用状态口径、
          确认强度与审计记录，不存在「PC 上一套、手机上一套」的漂移可能。 -->
-    <div class="card-soft cleanup-card emergency-stop-section" data-guide="emergency-stop">
-      <div class="card-header">
+    <section class="card-soft cleanup-card emergency-stop-section" data-guide="emergency-stop" aria-labelledby="emergency-stop-heading">
+      <h2 id="emergency-stop-heading" class="card-header">
         <el-icon class="header-icon stop-icon"><Warning /></el-icon>
         <span>应急停服</span>
-      </div>
+      </h2>
       <EmergencyStopCard />
-    </div>
+    </section>
 
     <!-- T02909：清理是 irreversible 的高危动作，最近几次「谁清的、清了什么」得在本页读得到 -->
-    <AuditTrail category="maintenance" guide="maintenance-audit" title="最近清理审计" />
+    <AuditTrail ref="auditTrailRef" category="maintenance" guide="maintenance-audit" title="最近清理审计" :level="2" />
 
     <!-- 使用说明 -->
     <el-alert type="info" :closable="false" show-icon class="alert-block">
-      <template #title>使用说明</template>
+      <template #title><h2 class="usage-title">使用说明</h2></template>
       <ol class="usage-list">
         <li>建议先用「预览模式」查看将清理的内容，确认无误后关闭预览再执行</li>
         <li>数据库清理的「保留天数」仅对按时间清理的目标生效（VACUUM 和过期黑名单除外）</li>
@@ -296,10 +363,10 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted, h } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted, h } from 'vue'
 import { ElMessage } from '../../utils/message'
 import {
-  Refresh, Coin, Document, Cpu, Delete, Warning,
+  Refresh, Coin, Document, Cpu, Delete, Warning, Loading,
 } from '@element-plus/icons-vue'
 import api from '../../api'
 import { getMaintenanceTask } from '../../api/maintenance'
@@ -381,13 +448,19 @@ const TaskProgress = {
       const task = props.task
       if (!task) return null
       const terminal = TASK_TERMINAL_STATES.includes(task.state)
+      const stateLabel = MAINTENANCE_TASK_STATE[task.state]?.label || task.state
       return h('div', {
         class: 'task-progress',
         'data-guide': 'maintenance-task-progress',
+        role: 'status',
+        'aria-live': 'polite',
+        'aria-atomic': 'true',
+        // 只把「状态 + 目标」放进可访问名称：elapsed_ms 每 2s 变一次，
+        // 若一并进入 live region，读屏会把同一句进度反复播报。
+        'aria-label': `清理任务${stateLabel}，目标：${props.targetLabel}`,
       }, [
         h('div', { class: 'task-progress__head' }, [
-          h('span', { class: ['task-state', `is-${task.state}`] },
-            MAINTENANCE_TASK_STATE[task.state]?.label || task.state),
+          h('span', { class: ['task-state', `is-${task.state}`] }, stateLabel),
           h('span', { class: 'task-progress__meta' },
             `目标：${props.targetLabel}`),
           task.elapsed_ms != null
@@ -401,10 +474,10 @@ const TaskProgress = {
           : null,
         h('div', { class: 'task-progress__hint' }, TASK_LOCK_HINT),
         task.pollError
-          ? h('div', { class: 'task-progress__warn' }, task.pollError)
+          ? h('div', { class: 'task-progress__warn', role: 'alert' }, task.pollError)
           : null,
         task.state === 'failed'
-          ? h('div', { class: 'result-error' }, task.error || '清理任务执行失败')
+          ? h('div', { class: 'result-error', role: 'alert' }, task.error || '清理任务执行失败')
           : null,
       ])
     }
@@ -430,6 +503,21 @@ const logForm = ref({ target: 'old_logs', days: 7, dry_run: true })
 const cacheResult = ref(null)
 const dbResult = ref(null)
 const logResult = ref(null)
+const auditTrailRef = ref(null)
+
+// 预览结果必须和当前选择同口径：目标、天数、工作流 ID 任一变化，
+// 旧结果立刻失效。否则关掉预览模式后，确认框会拿上一个目标的命中项
+// 给这一次的真实删除作依据（高危动作里这等于指错对象）。
+function clearPreview(category) {
+  const refs = { cache: cacheResult, database: dbResult, logs: logResult }
+  refs[category].value = null
+}
+watch(() => cacheForm.value.target, () => clearPreview('cache'))
+watch(() => dbForm.value.target, () => clearPreview('database'))
+watch(() => dbForm.value.days, () => clearPreview('database'))
+watch(() => dbForm.value.workflow_id, () => clearPreview('database'))
+watch(() => logForm.value.target, () => clearPreview('logs'))
+watch(() => logForm.value.days, () => clearPreview('logs'))
 
 // 加载状态
 const cacheLoading = ref(false)
@@ -488,8 +576,10 @@ async function finishTask(category, data) {
   if (data.state === 'succeeded') {
     resultRefs[category].value = data.result
     ElMessage.success('清理完成')
-    // 任务结束再刷新存储状态：执行中就刷只会拿到被锁住的旧值
+    // 任务结束再刷新存储状态与审计：执行中就刷只会拿到被锁住的旧值，
+    // 审计也要等任务落库后才读得到「刚才谁清了什么」。
     await loadStatus()
+    await auditTrailRef.value?.reload?.()
   } else {
     ElMessage.error(data.error || '清理任务执行失败')
   }
@@ -518,10 +608,22 @@ function formatMb(mb) {
 }
 
 // 加载存储状态
+// 失败文案优先服务端 message；浏览器断网时 axios 只给英文 "Network Error"，
+// 直接铺到横幅里对值班没有可操作性，这里换成能指导下一步的中文。
+function describeStatusError(error) {
+  const serverMessage = error?.response?.data?.message
+  if (serverMessage) return serverMessage
+  if (error?.code === 'ERR_NETWORK' || error?.message === 'Network Error') {
+    return '网络连接失败，请检查后端服务是否可达'
+  }
+  return error?.message || '存储状态接口请求失败'
+}
+
 async function loadStatus() {
   loadingStatus.value = true
   try {
-    status.value = await api.get('/maintenance/status')
+    // silent：失败只由页内 ListLoadError 收口，避免同一条错误再抢一条转瞬即逝的 toast
+    status.value = await api.get('/maintenance/status', { silent: true })
     statusError.value = ''
     lastSuccessAt.value = new Date()
   } catch (error) {
@@ -529,7 +631,7 @@ async function loadStatus() {
     // 「0 条 / 0 个」，运维读成「数据库 0 条日志、无需清理」；若是二次刷新失败，
     // 更糟的是继续展示上一次的旧数值且没有任何过期标记。
     // 现在：失败即置错误态，旧值保留但由 stale 标记说明「可能是过期的」。
-    statusError.value = error?.message || '存储状态接口请求失败'
+    statusError.value = describeStatusError(error)
   } finally {
     loadingStatus.value = false
     retryingStatus.value = false
@@ -674,6 +776,19 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   gap: 16px;
+
+  // 导航栏已展示页面名；文档里仍需要 h1 作为标题起点，视觉上不重复
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
 }
 
 .toolbar {
@@ -681,15 +796,28 @@ onUnmounted(() => {
   justify-content: space-between;
   align-items: center;
 
-  .page-title {
-    font-size: 20px;
-    font-weight: 700;
+  .section-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
     color: $color-text-primary;
   }
 }
 
 .status-section {
   min-height: 120px;
+}
+
+.status-loading {
+  // 与加载完成后的状态卡等高，避免加载完成后下方三块清理表单位置跳动
+  min-height: 266px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 13px;
+  color: $color-text-secondary;
 }
 
 .stat-card {
@@ -712,8 +840,10 @@ onUnmounted(() => {
   }
 
   .stat-title {
+    margin: 0;
     font-size: 15px;
     font-weight: 600;
+    line-height: 1.4;
     color: $color-text-secondary;
   }
 
@@ -722,6 +852,13 @@ onUnmounted(() => {
     font-weight: 700;
     color: $color-text-primary;
     margin-bottom: 8px;
+  }
+
+  .stat-unit {
+    margin-left: 2px;
+    font-size: 12px;
+    font-weight: 500;
+    color: $color-text-secondary;
   }
 
   .stat-detail {
@@ -735,11 +872,29 @@ onUnmounted(() => {
 
 .cleanup-section {
   margin-top: 4px;
+  // 统一网格而不是三列写死：1024 下三列会把目标文案与危险按钮挤到卡片 padding 外
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+
+  > .el-col {
+    width: auto;
+    max-width: none;
+    flex: none;
+    min-width: 0;
+  }
 }
 
-/* 停服卡片不并入三列栅格：它自带计时器与审计列表，压缩到 1/3 宽会挤掉「已停服」那行 */
-.emergency-stop-section {
-  margin-top: 16px;
+@media (max-width: 1180px) {
+  .cleanup-section {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .cleanup-section {
+    grid-template-columns: 1fr;
+  }
 }
 
 .cleanup-card {
@@ -750,11 +905,12 @@ onUnmounted(() => {
     display: flex;
     align-items: center;
     gap: 8px;
+    margin: 0 0 20px;
+    padding-bottom: 12px;
     font-size: 16px;
     font-weight: 600;
+    line-height: 1.4;
     color: $color-text-primary;
-    margin-bottom: 20px;
-    padding-bottom: 12px;
     border-bottom: 1px solid $color-border;
 
     .header-icon {
@@ -780,6 +936,10 @@ onUnmounted(() => {
       gap: 8px;
     }
   }
+}
+
+.emergency-stop-section {
+  height: auto;
 }
 
 .cleanup-result {
@@ -889,6 +1049,13 @@ onUnmounted(() => {
 
 .alert-block {
   border-radius: $radius-lg;
+
+  .usage-title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
 
   .usage-list {
     padding-left: 20px;
