@@ -1,0 +1,866 @@
+{
+  "tabs": [
+    {
+      "text": "LLM 大模型",
+      "active": true,
+      "w": 100,
+      "x": 244,
+      "right": 344
+    },
+    {
+      "text": "TTS 语音合成",
+      "active": false,
+      "w": 131,
+      "x": 344,
+      "right": 474
+    },
+    {
+      "text": "图片模型",
+      "active": false,
+      "w": 100,
+      "x": 474,
+      "right": 574
+    },
+    {
+      "text": "用量统计",
+      "active": false,
+      "w": 80,
+      "x": 574,
+      "right": 654
+    }
+  ],
+  "provenance": "库里最后一次修改：2026-11-19 02:25:22\n以下字段的值来自环境变量回落，库里并未保存：TTS · api_key、TTS · appkey、TTS · tencent_secret_id、TTS · tencent_secret_key、图片生成 · api_key",
+  "save": {
+    "fg": "rgb(45, 107, 95)",
+    "bg": "rgb(126, 206, 193)",
+    "text": "",
+    "w": 46,
+    "right": 1416,
+    "bgImage": "none",
+    "contrast": 3.4
+  },
+  "buttonsLlm": [
+    {
+      "label": "保存配置",
+      "text": "",
+      "w": 46,
+      "h": 32,
+      "fg": "rgb(45, 107, 95)",
+      "bg": "rgb(126, 206, 193)",
+      "disabled": false,
+      "contrast": 3.4
+    },
+    {
+      "label": "恢复初始配置",
+      "text": "",
+      "w": 46,
+      "h": 32,
+      "fg": "rgb(255, 229, 180)",
+      "bg": "rgb(253, 246, 236)",
+      "disabled": false,
+      "contrast": 1.14
+    },
+    {
+      "label": "显示",
+      "text": "",
+      "w": 46,
+      "h": 32,
+      "fg": "rgb(199, 206, 234)",
+      "bg": "rgb(245, 247, 250)",
+      "disabled": false,
+      "contrast": 1.46
+    },
+    {
+      "label": "拉取可用模型",
+      "text": "",
+      "w": 46,
+      "h": 32,
+      "fg": "rgb(74, 85, 104)",
+      "bg": "rgb(249, 253, 251)",
+      "disabled": false,
+      "contrast": 7.34
+    },
+    {
+      "label": "测试连接",
+      "text": "",
+      "w": 46,
+      "h": 32,
+      "fg": "rgb(45, 107, 95)",
+      "bg": "rgb(181, 234, 215)",
+      "disabled": false,
+      "contrast": 4.65
+    },
+    {
+      "label": "标准",
+      "text": "标准",
+      "w": 0,
+      "h": 0,
+      "fg": "rgb(45, 107, 95)",
+      "bg": "rgb(227, 243, 238)",
+      "disabled": false,
+      "contrast": 5.42
+    },
+    {
+      "label": "沉稳新闻",
+      "text": "沉稳新闻",
+      "w": 0,
+      "h": 0,
+      "fg": "rgb(74, 85, 104)",
+      "bg": "rgb(238, 241, 246)",
+      "disabled": false,
+      "contrast": 6.65
+    },
+    {
+      "label": "活泼播报",
+      "text": "活泼播报",
+      "w": 0,
+      "h": 0,
+      "fg": "rgb(183, 121, 31)",
+      "bg": "rgb(255, 243, 220)",
+      "disabled": false,
+      "contrast": 3.31
+    },
+    {
+      "label": "柔和轻语",
+      "text": "柔和轻语",
+      "w": 0,
+      "h": 0,
+      "fg": "rgb(107, 70, 193)",
+      "bg": "rgb(241, 234, 252)",
+      "disabled": false,
+      "contrast": 5.48
+    },
+    {
+      "label": "试音",
+      "text": "",
+      "w": 0,
+      "h": 0,
+      "fg": "rgb(45, 107, 95)",
+      "bg": "rgb(181, 234, 215)",
+      "disabled": false,
+      "contrast": 4.65
+    },
+    {
+      "label": "测试连接",
+      "text": "",
+      "w": 0,
+      "h": 0,
+      "fg": "rgb(45, 107, 95)",
+      "bg": "rgb(181, 234, 215)",
+      "disabled": false,
+      "contrast": 4.65
+    },
+    {
+      "label": "测试连接",
+      "text": "",
+      "w": 0,
+      "h": 0,
+      "fg": "rgb(74, 85, 104)",
+      "bg": "rgb(249, 253, 251)",
+      "disabled": false,
+      "contrast": 7.34
+    },
+    {
+      "label": "清除图片 Key",
+      "text": "",
+      "w": 0,
+      "h": 0,
+      "fg": "rgb(255, 154, 162)",
+      "bg": "rgb(254, 240, 240)",
+      "disabled": false,
+      "contrast": 1.82
+    }
+  ],
+  "llm": {
+    "label": "llm-1440",
+    "url": "/news/ai-config",
+    "viewport": 1440,
+    "docScrollWidth": 1440,
+    "mainWidth": 1220,
+    "card": {
+      "x": 244,
+      "w": 1172,
+      "right": 1416
+    },
+    "forms": [
+      {
+        "x": 265,
+        "w": 600,
+        "right": 865,
+        "scrollWidth": 600
+      }
+    ],
+    "desc": {
+      "w": 600,
+      "right": 865
+    }
+  },
+  "llmLabels": [
+    "目标时长",
+    "段间静音",
+    "最大段数",
+    "预期字数",
+    "API Key",
+    "Base URL",
+    "模型名称",
+    "超时(秒)",
+    "问答超时(秒)",
+    "重试次数"
+  ],
+  "tts": {
+    "metrics": {
+      "label": "tts-1440",
+      "url": "/news/ai-config",
+      "viewport": 1440,
+      "docScrollWidth": 1440,
+      "mainWidth": 1220,
+      "card": {
+        "x": 244,
+        "w": 1172,
+        "right": 1416
+      },
+      "forms": [
+        {
+          "x": 265,
+          "w": 600,
+          "right": 865,
+          "scrollWidth": 600
+        },
+        {
+          "x": 265,
+          "w": 600,
+          "right": 865,
+          "scrollWidth": 600
+        },
+        {
+          "x": 282,
+          "w": 600,
+          "right": 882,
+          "scrollWidth": 600
+        },
+        {
+          "x": 265,
+          "w": 600,
+          "right": 865,
+          "scrollWidth": 600
+        }
+      ],
+      "desc": {
+        "w": 600,
+        "right": 865
+      }
+    },
+    "buttons": [
+      {
+        "label": "保存配置",
+        "text": "",
+        "w": 46,
+        "h": 32,
+        "fg": "rgb(45, 107, 95)",
+        "bg": "rgb(126, 206, 193)",
+        "disabled": false,
+        "contrast": 3.4
+      },
+      {
+        "label": "恢复初始配置",
+        "text": "",
+        "w": 0,
+        "h": 0,
+        "fg": "rgb(255, 229, 180)",
+        "bg": "rgb(253, 246, 236)",
+        "disabled": false,
+        "contrast": 1.14
+      },
+      {
+        "label": "显示",
+        "text": "",
+        "w": 0,
+        "h": 0,
+        "fg": "rgb(199, 206, 234)",
+        "bg": "rgb(245, 247, 250)",
+        "disabled": false,
+        "contrast": 1.46
+      },
+      {
+        "label": "拉取可用模型",
+        "text": "",
+        "w": 0,
+        "h": 0,
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(249, 253, 251)",
+        "disabled": false,
+        "contrast": 7.34
+      },
+      {
+        "label": "测试连接",
+        "text": "",
+        "w": 0,
+        "h": 0,
+        "fg": "rgb(45, 107, 95)",
+        "bg": "rgb(181, 234, 215)",
+        "disabled": false,
+        "contrast": 4.65
+      },
+      {
+        "label": "标准",
+        "text": "标准",
+        "w": 68,
+        "h": 24,
+        "fg": "rgb(45, 107, 95)",
+        "bg": "rgb(227, 243, 238)",
+        "disabled": false,
+        "contrast": 5.42
+      },
+      {
+        "label": "沉稳新闻",
+        "text": "沉稳新闻",
+        "w": 94,
+        "h": 24,
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(238, 241, 246)",
+        "disabled": false,
+        "contrast": 6.65
+      },
+      {
+        "label": "活泼播报",
+        "text": "活泼播报",
+        "w": 94,
+        "h": 24,
+        "fg": "rgb(183, 121, 31)",
+        "bg": "rgb(255, 243, 220)",
+        "disabled": false,
+        "contrast": 3.31
+      },
+      {
+        "label": "柔和轻语",
+        "text": "柔和轻语",
+        "w": 94,
+        "h": 24,
+        "fg": "rgb(107, 70, 193)",
+        "bg": "rgb(241, 234, 252)",
+        "disabled": false,
+        "contrast": 5.48
+      },
+      {
+        "label": "试音",
+        "text": "",
+        "w": 46,
+        "h": 32,
+        "fg": "rgb(45, 107, 95)",
+        "bg": "rgb(181, 234, 215)",
+        "disabled": false,
+        "contrast": 4.65
+      },
+      {
+        "label": "测试连接",
+        "text": "",
+        "w": 46,
+        "h": 32,
+        "fg": "rgb(45, 107, 95)",
+        "bg": "rgb(181, 234, 215)",
+        "disabled": false,
+        "contrast": 4.65
+      },
+      {
+        "label": "测试连接",
+        "text": "",
+        "w": 0,
+        "h": 0,
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(249, 253, 251)",
+        "disabled": false,
+        "contrast": 7.34
+      },
+      {
+        "label": "清除图片 Key",
+        "text": "",
+        "w": 0,
+        "h": 0,
+        "fg": "rgb(255, 154, 162)",
+        "bg": "rgb(254, 240, 240)",
+        "disabled": false,
+        "contrast": 1.82
+      }
+    ],
+    "provider": "Agnes AI",
+    "alerts": [
+      "成品输出档位：标准（64k @ 32000Hz） 高音质 96k@44100标准 64k@32000省流 48k@32000 拼接中间态 PCM 约 64 KB/s。档位调整改 backend/.env 的 AUDIO_PROFILE，需真机兼容与人工试听收口后才建议设为默认。",
+      "Edge-TTS 基于微软 Edge 浏览器在线 TTS 接口，音色与 Azure 神经网络 音色同源。完全免费、无字符上限、无需 API Key。非官方接口，建议作为 降级或开发调试方案。"
+    ],
+    "crossSelect": {
+      "x": 385,
+      "w": 480,
+      "right": 865,
+      "scrollWidth": 480
+    },
+    "crossForm": {
+      "x": 265,
+      "w": 600,
+      "right": 865
+    },
+    "labels": [
+      "启用交叉音色",
+      "切换策略",
+      "音色组合",
+      "音色",
+      "语速调节",
+      "音量调节",
+      "基频调节",
+      "试音文本"
+    ]
+  },
+  "image": {
+    "metrics": {
+      "label": "image-1440",
+      "url": "/news/ai-config",
+      "viewport": 1440,
+      "docScrollWidth": 1440,
+      "mainWidth": 1220,
+      "card": {
+        "x": 244,
+        "w": 1172,
+        "right": 1416
+      },
+      "forms": [
+        {
+          "x": 265,
+          "w": 600,
+          "right": 865,
+          "scrollWidth": 600
+        }
+      ],
+      "desc": {
+        "w": 600,
+        "right": 865
+      }
+    },
+    "buttons": [
+      {
+        "label": "保存配置",
+        "text": "",
+        "w": 46,
+        "h": 32,
+        "fg": "rgb(45, 107, 95)",
+        "bg": "rgb(126, 206, 193)",
+        "disabled": false,
+        "contrast": 3.4
+      },
+      {
+        "label": "恢复初始配置",
+        "text": "",
+        "w": 0,
+        "h": 0,
+        "fg": "rgb(255, 229, 180)",
+        "bg": "rgb(253, 246, 236)",
+        "disabled": false,
+        "contrast": 1.14
+      },
+      {
+        "label": "显示",
+        "text": "",
+        "w": 0,
+        "h": 0,
+        "fg": "rgb(199, 206, 234)",
+        "bg": "rgb(245, 247, 250)",
+        "disabled": false,
+        "contrast": 1.46
+      },
+      {
+        "label": "拉取可用模型",
+        "text": "",
+        "w": 0,
+        "h": 0,
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(249, 253, 251)",
+        "disabled": false,
+        "contrast": 7.34
+      },
+      {
+        "label": "测试连接",
+        "text": "",
+        "w": 0,
+        "h": 0,
+        "fg": "rgb(45, 107, 95)",
+        "bg": "rgb(181, 234, 215)",
+        "disabled": false,
+        "contrast": 4.65
+      },
+      {
+        "label": "标准",
+        "text": "标准",
+        "w": 0,
+        "h": 0,
+        "fg": "rgb(45, 107, 95)",
+        "bg": "rgb(227, 243, 238)",
+        "disabled": false,
+        "contrast": 5.42
+      },
+      {
+        "label": "沉稳新闻",
+        "text": "沉稳新闻",
+        "w": 0,
+        "h": 0,
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(238, 241, 246)",
+        "disabled": false,
+        "contrast": 6.65
+      },
+      {
+        "label": "活泼播报",
+        "text": "活泼播报",
+        "w": 0,
+        "h": 0,
+        "fg": "rgb(183, 121, 31)",
+        "bg": "rgb(255, 243, 220)",
+        "disabled": false,
+        "contrast": 3.31
+      },
+      {
+        "label": "柔和轻语",
+        "text": "柔和轻语",
+        "w": 0,
+        "h": 0,
+        "fg": "rgb(107, 70, 193)",
+        "bg": "rgb(241, 234, 252)",
+        "disabled": false,
+        "contrast": 5.48
+      },
+      {
+        "label": "试音",
+        "text": "",
+        "w": 0,
+        "h": 0,
+        "fg": "rgb(45, 107, 95)",
+        "bg": "rgb(181, 234, 215)",
+        "disabled": false,
+        "contrast": 4.65
+      },
+      {
+        "label": "测试连接",
+        "text": "",
+        "w": 0,
+        "h": 0,
+        "fg": "rgb(45, 107, 95)",
+        "bg": "rgb(181, 234, 215)",
+        "disabled": false,
+        "contrast": 4.65
+      },
+      {
+        "label": "测试连接",
+        "text": "",
+        "w": 46,
+        "h": 32,
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(249, 253, 251)",
+        "disabled": false,
+        "contrast": 7.34
+      },
+      {
+        "label": "清除图片 Key",
+        "text": "",
+        "w": 46,
+        "h": 32,
+        "fg": "rgb(255, 154, 162)",
+        "bg": "rgb(254, 240, 240)",
+        "disabled": false,
+        "contrast": 1.82
+      }
+    ]
+  },
+  "usage": {
+    "metrics": {
+      "label": "usage-1440",
+      "url": "/news/ai-config",
+      "viewport": 1440,
+      "docScrollWidth": 1440,
+      "mainWidth": 1220,
+      "card": {
+        "x": 244,
+        "w": 1172,
+        "right": 1416
+      },
+      "forms": [],
+      "desc": null
+    },
+    "cards": [
+      {
+        "text": "76 LLM 调用次数",
+        "value": "76",
+        "label": "LLM 调用次数",
+        "fg": "rgb(45, 107, 95)",
+        "labelFg": "rgb(90, 106, 126)",
+        "bg": "rgb(255, 255, 255)",
+        "bgImage": "none",
+        "valueW": 171,
+        "valueRight": 457
+      },
+      {
+        "text": "162500 LLM Token 消耗",
+        "value": "162500",
+        "label": "LLM Token 消耗",
+        "fg": "rgb(45, 107, 95)",
+        "labelFg": "rgb(90, 106, 126)",
+        "bg": "rgb(255, 255, 255)",
+        "bgImage": "none",
+        "valueW": 171,
+        "valueRight": 686
+      },
+      {
+        "text": "39 TTS 调用次数",
+        "value": "39",
+        "label": "TTS 调用次数",
+        "fg": "rgb(45, 107, 95)",
+        "labelFg": "rgb(90, 106, 126)",
+        "bg": "rgb(255, 255, 255)",
+        "bgImage": "none",
+        "valueW": 171,
+        "valueRight": 916
+      },
+      {
+        "text": "9956 TTS 合成字符",
+        "value": "9956",
+        "label": "TTS 合成字符",
+        "fg": "rgb(45, 107, 95)",
+        "labelFg": "rgb(90, 106, 126)",
+        "bg": "rgb(255, 255, 255)",
+        "bgImage": "none",
+        "valueW": 171,
+        "valueRight": 1145
+      },
+      {
+        "text": "$0.3119 今日费用",
+        "value": "$0.3119",
+        "label": "今日费用",
+        "fg": "rgb(255, 255, 255)",
+        "labelFg": "rgba(255, 255, 255, 0.9)",
+        "bg": "rgb(249, 253, 251)",
+        "bgImage": "linear-gradient(135deg, rgb(181, 234, 215), rgb(126, 206, 193))",
+        "valueW": 171,
+        "valueRight": 1374
+      }
+    ],
+    "table": {
+      "x": 265,
+      "w": 1130,
+      "right": 1395,
+      "inner": 1130,
+      "client": 1130
+    },
+    "tableWidths": 5
+  },
+  "narrow": {
+    "llm": {
+      "label": "llm-1024",
+      "url": "/news/ai-config",
+      "viewport": 1024,
+      "docScrollWidth": 1024,
+      "mainWidth": 804,
+      "card": {
+        "x": 236,
+        "w": 772,
+        "right": 1008
+      },
+      "forms": [
+        {
+          "x": 257,
+          "w": 600,
+          "right": 857,
+          "scrollWidth": 600
+        }
+      ],
+      "desc": {
+        "w": 600,
+        "right": 857
+      }
+    },
+    "tts": {
+      "label": "tts-1024",
+      "url": "/news/ai-config",
+      "viewport": 1024,
+      "docScrollWidth": 1024,
+      "mainWidth": 804,
+      "card": {
+        "x": 236,
+        "w": 772,
+        "right": 1008
+      },
+      "forms": [
+        {
+          "x": 257,
+          "w": 600,
+          "right": 857,
+          "scrollWidth": 600
+        },
+        {
+          "x": 257,
+          "w": 600,
+          "right": 857,
+          "scrollWidth": 600
+        },
+        {
+          "x": 274,
+          "w": 600,
+          "right": 874,
+          "scrollWidth": 600
+        },
+        {
+          "x": 257,
+          "w": 600,
+          "right": 857,
+          "scrollWidth": 600
+        }
+      ],
+      "desc": {
+        "w": 600,
+        "right": 857
+      }
+    },
+    "buttons": [
+      {
+        "label": "保存配置",
+        "text": "",
+        "w": 46,
+        "h": 32,
+        "fg": "rgb(45, 107, 95)",
+        "bg": "rgb(126, 206, 193)",
+        "disabled": false,
+        "contrast": 3.4
+      },
+      {
+        "label": "恢复初始配置",
+        "text": "",
+        "w": 0,
+        "h": 0,
+        "fg": "rgb(255, 229, 180)",
+        "bg": "rgb(253, 246, 236)",
+        "disabled": false,
+        "contrast": 1.14
+      },
+      {
+        "label": "显示",
+        "text": "",
+        "w": 0,
+        "h": 0,
+        "fg": "rgb(199, 206, 234)",
+        "bg": "rgb(245, 247, 250)",
+        "disabled": false,
+        "contrast": 1.46
+      },
+      {
+        "label": "拉取可用模型",
+        "text": "",
+        "w": 0,
+        "h": 0,
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(249, 253, 251)",
+        "disabled": false,
+        "contrast": 7.34
+      },
+      {
+        "label": "测试连接",
+        "text": "",
+        "w": 0,
+        "h": 0,
+        "fg": "rgb(45, 107, 95)",
+        "bg": "rgb(181, 234, 215)",
+        "disabled": false,
+        "contrast": 4.65
+      },
+      {
+        "label": "标准",
+        "text": "标准",
+        "w": 68,
+        "h": 24,
+        "fg": "rgb(45, 107, 95)",
+        "bg": "rgb(227, 243, 238)",
+        "disabled": false,
+        "contrast": 5.42
+      },
+      {
+        "label": "沉稳新闻",
+        "text": "沉稳新闻",
+        "w": 94,
+        "h": 24,
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(238, 241, 246)",
+        "disabled": false,
+        "contrast": 6.65
+      },
+      {
+        "label": "活泼播报",
+        "text": "活泼播报",
+        "w": 94,
+        "h": 24,
+        "fg": "rgb(183, 121, 31)",
+        "bg": "rgb(255, 243, 220)",
+        "disabled": false,
+        "contrast": 3.31
+      },
+      {
+        "label": "柔和轻语",
+        "text": "柔和轻语",
+        "w": 94,
+        "h": 24,
+        "fg": "rgb(107, 70, 193)",
+        "bg": "rgb(241, 234, 252)",
+        "disabled": false,
+        "contrast": 5.48
+      },
+      {
+        "label": "试音",
+        "text": "",
+        "w": 46,
+        "h": 32,
+        "fg": "rgb(45, 107, 95)",
+        "bg": "rgb(181, 234, 215)",
+        "disabled": false,
+        "contrast": 4.65
+      },
+      {
+        "label": "测试连接",
+        "text": "",
+        "w": 46,
+        "h": 32,
+        "fg": "rgb(45, 107, 95)",
+        "bg": "rgb(181, 234, 215)",
+        "disabled": false,
+        "contrast": 4.65
+      },
+      {
+        "label": "测试连接",
+        "text": "",
+        "w": 0,
+        "h": 0,
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(249, 253, 251)",
+        "disabled": false,
+        "contrast": 7.34
+      },
+      {
+        "label": "清除图片 Key",
+        "text": "",
+        "w": 0,
+        "h": 0,
+        "fg": "rgb(255, 154, 162)",
+        "bg": "rgb(254, 240, 240)",
+        "disabled": false,
+        "contrast": 1.82
+      }
+    ],
+    "usage": {
+      "label": "usage-1024",
+      "url": "/news/ai-config",
+      "viewport": 1024,
+      "docScrollWidth": 1024,
+      "mainWidth": 804,
+      "card": {
+        "x": 236,
+        "w": 772,
+        "right": 1008
+      },
+      "forms": [],
+      "desc": null
+    }
+  },
+  "consoleErrors": []
+}

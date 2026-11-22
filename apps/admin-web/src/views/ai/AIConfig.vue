@@ -6,6 +6,8 @@
         :icon="Check"
         :loading="saving"
         :disabled="!configReady || valuesNotLoaded"
+        inline-text="保存配置"
+        :btn-style="saveBtnStyle"
         label="保存配置"
         desc="保存当前配置"
         @click="handleSave"
@@ -80,17 +82,19 @@
             >
               获取 API Key
             </el-link>
-            <IconButton
-              type="warning"
-              plain
-              :icon="RefreshLeft"
-              :loading="clearingScope === 'llm'"
-              :disabled="!configReady"
-              style="margin-left: auto"
-              label="恢复初始配置"
-              desc="清除 LLM 配置与全部预设（回退 .env 默认值）"
-              @click="handleResetConfig('llm')"
-            />
+            <div class="preset-actions">
+              <IconButton
+                :icon="RefreshLeft"
+                :loading="clearingScope === 'llm'"
+                :disabled="!configReady"
+                style="margin-left: auto"
+                label="恢复初始配置"
+                inline-text="恢复初始配置"
+                :btn-style="warningActionStyle"
+                desc="清除 LLM 配置与全部预设（回退 .env 默认值）"
+                @click="handleResetConfig('llm')"
+              />
+            </div>
           </div>
 
           <el-form data-guide="ai-config-form" :model="llmForm" label-width="120px" class="config-form">
@@ -138,6 +142,7 @@
                     :icon="showLlmKey ? Hide : View"
                     :label="showLlmKey ? '隐藏' : '显示'"
                     desc="切换密钥可见性"
+                    :btn-style="eyeBtnStyle"
                     @click="showLlmKey = !showLlmKey"
                   />
                 </template>
@@ -170,6 +175,8 @@
                 <IconButton
                   :icon="Refresh"
                   :loading="fetchingModels"
+                  inline-text="拉取模型"
+                  :btn-style="neutralActionStyle"
                   label="拉取可用模型"
                   desc="从当前 Base URL 拉取可用模型列表"
                   @click="handleFetchModels"
@@ -200,6 +207,8 @@
                 plain
                 :icon="Connection"
                 :loading="testingLlm"
+                inline-text="测试连接"
+                :btn-style="primaryOutlineStyle"
                 label="测试连接"
                 desc="测试 LLM 连接是否正常"
                 @click="handleTestLLM"
@@ -312,17 +321,18 @@
                 @synced="onVoicesSynced"
               />
               <span class="field-tip" style="margin-left: 12px;">
-                至少选 2 个；当前引擎：{{ ttsForm.provider }}
+                至少选 2 个；当前引擎：{{ ttsProviderLabel }}
                 <template v-if="crossVoiceDisabledForProvider">（Piper 为单说话人模型，交叉音色不生效）</template>
               </span>
             </el-form-item>
             <el-alert
               v-if="crossVoiceInsufficientForProvider"
+              data-guide="ai-cross-voice-warning"
               type="warning"
               :closable="false"
               show-icon
               title="交叉音色当前不会生效"
-              description="已启用交叉音色，但当前引擎「{{ ttsForm.provider }}」下仅选了不足 2 个音色；保存后合成将回退为单音色。请至少选择 2 个音色后再保存。"
+              :description="crossVoiceWarningDescription"
               style="margin-top: 4px;"
             />
           </el-form>
@@ -365,6 +375,7 @@
                     :icon="showTtsKey ? Hide : View"
                     :label="showTtsKey ? '隐藏' : '显示'"
                     desc="切换密钥可见性"
+                    :btn-style="eyeBtnStyle"
                     @click="showTtsKey = !showTtsKey"
                   />
                 </template>
@@ -385,6 +396,7 @@
                     :icon="showTtsAppkey ? Hide : View"
                     :label="showTtsAppkey ? '隐藏' : '显示'"
                     desc="切换密钥可见性"
+                    :btn-style="eyeBtnStyle"
                     @click="showTtsAppkey = !showTtsAppkey"
                   />
                 </template>
@@ -515,6 +527,7 @@
                     :icon="showTencentId ? Hide : View"
                     :label="showTencentId ? '隐藏' : '显示'"
                     desc="切换密钥可见性"
+                    :btn-style="eyeBtnStyle"
                     @click="showTencentId = !showTencentId"
                   />
                 </template>
@@ -531,6 +544,7 @@
                     :icon="showTencentKey ? Hide : View"
                     :label="showTencentKey ? '隐藏' : '显示'"
                     desc="切换密钥可见性"
+                    :btn-style="eyeBtnStyle"
                     @click="showTencentKey = !showTencentKey"
                   />
                 </template>
@@ -621,6 +635,8 @@
                 plain
                 :icon="Download"
                 :loading="downloadingTts"
+                inline-text="下载模型"
+                :btn-style="warningActionStyle"
                 label="下载模型"
                 desc="后台下载本地 TTS 模型权重"
                 @click="handleDownloadTtsModels"
@@ -712,6 +728,8 @@
                 plain
                 :icon="Download"
                 :loading="downloadingTts"
+                inline-text="下载模型"
+                :btn-style="warningActionStyle"
                 label="下载模型"
                 desc="后台下载本地 TTS 模型权重"
                 @click="handleDownloadTtsModels"
@@ -767,6 +785,8 @@
                   plain
                   :icon="VideoPlay"
                   :loading="previewing"
+                  inline-text="试音"
+                  :btn-style="primaryOutlineStyle"
                   label="试音"
                   desc="用当前 TTS 参数合成试听音频"
                   @click="handlePreviewTTS"
@@ -794,6 +814,8 @@
                 plain
                 :icon="Connection"
                 :loading="testingTts"
+                inline-text="测试连接"
+                :btn-style="primaryOutlineStyle"
                 label="测试连接"
                 desc="测试 TTS 连接是否正常"
                 @click="handleTestTTS"
@@ -801,12 +823,11 @@
               <!-- T02919：TTS 凭据的唯一清除通道（保存时留空＝不修改） -->
               <IconButton
                 v-if="['aliyun', 'tencent'].includes(ttsForm.provider)"
-                type="danger"
-                plain
                 :icon="Delete"
                 :loading="clearingScope === 'tts'"
                 :disabled="!configReady"
-                style="margin-left: 12px"
+                inline-text="清除 TTS 凭证"
+                :btn-style="dangerActionStyle"
                 label="清除 TTS 凭证"
                 desc="删除已保存的阿里云/腾讯云凭据（回退 .env 默认值）"
                 @click="handleResetConfig('tts')"
@@ -845,15 +866,22 @@
               <el-input v-model="imageForm.model" placeholder="如 agnes-image-2.5-flash" />
             </el-form-item>
             <el-form-item label="连接测试">
-              <IconButton :icon="Connection" :loading="testingImage" label="测试连接" desc="测试图片生成服务连接是否正常" @click="handleTestImage" />
+              <IconButton
+                :icon="Connection"
+                :loading="testingImage"
+                inline-text="测试连接"
+                :btn-style="primaryOutlineStyle"
+                label="测试连接"
+                desc="测试图片生成服务连接是否正常"
+                @click="handleTestImage"
+              />
               <!-- T02919：图片 Key 的唯一清除通道（保存时留空＝不修改） -->
               <IconButton
-                type="danger"
-                plain
                 :icon="Delete"
                 :loading="clearingScope === 'image'"
                 :disabled="!configReady"
-                style="margin-left: 12px"
+                inline-text="清除图片 Key"
+                :btn-style="dangerActionStyle"
                 label="清除图片 Key"
                 desc="删除已保存的图片生成 API Key（回退 .env 默认值）"
                 @click="handleResetConfig('image')"
@@ -876,6 +904,22 @@
       <!-- 用量统计 -->
       <el-tab-pane label="用量统计" name="usage">
         <el-card shadow="never" v-loading="usageLoading">
+          <el-alert
+            v-if="usageError"
+            data-guide="ai-usage-error"
+            type="error"
+            :closable="false"
+            show-icon
+            title="用量统计加载失败"
+            style="margin-bottom: 16px;"
+          >
+            <template #default>
+              <div class="usage-error-body">
+                <span>{{ usageError }}</span>
+                <el-button link type="primary" @click="loadUsage">重试</el-button>
+              </div>
+            </template>
+          </el-alert>
           <!-- 今日数据卡片 -->
           <div class="usage-cards">
             <div class="usage-card">
@@ -941,6 +985,36 @@ const router = useRouter()
 const activeTab = ref('llm')
 const saving = ref(false)
 const loading = ref(false)
+
+// 页面内动作按钮配色：浅色主题用深字浅底，暗色主题由 tag token 自动反相。
+// 仅在本页生效，避免改动全局 IconButton 的既有页面观感。
+const saveBtnStyle = {
+  background: 'var(--solid-primary)',
+  borderColor: 'var(--solid-primary)',
+  color: 'var(--on-solid)',
+}
+const primaryOutlineStyle = {
+  background: 'var(--color-bg-card)',
+  borderColor: 'var(--color-primary-dark)',
+  color: 'var(--text-success-strong)',
+}
+const neutralActionStyle = {
+  background: 'var(--color-bg-card)',
+  borderColor: 'var(--color-border)',
+  color: 'var(--color-text-primary)',
+}
+const warningActionStyle = {
+  background: 'var(--tag-warning-bg)',
+  borderColor: 'var(--tag-warning-border)',
+  color: 'var(--tag-warning-fg)',
+}
+const dangerActionStyle = {
+  background: 'var(--tag-danger-bg)',
+  borderColor: 'var(--tag-danger-border)',
+  color: 'var(--tag-danger-fg)',
+  marginLeft: '12px',
+}
+const eyeBtnStyle = { color: 'var(--color-text-primary)' }
 
 // LLM 配置
 const llmForm = ref({
@@ -1135,7 +1209,7 @@ const ttsProviders = [
 const TTS_PRESET_COLORS = {
   标准: { accent: '#2D6B5F', tint: '#E3F3EE' },
   沉稳新闻: { accent: '#4A5568', tint: '#EEF1F6' },
-  活泼播报: { accent: '#B7791F', tint: '#FFF3DC' },
+  活泼播报: { accent: '#8A5A00', tint: '#FFF3DC' },
   柔和轻语: { accent: '#6B46C1', tint: '#F1EAFC' },
 }
 function ttsPresetStyle(name) {
@@ -1193,12 +1267,20 @@ const currentCrossVoiceList = computed({
 const crossVoiceDisabledForProvider = computed(
   () => ttsForm.value.provider === 'piper',
 )
+// 页面展示用的引擎短名（去掉「免费/付费」等括号补充），避免告警里直接露出 provider key
+const ttsProviderLabel = computed(() => {
+  const p = ttsProviders.find((item) => item.key === ttsForm.value.provider)
+  return p ? p.label.replace(/（.*$/, '') : ttsForm.value.provider
+})
 // 已启用交叉音色但当前引擎可选音色不足 2 个时告警，避免保存后静默 no-op
 const crossVoiceInsufficientForProvider = computed(() => {
   if (!ttsForm.value.cross_voice.enabled) return false
   if (ttsForm.value.provider === 'piper') return false
   return (currentCrossVoiceList.value || []).length < 2
 })
+const crossVoiceWarningDescription = computed(
+  () => `已启用交叉音色，但当前引擎「${ttsProviderLabel.value}」下仅选了不足 2 个音色；保存后合成将回退为单音色。请至少选择 2 个音色后再保存。`,
+)
 
 // 试音相关状态
 const previewText = ref('大家好，欢迎收听今日新闻早报。以下是本期为您精选的头条资讯。')
@@ -1287,6 +1369,7 @@ async function handleDownloadTtsModels() {
 
 // 用量统计
 const usageLoading = ref(false)
+const usageError = ref('')
 const todayUsage = ref({
   llm_calls: 0,
   llm_tokens: 0,
@@ -1748,12 +1831,16 @@ async function handlePreviewTTS() {
 // 加载用量统计
 async function loadUsage() {
   usageLoading.value = true
+  usageError.value = ''
   try {
     const data = await api.get('/ai/usage')
-    todayUsage.value = data.today || todayUsage.value
-    usageTrend.value = data.trend || []
-    usageLoading.value = false
+    todayUsage.value = data?.today || todayUsage.value
+    usageTrend.value = data?.trend || []
+  } catch (e) {
+    // 页内保留可重试的错误态，不让卡片无限转圈（toast 由 api 拦截器统一弹出）
+    usageError.value = e?.response?.data?.message || e?.message || '请求失败'
   } finally {
+    usageLoading.value = false
     loading.value = false
   }
 }
@@ -1840,7 +1927,9 @@ onUnmounted(() => {
 
   .preset-section {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
+    row-gap: 8px;
     margin-bottom: 20px;
     padding-bottom: 16px;
     border-bottom: 1px solid $color-border;
@@ -1850,10 +1939,22 @@ onUnmounted(() => {
       color: $color-text-secondary;
       margin-right: 8px;
     }
+
+    // 重置按钮必须独占右侧，不能挤在「获取 API Key」链接尾部
+    .preset-actions {
+      display: flex;
+      align-items: center;
+      margin-left: auto;
+    }
   }
 
   .config-form {
     max-width: 600px;
+
+    // Element Plus 自带的密码显隐眼睛（图片页）默认用占位色，浅底上几乎不可见
+    :deep(.el-input__password) {
+      color: $color-text-primary;
+    }
 
     .model-picker {
       // 下拉与「拉取可用模型」按钮并排，避免按钮换行撑高表单行
@@ -1879,10 +1980,28 @@ onUnmounted(() => {
     border-radius: $radius-md;
   }
 
+  .usage-error-body {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
   .usage-cards {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
     gap: 16px;
+  }
+
+  // 1024 宽度下 5 张卡排成 3+2，高亮卡跨两列把第二行补满，避免右下角留空洞
+  @media (max-width: 1100px) {
+    .usage-cards {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .usage-card.highlight {
+      grid-column: span 2;
+    }
   }
 
   .usage-card {
@@ -1898,8 +2017,9 @@ onUnmounted(() => {
     }
 
     &.highlight {
-      background: linear-gradient(135deg, $color-primary-light, $color-primary);
-      border-color: $color-primary;
+      // 白字压深绿实底：浅色端 #2F6F63 ≈ 5.87:1，深色端 #1F6B45 ≈ 6.46:1
+      background: linear-gradient(135deg, $solid-primary, $solid-success);
+      border-color: $solid-primary;
 
       .usage-value {
         color: #fff;
