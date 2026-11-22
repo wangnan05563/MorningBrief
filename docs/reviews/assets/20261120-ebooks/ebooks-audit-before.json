@@ -1,0 +1,320 @@
+{
+  "base": {
+    "url": "http://localhost:5181/news/ebooks",
+    "viewport": {
+      "w": 1440,
+      "h": 1000
+    },
+    "body": {
+      "scrollWidth": 1440,
+      "scrollHeight": 1000
+    },
+    "page": {
+      "x": 220,
+      "y": 60,
+      "w": 1220,
+      "h": 696,
+      "right": 1440,
+      "bottom": 756
+    },
+    "cards": [
+      {
+        "rect": {
+          "x": 244,
+          "y": 178,
+          "w": 1172,
+          "h": 66,
+          "right": 1416,
+          "bottom": 244
+        },
+        "text": "索引未构建 不选分类的全量搜索需先构建本地索引；也可先选择具体分类立即搜索"
+      },
+      {
+        "rect": {
+          "x": 244,
+          "y": 256,
+          "w": 1172,
+          "h": 92,
+          "right": 1416,
+          "bottom": 348
+        },
+        "text": "关键词 分类 全部分类（较慢） 上限"
+      },
+      {
+        "rect": {
+          "x": 244,
+          "y": 360,
+          "w": 1172,
+          "h": 372,
+          "right": 1416,
+          "bottom": 732
+        },
+        "text": "加入待讲书单时归属频道： 请选择频道（必选） 未选频道时「加入书单」不会提交；书稿仍需到「素材录入」上传后才会进入该频道的讲书稿书单。 # 书名 作者 分类 下载 待讲书单 点击「检索」或「随机」开始浏览"
+      }
+    ],
+    "alerts": [
+      {
+        "text": "找书工具：检索结果来自第三方书源仓库，下载与入库需人工完成 书源链接指向城通网盘（无直链，无法自动下载）。请人工下载 EPUB/DOCX 后，到「内容运营 → 素材录入」上传，系统会按章节解析入库，再由频道工作流按章节顺序改写为讲书稿。书源内容来自网络搜集，其声明「请勿用于商业目的」，对外发布前请自行确认授权。",
+        "rect": {
+          "x": 244,
+          "y": 84,
+          "w": 1172,
+          "h": 82,
+          "right": 1416,
+          "bottom": 166
+        }
+      }
+    ],
+    "index": {
+      "text": "索引未构建 不选分类的全量搜索需先构建本地索引；也可先选择具体分类立即搜索",
+      "tag": "索引未构建"
+    },
+    "buttons": [
+      {
+        "aria": "构建索引",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1359,
+          "y": 199,
+          "w": 36,
+          "h": 24,
+          "right": 1395,
+          "bottom": 223
+        }
+      },
+      {
+        "aria": "检索",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1085,
+          "y": 277,
+          "w": 46,
+          "h": 32,
+          "right": 1131,
+          "bottom": 309
+        }
+      },
+      {
+        "aria": "随机",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1143,
+          "y": 277,
+          "w": 46,
+          "h": 32,
+          "right": 1189,
+          "bottom": 309
+        }
+      },
+      {
+        "aria": "刷新分类",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1201,
+          "y": 277,
+          "w": 46,
+          "h": 32,
+          "right": 1247,
+          "bottom": 309
+        }
+      }
+    ],
+    "selects": [
+      {
+        "rect": {
+          "x": 631,
+          "y": 277,
+          "w": 200,
+          "h": 32,
+          "right": 831,
+          "bottom": 309
+        },
+        "inputAria": null,
+        "inputPlaceholder": null,
+        "value": null
+      },
+      {
+        "rect": {
+          "x": 465,
+          "y": 381,
+          "w": 220,
+          "h": 32,
+          "right": 685,
+          "bottom": 413
+        },
+        "inputAria": null,
+        "inputPlaceholder": null,
+        "value": null
+      }
+    ],
+    "inputs": [
+      {
+        "aria": null,
+        "placeholder": "书名或作者，如：余华 / 论语",
+        "value": "",
+        "rect": {
+          "x": 330,
+          "y": 278,
+          "w": 196,
+          "h": 30,
+          "right": 526,
+          "bottom": 308
+        }
+      },
+      {
+        "aria": null,
+        "placeholder": null,
+        "value": "",
+        "rect": {
+          "x": 643,
+          "y": 281,
+          "w": 156,
+          "h": 24,
+          "right": 799,
+          "bottom": 305
+        }
+      },
+      {
+        "aria": null,
+        "placeholder": null,
+        "value": "20",
+        "rect": {
+          "x": 918,
+          "y": 278,
+          "w": 93,
+          "h": 30,
+          "right": 1011,
+          "bottom": 308
+        }
+      },
+      {
+        "aria": null,
+        "placeholder": null,
+        "value": "",
+        "rect": {
+          "x": 477,
+          "y": 385,
+          "w": 176,
+          "h": 24,
+          "right": 653,
+          "bottom": 409
+        }
+      }
+    ],
+    "table": {
+      "rect": {
+        "x": 265,
+        "y": 413,
+        "w": 1130,
+        "h": 298,
+        "right": 1395,
+        "bottom": 711
+      },
+      "scrollWidth": 1130,
+      "clientWidth": 1130,
+      "rows": 0
+    },
+    "searchError": false
+  },
+  "channelCount": 14,
+  "selectedChannel": "科技前沿",
+  "selectedCategory": null,
+  "after": {
+    "body": {
+      "scrollWidth": 1440,
+      "scrollHeight": 1000
+    },
+    "page": {
+      "x": 220,
+      "y": 60,
+      "w": 1220,
+      "h": 696,
+      "right": 1440,
+      "bottom": 756
+    },
+    "buttons": [
+      {
+        "aria": "构建索引",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1359,
+          "y": 199,
+          "w": 36,
+          "h": 24,
+          "right": 1395,
+          "bottom": 223
+        }
+      },
+      {
+        "aria": "检索",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1085,
+          "y": 277,
+          "w": 46,
+          "h": 32,
+          "right": 1131,
+          "bottom": 309
+        }
+      },
+      {
+        "aria": "随机",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1143,
+          "y": 277,
+          "w": 46,
+          "h": 32,
+          "right": 1189,
+          "bottom": 309
+        }
+      },
+      {
+        "aria": "刷新分类",
+        "text": "",
+        "disabled": false,
+        "rect": {
+          "x": 1201,
+          "y": 277,
+          "w": 46,
+          "h": 32,
+          "right": 1247,
+          "bottom": 309
+        }
+      }
+    ],
+    "selects": [
+      {
+        "rect": {
+          "x": 631,
+          "y": 277,
+          "w": 200,
+          "h": 32,
+          "right": 831,
+          "bottom": 309
+        },
+        "inputAria": null,
+        "value": null
+      },
+      {
+        "rect": {
+          "x": 465,
+          "y": 381,
+          "w": 220,
+          "h": 32,
+          "right": 685,
+          "bottom": 413
+        },
+        "inputAria": null,
+        "value": null
+      }
+    ]
+  }
+}

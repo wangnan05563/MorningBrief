@@ -168,13 +168,19 @@ async def create_draft_material(
     channel_name = None
     if req.channel_id is not None:
         ch_row = (await db.execute(
-            select(Channel.id, Channel.name).where(Channel.id == req.channel_id)
+            select(Channel.id, Channel.name, Channel.channel_type).where(Channel.id == req.channel_id)
         )).first()
         if ch_row is None:
             raise BizError(
                 code=400,
                 message="归属频道不存在，请重新选择频道后再加入待讲书单",
                 data={"errors": [{"field": "channel_id", "message": "频道 ID 无效"}]},
+            )
+        if ch_row[2] != "audiobook":
+            raise BizError(
+                code=400,
+                message="「找书工具」只能把书加入听书频道，请重新选择听书频道后再加入待讲书单",
+                data={"errors": [{"field": "channel_id", "message": "请选择听书频道"}]},
             )
         channel_name = ch_row[1]
 

@@ -109,6 +109,20 @@ class TestDraftMaterialChannel:
         assert resp["data"]["errors"][0]["field"] == "channel_id"
 
     @pytest.mark.asyncio
+    async def test_news_channel_rejected(self, db_session, client, admin_token, stub_blacklist):
+        """书只能进听书频道：新闻频道的素材库不属于讲书稿链路。"""
+        ch = Channel(name="新闻频道", channel_type="news")
+        db_session.add(ch)
+        await db_session.commit()
+        await db_session.refresh(ch)
+        resp = client.post("/admin/api/v1/ebooks/draft-material", json={
+            "title": "书", "url": "https://example.com/plan/news-ch", "channel_id": ch.id,
+        }, headers=_headers(admin_token)).json()
+        assert resp["code"] != 0
+        assert "听书频道" in resp["message"], resp
+        assert resp["data"]["errors"][0]["field"] == "channel_id"
+
+    @pytest.mark.asyncio
     async def test_missing_channel_says_so_in_message(self, client, admin_token, stub_blacklist):
         """接口仍允许不带频道（给脚本/迁移用），但响应必须如实说「未归属频道」。"""
         resp = client.post("/admin/api/v1/ebooks/draft-material", json={

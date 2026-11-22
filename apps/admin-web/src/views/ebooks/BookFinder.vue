@@ -41,22 +41,22 @@
           </span>
         </template>
         <template v-else-if="indexReady">
-          <!-- T00619：索引过期（默认 >14 天）时醒目提示，并说明已自动后台更新 -->
+          <!-- T00619：索引过期（默认 >14 天）时醒目提示；状态接口不会自动触发更新，
+               只提示用户点右侧「重建索引」，不再谎称系统已自动更新 -->
           <el-tag v-if="indexInfo.stale" type="warning" size="small">索引已过期</el-tag>
           <el-tag v-else type="success" size="small">索引就绪</el-tag>
           <span class="index-text">
             共 {{ indexInfo.book_count }} 本书 / {{ indexInfo.category_count }} 个分类，
             构建于 {{ formatTime(indexInfo.built_at) }}
             <template v-if="indexInfo.stale">
-              （{{ indexInfo.age_days }} 天前{{ building ? '，正在后台自动更新' : '，系统已自动触发后台更新' }}，
-              期间结果可能不含最新书籍）
+              （{{ indexInfo.age_days }} 天前，索引已过期；建议点右侧「重建索引」，否则结果可能不含最新书籍）
             </template>
           </span>
         </template>
         <template v-else>
           <el-tag type="info" size="small">索引未构建</el-tag>
           <span class="index-text">
-            不选分类的全量搜索需先构建本地索引；也可先选择具体分类立即搜索
+            不选分类的全量搜索与「随机」浏览都需先构建本地索引；也可先选择具体分类缩小范围后搜索
           </span>
         </template>
         <IconButton
@@ -65,6 +65,7 @@
           :disabled="building"
           :icon="Refresh"
           :label="indexReady ? '重建索引' : '构建索引'"
+          :inline-text="indexReady ? '重建索引' : '构建索引'"
           :desc="indexReady ? '重建本地书源索引' : '构建本地书源索引'"
           @click="onRebuildIndex"
         />
@@ -99,17 +100,18 @@
           <el-input-number v-model="limit" :min="1" :max="100" :step="10" controls-position="right" />
         </el-form-item>
         <el-form-item>
-          <IconButton type="primary" :loading="searching" :icon="Search" label="检索" desc="按关键词与分类检索书目" @click="onSearch" />
+          <IconButton type="primary" :loading="searching" :icon="Search" label="检索" inline-text="检索" desc="按关键词与分类检索书目" @click="onSearch" />
           <!-- T00810：随机浏览入口，紧邻检索按钮右侧，布局与菜单整体一致 -->
-          <IconButton :loading="searching" :icon="Sort" label="随机" desc="随机抽取书目浏览" @click="onRandom" />
-          <IconButton :disabled="searching" :icon="Refresh" label="刷新分类" desc="重新拉取书源分类列表" @click="onRefreshCategories" />
+          <IconButton :loading="searching" :icon="Sort" label="随机" inline-text="随机" desc="随机抽取书目浏览" @click="onRandom" />
+          <IconButton :disabled="searching" :icon="Refresh" label="刷新分类" inline-text="刷新分类" desc="重新拉取书源分类列表" @click="onRefreshCategories" />
         </el-form-item>
       </el-form>
+      <p v-if="categoryError" class="category-error" role="status">{{ categoryError }}</p>
 
       <!-- 结果元信息：把「扫描范围 / 失败分类」显式回传，避免被误读为「书源里没有」 -->
       <div v-if="searched" class="result-meta">
         <el-tag size="small" type="info">命中 {{ hits.length }} 条</el-tag>
-        <el-tag size="small" type="info">扫描 {{ scannedCount }} 个分类</el-tag>
+        <el-tag size="small" type="info">{{ scanScopeLabel }}</el-tag>
         <el-tag v-if="failedCategories.length" size="small" type="warning">
           {{ failedCategories.length }} 个分类拉取失败：{{ failedCategories.join('、') }}
         </el-tag>
@@ -129,13 +131,21 @@
         <span>加入待讲书单时归属频道：</span>
         <el-select
           v-model="planChannelId"
-          placeholder="请选择频道（必选）"
+          aria-label="选择待讲书单归属频道"
+          placeholder="请选择听书频道（必选）"
           filterable
           style="width: 220px"
         >
-          <el-option v-for="c in channels" :key="c.id" :label="c.name" :value="c.id" />
+          <el-option v-for="c in bookChannels" :key="c.id" :label="c.name" :value="c.id" />
         </el-select>
-        <span class="meta-hint">
+        <span v-if="channelsError" class="meta-hint channel-error">
+          {{ channelsError }}
+          <el-link type="primary" :underline="false" @click="loadChannels">重试</el-link>
+        </span>
+        <span v-else-if="!bookChannels.length" class="meta-hint channel-error">
+          暂无听书频道，请先在「频道管理」创建听书频道后再加入书单。
+        </span>
+        <span v-else class="meta-hint">
           未选频道时「加入书单」不会提交；书稿仍需到「素材录入」上传后才会进入该频道的讲书稿书单。
         </span>
       </div>
@@ -190,6 +200,7 @@
               :disabled="!!searchError"
               :icon="Check"
               label="加入书单"
+              inline-text="加入书单"
               :desc="planChannelId
                 ? `把该书加入「${channelName(planChannelId)}」的待讲书单（素材库占位，书稿另需上传）`
                 : '先在上方选择归属频道'"
@@ -201,7 +212,7 @@
           <!-- T02626：失败态不出「点击检索开始浏览」——用户已经点过了 -->
           <el-empty
             v-if="!searchError"
-            :description="searched ? '没有匹配的书目（可尝试换关键词或先选分类）' : '点击「检索」或「随机」开始浏览'"
+            :description="emptyDescription"
             :image-size="90"
           />
         </template>
@@ -242,12 +253,25 @@ const limit = ref(20)
 // 而按钮却写着「已加入书单」，链路就断在这里。
 const channels = ref([])
 const planChannelId = ref(null)
+const channelsError = ref('')
+const bookChannels = computed(() => channels.value.filter((c) => c.channel_type === 'audiobook'))
 
 const categories = ref([])
 const categoryLoading = ref(false)
+const categoryError = ref('')
 
 const hits = ref([])
-const scannedCount = ref(0)
+const scannedCategories = ref([])
+// 索引检索/随机会回传合成标记 index(N 分类)，它表示「查了覆盖 N 个分类的全量索引」，
+// 不是只扫描了 1 个分类；直接取数组长度会显示成「扫描 1 个分类」，属于事实错误。
+const scanScopeLabel = computed(() => {
+  const items = scannedCategories.value
+  if (items.length === 1) {
+    const scope = /^index\((\d+)\s*分类\)$/.exec(items[0])
+    if (scope) return `索引全量 ${scope[1]} 个分类`
+  }
+  return `扫描 ${items.length} 个分类`
+})
 const failedCategories = ref([])
 const searching = ref(false)
 const searched = ref(false)
@@ -256,6 +280,13 @@ const searched = ref(false)
 const searchError = ref('')
 // 重试要回到用户上一次按的那条路径（检索 / 随机），不能一律当成关键词检索
 const lastMode = ref('search')
+// 空态说明按当前查询范围给下一步：分类筛选下再说「先选分类」会自相矛盾
+const emptyDescription = computed(() => {
+  if (!searched.value) return '点击「检索」或「随机」开始浏览'
+  if (lastMode.value === 'random') return '随机没有抽取到书目，可稍后重试'
+  if (category.value) return `「${category.value}」分类下没有匹配的书目（可换关键词或清空分类）`
+  return '没有匹配的书目（可尝试换关键词或先选分类）'
+})
 
 // 索引状态（T00612：全量检索走本地索引，避免全量抓取超时）
 const indexInfo = ref({ book_count: 0, category_count: 0, built_at: null, build: {} })
@@ -310,12 +341,21 @@ const channelName = (id) => channels.value.find((c) => c.id === id)?.name || ''
 
 async function loadCategories(force = false) {
   categoryLoading.value = true
+  categoryError.value = ''
   try {
     const data = await getEbookCategories(force)
     categories.value = data?.categories || []
+    if (!categories.value.length) {
+      categoryError.value = '书源暂无可用分类，暂时无法按分类检索；可点「刷新分类」重试。'
+    }
   } catch (e) {
-    // 分类拉取失败不阻断检索（用户可留空走全量扫描）
-    ElMessage.warning('书源分类拉取失败，可直接用关键词全量检索')
+    // 分类拉取失败不阻断「已构建索引」的关键词全量检索；但必须留下持久提示与重试入口
+    categoryError.value = '书源分类加载失败，暂时无法按分类检索；可点「刷新分类」重试。'
+    ElMessage.warning('书源分类拉取失败，请点「刷新分类」重试；索引就绪后也可直接用关键词全量检索')
+    console.error('[book-finder] 书源分类拉取失败', {
+      status: e?.response?.status,
+      message: e?.message,
+    })
   } finally {
     categoryLoading.value = false
   }
@@ -323,6 +363,17 @@ async function loadCategories(force = false) {
 
 function onRefreshCategories() {
   loadCategories(true)
+}
+
+async function loadChannels() {
+  channelsError.value = ''
+  try {
+    channels.value = (await listChannels()) || []
+  } catch (e) {
+    channels.value = []
+    channelsError.value = '频道列表加载失败，暂时无法加入待讲书单。'
+    ElMessage.warning('频道列表加载失败，请点结果表上方的「重试」后再加入书单')
+  }
 }
 
 /**
@@ -333,7 +384,11 @@ async function onAddToBookList(row) {
   // C103：归属频道必选。没有频道，这条占位素材在任何频道视图里都不存在，
   // 点完按钮却收到「已加入待讲书单」，等于界面声称了一件没有发生的事。
   if (!planChannelId.value) {
-    ElMessage.warning('请先在结果表上方选择归属频道，再加入待讲书单')
+    ElMessage.warning('请先在结果表上方选择听书频道，再加入待讲书单')
+    return
+  }
+  if (!bookChannels.value.some((c) => c.id === planChannelId.value)) {
+    ElMessage.warning('「找书工具」只能把书加入听书频道，请重新选择听书频道')
     return
   }
   draftingUrl.value = row.url
@@ -372,7 +427,7 @@ function applyResult(data) {
   // C106：结果表换了，「上一本加入去向」指向的素材行可能已不在当前列表里，
   // 留着会让人以为它属于这次检索结果。
   lastAdded.value = null
-  scannedCount.value = (data?.scanned_categories || []).length
+  scannedCategories.value = data?.scanned_categories || []
   failedCategories.value = data?.failed_categories || []
   indexReadyForQuery.value = !!data?.index_ready
   indexStaleForQuery.value = !!data?.index_stale
@@ -380,6 +435,20 @@ function applyResult(data) {
   if (data?.auto_rebuild?.triggered) startPolling()
   searched.value = true
   searchError.value = ''
+}
+
+function friendlyLoadError(e, fallback) {
+  const raw = e?.response?.data?.message || e?.message || fallback
+  if (
+    e?.code === 'ECONNABORTED'
+    || /timeout of \d+ms exceeded|timed out|ERR_TIMED_OUT/i.test(raw)
+  ) {
+    return '书源响应超时：首次加载分类可能较慢，请稍后重试，或先选择具体分类'
+  }
+  if (/Network Error|ERR_NETWORK|ERR_CONNECTION/i.test(raw)) {
+    return '网络异常：无法连接书源服务，请检查网络后重试'
+  }
+  return raw
 }
 
 /**
@@ -393,10 +462,13 @@ async function onRandom() {
     const data = await getRandomEbooks(10)
     applyResult(data)
   } catch (e) {
-    // 索引未就绪（428）等由请求拦截器提示；刷新一次状态便于用户看到构建进度
-    searchError.value = e?.response?.data?.message || e?.message || '随机书目加载失败'
+    // 索引未就绪（428）等业务错误由页面持续错误态承载；刷新一次状态便于用户看到构建进度
+    searchError.value = friendlyLoadError(e, '随机书目加载失败')
     console.error('[book-finder] 随机书目加载失败', { status: e?.response?.status, message: searchError.value })
-    await loadIndexStatus()
+    // 428 表示后端已自动开始构建索引；启动轮询，让状态条从「构建中」开始动，而不是停在一次错误态
+    if (e?.code === 428) startPolling()
+    // 不在失败路径上等状态接口：否则错误已上屏、按钮还保持 loading，用户无法立刻重试
+    loadIndexStatus()
   } finally {
     searching.value = false
   }
@@ -410,7 +482,7 @@ async function onSearch() {
   }
   // 未选分类且索引未就绪：先说明机制并触发构建，避免请求挂到超时（T00612 根因）
   if (!category.value && !indexReady.value) {
-    ElMessage.warning('全量搜索需要先构建书源索引，已开始构建；也可选择具体分类立即搜索')
+    ElMessage.warning('全量搜索需要先构建书源索引，已开始构建；也可选择具体分类缩小范围后检索')
     await onRebuildIndex()
     return
   }
@@ -420,15 +492,18 @@ async function onSearch() {
     const data = await searchEbooks({ keyword: kw, category: category.value, limit: limit.value })
     applyResult(data)
   } catch (e) {
-    // 索引缺失（428）等业务错误由拦截器提示；刷新一次状态便于用户看到进度
-    searchError.value = e?.response?.data?.message || e?.message || '书目检索失败'
+    // 索引缺失（428）等业务错误由页面持续错误态承载；刷新一次状态便于用户看到进度
+    searchError.value = friendlyLoadError(e, '书目检索失败')
     console.error('[book-finder] 书目检索失败', {
       status: e?.response?.status,
       keyword: kw,
       category: category.value || null,
       message: searchError.value,
     })
-    await loadIndexStatus()
+    // 428 表示后端已开始构建索引；启动轮询，失败态之外还能看到真实进度
+    if (e?.code === 428) startPolling()
+    // 不在失败路径上等状态接口，避免错误已上屏、按钮还在 loading
+    loadIndexStatus()
   } finally {
     searching.value = false
   }
@@ -481,11 +556,7 @@ onMounted(async () => {
   loadCategories()
   loadIndexStatus()
   // C103：频道列表拉不到时下拉会是空的——必须可见，否则用户以为「没有频道可归属」
-  try {
-    channels.value = (await listChannels()) || []
-  } catch (e) {
-    ElMessage.warning('频道列表加载失败，加入待讲书单前需先点「刷新分类」旁的重试入口，或稍后重试')
-  }
+  await loadChannels()
 })
 
 onUnmounted(() => {
@@ -514,6 +585,15 @@ onUnmounted(() => {
 }
 .book-finder .stale-hint {
   color: var(--el-color-warning, #e6a23c);
+}
+.book-finder .category-error {
+  margin: 8px 0 0;
+  color: var(--el-color-warning, #e6a23c);
+  font-size: 12px;
+  line-height: 18px;
+}
+.book-finder .channel-error {
+  color: var(--el-color-danger, #f56c6c);
 }
 .book-finder .index-text {
   color: var(--el-text-color-regular, #606266);
