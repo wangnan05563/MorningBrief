@@ -1,0 +1,521 @@
+{
+  "emptyBtn": [
+    {
+      "label": "刷新模型",
+      "text": "刷新",
+      "w": 78,
+      "h": 32,
+      "fg": "rgb(74, 85, 104)",
+      "bg": "rgb(249, 253, 251)",
+      "disabled": false,
+      "contrast": 7.34
+    },
+    {
+      "label": "生成草稿",
+      "text": "生成草稿",
+      "w": 104,
+      "h": 32,
+      "fg": "rgb(90, 106, 126)",
+      "bg": "rgb(245, 247, 250)",
+      "disabled": true,
+      "contrast": 5.15
+    }
+  ],
+  "generateEnabled": {
+    "fg": "rgb(255, 255, 255)",
+    "bg": "rgb(47, 111, 99)",
+    "text": "生成草稿",
+    "w": 104,
+    "h": 32,
+    "x": 1299,
+    "y": 751,
+    "right": 1403,
+    "fs": "14px",
+    "fw": "500",
+    "border": "rgb(47, 111, 99)",
+    "opacity": "1",
+    "contrast": 5.87,
+    "disabled": false
+  },
+  "planning": {
+    "typing": "正在生成配置草稿…",
+    "generateLoading": 1,
+    "textareaDisabled": true
+  },
+  "dispatchPlaceholder": {
+    "color": "rgb(90, 106, 126)",
+    "bg": "rgb(249, 253, 251)",
+    "fontSize": "14px"
+  },
+  "blankName": {
+    "value": "   ",
+    "confirmDisabled": true
+  },
+  "themes": {
+    "macaron": {
+      "rootBg": "rgb(249, 253, 251)",
+      "roleAI": {
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(31, 107, 69)",
+        "contrast": 6.47
+      },
+      "roleUser": {
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(47, 111, 99)",
+        "contrast": 5.87
+      },
+      "confirm": {
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(47, 111, 99)",
+        "contrast": 5.87
+      },
+      "discard": {
+        "fg": "rgb(179, 38, 30)",
+        "bg": "rgb(254, 240, 240)",
+        "contrast": 5.89
+      },
+      "generate": {
+        "fg": "rgb(90, 106, 126)",
+        "bg": "rgb(245, 247, 250)",
+        "contrast": 5.15,
+        "disabled": true
+      }
+    },
+    "enterprise": {
+      "rootBg": "rgb(247, 250, 252)",
+      "roleAI": {
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(31, 107, 69)",
+        "contrast": 6.47
+      },
+      "roleUser": {
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(47, 111, 99)",
+        "contrast": 5.87
+      },
+      "confirm": {
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(47, 111, 99)",
+        "contrast": 5.87
+      },
+      "discard": {
+        "fg": "rgb(179, 38, 30)",
+        "bg": "rgb(254, 240, 240)",
+        "contrast": 5.89
+      },
+      "generate": {
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(245, 247, 250)",
+        "contrast": 7.01,
+        "disabled": true
+      }
+    },
+    "creative": {
+      "rootBg": "rgb(255, 248, 240)",
+      "roleAI": {
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(31, 107, 69)",
+        "contrast": 6.47
+      },
+      "roleUser": {
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(47, 111, 99)",
+        "contrast": 5.87
+      },
+      "confirm": {
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(47, 111, 99)",
+        "contrast": 5.87
+      },
+      "discard": {
+        "fg": "rgb(179, 38, 30)",
+        "bg": "rgb(254, 240, 240)",
+        "contrast": 5.89
+      },
+      "generate": {
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(245, 247, 250)",
+        "contrast": 7.01,
+        "disabled": true
+      }
+    },
+    "showcase": {
+      "rootBg": "rgb(10, 10, 15)",
+      "roleAI": {
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(31, 107, 69)",
+        "contrast": 6.47
+      },
+      "roleUser": {
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(47, 111, 99)",
+        "contrast": 5.87
+      },
+      "confirm": {
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(47, 111, 99)",
+        "contrast": 5.87
+      },
+      "discard": {
+        "fg": "rgb(255, 138, 155)",
+        "bg": "rgb(49, 21, 35)",
+        "contrast": 7.42
+      },
+      "generate": {
+        "fg": "rgb(113, 128, 150)",
+        "bg": "rgb(28, 28, 38)",
+        "contrast": 4.21,
+        "disabled": true
+      }
+    },
+    "commerce": {
+      "rootBg": "rgb(241, 250, 248)",
+      "roleAI": {
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(31, 107, 69)",
+        "contrast": 6.47
+      },
+      "roleUser": {
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(47, 111, 99)",
+        "contrast": 5.87
+      },
+      "confirm": {
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(47, 111, 99)",
+        "contrast": 5.87
+      },
+      "discard": {
+        "fg": "rgb(179, 38, 30)",
+        "bg": "rgb(254, 240, 240)",
+        "contrast": 5.89
+      },
+      "generate": {
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(245, 247, 250)",
+        "contrast": 7.01,
+        "disabled": true
+      }
+    },
+    "portfolio": {
+      "rootBg": "rgb(250, 250, 250)",
+      "roleAI": {
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(31, 107, 69)",
+        "contrast": 6.47
+      },
+      "roleUser": {
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(47, 111, 99)",
+        "contrast": 5.87
+      },
+      "confirm": {
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(47, 111, 99)",
+        "contrast": 5.87
+      },
+      "discard": {
+        "fg": "rgb(179, 38, 30)",
+        "bg": "rgb(254, 240, 240)",
+        "contrast": 5.89
+      },
+      "generate": {
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(245, 247, 250)",
+        "contrast": 7.01,
+        "disabled": true
+      }
+    }
+  },
+  "roleAssistant": {
+    "fg": "rgb(255, 255, 255)",
+    "bg": "rgb(31, 107, 69)",
+    "text": "AI",
+    "w": 36,
+    "h": 36,
+    "x": 261,
+    "y": 177,
+    "right": 297,
+    "fs": "12px",
+    "fw": "600",
+    "border": "rgb(31, 107, 69)",
+    "opacity": "1"
+  },
+  "roleUser": {
+    "fg": "rgb(255, 255, 255)",
+    "bg": "rgb(47, 111, 99)",
+    "text": "我",
+    "w": 36,
+    "h": 36,
+    "x": 1363,
+    "y": 113,
+    "right": 1399,
+    "fs": "12px",
+    "fw": "600",
+    "border": "rgb(47, 111, 99)",
+    "opacity": "1"
+  },
+  "card": {
+    "w": 1001,
+    "h": 488,
+    "x": 307,
+    "y": 177,
+    "right": 1308,
+    "bottom": 665,
+    "formH": 340,
+    "formScrollH": 1042,
+    "footerY": 618,
+    "footerBottom": 650
+  },
+  "actionButtons": {
+    "confirm": {
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(47, 111, 99)",
+      "text": "确认创建",
+      "w": 104,
+      "h": 32,
+      "x": 322,
+      "y": 618,
+      "right": 426,
+      "fs": "14px",
+      "fw": "500",
+      "border": "rgb(47, 111, 99)",
+      "opacity": "1",
+      "contrast": 5.87,
+      "disabled": false
+    },
+    "discard": {
+      "fg": "rgb(179, 38, 30)",
+      "bg": "rgb(254, 240, 240)",
+      "text": "丢弃",
+      "w": 78,
+      "h": 32,
+      "x": 448,
+      "y": 618,
+      "right": 526,
+      "fs": "14px",
+      "fw": "500",
+      "border": "rgb(253, 226, 226)",
+      "opacity": "1",
+      "contrast": 5.89,
+      "disabled": false
+    }
+  },
+  "actionDoneBefore": null,
+  "inputBarAfterCard": {
+    "y": 697,
+    "h": 98,
+    "bottom": 795
+  },
+  "afterDiscard": {
+    "cardCount": 0,
+    "userMsgs": 1
+  },
+  "success": {
+    "tag": {
+      "fg": "rgb(31, 107, 69)",
+      "bg": "rgb(240, 249, 235)",
+      "text": "已创建",
+      "w": 52,
+      "h": 20,
+      "x": 462,
+      "y": 330,
+      "right": 514,
+      "fs": "12px",
+      "fw": "400",
+      "border": "rgb(225, 243, 216)",
+      "opacity": "1"
+    },
+    "resultTitle": "频道「AI 前沿资讯」已创建\n\n可在频道管理中查询、修改其完整配置\n\n前往频道管理",
+    "goChannel": {
+      "fg": "rgb(31, 107, 69)",
+      "bg": "rgb(255, 255, 255)",
+      "text": "前往频道管理",
+      "w": 120,
+      "h": 32,
+      "x": 747,
+      "y": 520,
+      "right": 867,
+      "fs": "14px",
+      "fw": "500",
+      "border": "rgba(0, 0, 0, 0)",
+      "opacity": "1",
+      "contrast": 6.47,
+      "disabled": false
+    }
+  },
+  "qaSuccess": {
+    "roleAssistant": {
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(31, 107, 69)",
+      "text": "AI",
+      "w": 36,
+      "h": 36,
+      "x": 261,
+      "y": 252,
+      "right": 297,
+      "fs": "12px",
+      "fw": "600",
+      "border": "rgb(31, 107, 69)",
+      "opacity": "1"
+    },
+    "roleUser": {
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(47, 111, 99)",
+      "text": "我",
+      "w": 36,
+      "h": 36,
+      "x": 1363,
+      "y": 188,
+      "right": 1399,
+      "fs": "12px",
+      "fw": "600",
+      "border": "rgb(47, 111, 99)",
+      "opacity": "1"
+    },
+    "userContent": {
+      "fg": "rgb(74, 85, 104)",
+      "bg": "rgb(181, 234, 215)",
+      "text": "这篇内容讲了什么？",
+      "w": 179,
+      "h": 48,
+      "x": 1174,
+      "y": 188,
+      "right": 1353,
+      "fs": "16px",
+      "fw": "400",
+      "border": "rgb(232, 240, 237)",
+      "opacity": "1"
+    },
+    "assistantContent": {
+      "fg": "rgb(74, 85, 104)",
+      "bg": "rgb(255, 255, 255)",
+      "text": "这是知识库的测试回答。它应当出现在 AI 气泡里，并保持可读的行高与换行。",
+      "w": 588,
+      "h": 48,
+      "x": 307,
+      "y": 252,
+      "right": 895,
+      "fs": "16px",
+      "fw": "400",
+      "border": "rgb(232, 240, 237)",
+      "opacity": "1"
+    }
+  },
+  "qaPlaceholder": {
+    "color": "rgb(90, 106, 126)",
+    "bg": "rgb(249, 253, 251)",
+    "fontSize": "14px"
+  },
+  "sendEnabled": {
+    "fg": "rgb(255, 255, 255)",
+    "bg": "rgb(47, 111, 99)",
+    "text": "发送",
+    "w": 78,
+    "h": 32,
+    "x": 1325,
+    "y": 751,
+    "right": 1403,
+    "fs": "14px",
+    "fw": "500",
+    "border": "rgb(47, 111, 99)",
+    "opacity": "1",
+    "contrast": 5.87,
+    "disabled": false
+  },
+  "timeout": {
+    "text": "⚠️ 等待模型响应超时（>120 秒），可以重试或把问题问得更具体 \n重试",
+    "retry": {
+      "fg": "rgb(138, 90, 0)",
+      "bg": "rgb(253, 246, 236)",
+      "text": "重试",
+      "w": 68,
+      "h": 24,
+      "x": 730,
+      "y": 423,
+      "right": 798,
+      "fs": "12px",
+      "fw": "500",
+      "border": "rgb(250, 236, 216)",
+      "opacity": "1",
+      "contrast": 5.52,
+      "disabled": false
+    }
+  },
+  "normalError": {
+    "text": "⚠️ API Key 未配置 ",
+    "retryCount": 0
+  },
+  "stop": {
+    "button": {
+      "fg": "rgb(179, 38, 30)",
+      "bg": "rgb(254, 240, 240)",
+      "text": "停止生成",
+      "w": 104,
+      "h": 32,
+      "x": 1299,
+      "y": 751,
+      "right": 1403,
+      "fs": "14px",
+      "fw": "500",
+      "border": "rgb(253, 226, 226)",
+      "opacity": "1",
+      "contrast": 5.89,
+      "disabled": false
+    },
+    "sendDisabled": true
+  },
+  "stopped": {
+    "text": "⏹ 已停止生成 ",
+    "stopCount": 0,
+    "inputValue": "这个问题会挂起，我要停止生成"
+  },
+  "auto": {
+    "labelCount": 1,
+    "labelStyle": {
+      "fg": "rgb(74, 85, 104)",
+      "bg": "rgb(249, 253, 251)",
+      "text": "自动刷新",
+      "w": 52,
+      "h": 17,
+      "x": 1228,
+      "y": 92,
+      "right": 1280,
+      "fs": "13px",
+      "fw": "400",
+      "border": "rgb(74, 85, 104)",
+      "opacity": "1"
+    },
+    "switchText": "",
+    "switchAria": "自动刷新模型列表",
+    "core": {
+      "bg": "rgb(31, 107, 69)",
+      "border": "rgb(31, 107, 69)",
+      "w": 40,
+      "h": 20
+    }
+  },
+  "goChannel1024": {
+    "fg": "rgb(31, 107, 69)",
+    "bg": "rgb(255, 255, 255)",
+    "text": "前往频道管理",
+    "w": 120,
+    "h": 32,
+    "x": 555,
+    "y": 545,
+    "right": 675,
+    "fs": "14px",
+    "fw": "500",
+    "border": "rgba(0, 0, 0, 0)",
+    "opacity": "1",
+    "contrast": 6.47,
+    "disabled": false
+  },
+  "ctaInViewport1024": true,
+  "layout1024": {
+    "scrollWidth": 1024,
+    "innerWidth": 1024,
+    "barRight": 754
+  },
+  "consoleErrors": []
+}

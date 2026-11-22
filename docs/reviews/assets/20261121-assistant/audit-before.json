@@ -1,0 +1,510 @@
+{
+  "model": {
+    "value": "",
+    "disabled": true,
+    "placeholder": "",
+    "w": 320,
+    "right": 1296,
+    "text": "选择模型",
+    "cls": "el-select as-model-select"
+  },
+  "modelAlert": "",
+  "autoSwitch": {
+    "w": 48,
+    "h": 32,
+    "text": "自动",
+    "checked": true
+  },
+  "switchInner": {
+    "color": "rgb(74, 85, 104)",
+    "bg": "rgba(0, 0, 0, 0)",
+    "text": "自动",
+    "w": 46,
+    "h": 16,
+    "fs": "14px"
+  },
+  "switchLabel": [],
+  "tabs": [
+    {
+      "text": "自动调度",
+      "active": true,
+      "w": 76,
+      "x": 244,
+      "right": 320
+    },
+    {
+      "text": "知识库问答",
+      "active": false,
+      "w": 90,
+      "x": 320,
+      "right": 410
+    }
+  ],
+  "empty": {
+    "fg": "rgb(90, 106, 126)",
+    "bg": "rgb(245, 247, 250)",
+    "text": "用一句话下达调度指令，例如：\n\n帮我新增一个 AI 咨询频道，定位科技前沿资讯\n创建一个有声读物频道，主题是历史传记\n\n我会先生成一份可编辑的配置草稿，由你核对确认后再落地到对应菜单。",
+    "w": 1138,
+    "h": 159,
+    "x": 261,
+    "right": 1399,
+    "fs": "16px",
+    "fw": "400"
+  },
+  "emptyTip": {
+    "fg": "rgb(90, 106, 126)",
+    "bg": "rgb(245, 247, 250)",
+    "text": "我会先生成一份可编辑的配置草稿，由你核对确认后再落地到对应菜单。",
+    "w": 1138,
+    "h": 16,
+    "x": 261,
+    "right": 1399,
+    "fs": "12px",
+    "fw": "400"
+  },
+  "input": {
+    "placeholder": "输入调度指令，如：帮我新增一个 AI 咨询频道…",
+    "disabled": false,
+    "w": 1090,
+    "h": 73,
+    "color": "rgb(74, 85, 104)",
+    "bg": "rgb(249, 253, 251)",
+    "readOnly": false
+  },
+  "buttons": [
+    {
+      "label": "刷新模型",
+      "text": "",
+      "w": 46,
+      "h": 32,
+      "x": 1370,
+      "right": 1416,
+      "fg": "rgb(74, 85, 104)",
+      "bg": "rgb(249, 253, 251)",
+      "bgImage": "none",
+      "disabled": false,
+      "visible": true,
+      "contrast": 7.34
+    },
+    {
+      "label": "生成草稿",
+      "text": "",
+      "w": 46,
+      "h": 32,
+      "x": 1357,
+      "right": 1403,
+      "fg": "rgb(90, 106, 126)",
+      "bg": "rgb(245, 247, 250)",
+      "bgImage": "none",
+      "disabled": true,
+      "visible": true,
+      "contrast": 5.15
+    }
+  ],
+  "metrics1440": {
+    "label": "dispatch-1440",
+    "viewport": 1440,
+    "height": 900,
+    "docScrollWidth": 1440,
+    "page": {
+      "x": 220,
+      "y": 60,
+      "w": 1220,
+      "h": 760,
+      "right": 1440,
+      "bottom": 820,
+      "scrollHeight": 760,
+      "clientHeight": 760
+    },
+    "header": {
+      "x": 244,
+      "y": 84,
+      "w": 1172,
+      "h": 32,
+      "right": 1416,
+      "bottom": 116,
+      "scrollHeight": 32,
+      "clientHeight": 32
+    },
+    "title": {
+      "x": 244,
+      "y": 90,
+      "w": 376,
+      "h": 21,
+      "right": 620,
+      "bottom": 111,
+      "scrollHeight": 21,
+      "clientHeight": 21
+    },
+    "bar": {
+      "x": 982,
+      "y": 84,
+      "w": 434,
+      "h": 32,
+      "right": 1416,
+      "bottom": 116,
+      "scrollHeight": 32,
+      "clientHeight": 32
+    },
+    "tabs": {
+      "x": 244,
+      "y": 124,
+      "w": 1172,
+      "h": 672,
+      "right": 1416,
+      "bottom": 796,
+      "scrollHeight": 672,
+      "clientHeight": 672
+    },
+    "body": {
+      "x": 244,
+      "y": 171,
+      "w": 1172,
+      "h": 625,
+      "right": 1416,
+      "bottom": 796,
+      "scrollHeight": 623,
+      "clientHeight": 623
+    },
+    "inputBar": {
+      "x": 245,
+      "y": 697,
+      "w": 1170,
+      "h": 98,
+      "right": 1415,
+      "bottom": 795,
+      "scrollHeight": 97,
+      "clientHeight": 97
+    }
+  },
+  "activeTab": "自动调度",
+  "qa": {
+    "empty": {
+      "fg": "rgb(90, 106, 126)",
+      "bg": "rgb(245, 247, 250)",
+      "text": "向知识库提问吧。当前模型：agnes-2.5-flash\n\n切换上方模型后立即生效，无需重启。",
+      "w": 1138,
+      "h": 85,
+      "x": 261,
+      "right": 1399,
+      "fs": "16px",
+      "fw": "400"
+    },
+    "metrics": {
+      "label": "qa-1440",
+      "viewport": 1440,
+      "height": 900,
+      "docScrollWidth": 1440,
+      "page": {
+        "x": 220,
+        "y": 60,
+        "w": 1220,
+        "h": 760,
+        "right": 1440,
+        "bottom": 820,
+        "scrollHeight": 760,
+        "clientHeight": 760
+      },
+      "header": {
+        "x": 244,
+        "y": 84,
+        "w": 1172,
+        "h": 32,
+        "right": 1416,
+        "bottom": 116,
+        "scrollHeight": 32,
+        "clientHeight": 32
+      },
+      "title": {
+        "x": 244,
+        "y": 90,
+        "w": 376,
+        "h": 21,
+        "right": 620,
+        "bottom": 111,
+        "scrollHeight": 21,
+        "clientHeight": 21
+      },
+      "bar": {
+        "x": 982,
+        "y": 84,
+        "w": 434,
+        "h": 32,
+        "right": 1416,
+        "bottom": 116,
+        "scrollHeight": 32,
+        "clientHeight": 32
+      },
+      "tabs": {
+        "x": 244,
+        "y": 124,
+        "w": 1172,
+        "h": 672,
+        "right": 1416,
+        "bottom": 796,
+        "scrollHeight": 672,
+        "clientHeight": 672
+      },
+      "body": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "right": 0,
+        "bottom": 0,
+        "scrollHeight": 0,
+        "clientHeight": 0
+      },
+      "inputBar": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "right": 0,
+        "bottom": 0,
+        "scrollHeight": 0,
+        "clientHeight": 0
+      }
+    },
+    "input": {
+      "placeholder": "输入问题，Enter 发送 / Shift+Enter 换行",
+      "disabled": false,
+      "w": 1090,
+      "h": 73
+    },
+    "buttons": [
+      {
+        "label": "刷新模型",
+        "text": "",
+        "w": 46,
+        "h": 32,
+        "x": 1370,
+        "right": 1416,
+        "fg": "rgb(74, 85, 104)",
+        "bg": "rgb(249, 253, 251)",
+        "bgImage": "none",
+        "disabled": false,
+        "visible": true,
+        "contrast": 7.34
+      },
+      {
+        "label": "发送",
+        "text": "",
+        "w": 46,
+        "h": 32,
+        "x": 1357,
+        "right": 1403,
+        "fg": "rgb(90, 106, 126)",
+        "bg": "rgb(245, 247, 250)",
+        "bgImage": "none",
+        "disabled": true,
+        "visible": true,
+        "contrast": 5.15
+      }
+    ]
+  },
+  "metrics1024": {
+    "label": "dispatch-1024",
+    "viewport": 1024,
+    "height": 768,
+    "docScrollWidth": 1024,
+    "page": {
+      "x": 220,
+      "y": 60,
+      "w": 804,
+      "h": 628,
+      "right": 1024,
+      "bottom": 688,
+      "scrollHeight": 628,
+      "clientHeight": 628
+    },
+    "header": {
+      "x": 236,
+      "y": 76,
+      "w": 772,
+      "h": 65,
+      "right": 1008,
+      "bottom": 141,
+      "scrollHeight": 65,
+      "clientHeight": 65
+    },
+    "title": {
+      "x": 236,
+      "y": 76,
+      "w": 376,
+      "h": 21,
+      "right": 612,
+      "bottom": 97,
+      "scrollHeight": 21,
+      "clientHeight": 21
+    },
+    "bar": {
+      "x": 236,
+      "y": 109,
+      "w": 434,
+      "h": 32,
+      "right": 670,
+      "bottom": 141,
+      "scrollHeight": 32,
+      "clientHeight": 32
+    },
+    "tabs": {
+      "x": 236,
+      "y": 149,
+      "w": 772,
+      "h": 523,
+      "right": 1008,
+      "bottom": 672,
+      "scrollHeight": 523,
+      "clientHeight": 523
+    },
+    "body": {
+      "x": 236,
+      "y": 196,
+      "w": 772,
+      "h": 476,
+      "right": 1008,
+      "bottom": 672,
+      "scrollHeight": 474,
+      "clientHeight": 474
+    },
+    "inputBar": {
+      "x": 237,
+      "y": 573,
+      "w": 770,
+      "h": 98,
+      "right": 1007,
+      "bottom": 671,
+      "scrollHeight": 97,
+      "clientHeight": 97
+    }
+  },
+  "model1024": {
+    "w": 320,
+    "right": 556
+  },
+  "bar1024": {
+    "w": 434,
+    "right": 670,
+    "h": 32
+  },
+  "buttons1024": [
+    {
+      "label": "刷新模型",
+      "text": "",
+      "w": 46,
+      "h": 32,
+      "x": 624,
+      "right": 670,
+      "fg": "rgb(74, 85, 104)",
+      "bg": "rgb(249, 253, 251)",
+      "bgImage": "none",
+      "disabled": false,
+      "visible": true,
+      "contrast": 7.34
+    },
+    {
+      "label": "生成草稿",
+      "text": "",
+      "w": 46,
+      "h": 32,
+      "x": 949,
+      "right": 995,
+      "fg": "rgb(90, 106, 126)",
+      "bg": "rgb(245, 247, 250)",
+      "bgImage": "none",
+      "disabled": true,
+      "visible": true,
+      "contrast": 5.15
+    }
+  ],
+  "qa1024": {
+    "label": "qa-1024",
+    "viewport": 1024,
+    "height": 768,
+    "docScrollWidth": 1024,
+    "page": {
+      "x": 220,
+      "y": 60,
+      "w": 804,
+      "h": 628,
+      "right": 1024,
+      "bottom": 688,
+      "scrollHeight": 628,
+      "clientHeight": 628
+    },
+    "header": {
+      "x": 236,
+      "y": 76,
+      "w": 772,
+      "h": 65,
+      "right": 1008,
+      "bottom": 141,
+      "scrollHeight": 65,
+      "clientHeight": 65
+    },
+    "title": {
+      "x": 236,
+      "y": 76,
+      "w": 376,
+      "h": 21,
+      "right": 612,
+      "bottom": 97,
+      "scrollHeight": 21,
+      "clientHeight": 21
+    },
+    "bar": {
+      "x": 236,
+      "y": 109,
+      "w": 434,
+      "h": 32,
+      "right": 670,
+      "bottom": 141,
+      "scrollHeight": 32,
+      "clientHeight": 32
+    },
+    "tabs": {
+      "x": 236,
+      "y": 149,
+      "w": 772,
+      "h": 523,
+      "right": 1008,
+      "bottom": 672,
+      "scrollHeight": 523,
+      "clientHeight": 523
+    },
+    "body": {
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "right": 0,
+      "bottom": 0,
+      "scrollHeight": 0,
+      "clientHeight": 0
+    },
+    "inputBar": {
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "right": 0,
+      "bottom": 0,
+      "scrollHeight": 0,
+      "clientHeight": 0
+    }
+  },
+  "consoleErrors": [],
+  "net": [
+    {
+      "status": 200,
+      "url": "/admin/api/v1/ai/models",
+      "body": "{\"code\":0,\"message\":\"success\",\"data\":{\"success\":true,\"models\":[{\"id\":\"agnes-2.5-flash\",\"owned_by\":\"custom\"},{\"id\":\"agnes-2.5-pro\",\"owned_by\":\"custom\"},{\"id\":\"agnes-2.5-pro-alpha\",\"owned_by\":\"custom\"},{\"id\":\"agnes-2.5-pro-beta\",\"owned_by\":\"custom\"},{\"id\":\"agnes-2.5-pro-theta\",\"owned_by\":\"custom\"},{\"id\":\"agnes-3.0-flash\",\"owned_by\":\"custom\"},{\"id\":\"agnes-3.0-pro\",\"owned_by\":\"custom\"},{\"id\":\"agnes-im"
+    },
+    {
+      "status": 200,
+      "url": "/admin/api/v1/ai/selected-model",
+      "body": "{\"code\":0,\"message\":\"success\",\"data\":{\"model\":\"Qwen/Qwen3-8B\"}}"
+    }
+  ]
+}

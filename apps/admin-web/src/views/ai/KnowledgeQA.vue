@@ -11,6 +11,7 @@
         <el-select
           v-model="currentModel"
           placeholder="选择模型"
+          aria-label="选择 AI 模型"
           filterable
           :loading="loadingModels"
           :disabled="models.length === 0"
@@ -25,19 +26,22 @@
           />
         </el-select>
 
-        <el-tooltip :content="autoRefresh ? '自动刷新已开启' : '自动刷新已关闭'" :fallback-placements="['bottom', 'left', 'right']">
-          <el-switch
-            v-model="autoRefresh"
-            inline-prompt
-            active-text="自动"
-            inactive-text="手动"
-            @change="onAutoRefreshChange"
-          />
+        <el-tooltip :content="autoRefresh ? '自动刷新已开启：每 90 秒重新拉取模型列表' : '自动刷新已关闭'" :fallback-placements="['bottom', 'left', 'right']">
+          <div class="as-auto-refresh">
+            <span class="as-auto-refresh-label">自动刷新</span>
+            <el-switch
+              v-model="autoRefresh"
+              class="as-refresh-switch"
+              aria-label="自动刷新模型列表"
+              @change="onAutoRefreshChange"
+            />
+          </div>
         </el-tooltip>
 
         <IconButton
           :icon="Refresh"
           :loading="loadingModels"
+          inline-text="刷新"
           label="刷新模型"
           desc="重新拉取可用模型列表"
           @click="fetchModels"
@@ -62,7 +66,7 @@
       <!-- ============ 自动调度 ============ -->
       <el-tab-pane label="自动调度" name="dispatch">
         <div class="as-body">
-          <div ref="dispatchRef" class="as-messages">
+          <div ref="dispatchRef" class="as-messages" role="log" aria-live="polite" aria-label="自动调度会话">
             <div v-if="dispatchMsgs.length === 0" class="as-empty">
               <el-icon class="as-empty-icon"><MagicStick /></el-icon>
               <p>用一句话下达调度指令，例如：</p>
@@ -89,28 +93,50 @@
                   <div class="as-action-head">
                     <el-tag type="primary" effect="plain" size="small">{{ msg.group }}</el-tag>
                     <b class="as-action-title">{{ msg.title }}</b>
-                    <span
+                    <el-tag
                       v-if="msg.executed"
                       class="as-action-done"
-                    >✅ 已创建</span>
+                      type="success"
+                      effect="light"
+                      size="small"
+                    >已创建</el-tag>
                   </div>
                   <div v-if="msg.reason" class="as-action-reason">{{ msg.reason }}</div>
 
                   <template v-if="msg.executed">
                     <el-result
+                      class="as-action-result"
                       icon="success"
                       :title="`频道「${msg.resultName}」已创建`"
                       sub-title="可在频道管理中查询、修改其完整配置"
                     >
                       <template #extra>
-                        <IconButton link type="primary" :icon="ArrowRight" label="前往频道管理" desc="跳转到频道管理页面" @click="goChannels" />
+                        <IconButton
+                          link
+                          type="primary"
+                          :icon="ArrowRight"
+                          inline-text="前往频道管理"
+                          :btn-style="linkActionStyle"
+                          label="前往频道管理"
+                          desc="跳转到频道管理页面"
+                          @click="goChannels"
+                        />
                       </template>
                     </el-result>
                   </template>
 
                   <template v-else>
+                    <div v-if="msg.fields.length > 6" class="as-form-scroll-hint">
+                      共 {{ msg.fields.length }} 项配置，可在表单内滚动查看
+                    </div>
                     <!-- 可编辑字段表单 -->
-                    <el-form label-position="top" size="small" class="as-action-form">
+                    <el-form
+                      label-position="top"
+                      size="small"
+                      class="as-action-form"
+                      tabindex="0"
+                      aria-label="频道配置字段"
+                    >
                       <el-form-item
                         v-for="f in msg.fields"
                         :key="f.key"
@@ -165,12 +191,21 @@
                         type="primary"
                         :icon="Check"
                         :loading="msg.loading"
-                        :disabled="!msg.fields.find((f) => f.key === 'name')?.value"
+                        :disabled="!canConfirm(msg)"
+                        :btn-style="canConfirm(msg) ? primaryActionStyle : null"
+                        inline-text="确认创建"
                         label="确认创建"
                         desc="确认并创建该频道"
                         @click="confirmExecute(msg)"
                       />
-                      <IconButton :icon="Delete" label="丢弃" desc="丢弃该配置草稿" @click="removeDispatch(idx)" />
+                      <IconButton
+                        :icon="Delete"
+                        :btn-style="dangerActionStyle"
+                        inline-text="丢弃"
+                        label="丢弃"
+                        desc="丢弃该配置草稿"
+                        @click="removeDispatch(idx)"
+                      />
                     </div>
                   </template>
                 </div>
@@ -193,17 +228,20 @@
             <el-input
               v-model="dispatchInput"
               type="textarea"
+              aria-label="调度指令"
               :rows="3"
               resize="none"
               placeholder="输入调度指令，如：帮我新增一个 AI 咨询频道…"
               :disabled="planning"
-              @keydown.enter.exact.prevent="sendPlan"
+              @keydown.enter.exact="handleDispatchEnter"
             />
             <IconButton
               type="primary"
               :icon="Promotion"
               :loading="planning"
               :disabled="!dispatchInput.trim()"
+              :btn-style="dispatchInput.trim() ? primaryActionStyle : null"
+              inline-text="生成草稿"
               label="生成草稿"
               desc="生成频道配置草稿，核对后可落地"
               @click="sendPlan"
@@ -215,7 +253,7 @@
       <!-- ============ 知识库问答 ============ -->
       <el-tab-pane label="知识库问答" name="qa">
         <div class="as-body">
-          <div ref="messagesRef" class="as-messages">
+          <div ref="messagesRef" class="as-messages" role="log" aria-live="polite" aria-label="知识库问答会话">
             <div v-if="messages.length === 0" class="as-empty">
               <el-icon class="as-empty-icon"><ChatDotRound /></el-icon>
               <p>向知识库提问吧。当前模型：<b>{{ currentModel || '未选择' }}</b></p>
@@ -239,6 +277,7 @@
                     plain
                     size="small"
                     :icon="Refresh"
+                    :btn-style="warningActionStyle"
                     inline-text="重试"
                     label="重试这一问"
                     desc="用同一份上下文重新提问（可先切换更快的模型再重试）"
@@ -259,17 +298,20 @@
             <el-input data-guide="assistant-input"
               v-model="inputText"
               type="textarea"
+              aria-label="知识库问题"
               :rows="3"
               resize="none"
               placeholder="输入问题，Enter 发送 / Shift+Enter 换行"
               :disabled="!currentModel || replying"
-              @keydown.enter.exact.prevent="sendMessage"
+              @keydown.enter.exact="handleQaEnter"
             />
             <IconButton
               type="primary"
               :icon="Promotion"
               :loading="replying"
               :disabled="!currentModel || !inputText.trim()"
+              :btn-style="inputText.trim() && currentModel && !replying ? primaryActionStyle : null"
+              inline-text="发送"
               label="发送"
               desc="发送问题到知识库"
               @click="sendMessage"
@@ -282,6 +324,7 @@
               type="danger"
               plain
               :icon="Delete"
+              :btn-style="dangerActionStyle"
               inline-text="停止生成"
               label="停止生成"
               desc="中止本次问答请求，界面立即可继续输入"
@@ -298,7 +341,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, nextTick } from 'vue'
+import { ref, watch, onMounted, onUnmounted, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, notifyErrorOnce } from '../../utils/message'
 import { Refresh, Promotion, ChatDotRound, MagicStick, Check, Delete, ArrowRight } from '@element-plus/icons-vue'
@@ -307,6 +350,27 @@ import { callAiChat } from '../../api/aiChat'
 import { planAssistantAction, executeAssistantAction } from '../../api/assistant'
 
 const AUTO_REFRESH_MS = 90_000
+
+// 操作按钮配色：全部走主题语义 token，避免 Element 默认浅色主色/警告色在白底上低于 4.5:1。
+// 仅用于非禁用态；禁用时返回 null，保留浏览器/Element 的禁用灰态。
+const primaryActionStyle = {
+  background: 'var(--solid-primary)',
+  borderColor: 'var(--solid-primary)',
+  color: 'var(--on-solid)',
+}
+const dangerActionStyle = {
+  background: 'var(--tag-danger-bg)',
+  borderColor: 'var(--tag-danger-border)',
+  color: 'var(--tag-danger-fg)',
+}
+const warningActionStyle = {
+  background: 'var(--tag-warning-bg)',
+  borderColor: 'var(--tag-warning-border)',
+  color: 'var(--tag-warning-fg)',
+}
+const linkActionStyle = {
+  color: 'var(--text-success-strong)',
+}
 
 // ===== 模型管理（自动调度与问答共用）=====
 const models = ref([])
@@ -317,8 +381,9 @@ const autoRefresh = ref(true)
 
 // ===== 分页签 =====
 const activeTab = ref('dispatch')
-// 切换 tab 后滚动到底部
 const tabRefs = {}
+// 切换 tab 后滚动到底部，避免 1024 下成功卡/长对话切回来停在顶部、看不到最新结果
+watch(activeTab, (name) => scrollPane(name))
 function scrollPane(name) {
   nextTick(() => {
     const el = tabRefs[name]
@@ -336,6 +401,23 @@ tabRefs.dispatch = dispatchRef
 const router = useRouter()
 
 // 字段可编辑：直接修改 msg.fields 中对应项的 value
+function canConfirm(msg) {
+  const name = msg.fields?.find((f) => f.key === 'name')?.value
+  return typeof name === 'string' ? name.trim().length > 0 : Boolean(name)
+}
+
+// IME 输入（中文/日文）候选框里的回车不能当发送；Shift+Enter 也不发送，保留换行
+function handleDispatchEnter(e) {
+  if (e.isComposing || e.shiftKey) return
+  e.preventDefault()
+  sendPlan()
+}
+function handleQaEnter(e) {
+  if (e.isComposing || e.shiftKey) return
+  e.preventDefault()
+  sendMessage()
+}
+
 async function sendPlan() {
   const text = dispatchInput.value.trim()
   if (!text || planning.value) return
@@ -648,6 +730,22 @@ onUnmounted(() => {
   align-items: center;
   gap: 10px;
 }
+.as-auto-refresh {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.as-auto-refresh-label {
+  color: var(--el-text-color-regular);
+  font-size: 13px;
+}
+.as-refresh-switch {
+  /* 默认 Element 绿色轨道对白底只有 2.0:1，且 inline-prompt 文字压在上面更难读；
+     改成实心语义色轨道、去掉内嵌文字，状态由开关位置 + 外部标签承载。 */
+  --el-switch-on-color: var(--solid-success);
+  --el-switch-off-color: var(--el-text-color-secondary);
+}
 .as-model-select {
   width: 320px;
 }
@@ -718,19 +816,27 @@ onUnmounted(() => {
   flex: 0 0 auto;
   width: 36px;
   height: 36px;
+  border: 1px solid var(--tag-info-border);
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 12px;
-  color: #fff;
-  background: #c0c4cc;
+  font-weight: 600;
+  color: var(--tag-info-fg);
+  background: var(--tag-info-bg);
 }
 .as-msg-user .as-msg-role {
-  background: #409eff;
+  /* 角色标识是状态文字，不能沿用 Element 默认蓝/绿实底白字（2.07–2.78:1）；
+     改用六套主题都校验过的实心语义色，白字最低 5.87:1。 */
+  border-color: var(--solid-primary);
+  background: var(--solid-primary);
+  color: var(--on-solid);
 }
 .as-msg-assistant .as-msg-role {
-  background: #67c23a;
+  border-color: var(--solid-success);
+  background: var(--solid-success);
+  color: var(--on-solid);
 }
 .as-msg-content {
   background: var(--el-bg-color);
@@ -777,8 +883,6 @@ onUnmounted(() => {
   font-size: 15px;
 }
 .as-action-done {
-  color: #67c23a;
-  font-size: 12px;
   margin-right: auto;
 }
 .as-action-reason {
@@ -789,6 +893,47 @@ onUnmounted(() => {
 .as-action-form {
   max-height: 340px;
   overflow-y: auto;
+  scrollbar-gutter: stable;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+}
+.as-action-form::-webkit-scrollbar {
+  width: 8px;
+}
+.as-action-form::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 4px;
+}
+.as-form-scroll-hint {
+  margin-bottom: 6px;
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
+}
+.as-action-result {
+  padding: 8px 0 0;
+}
+.as-action-result :deep(.el-result__icon) {
+  width: 48px;
+  height: 48px;
+  margin-bottom: 2px;
+}
+.as-action-result :deep(.el-result__icon svg) {
+  width: 48px;
+  height: 48px;
+}
+.as-action-result :deep(.el-result__title) {
+  margin-top: 4px;
+  font-size: 16px;
+}
+.as-action-result :deep(.el-result__subtitle) {
+  margin-top: 2px;
+  font-size: 12px;
+}
+/* 成功卡 CTA 是独立链接按钮，不是正文内联链接：20px 高低于 24px 目标下限，补到 32px */
+.as-action-result :deep(.icon-btn) {
+  min-height: 32px;
+  padding: 5px 10px;
 }
 .as-field-tip {
   font-size: 12px;
@@ -811,10 +956,19 @@ onUnmounted(() => {
 .as-input-bar .el-textarea {
   flex: 1;
 }
+.as-input-bar :deep(.el-textarea__inner::placeholder),
+.as-action-form :deep(.el-input__inner::placeholder),
+.as-action-form :deep(.el-textarea__inner::placeholder) {
+  /* 原 placeholder 取 Element 默认灰，在近白底上常低于 4.5:1；
+     placeholder 也是要读的输入提示，统一用主题二级文字色。 */
+  color: var(--el-text-color-secondary);
+  opacity: 1;
+}
 .as-input-hint {
   padding: 0 12px 10px;
   background: var(--el-bg-color);
-  color: #e6a23c;
+  /* 原来的 #e6a23c 在白底上只有 2.3:1；改用主题强警告色。 */
+  color: var(--text-warning-strong);
   font-size: 12px;
 }
 </style>
