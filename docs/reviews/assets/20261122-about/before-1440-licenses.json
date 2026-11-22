@@ -1,0 +1,200 @@
+{
+  "headings": [],
+  "buttons": [
+    {
+      "text": "",
+      "ariaLabel": "复制版本号",
+      "w": 46,
+      "h": 32,
+      "x": 773,
+      "y": 111
+    },
+    {
+      "text": "",
+      "ariaLabel": "检查更新",
+      "w": 46,
+      "h": 32,
+      "x": 1135,
+      "y": 121
+    },
+    {
+      "text": "",
+      "ariaLabel": "关闭此对话框",
+      "w": 48,
+      "h": 48,
+      "x": 1032,
+      "y": 135
+    }
+  ],
+  "menuItems": [
+    {
+      "tag": "DIV",
+      "text": "帮助文档",
+      "role": null,
+      "tabIndex": -1,
+      "href": null,
+      "x": 455,
+      "y": 296,
+      "w": 750,
+      "h": 48,
+      "right": 1205,
+      "bottom": 344
+    },
+    {
+      "tag": "DIV",
+      "text": "开源软件声明",
+      "role": null,
+      "tabIndex": -1,
+      "href": null,
+      "x": 455,
+      "y": 344,
+      "w": 750,
+      "h": 48,
+      "right": 1205,
+      "bottom": 392
+    },
+    {
+      "tag": "DIV",
+      "text": "项目主页",
+      "role": null,
+      "tabIndex": -1,
+      "href": null,
+      "x": 455,
+      "y": 392,
+      "w": 750,
+      "h": 48,
+      "right": 1205,
+      "bottom": 440
+    },
+    {
+      "tag": "DIV",
+      "text": "版本发布",
+      "role": null,
+      "tabIndex": -1,
+      "href": null,
+      "x": 455,
+      "y": 440,
+      "w": 750,
+      "h": 48,
+      "right": 1205,
+      "bottom": 488
+    },
+    {
+      "tag": "DIV",
+      "text": "报告问题",
+      "role": null,
+      "tabIndex": -1,
+      "href": null,
+      "x": 455,
+      "y": 488,
+      "w": 750,
+      "h": 48,
+      "right": 1205,
+      "bottom": 536
+    },
+    {
+      "tag": "DIV",
+      "text": "API 文档",
+      "role": null,
+      "tabIndex": -1,
+      "href": null,
+      "x": 455,
+      "y": 536,
+      "w": 750,
+      "h": 47,
+      "right": 1205,
+      "bottom": 583
+    }
+  ],
+  "metaItems": [
+    {
+      "label": "产品",
+      "value": "MorningBrief"
+    },
+    {
+      "label": "Python",
+      "value": "3.12.10"
+    },
+    {
+      "label": "平台",
+      "value": "windows"
+    },
+    {
+      "label": "Git SHA",
+      "value": "f59b97e"
+    }
+  ],
+  "page": {
+    "x": 430,
+    "y": 60,
+    "w": 800,
+    "h": 649,
+    "right": 1230,
+    "bottom": 709
+  },
+  "brand": {
+    "x": 454,
+    "y": 84,
+    "w": 752,
+    "h": 106,
+    "right": 1206,
+    "bottom": 190
+  },
+  "meta": {
+    "x": 454,
+    "y": 206,
+    "w": 752,
+    "h": 73,
+    "right": 1206,
+    "bottom": 279
+  },
+  "menu": {
+    "x": 454,
+    "y": 295,
+    "w": 752,
+    "h": 289,
+    "right": 1206,
+    "bottom": 584
+  },
+  "update": {
+    "x": 1135,
+    "y": 121,
+    "w": 46,
+    "h": 32,
+    "right": 1181,
+    "bottom": 153,
+    "text": "",
+    "buttons": [
+      {
+        "text": "",
+        "ariaLabel": "检查更新",
+        "w": 46,
+        "h": 32
+      }
+    ]
+  },
+  "version": "版本：1.0.20261117.003",
+  "metaRow": "发布于 2026-11-17@f59b97e",
+  "dialog": {
+    "role": null,
+    "ariaLabel": null,
+    "x": 360,
+    "y": 135,
+    "w": 720,
+    "h": 697,
+    "right": 1080,
+    "bottom": 832,
+    "inputPlaceholder": "搜索依赖名 / 许可证…",
+    "inputAriaLabel": "",
+    "itemCount": 47,
+    "emptyText": "",
+    "listClientHeight": 540,
+    "listScrollHeight": 1926
+  },
+  "statusRegions": [],
+  "overflow": {
+    "docScrollWidth": 1440,
+    "docClientWidth": 1440
+  },
+  "console": []
+}

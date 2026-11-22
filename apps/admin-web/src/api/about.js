@@ -37,18 +37,22 @@ import api from './index'
 
 /**
  * 获取系统元信息
+ * @param {object} [config] - axios 请求配置；页面可传 { silent: true }
+ *   关闭全局错误 toast，由页内错误条统一承接
  * @returns {Promise<AboutInfo>}
  */
-export function getAbout() {
-  return api.get('/about')
+export function getAbout(config = {}) {
+  return api.get('/about', config)
 }
 
 /**
  * 检查更新
+ * @param {object} [config] - axios 请求配置；页面可传 { silent: true }
+ *   避免自动检查失败时反复弹全局 toast，由页内状态按钮承接
  * @returns {Promise<UpdateCheckResult>}
  */
-export function checkUpdate() {
-  return api.get('/about/check-update')
+export function checkUpdate(config = {}) {
+  return api.get('/about/check-update', config)
 }
 
 /**

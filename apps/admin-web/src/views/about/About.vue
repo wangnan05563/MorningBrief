@@ -1,14 +1,25 @@
 <template>
   <div data-guide="about-page" class="page-container about-page">
+    <!-- 页面标题只对读屏可见：视觉上的标题由顶部导航面包屑承担，
+         但不能让读屏用户在没有 h1 的页面上失去标题起点。 -->
+    <h1 class="sr-only">关于</h1>
+
+    <!-- 元信息加载失败需要页内持久说明与重试；全局 toast 会消失，不能作为唯一提示 -->
+    <div v-if="aboutError" class="about-error" role="alert" data-testid="about-error">
+      <span>{{ aboutError }}</span>
+      <el-button link type="danger" size="small" @click="loadAbout">重试</el-button>
+    </div>
+
     <!-- 品牌卡：版本号 + 检查更新 -->
-    <div data-guide="about-brand" class="card-soft brand-card">
+    <section data-guide="about-brand" class="card-soft brand-card" aria-labelledby="about-brand-heading">
+      <h2 id="about-brand-heading" class="sr-only">版本与更新</h2>
       <div class="brand-row">
         <!-- Logo：薄荷青渐变 + 首字母 M -->
         <div class="brand-logo" aria-hidden="true">M</div>
         <div class="brand-info">
           <div class="version-row">
             <span class="version-label">版本：{{ info.version }}</span>
-            <IconButton :icon="CopyDocument" label="复制版本号" desc="复制完整版本号到剪贴板" @click="copyVersion" />
+            <IconButton :icon="CopyDocument" label="复制版本号" desc="复制完整版本号到剪贴板" inline-text="复制" @click="copyVersion" />
           </div>
           <div class="meta-row">
             <span>发布于 {{ info.build_date }}</span>
@@ -16,14 +27,16 @@
           </div>
         </div>
         <div class="update-btn-wrap">
+          <!-- 检查结果只画在图标颜色上时，读屏用户听不到任何变化；用 live region 补播报 -->
+          <span class="sr-only" role="status" aria-live="polite" data-testid="update-announcement">{{ updateAnnouncement }}</span>
           <!-- 一键升级进度（T00879）：下载中展示进度条，终态提示重启/错误重试 -->
           <div v-if="upgradeState.active" class="upgrade-panel">
             <div v-if="upgradeState.state === 'error'" class="upgrade-error-row">
-              <IconButton type="danger" plain :icon="Refresh" label="升级失败，重试" desc="重新执行一键升级" @click="runUpgrade" />
+              <IconButton type="danger" plain :icon="Refresh" label="升级失败，重试" desc="重新执行一键升级" inline-text="重试升级" :btn-style="{ color: '#a33a35', borderColor: '#e9b3af', backgroundColor: '#fff1f0' }" @click="runUpgrade" />
               <span class="upgrade-msg">{{ upgradeState.error }}</span>
             </div>
             <template v-else>
-              <div class="upgrade-line">
+              <div class="upgrade-line" role="status" aria-live="polite">
                 <el-icon class="is-loading upgrade-spin"><Loading /></el-icon>
                 <span class="upgrade-msg">{{ upgradeState.message }}</span>
               </div>
@@ -44,6 +57,7 @@
               :icon="Refresh"
               label="检查更新"
               desc="检查 GitHub 是否有新版本"
+              inline-text="检查更新"
               @click="runCheckUpdate"
             />
             <IconButton
@@ -52,6 +66,7 @@
               :icon="Refresh"
               label="检查中…"
               desc="正在检查 GitHub 新版本"
+              inline-text="检查中…"
             />
             <IconButton
               v-else-if="updateState.kind === 'latest'"
@@ -60,10 +75,12 @@
               plain
               label="已是最新"
               desc="当前已是最新版本"
+              inline-text="已是最新"
+              :btn-style="{ color: '#2e7d4f', borderColor: '#9fd4b1', backgroundColor: '#eef8f1' }"
             />
             <div v-else-if="updateState.kind === 'newer'" class="newer-btns">
-              <IconButton type="primary" :icon="Download" :label="`立即更新 (${updateState.latest})`" desc="下载并安装新版本" @click="runUpgrade" />
-              <IconButton plain :icon="Top" label="查看详情" desc="打开版本发布页" @click="openRelease" />
+              <IconButton type="primary" :icon="Download" :label="`立即更新 (${updateState.latest})`" desc="下载并安装新版本" inline-text="立即更新" @click="runUpgrade" />
+              <IconButton plain :icon="Top" label="查看详情" desc="打开版本发布页" inline-text="查看详情" @click="openRelease" />
             </div>
             <!-- 检查未完成：显示原因并提供重试，不得伪装成「已是最新」（M94） -->
             <div v-else-if="updateState.kind === 'unavailable'" class="unavailable-row">
@@ -73,6 +90,8 @@
                 :icon="Refresh"
                 label="无法确认，点击重试"
                 desc="更新检查未完成，点击重新检查"
+                inline-text="重试检查"
+                :btn-style="{ color: '#8a5a12', borderColor: '#e4c184', backgroundColor: '#fff8ea' }"
                 @click="runCheckUpdate"
               />
               <span class="update-hint">{{ updateState.error }}</span>
@@ -84,15 +103,18 @@
               :icon="Refresh"
               :label="updateState.reason === 'network' ? '网络异常，点击重试' : '服务异常，点击重试'"
               desc="重新检查更新"
+              inline-text="重试检查"
+              :btn-style="{ color: '#a33a35', borderColor: '#e9b3af', backgroundColor: '#fff1f0' }"
               @click="runCheckUpdate"
             />
           </template>
         </div>
       </div>
-    </div>
+    </section>
 
     <!-- 系统元信息卡：Python 版本 + 平台 + 产品名 -->
-    <div class="card-soft meta-card">
+    <section class="card-soft meta-card" aria-labelledby="about-meta-heading">
+      <h2 id="about-meta-heading" class="sr-only">系统信息</h2>
       <div class="meta-grid">
         <div class="meta-item">
           <span class="meta-label">产品</span>
@@ -111,21 +133,29 @@
           <span class="meta-value mono">{{ info.git_sha }}</span>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- 外部链接列表 -->
-    <div class="card-soft menu-card">
-      <div
+    <!-- 资源入口：站内用路由链接、弹窗用按钮、外链用真实链接；
+         原先整行是 div，键盘用户无法进入任何一个入口。 -->
+    <section class="card-soft menu-card" aria-labelledby="about-links-heading">
+      <h2 id="about-links-heading" class="sr-only">资源入口</h2>
+      <component
+        :is="item.key === 'licenses' ? 'button' : 'a'"
         v-for="(item, idx) in menuItems"
         :key="item.key"
         class="menu-item"
         :class="{ 'no-border': idx === menuItems.length - 1 }"
-        @click="handleMenuClick(item)"
+        :type="item.key === 'licenses' ? 'button' : undefined"
+        :href="menuHref(item)"
+        :target="item.external ? '_blank' : undefined"
+        :rel="item.external ? 'noopener noreferrer' : undefined"
+        :aria-haspopup="item.key === 'licenses' ? 'dialog' : undefined"
+        @click.prevent="handleMenuClick(item)"
       >
         <span class="menu-label">{{ item.label }}</span>
         <el-icon class="menu-arrow"><TopRight /></el-icon>
-      </div>
-    </div>
+      </component>
+    </section>
 
     <!-- 页脚 -->
     <div class="footer">
@@ -144,12 +174,13 @@
       <el-input
         v-model="licenseSearch"
         placeholder="搜索依赖名 / 许可证…"
+        aria-label="搜索依赖名或许可证"
         :prefix-icon="Search"
         clearable
         style="margin-bottom: 16px"
       />
       <div class="license-list">
-        <div v-if="filteredLicenses.length === 0" class="license-empty">
+        <div v-if="filteredLicenses.length === 0" class="license-empty" role="status" aria-live="polite">
           未找到匹配的依赖
         </div>
         <div v-for="dep in filteredLicenses" :key="dep.name" class="license-item">
@@ -195,10 +226,31 @@ const FALLBACK_INFO = {
 }
 
 const info = ref({ ...FALLBACK_INFO })
+const aboutError = ref('')
 
 // 检查更新状态机：idle → loading → (latest | newer | unavailable | error)
 // latest 3s 后自动回 idle；newer/unavailable/error 为终态（unavailable=没能确认，不是没更新）
 const updateState = ref({ kind: 'idle' })
+
+// 检查更新结果只体现在图标和颜色上，补一份读屏可播报的状态文本。
+// 文本为空时不要写入「无更新」等猜测性结论——idle 就是尚未检查。
+const updateAnnouncement = computed(() => {
+  const st = updateState.value
+  switch (st.kind) {
+    case 'loading':
+      return '正在检查更新'
+    case 'latest':
+      return '已是最新版本'
+    case 'newer':
+      return `发现新版本 ${st.latest}`
+    case 'unavailable':
+      return `无法确认是否有新版本：${st.error || '请稍后重试'}`
+    case 'error':
+      return st.reason === 'network' ? '网络异常，更新检查失败' : '服务异常，更新检查失败'
+    default:
+      return ''
+  }
+})
 let latestTimer = null
 let autoCheckTimer = null
 let mountDelayTimer = null
@@ -303,11 +355,14 @@ const filteredLicenses = computed(() => {
 
 // 加载系统元信息；失败时 FALLBACK 兜底，不阻塞 UI
 async function loadAbout() {
+  aboutError.value = ''
   try {
-    const data = await getAbout()
+    // silent：页内已有持久错误说明与重试，避免再叠一条转瞬即逝的全局 toast
+    const data = await getAbout({ silent: true })
     info.value = data
   } catch (e) {
-    // 失败用 FALLBACK，不阻塞列表渲染
+    // 失败用 FALLBACK，不阻塞列表渲染；错误说明留在页内，不在 toast 消失后失忆
+    aboutError.value = '系统元信息加载失败，当前显示为兜底值。请检查后端服务后重试。'
     console.error('加载系统元信息失败', e)
   }
 }
@@ -333,7 +388,8 @@ async function performCheck() {
   isChecking = true
   updateState.value = { kind: 'loading' }
   try {
-    const res = await checkUpdate()
+    // silent：自动检查每 60 分钟一次，失败由按钮态承接；全局 toast 会在后台反复打扰
+    const res = await checkUpdate({ silent: true })
     if (res.source !== 'remote') {
       // 后端没能确认远端版本（未配置仓库 / 仓库无 release / GitHub 限速 / 网络失败）。
       // 「没能确认」不等于「已是最新」——原先一律显示绿色「已是最新」，
@@ -481,6 +537,13 @@ async function copyVersion() {
   }
 }
 
+function menuHref(item) {
+  if (item.key === 'licenses') return undefined
+  if (item.external) return item.href
+  // 站内路由要带 base（/news），否则新标签页/右键复制出来是 404 地址
+  return router.resolve(item.href).href
+}
+
 function handleMenuClick(item) {
   if (item.key === 'licenses') {
     licensesOpen.value = true
@@ -539,6 +602,34 @@ onUnmounted(() => {
 .about-page {
   max-width: 800px;
   margin: 0 auto;
+}
+
+/* 只给读屏的页面/分区标题：视觉层级沿用既有版式，不额外加可见标题打破留白 */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.about-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  margin-bottom: 16px;
+  border: 1px solid #f0c7c3;
+  border-radius: $radius-md;
+  background: #fff5f3;
+  color: #b4423c;
+  font-size: 13px;
+  line-height: 1.5;
 }
 
 .brand-card {
@@ -716,13 +807,25 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  width: 100%;
   padding: 14px 24px;
-  cursor: pointer;
+  border: 0;
   border-bottom: 1px solid $color-border;
+  background: transparent;
+  color: $color-text-primary;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
   transition: background-color 120ms cubic-bezier(0.2, 0, 0, 1);
 
   &:hover {
     background: var(--color-primary-light);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $color-primary;
+    outline-offset: -3px;
   }
 
   &.no-border {

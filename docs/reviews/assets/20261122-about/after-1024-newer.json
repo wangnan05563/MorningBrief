@@ -1,0 +1,267 @@
+{
+  "headings": [
+    {
+      "tag": "H1",
+      "text": "关于",
+      "x": 237,
+      "y": 75,
+      "w": 1,
+      "h": 1,
+      "right": 238,
+      "bottom": 76
+    },
+    {
+      "tag": "H2",
+      "text": "版本与更新",
+      "x": 262,
+      "y": 100,
+      "w": 1,
+      "h": 1,
+      "right": 263,
+      "bottom": 101
+    },
+    {
+      "tag": "H2",
+      "text": "系统信息",
+      "x": 262,
+      "y": 214,
+      "w": 1,
+      "h": 1,
+      "right": 263,
+      "bottom": 215
+    },
+    {
+      "tag": "H2",
+      "text": "资源入口",
+      "x": 238,
+      "y": 287,
+      "w": 1,
+      "h": 1,
+      "right": 239,
+      "bottom": 288
+    }
+  ],
+  "buttons": [
+    {
+      "text": "复制",
+      "ariaLabel": "复制版本号",
+      "color": "rgb(74, 85, 104)",
+      "backgroundColor": "rgb(249, 253, 251)",
+      "borderColor": "rgb(232, 240, 237)",
+      "w": 78,
+      "h": 32,
+      "x": 557,
+      "y": 103
+    },
+    {
+      "text": "立即更新",
+      "ariaLabel": "立即更新 (v1.0.20261101.001)",
+      "color": "rgb(27, 74, 66)",
+      "backgroundColor": "rgb(126, 206, 193)",
+      "borderColor": "rgb(126, 206, 193)",
+      "w": 104,
+      "h": 32,
+      "x": 753,
+      "y": 113
+    },
+    {
+      "text": "查看详情",
+      "ariaLabel": "查看详情",
+      "color": "rgb(74, 85, 104)",
+      "backgroundColor": "rgb(249, 253, 251)",
+      "borderColor": "rgb(232, 240, 237)",
+      "w": 104,
+      "h": 32,
+      "x": 877,
+      "y": 113
+    },
+    {
+      "text": "开源软件声明",
+      "ariaLabel": null,
+      "color": "rgb(74, 85, 104)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderColor": "rgb(74, 85, 104) rgb(74, 85, 104) rgb(232, 240, 237)",
+      "w": 766,
+      "h": 48,
+      "x": 239,
+      "y": 336
+    }
+  ],
+  "menuItems": [
+    {
+      "tag": "A",
+      "text": "帮助文档",
+      "role": null,
+      "tabIndex": 0,
+      "href": "/news/help",
+      "x": 239,
+      "y": 288,
+      "w": 766,
+      "h": 48,
+      "right": 1005,
+      "bottom": 336
+    },
+    {
+      "tag": "BUTTON",
+      "text": "开源软件声明",
+      "role": null,
+      "tabIndex": 0,
+      "href": null,
+      "x": 239,
+      "y": 336,
+      "w": 766,
+      "h": 48,
+      "right": 1005,
+      "bottom": 384
+    },
+    {
+      "tag": "A",
+      "text": "项目主页",
+      "role": null,
+      "tabIndex": 0,
+      "href": "https://github.com/wangnan05563/MorningBrief",
+      "x": 239,
+      "y": 384,
+      "w": 766,
+      "h": 48,
+      "right": 1005,
+      "bottom": 432
+    },
+    {
+      "tag": "A",
+      "text": "版本发布",
+      "role": null,
+      "tabIndex": 0,
+      "href": "https://github.com/wangnan05563/MorningBrief/releases",
+      "x": 239,
+      "y": 432,
+      "w": 766,
+      "h": 48,
+      "right": 1005,
+      "bottom": 480
+    },
+    {
+      "tag": "A",
+      "text": "报告问题",
+      "role": null,
+      "tabIndex": 0,
+      "href": "https://github.com/wangnan05563/MorningBrief/issues",
+      "x": 239,
+      "y": 480,
+      "w": 766,
+      "h": 48,
+      "right": 1005,
+      "bottom": 528
+    },
+    {
+      "tag": "A",
+      "text": "API 文档",
+      "role": null,
+      "tabIndex": 0,
+      "href": "/news/docs",
+      "x": 239,
+      "y": 528,
+      "w": 766,
+      "h": 47,
+      "right": 1005,
+      "bottom": 575
+    }
+  ],
+  "metaItems": [
+    {
+      "label": "产品",
+      "value": "MorningBrief"
+    },
+    {
+      "label": "Python",
+      "value": "3.12.10"
+    },
+    {
+      "label": "平台",
+      "value": "windows"
+    },
+    {
+      "label": "Git SHA",
+      "value": "f59b97e"
+    }
+  ],
+  "page": {
+    "x": 222,
+    "y": 60,
+    "w": 800,
+    "h": 633,
+    "right": 1022,
+    "bottom": 693
+  },
+  "brand": {
+    "x": 238,
+    "y": 76,
+    "w": 768,
+    "h": 106,
+    "right": 1006,
+    "bottom": 182
+  },
+  "meta": {
+    "x": 238,
+    "y": 198,
+    "w": 768,
+    "h": 73,
+    "right": 1006,
+    "bottom": 271
+  },
+  "menu": {
+    "x": 238,
+    "y": 287,
+    "w": 768,
+    "h": 289,
+    "right": 1006,
+    "bottom": 576
+  },
+  "update": {
+    "x": 753,
+    "y": 113,
+    "w": 228,
+    "h": 32,
+    "right": 981,
+    "bottom": 145,
+    "text": "发现新版本 v1.0.20261101.001\n立即更新\n查看详情",
+    "buttons": [
+      {
+        "text": "立即更新",
+        "ariaLabel": "立即更新 (v1.0.20261101.001)",
+        "color": "rgb(27, 74, 66)",
+        "backgroundColor": "rgb(126, 206, 193)",
+        "w": 104,
+        "h": 32
+      },
+      {
+        "text": "查看详情",
+        "ariaLabel": "查看详情",
+        "color": "rgb(74, 85, 104)",
+        "backgroundColor": "rgb(249, 253, 251)",
+        "w": 104,
+        "h": 32
+      }
+    ]
+  },
+  "version": "版本：1.0.20261117.003",
+  "metaRow": "发布于 2026-11-17@f59b97e",
+  "dialog": null,
+  "statusRegions": [
+    {
+      "role": "status",
+      "text": "发现新版本 v1.0.20261101.001",
+      "x": 752,
+      "y": 112,
+      "w": 1,
+      "h": 1,
+      "right": 753,
+      "bottom": 113
+    }
+  ],
+  "overflow": {
+    "docScrollWidth": 1024,
+    "docClientWidth": 1024
+  },
+  "console": []
+}

@@ -1,0 +1,134 @@
+{
+  "headings": [],
+  "buttons": [
+    {
+      "text": "",
+      "ariaLabel": "复制版本号",
+      "w": 46,
+      "h": 32,
+      "x": 629,
+      "y": 111
+    },
+    {
+      "text": "",
+      "ariaLabel": "检查更新",
+      "w": 46,
+      "h": 32,
+      "x": 1135,
+      "y": 121
+    }
+  ],
+  "menuItems": [
+    {
+      "tag": "DIV",
+      "text": "帮助文档",
+      "role": null,
+      "tabIndex": -1,
+      "href": null,
+      "x": 455,
+      "y": 296,
+      "w": 750,
+      "h": 48,
+      "right": 1205,
+      "bottom": 344
+    },
+    {
+      "tag": "DIV",
+      "text": "开源软件声明",
+      "role": null,
+      "tabIndex": -1,
+      "href": null,
+      "x": 455,
+      "y": 344,
+      "w": 750,
+      "h": 47,
+      "right": 1205,
+      "bottom": 391
+    }
+  ],
+  "metaItems": [
+    {
+      "label": "产品",
+      "value": "MorningBrief"
+    },
+    {
+      "label": "Python",
+      "value": "--"
+    },
+    {
+      "label": "平台",
+      "value": "--"
+    },
+    {
+      "label": "Git SHA",
+      "value": "unknown"
+    }
+  ],
+  "page": {
+    "x": 430,
+    "y": 60,
+    "w": 800,
+    "h": 457,
+    "right": 1230,
+    "bottom": 517
+  },
+  "brand": {
+    "x": 454,
+    "y": 84,
+    "w": 752,
+    "h": 106,
+    "right": 1206,
+    "bottom": 190
+  },
+  "meta": {
+    "x": 454,
+    "y": 206,
+    "w": 752,
+    "h": 73,
+    "right": 1206,
+    "bottom": 279
+  },
+  "menu": {
+    "x": 454,
+    "y": 295,
+    "w": 752,
+    "h": 97,
+    "right": 1206,
+    "bottom": 392
+  },
+  "update": {
+    "x": 1135,
+    "y": 121,
+    "w": 46,
+    "h": 32,
+    "right": 1181,
+    "bottom": 153,
+    "text": "",
+    "buttons": [
+      {
+        "text": "",
+        "ariaLabel": "检查更新",
+        "w": 46,
+        "h": 32
+      }
+    ]
+  },
+  "version": "版本：--",
+  "metaRow": "发布于 --",
+  "dialog": null,
+  "statusRegions": [],
+  "overflow": {
+    "docScrollWidth": 1440,
+    "docClientWidth": 1440
+  },
+  "console": [
+    {
+      "type": "error",
+      "text": "加载系统元信息失败 AxiosError: Network Error\n    at XMLHttpRequest.handleError (http://localhost:5181/node_modules/.vite/deps/axios.js?v=11c02f1e:2591:19)\n    at Axios.request (http://localhost:5181/node_modules/.vite/deps/axios.js?v=11c02f1e:3783:43)\n    at async loadAbout (http://localhost:5181/src/views/about/About.vue:150:18)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    }
+  ]
+}

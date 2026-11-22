@@ -1,0 +1,226 @@
+{
+  "headings": [
+    {
+      "tag": "H1",
+      "text": "关于",
+      "x": 453,
+      "y": 83,
+      "w": 1,
+      "h": 1,
+      "right": 454,
+      "bottom": 84
+    },
+    {
+      "tag": "H2",
+      "text": "版本与更新",
+      "x": 478,
+      "y": 166,
+      "w": 1,
+      "h": 1,
+      "right": 479,
+      "bottom": 167
+    },
+    {
+      "tag": "H2",
+      "text": "系统信息",
+      "x": 478,
+      "y": 280,
+      "w": 1,
+      "h": 1,
+      "right": 479,
+      "bottom": 281
+    },
+    {
+      "tag": "H2",
+      "text": "资源入口",
+      "x": 454,
+      "y": 353,
+      "w": 1,
+      "h": 1,
+      "right": 455,
+      "bottom": 354
+    }
+  ],
+  "buttons": [
+    {
+      "text": "重试",
+      "ariaLabel": null,
+      "color": "rgb(179, 38, 30)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderColor": "rgba(0, 0, 0, 0)",
+      "w": 30,
+      "h": 18,
+      "x": 1159,
+      "y": 96
+    },
+    {
+      "text": "复制",
+      "ariaLabel": "复制版本号",
+      "color": "rgb(74, 85, 104)",
+      "backgroundColor": "rgb(249, 253, 251)",
+      "borderColor": "rgb(232, 240, 237)",
+      "w": 78,
+      "h": 32,
+      "x": 629,
+      "y": 168
+    },
+    {
+      "text": "检查更新",
+      "ariaLabel": "检查更新",
+      "color": "rgb(27, 74, 66)",
+      "backgroundColor": "rgb(126, 206, 193)",
+      "borderColor": "rgb(126, 206, 193)",
+      "w": 104,
+      "h": 32,
+      "x": 1077,
+      "y": 179
+    },
+    {
+      "text": "开源软件声明",
+      "ariaLabel": null,
+      "color": "rgb(74, 85, 104)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderColor": "rgb(74, 85, 104)",
+      "w": 750,
+      "h": 47,
+      "x": 455,
+      "y": 402
+    }
+  ],
+  "menuItems": [
+    {
+      "tag": "A",
+      "text": "帮助文档",
+      "role": null,
+      "tabIndex": 0,
+      "href": "/news/help",
+      "x": 455,
+      "y": 354,
+      "w": 750,
+      "h": 48,
+      "right": 1205,
+      "bottom": 402
+    },
+    {
+      "tag": "BUTTON",
+      "text": "开源软件声明",
+      "role": null,
+      "tabIndex": 0,
+      "href": null,
+      "x": 455,
+      "y": 402,
+      "w": 750,
+      "h": 47,
+      "right": 1205,
+      "bottom": 449
+    }
+  ],
+  "metaItems": [
+    {
+      "label": "产品",
+      "value": "MorningBrief"
+    },
+    {
+      "label": "Python",
+      "value": "--"
+    },
+    {
+      "label": "平台",
+      "value": "--"
+    },
+    {
+      "label": "Git SHA",
+      "value": "unknown"
+    }
+  ],
+  "page": {
+    "x": 430,
+    "y": 60,
+    "w": 800,
+    "h": 515,
+    "right": 1230,
+    "bottom": 575
+  },
+  "brand": {
+    "x": 454,
+    "y": 142,
+    "w": 752,
+    "h": 106,
+    "right": 1206,
+    "bottom": 248
+  },
+  "meta": {
+    "x": 454,
+    "y": 264,
+    "w": 752,
+    "h": 73,
+    "right": 1206,
+    "bottom": 337
+  },
+  "menu": {
+    "x": 454,
+    "y": 353,
+    "w": 752,
+    "h": 97,
+    "right": 1206,
+    "bottom": 450
+  },
+  "update": {
+    "x": 1077,
+    "y": 179,
+    "w": 104,
+    "h": 32,
+    "right": 1181,
+    "bottom": 211,
+    "text": "检查更新",
+    "buttons": [
+      {
+        "text": "检查更新",
+        "ariaLabel": "检查更新",
+        "color": "rgb(27, 74, 66)",
+        "backgroundColor": "rgb(126, 206, 193)",
+        "w": 104,
+        "h": 32
+      }
+    ]
+  },
+  "version": "版本：--",
+  "metaRow": "发布于 --",
+  "dialog": null,
+  "statusRegions": [
+    {
+      "role": "alert",
+      "text": "系统元信息加载失败，当前显示为兜底值。请检查后端服务后重试。\n重试",
+      "x": 454,
+      "y": 84,
+      "w": 752,
+      "h": 42,
+      "right": 1206,
+      "bottom": 126
+    },
+    {
+      "role": "status",
+      "text": "",
+      "x": 1076,
+      "y": 178,
+      "w": 1,
+      "h": 1,
+      "right": 1077,
+      "bottom": 179
+    }
+  ],
+  "overflow": {
+    "docScrollWidth": 1440,
+    "docClientWidth": 1440
+  },
+  "console": [
+    {
+      "type": "error",
+      "text": "加载系统元信息失败 AxiosError: Network Error\n    at XMLHttpRequest.handleError (http://localhost:5181/node_modules/.vite/deps/axios.js?v=11c02f1e:2591:19)\n    at Axios.request (http://localhost:5181/node_modules/.vite/deps/axios.js?v=11c02f1e:3783:43)\n    at async loadAbout (http://localhost:5181/src/views/about/About.vue?t=1795292261654:174:18)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    }
+  ]
+}
