@@ -266,11 +266,10 @@ scripts/jmeter_test/admin_token.txt
 _validate/
 
 # 性能测试运行产物：runtime/ 含明文 JWT 与管理员口令，sandbox/ 含 .env 副本与数据库快照
+# results/ 每轮覆盖生成（报告、CSV、JSON 均由 analyze.py/make_report.py 重建），不入库
 scripts/jmeter_test/full_api/runtime/
 scripts/jmeter_test/full_api/sandbox/
-scripts/jmeter_test/full_api/results/**/*.jtl
-scripts/jmeter_test/full_api/results/*.jtl
-scripts/jmeter_test/full_api/results/*.log
+scripts/jmeter_test/full_api/results/
 
 # ---------- 发布说明 ----------
 release-notes-*.md
