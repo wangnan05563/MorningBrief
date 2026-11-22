@@ -1,0 +1,62 @@
+{
+  "placements": {
+    "status": 200,
+    "total": 0,
+    "listCount": 0
+  },
+  "currentMonth": "2026-11",
+  "sampleDay": "2026-11-22",
+  "initial": {
+    "viewport": {
+      "w": 1440,
+      "h": 1000
+    },
+    "document": {
+      "scrollWidth": 1440,
+      "clientWidth": 1440
+    },
+    "monthEmpty": "2026 年 11 月 暂无排期。去投放规则新建投放，或切换月份查看其他排期。",
+    "calendar": {
+      "x": 261,
+      "y": 243,
+      "w": 1138,
+      "h": 590
+    },
+    "drawer": {
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0
+    },
+    "drawerTitle": "投放明细",
+    "drawerText": "",
+    "groupCount": 0
+  },
+  "drawer": {
+    "viewport": {
+      "w": 1440,
+      "h": 1000
+    },
+    "document": {
+      "scrollWidth": 1440,
+      "clientWidth": 1440
+    },
+    "monthEmpty": "2026 年 11 月 暂无排期。去投放规则新建投放，或切换月份查看其他排期。",
+    "calendar": {
+      "x": 261,
+      "y": 243,
+      "w": 1138,
+      "h": 590
+    },
+    "drawer": {
+      "x": 1000,
+      "y": 0,
+      "w": 440,
+      "h": 1000
+    },
+    "drawerTitle": "2026 年 11 月 22 日 投放明细",
+    "drawerText": "当天没有投放。可切换日期或到「投放规则」新建。",
+    "groupCount": 0
+  },
+  "consoleErrors": []
+}

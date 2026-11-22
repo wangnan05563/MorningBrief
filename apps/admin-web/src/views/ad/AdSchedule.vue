@@ -47,7 +47,12 @@
 
       <el-calendar v-if="!loadError" data-guide="ads-schedule-calendar" v-model="calendarDate" v-loading="loading">
         <template #date-cell="{ data }">
-          <div class="date-cell" :class="{ 'other-month': data.type !== 'current-month' }">
+          <div
+            class="date-cell"
+            :class="{ 'other-month': data.type !== 'current-month' }"
+            :data-day="data.day"
+            @click="openDay(data)"
+          >
             <div class="date-num">{{ data.day.split('-').slice(2).join('') }}</div>
             <!-- 整月无数据时不渲染 3×N 个「—」槽位：空月提示已经说明没有排期，
                  再铺满一屏「开头—/中间—/结尾—」只会制造噪声（D83 的视觉延续） -->
@@ -59,9 +64,16 @@
                 :class="[`slot-${pos}`, slotStateClass(data.day, pos)]"
               >
                 <span class="slot-label">{{ enumLabel(AD_POSITION, pos) }}</span>
-                <span v-if="getSlotMaterial(data.day, pos)" class="slot-name" :title="getSlotMaterial(data.day, pos).material_name">
-                  {{ getSlotMaterial(data.day, pos).material_name }}
-                </span>
+                <el-tooltip
+                  v-if="getSlotMaterial(data.day, pos)"
+                  :content="getSlotMaterial(data.day, pos).material_name"
+                  placement="top"
+                  :show-after="300"
+                >
+                  <span class="slot-name" :title="getSlotMaterial(data.day, pos).material_name">
+                    {{ getSlotMaterial(data.day, pos).material_name }}
+                  </span>
+                </el-tooltip>
                 <span v-else class="slot-empty">—</span>
                 <!-- T02602：四态由服务端派生，待投放/已过期也要与「今天在播」区分开 -->
                 <span
@@ -87,6 +99,7 @@
                       class="slot-conflict"
                       :aria-label="`查看 ${slotConflicts(data.day, pos).length} 条重叠投放`"
                       :data-guide="`ads-conflict-${data.day}-${pos}`"
+                      @click.stop
                     >+{{ slotConflicts(data.day, pos).length }} 条重叠</button>
                   </template>
                   <div class="conflict-panel">
@@ -128,6 +141,37 @@
         </template>
       </el-calendar>
     </div>
+
+    <el-drawer
+      v-model="dayDrawerVisible"
+      :title="`${activeDayLabel} 投放明细`"
+      size="440px"
+      class="day-drawer"
+    >
+      <div v-if="!activeDayGroups.some((group) => group.entries.length)" class="day-drawer__empty">
+        当天没有投放。可切换日期或到「投放规则」新建。
+      </div>
+      <template v-else>
+        <div
+          v-for="group in activeDayGroups"
+          v-show="group.entries.length"
+          :key="group.value"
+          class="day-drawer__group"
+        >
+          <div class="day-drawer__position">{{ group.label }}（{{ group.value }}）</div>
+          <div v-for="item in group.entries" :key="item.id" class="day-drawer__item">
+            <div class="day-drawer__name">{{ item.material_name }}</div>
+            <div class="day-drawer__meta">
+              <span>{{ item.start_date }} ~ {{ item.end_date }}</span>
+              <span
+                class="day-drawer__status"
+                :class="`day-drawer__status--${placementStatusMeta(item.status).tone}`"
+              >{{ placementStatusMeta(item.status).label }}</span>
+            </div>
+          </div>
+        </div>
+      </template>
+    </el-drawer>
   </div>
 </template>
 
@@ -200,6 +244,25 @@ function slotEntries(dayStr, pos) {
   const primary = getSlotMaterial(dayStr, pos)
   if (!primary) return []
   return [primary, ...(primary.conflicts || [])]
+}
+
+// 日详情抽屉：日历格只能显示主显一条，重叠/多广告位的完整上下文要能点开看
+const dayDrawerVisible = ref(false)
+const activeDay = ref('')
+const activeDayLabel = computed(() =>
+  activeDay.value ? dayjs(activeDay.value).format('YYYY 年 M 月 D 日') : '',
+)
+const activeDayGroups = computed(() =>
+  positionOptions.map((option) => ({
+    ...option,
+    entries: activeDay.value ? slotEntries(activeDay.value, option.value) : [],
+  })),
+)
+
+function openDay(data) {
+  if (!data || data.type !== 'current-month') return
+  activeDay.value = data.day
+  dayDrawerVisible.value = true
 }
 
 const disablingIds = ref([])
@@ -370,6 +433,7 @@ watch(
     padding: 4px;
     display: flex;
     flex-direction: column;
+    cursor: pointer;
 
     .date-num {
       font-size: 13px;
@@ -581,6 +645,63 @@ watch(
   &__hint {
     margin-top: 6px;
     color: $color-text-secondary;
+  }
+}
+
+// 日详情抽屉同样被 Teleport 到 body
+.day-drawer {
+  &__empty {
+    padding: 24px 0;
+    color: $color-text-secondary;
+    text-align: center;
+  }
+
+  &__group {
+    margin-bottom: 18px;
+  }
+
+  &__position {
+    margin-bottom: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: $color-text-primary;
+  }
+
+  &__item {
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    border: 1px solid var(--el-border-color-lighter);
+    border-radius: $radius-sm;
+    background: $color-bg;
+  }
+
+  &__name {
+    margin-bottom: 4px;
+    color: $color-text-primary;
+    overflow-wrap: anywhere;
+  }
+
+  &__meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12px;
+    color: $color-text-secondary;
+  }
+
+  &__status {
+    flex-shrink: 0;
+    color: var(--el-color-success-dark, #529b2e);
+
+    &--pending {
+      color: #b88230;
+    }
+
+    &--off,
+    &--expired {
+      color: $color-text-secondary;
+    }
   }
 }
 </style>

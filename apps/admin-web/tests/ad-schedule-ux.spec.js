@@ -64,6 +64,14 @@ test.describe('排期日历 UI 评审回归', () => {
     await expect(head.locator('.slot-name')).toHaveAttribute('title', '评审广告A·秋季新品30秒版')
     await expect(page.locator('.slot-mid').filter({ hasText: '评审广告B' }).first()).toBeVisible()
     await expect(page.locator('.slot').first()).toBeVisible()
+
+    // 日历格只能显示主显一条；点日期打开当天全部广告位的投放明细
+    await page.locator(`[data-day="${YM}-01"]`).click()
+    const drawer = page.locator('.el-drawer')
+    await expect(drawer).toBeVisible()
+    await expect(drawer.locator('.el-drawer__title')).toContainText('投放明细')
+    await expect(drawer).toContainText('评审广告A·秋季新品30秒版')
+    await expect(drawer).toContainText('评审广告B')
   })
 
   test('快速切月：旧月份的慢响应不能覆盖新月份数据', async ({ page }) => {
