@@ -6,7 +6,9 @@
         v-model="selectedMonth"
         type="month"
         value-format="YYYY-MM"
+        format="YYYY 年 M 月"
         placeholder="选择月份"
+        aria-label="选择月份"
         :clearable="false"
         @change="onMonthChange"
       />
@@ -38,14 +40,18 @@
         data-guide="ads-month-empty"
         class="month-empty-hint"
       >
-        {{ selectedMonth }} 暂无排期。可到「广告 → 投放规则」新建投放，或切换月份查看其他排期。
+        <span>{{ monthLabel }} 暂无排期。</span>
+        <router-link class="month-empty-link" to="/ads/placements">去投放规则新建投放</router-link>
+        <span>，或切换月份查看其他排期。</span>
       </div>
 
       <el-calendar v-if="!loadError" data-guide="ads-schedule-calendar" v-model="calendarDate" v-loading="loading">
         <template #date-cell="{ data }">
           <div class="date-cell" :class="{ 'other-month': data.type !== 'current-month' }">
             <div class="date-num">{{ data.day.split('-').slice(2).join('') }}</div>
-            <div class="slots">
+            <!-- 整月无数据时不渲染 3×N 个「—」槽位：空月提示已经说明没有排期，
+                 再铺满一屏「开头—/中间—/结尾—」只会制造噪声（D83 的视觉延续） -->
+            <div v-if="hasMonthData" class="slots">
               <div
                 v-for="pos in positionValues"
                 :key="pos"
@@ -53,7 +59,7 @@
                 :class="[`slot-${pos}`, slotStateClass(data.day, pos)]"
               >
                 <span class="slot-label">{{ enumLabel(AD_POSITION, pos) }}</span>
-                <span v-if="getSlotMaterial(data.day, pos)" class="slot-name">
+                <span v-if="getSlotMaterial(data.day, pos)" class="slot-name" :title="getSlotMaterial(data.day, pos).material_name">
                   {{ getSlotMaterial(data.day, pos).material_name }}
                 </span>
                 <span v-else class="slot-empty">—</span>
@@ -76,10 +82,12 @@
                   popper-class="slot-conflict-popover"
                 >
                   <template #reference>
-                    <span
+                    <button
+                      type="button"
                       class="slot-conflict"
+                      :aria-label="`查看 ${slotConflicts(data.day, pos).length} 条重叠投放`"
                       :data-guide="`ads-conflict-${data.day}-${pos}`"
-                    >+{{ slotConflicts(data.day, pos).length }} 条重叠</span>
+                    >+{{ slotConflicts(data.day, pos).length }} 条重叠</button>
                   </template>
                   <div class="conflict-panel">
                     <div class="conflict-panel__title">
@@ -151,6 +159,9 @@ const scheduleMap = ref({})
 const hasMonthData = computed(() =>
   Object.keys(scheduleMap.value).some((day) => day.startsWith(selectedMonth.value)),
 )
+const monthLabel = computed(() =>
+  selectedMonth.value ? dayjs(`${selectedMonth.value}-01`).format('YYYY 年 M 月') : ''
+)
 
 // 广告位文案与投放规则页同源（src/constants/enums.js，FR-UX-405 / T02504）
 const positionOptions = enumOptions(AD_POSITION)
@@ -192,6 +203,8 @@ function slotEntries(dayStr, pos) {
 }
 
 const disablingIds = ref([])
+let lastRequestedMonth = ''
+let requestSeq = 0
 
 // 历史重叠数据的就地处置：复用的正是投放规则页那条 enabled 开关（T02491 / D14），
 // 停用后后端会失效生效投放缓存，C 端下一期起不再播出。
@@ -222,23 +235,31 @@ async function disableFromConflict(item) {
 }
 
 async function fetchSchedule(monthStr) {
+  const seq = ++requestSeq
+  lastRequestedMonth = monthStr
   loading.value = true
   try {
     const data = await api.get('/ads/schedule', {
       params: { month: monthStr },
     })
+    // 快速切月时旧请求可能晚到：只让最后一次响应写状态，避免「标题是 12 月，
+    // 格子却还是 11 月数据」的错位。
+    if (seq !== requestSeq) return
     // 后端返回 { placements: [{material_name, position, start_date, end_date, enabled}] }
     // 整形逻辑在 utils/scheduleMap（D24：重叠投放必须可见，不能后写覆盖前写）
     scheduleMap.value = buildScheduleMap(data.placements)
     loadError.value = ''
   } catch (e) {
+    if (seq !== requestSeq) return
     // D25：失败时**必须清掉上月数据**。此前 catch 都不写，scheduleMap 保留上一月份，
     // 切到新月份后满屏「—」＝「本月无排期」的误读；清掉之后再由错误态接管渲染。
     scheduleMap.value = {}
     loadError.value = e?.message || '排期接口请求失败'
   } finally {
-    loading.value = false
-    retrying.value = false
+    if (seq === requestSeq) {
+      loading.value = false
+      retrying.value = false
+    }
   }
 }
 
@@ -265,7 +286,11 @@ watch(
     if (m !== selectedMonth.value) {
       selectedMonth.value = m
     }
-    fetchSchedule(m)
+    // el-calendar 挂载后会把选中日归一化到当月的某一天，可能再次触发同一个月份。
+    // 只按月份变化发请求，避免首屏重复拉两次 /ads/schedule。
+    if (m !== lastRequestedMonth) {
+      fetchSchedule(m)
+    }
   },
   { immediate: true }
 )
@@ -298,6 +323,12 @@ watch(
     color: $color-text-secondary;
     background: $color-bg;
     border-radius: $radius-sm;
+
+    .month-empty-link {
+      color: $color-primary-dark;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
   }
 
   .legend {
@@ -428,6 +459,8 @@ watch(
         flex-shrink: 0;
         margin-left: 4px;
         padding: 0 4px;
+        border: 0;
+        font-family: inherit;
         font-size: 10px;
         line-height: 1.4;
         border-radius: 6px;

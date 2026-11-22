@@ -38,6 +38,8 @@ test.describe('排期日历的投放重叠（D24）', () => {
     const badge = page.locator('.slot-conflict').first()
     await expect(badge).toBeVisible()
     await expect(badge).toContainText('+1 条重叠')
+    await expect(badge).toHaveAttribute('aria-label', '查看 1 条重叠投放')
+    await expect(badge).toHaveRole('button')
 
     // T02927：角标点开后列出全部重叠投放（含素材名与区间），可直接处置
     await badge.click()

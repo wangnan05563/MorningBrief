@@ -73,11 +73,11 @@ test.describe('广告管理', () => {
     // 对话框打开
     await expect(page.getByRole('dialog', { name: '新增素材' })).toBeVisible({ timeout: 30000 })
     await expect(page.getByPlaceholder('请输入素材名称')).toBeVisible({ timeout: 30000 })
-    await expect(page.getByPlaceholder('音频文件的访问地址')).toBeVisible({ timeout: 30000 })
+    await expect(page.getByRole('textbox', { name: '文件URL' })).toBeVisible({ timeout: 30000 })
 
     // 填写表单
     await page.getByPlaceholder('请输入素材名称').fill('新广告素材')
-    await page.getByPlaceholder('音频文件的访问地址').fill('https://example.com/new.mp3')
+    await page.getByRole('textbox', { name: '文件URL' }).fill('https://example.com/new.mp3')
 
     // 提交
     await page.getByRole('button', { name: '确定' }).click()

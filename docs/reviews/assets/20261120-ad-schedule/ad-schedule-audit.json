@@ -1,0 +1,174 @@
+{
+  "renderMs": 2518,
+  "base": {
+    "url": "http://localhost:5181/news/ads/schedule",
+    "viewport": {
+      "w": 1440,
+      "h": 1000
+    },
+    "body": {
+      "scrollWidth": 1440,
+      "scrollHeight": 1000
+    },
+    "page": {
+      "x": 220,
+      "y": 60,
+      "w": 1220,
+      "h": 814,
+      "right": 1440,
+      "bottom": 874
+    },
+    "toolbar": {
+      "rect": {
+        "x": 244,
+        "y": 84,
+        "w": 1172,
+        "h": 32,
+        "right": 1416,
+        "bottom": 116
+      },
+      "picker": {
+        "value": "2026 年 11 月",
+        "aria": "选择月份",
+        "placeholder": "选择月份",
+        "readonly": false,
+        "rect": {
+          "x": 277,
+          "y": 85,
+          "w": 176,
+          "h": 30,
+          "right": 453,
+          "bottom": 115
+        }
+      }
+    },
+    "legend": {
+      "rect": {
+        "x": 261,
+        "y": 149,
+        "w": 1138,
+        "h": 33,
+        "right": 1399,
+        "bottom": 182
+      },
+      "items": [
+        "开头（head）",
+        "中间（mid）",
+        "结尾（tail）"
+      ]
+    },
+    "monthEmpty": {
+      "text": "2026 年 11 月 暂无排期。去投放规则新建投放，或切换月份查看其他排期。",
+      "rect": {
+        "x": 261,
+        "y": 194,
+        "w": 1138,
+        "h": 37,
+        "right": 1399,
+        "bottom": 231
+      }
+    },
+    "calendar": {
+      "rect": {
+        "x": 261,
+        "y": 243,
+        "w": 1138,
+        "h": 590,
+        "right": 1399,
+        "bottom": 833
+      },
+      "scrollWidth": 1138,
+      "clientWidth": 1138,
+      "title": "2026 年 11 月",
+      "headerButtons": [
+        {
+          "text": "上个月",
+          "aria": null,
+          "rect": {
+            "x": 1221,
+            "y": 252,
+            "w": 60,
+            "h": 24,
+            "right": 1281,
+            "bottom": 276
+          }
+        },
+        {
+          "text": "今天",
+          "aria": null,
+          "rect": {
+            "x": 1280,
+            "y": 252,
+            "w": 48,
+            "h": 24,
+            "right": 1328,
+            "bottom": 276
+          }
+        },
+        {
+          "text": "下个月",
+          "aria": null,
+          "rect": {
+            "x": 1327,
+            "y": 252,
+            "w": 60,
+            "h": 24,
+            "right": 1387,
+            "bottom": 276
+          }
+        }
+      ],
+      "weekdayHeaders": [
+        "日",
+        "一",
+        "二",
+        "三",
+        "四",
+        "五",
+        "六"
+      ],
+      "cellCount": 35,
+      "otherMonthCount": 5,
+      "selected": "01",
+      "today": "21",
+      "dataCells": [],
+      "statusTags": [],
+      "conflicts": []
+    },
+    "loadError": null,
+    "alerts": []
+  },
+  "apiMonth": "2026-11",
+  "apiSchedule": {
+    "status": 200,
+    "body": {
+      "code": 0,
+      "message": "success",
+      "data": {
+        "placements": []
+      }
+    }
+  },
+  "clickDate": null,
+  "monthSwitch": {
+    "requestsAdded": 1,
+    "lastRequest": "http://localhost:5181/news/admin/api/v1/ads/schedule?month=2026-12",
+    "titleBefore": "2026 年 11 月",
+    "titleAfter": "2026 年 12 月",
+    "pickerAfter": "2026 年 12 月"
+  },
+  "rapidSwitch": {
+    "requestsAdded": 1,
+    "titleAfter": "2027 年 1 月",
+    "pickerAfter": "2027 年 1 月",
+    "lastRequest": "http://localhost:5181/news/admin/api/v1/ads/schedule?month=2027-01"
+  },
+  "scheduleRequests": [
+    "http://localhost:5181/news/ads/schedule",
+    "http://localhost:5181/news/admin/api/v1/ads/schedule?month=2026-11",
+    "http://localhost:5181/news/admin/api/v1/ads/schedule?month=2026-11",
+    "http://localhost:5181/news/admin/api/v1/ads/schedule?month=2026-12",
+    "http://localhost:5181/news/admin/api/v1/ads/schedule?month=2027-01"
+  ],
+  "consoleErrors": []
+}
