@@ -14,9 +14,9 @@ export const getOverview = (date) =>
 export const getTrend = (metric, range = '7d') =>
   api.get('/stats/trend', { params: { metric, range } })
 
-// 频道健康：按天数区间聚合各频道指标
-export const getChannelHealth = (rangeDays) =>
-  api.get('/stats/channel-health', { params: { range_days: rangeDays } })
+// 频道健康：按天数区间聚合各频道指标；config 用于传入 AbortSignal/silent 等请求选项
+export const getChannelHealth = (rangeDays, config = {}) =>
+  api.get('/stats/channel-health', { params: { range_days: rangeDays }, ...config })
 
 // RSS 健康：refresh=true 触发立即巡检，耗时较长需放宽超时
 export const getRssHealth = (options = {}) =>

@@ -1,5 +1,5 @@
 <template>
-  <div data-guide="stats-page" class="page-container stats-page" v-loading="loading">
+  <div data-guide="stats-page" class="page-container stats-page">
     <!-- 顶部操作区：日期选择（T00811：移除与导航栏重复的页面标题） -->
     <div class="top-bar">
       <el-date-picker
@@ -9,6 +9,7 @@
         format="YYYY-MM-DD"
         value-format="YYYY-MM-DD"
         placeholder="选择日期"
+        aria-label="选择统计日期"
         @change="loadOverview"
       />
     </div>
@@ -27,23 +28,28 @@
       v-if="overviewError"
       :message="overviewError"
       :retrying="retryingOverview"
+      :stale="overviewStale"
       @retry="retryOverview"
     />
 
-    <!-- 指标卡片：5 个核心指标横向铺开 -->
-    <el-row :gutter="16" class="metric-row">
-      <el-col v-for="m in metrics" :key="m.key" :xs="12" :sm="8" :md="6" :lg="4" :xl="4">
-        <el-card shadow="hover">
-          <div data-guide="stats-metric-card" class="metric-card">
-            <div class="metric-label">{{ m.label }}</div>
-            <div class="metric-value">{{ m.value }}</div>
-            <!-- D39：推算值必须在卡片上自证，不能只在文档里说明——
-                 截图转发出去时，脚注是唯一还跟着数字走的口径 -->
-            <div v-if="m.note" class="metric-note">{{ m.note }}</div>
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
+    <!-- 指标卡片：5 个核心指标等宽铺满一行。
+         D38：loading 只罩卡片区，不罩整页——改日期只影响卡片，趋势图不应跟着闪 -->
+    <div class="metric-grid" v-loading="loading">
+      <el-card v-for="m in metrics" :key="m.key" shadow="hover">
+        <div data-guide="stats-metric-card" class="metric-card">
+          <div class="metric-label">{{ m.label }}</div>
+          <div class="metric-value">{{ m.value }}</div>
+        </div>
+      </el-card>
+    </div>
+
+    <!-- D39 口径脚注：推算类指标必须在页面上自证。放在卡片下方而不是卡内，
+         避免长脚注把其中一张卡撑高、其余四张留出空洞 -->
+    <div v-if="metricNotes.length" class="metric-notes">
+      <p v-for="m in metricNotes" :key="m.key" class="metric-note">
+        <strong>{{ m.label }}</strong>：{{ m.note }}
+      </p>
+    </div>
 
     <!-- 趋势图卡片：指标 + 时间范围切换 -->
     <el-card class="trend-card" shadow="never">
@@ -51,12 +57,20 @@
         <span class="trend-title">趋势分析</span>
         <div class="trend-controls">
           <!-- 指标切换：仅这 3 个指标有意义做趋势 -->
-          <el-radio-group v-model="metric" @change="onTrendParamChange">
+          <el-radio-group
+            v-model="metric"
+            aria-label="趋势指标"
+            @change="onTrendParamChange"
+          >
             <el-radio-button value="dau">DAU</el-radio-button>
             <el-radio-button value="play_count">播放量</el-radio-button>
             <el-radio-button value="completion_rate">完播率</el-radio-button>
           </el-radio-group>
-          <el-radio-group v-model="range" @change="onTrendParamChange">
+          <el-radio-group
+            v-model="range"
+            aria-label="趋势区间"
+            @change="onTrendParamChange"
+          >
             <el-radio-button value="7d">7 天</el-radio-button>
             <el-radio-button value="30d">30 天</el-radio-button>
           </el-radio-group>
@@ -139,6 +153,8 @@ const metrics = computed(() =>
       }
     }),
 )
+// 脚注只渲染有口径说明的指标，且统一放到卡片行下方，避免撑高单张卡片
+const metricNotes = computed(() => metrics.value.filter((m) => m.note))
 
 // 趋势查询参数
 // D53（T02544）：指标与区间此前只活在组件内存里，刷新后回到 DAU/7 天，
@@ -286,30 +302,59 @@ const overviewError = ref('')
 const trendError = ref('')
 const retryingOverview = ref(false)
 const retryingTrend = ref(false)
+// D42：HTTP 500 的 Axios message 是英文「Request failed with status code 500」，
+// 后端其实回了中文 message（toast 也用它）。页内错误必须优先用后端文案，
+// 拿不到时才退回中文兜底，不能把英文异常名甩给运维
+function loadErrorText(e, fallback) {
+  const backend = e?.response?.data?.message
+  if (backend) return String(backend)
+  const raw = String(e?.message || '').trim()
+  if (!raw || /^(Request failed with status code|Network Error|timeout of)/i.test(raw)) {
+    return fallback
+  }
+  return raw
+}
+// D40：二次加载失败时保留上一次成功数据，但必须让错误组件说明「这是旧数据」，
+// 不能把旧日期的卡片挂在错误提示下面冒充新日期的结果
+const overviewStale = ref(false)
+// D41：日期/趋势参数可被连续快速切换，旧请求晚到会覆盖新结果——只认最后一次
+let overviewSeq = 0
+let trendSeq = 0
 
 async function loadOverview() {
+  const seq = ++overviewSeq
   loading.value = true
   try {
-    overview.value = await getOverview(selectedDate.value)
+    const data = await getOverview(selectedDate.value)
+    if (seq !== overviewSeq) return
+    overview.value = data
     overviewError.value = ''
+    overviewStale.value = false
   } catch (e) {
+    if (seq !== overviewSeq) return
     // 拦截器已弹 toast，这里补页内错误态：5 张卡片全是「-」不叫失败告知
-    overviewError.value = e?.message || '统计概览加载失败'
+    overviewError.value = loadErrorText(e, '统计概览加载失败')
+    overviewStale.value =
+      Object.keys(overview.value).filter((key) => key !== 'meta').length > 0
   } finally {
-    loading.value = false
+    if (seq === overviewSeq) loading.value = false
   }
 }
 
 async function loadTrend() {
+  const seq = ++trendSeq
   trendLoading.value = true
   try {
+    const data = await getTrend(metric.value, range.value)
+    if (seq !== trendSeq) return
     // 失败时保留上一份数据（图上仍是旧曲线），但错误态必须显示出来
-    trend.value = await getTrend(metric.value, range.value)
+    trend.value = data
     trendError.value = ''
   } catch (e) {
-    trendError.value = e?.message || '趋势数据加载失败'
+    if (seq !== trendSeq) return
+    trendError.value = loadErrorText(e, '趋势数据加载失败')
   } finally {
-    trendLoading.value = false
+    if (seq === trendSeq) trendLoading.value = false
   }
 }
 
@@ -357,14 +402,7 @@ onMounted(() => {
   .top-bar {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     margin-bottom: 16px;
-
-    .page-title {
-      font-size: 18px;
-      font-weight: 600;
-      color: $color-text-primary;
-    }
   }
 
   // T02508（FR-UX-503）：口径说明——两个互不相干的时间窗必须一句话说清
@@ -382,11 +420,49 @@ onMounted(() => {
     }
   }
 
-  .metric-row {
-    margin-bottom: 16px;
+  // D38/D40：5 张卡片等宽铺满，不再用 24 栅格的 lg=4（5×4 只占 20 列，右侧空 1/6）；
+  // 脚注移出卡片后所有卡片等高，页面不会出现一张卡被长文案撑高的错位
+  .metric-grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 12px;
 
-    .el-col {
-      margin-bottom: 12px;
+    .el-card {
+      min-width: 0;
+    }
+  }
+
+  .metric-notes {
+    margin: 0 0 16px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: $color-text-secondary;
+
+    .metric-note {
+      margin: 0;
+    }
+  }
+
+  // 平板/窄屏：3 列时第 5 张跨 2 列补满，2 列时同样跨满，避免行尾豁口
+  @media (max-width: 1199px) {
+    .metric-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+
+      > .el-card:last-child {
+        grid-column: span 2;
+      }
+    }
+  }
+
+  @media (max-width: 767px) {
+    .metric-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+
+      > .el-card:last-child {
+        grid-column: 1 / -1;
+      }
     }
   }
 
