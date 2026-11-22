@@ -13,19 +13,20 @@ import api from './index'
 
 /** 列出所有白名单表及行数 */
 export function listTables() {
-  return api.get('/db-admin/tables')
+  // 页面有 ListLoadError 承载失败语义；silent 避免同一次失败再弹一条全局 toast。
+  return api.get('/db-admin/tables', { silent: true })
 }
 
 /** 获取表结构（列信息） */
 export function getTableSchema(table) {
-  return api.get(`/db-admin/tables/${table}/schema`)
+  return api.get(`/db-admin/tables/${table}/schema`, { silent: true })
 }
 
 // ---- 行级查询 ----
 
 /** 分页查询表数据 */
 export function listRows(table, params = {}) {
-  return api.get(`/db-admin/tables/${table}/rows`, { params })
+  return api.get(`/db-admin/tables/${table}/rows`, { params, silent: true })
 }
 
 // ---- 行 CRUD ----
@@ -111,5 +112,6 @@ export function importRows(table, content, format = 'csv', mode = 'insert') {
 
 /** 查询数据库维护审计日志 */
 export function listAuditLogs(limit = 100) {
-  return api.get('/db-admin/audit-log', { params: { limit } })
+  // 页面弹窗自己给出失败提示；silent 避免同一次失败被拦截器再弹一条
+  return api.get('/db-admin/audit-log', { params: { limit }, silent: true })
 }

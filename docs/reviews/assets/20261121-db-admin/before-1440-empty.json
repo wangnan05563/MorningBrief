@@ -1,0 +1,200 @@
+{
+  "url": "http://localhost:5181/news/db-admin",
+  "viewport": {
+    "w": 1440,
+    "h": 900
+  },
+  "overflow": {
+    "docScrollWidth": 1440,
+    "docClientWidth": 1440
+  },
+  "sidebar": {
+    "x": 0,
+    "y": 0,
+    "w": 220,
+    "h": 900,
+    "right": 220,
+    "bottom": 900
+  },
+  "content": {
+    "x": 440,
+    "y": 60,
+    "w": 1000,
+    "h": 840,
+    "right": 1440,
+    "bottom": 900
+  },
+  "current": null,
+  "buttons": [
+    {
+      "text": "刷新",
+      "color": "rgb(45, 107, 95)",
+      "bg": "rgb(255, 255, 255)",
+      "ratio": 6.21,
+      "x": 1361,
+      "y": 398,
+      "w": 46,
+      "h": 28,
+      "right": 1407,
+      "bottom": 426,
+      "aria": null,
+      "title": null,
+      "disabled": false,
+      "iconOnly": false,
+      "cls": "audit-trail__refresh"
+    }
+  ],
+  "tableItems": [],
+  "inputs": [
+    {
+      "type": "text",
+      "placeholder": "搜索表名...",
+      "aria": null,
+      "labels": [],
+      "value": "",
+      "disabled": false,
+      "x": 259,
+      "y": 127,
+      "w": 139,
+      "h": 22,
+      "right": 398,
+      "bottom": 149
+    }
+  ],
+  "headings": [
+    {
+      "tag": "H3",
+      "text": "最近备份/恢复审计",
+      "cls": "audit-trail__title"
+    }
+  ],
+  "regions": [
+    {
+      "name": "最近备份/恢复审计",
+      "labelledby": null,
+      "cls": "audit-trail"
+    }
+  ],
+  "headers": [],
+  "cells": [],
+  "table": null,
+  "pagination": null,
+  "dialogs": [
+    {
+      "visible": false,
+      "title": "",
+      "aria": "新增行",
+      "labelledby": null,
+      "modal": "true",
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "right": 0,
+      "bottom": 0,
+      "text": ""
+    },
+    {
+      "visible": false,
+      "title": "",
+      "aria": "表结构",
+      "labelledby": null,
+      "modal": "true",
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "right": 0,
+      "bottom": 0,
+      "text": ""
+    },
+    {
+      "visible": false,
+      "title": "",
+      "aria": "审计日志",
+      "labelledby": null,
+      "modal": "true",
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "right": 0,
+      "bottom": 0,
+      "text": ""
+    },
+    {
+      "visible": false,
+      "title": "",
+      "aria": "导入数据",
+      "labelledby": null,
+      "modal": "true",
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "right": 0,
+      "bottom": 0,
+      "text": ""
+    },
+    {
+      "visible": false,
+      "title": "",
+      "aria": "确认删除",
+      "labelledby": null,
+      "modal": "true",
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "right": 0,
+      "bottom": 0,
+      "text": ""
+    },
+    {
+      "visible": false,
+      "title": "",
+      "aria": "修改密码",
+      "labelledby": null,
+      "modal": "true",
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "right": 0,
+      "bottom": 0,
+      "text": ""
+    },
+    {
+      "visible": false,
+      "title": "",
+      "aria": "系统主题",
+      "labelledby": null,
+      "modal": "true",
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "right": 0,
+      "bottom": 0,
+      "text": ""
+    }
+  ],
+  "formItems": [],
+  "audit": {
+    "text": "最近备份/恢复审计 刷新 2026-10-03 16:16:53 admin cleanup · backup_files deleted=0 2026-10-03 16:16:53 admin cleanup · backup_files deleted=0 2026-10-03 16:16:53 admin cleanup · backup_files deleted=5 2026-07-24",
+    "color": "rgb(74, 85, 104)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 7.53,
+    "x": 456,
+    "y": 385,
+    "w": 968,
+    "h": 186,
+    "right": 1424,
+    "bottom": 571
+  },
+  "loadError": null,
+  "emptyText": [
+    "无匹配表",
+    "请从左侧选择一张表"
+  ]
+}

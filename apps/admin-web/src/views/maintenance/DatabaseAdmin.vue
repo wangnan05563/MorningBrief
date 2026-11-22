@@ -1,5 +1,6 @@
 <template>
   <div data-guide="db-admin-page" class="db-admin-page">
+    <h1 id="db-admin-page-title" class="sr-only">数据库维护</h1>
     <el-container class="main-container">
       <!-- 左侧：表列表 -->
       <el-aside width="220px" class="sidebar">
@@ -9,28 +10,45 @@
         <el-input
           v-model="tableSearch"
           placeholder="搜索表名..."
+          aria-label="搜索数据表"
           :prefix-icon="Search"
           clearable
           size="small"
           class="table-search"
         />
         <div class="table-list">
-          <div
+          <button
             v-for="t in filteredTables"
             :key="t.name"
+            type="button"
             class="table-item"
             :class="{ active: t.name === selectedTable }"
+            :aria-current="t.name === selectedTable ? 'true' : undefined"
             @click="selectTable(t.name)"
           >
             <span class="table-label">{{ t.label }}</span>
             <el-tag size="small" type="info" round>{{ t.rows }}</el-tag>
-          </div>
-          <el-empty v-if="filteredTables.length === 0 && !tablesError" description="无匹配表" :image-size="60" />
+          </button>
+          <el-empty
+            v-if="filteredTables.length === 0 && !tablesError"
+            :description="tableEmptyText"
+            :image-size="60"
+          >
+            <!-- 表清单整体为空时，右侧已有白名单提示；左侧再说一遍只是重复。
+                 只有「搜索无结果」才需要在左侧提示怎么恢复列表。 -->
+            <p v-if="tables.length" class="table-empty-hint">{{ tableEmptyHint }}</p>
+          </el-empty>
         </div>
       </el-aside>
 
       <!-- 右侧：数据区 -->
-      <el-main data-guide="db-admin-content" class="content-area">
+      <el-main
+        data-guide="db-admin-content"
+        class="content-area"
+        role="region"
+        aria-labelledby="db-admin-page-title"
+        :aria-busy="rowsLoading ? 'true' : 'false'"
+      >
         <!-- T02496（FR-UX-302 / M54）：拉不到表/数据时必须显式报错并禁用写操作，
              不能让失败显示成「请从左侧选择一张表」——那会让人以为库里没东西 -->
         <ListLoadError
@@ -44,10 +62,13 @@
           <!-- 工具栏 -->
           <div class="toolbar">
             <div class="toolbar-left">
-              <span class="current-table">{{ currentTableLabel }}</span>
+              <h2 class="current-table" :aria-label="`当前数据表：${currentTableLabel}`">
+                {{ currentTableLabel }}
+              </h2>
               <el-input
                 v-model="searchKeyword"
                 placeholder="搜索..."
+                aria-label="搜索当前表数据"
                 :prefix-icon="Search"
                 clearable
                 size="small"
@@ -60,6 +81,7 @@
               <IconButton
                 size="small"
                 label="新增"
+                inline-text="新增"
                 desc="新增一行记录"
                 :icon="Plus"
                 :disabled="loadFailed"
@@ -71,7 +93,9 @@
                 :icon="Delete"
                 :disabled="selectedRows.length === 0 || loadFailed"
                 :label="`批量删除 (${selectedRows.length})`"
+                :inline-text="batchDeleteText"
                 desc="删除选中的多行记录"
+                :btn-style="{ color: 'var(--m-danger)' }"
                 @click="handleBatchDelete"
               />
               <el-dropdown @command="handleExport">
@@ -79,6 +103,7 @@
                 <IconButton
                   size="small"
                   label="导出"
+                  inline-text="导出"
                   desc="导出当前表数据"
                   :icon="Download"
                   :loading="exporting"
@@ -94,6 +119,7 @@
               <IconButton
                 size="small"
                 label="导入"
+                inline-text="导入"
                 desc="从 CSV/JSON 导入数据"
                 :icon="Upload"
                 :disabled="loadFailed"
@@ -102,6 +128,7 @@
               <IconButton
                 size="small"
                 label="表结构"
+                inline-text="表结构"
                 desc="查看当前表结构"
                 :icon="View"
                 @click="schemaDialogVisible = true"
@@ -109,13 +136,17 @@
               <IconButton
                 size="small"
                 label="审计日志"
+                inline-text="审计"
                 desc="查看操作审计日志"
                 :icon="Document"
+                :loading="auditLoading"
+                :disabled="auditLoading"
                 @click="loadAuditLogs"
               />
               <IconButton
                 size="small"
                 label="刷新"
+                inline-text="刷新"
                 desc="重新加载当前表数据"
                 :icon="Refresh"
                 @click="loadRows"
@@ -130,6 +161,8 @@
             border
             stripe
             size="small"
+            scrollbar-always-on
+            :empty-text="rowsEmptyText"
             class="data-table"
             @selection-change="handleSelectionChange"
             @sort-change="handleSortChange"
@@ -165,12 +198,13 @@
                 </span>
               </template>
             </el-table-column>
-            <el-table-column label="操作" width="120" fixed="right">
+            <el-table-column label="操作" width="180" fixed="right">
               <template #default="{ row }">
                 <IconButton
                   size="small"
                   text
                   label="编辑"
+                  inline-text="编辑"
                   desc="编辑该行记录"
                   :icon="Edit"
                   :disabled="loadFailed"
@@ -181,9 +215,11 @@
                   text
                   type="danger"
                   label="删除"
+                  inline-text="删除"
                   desc="删除该行记录"
                   :icon="Delete"
                   :disabled="loadFailed"
+                  :btn-style="{ color: 'var(--m-danger)' }"
                   @click="handleDelete(row)"
                 />
               </template>
@@ -208,7 +244,9 @@
           </div>
         </template>
 
-        <el-empty v-else-if="!loadFailed" description="请从左侧选择一张表" />
+        <el-empty v-else-if="!loadFailed" :description="mainEmptyText">
+          <p v-if="!tables.length" class="table-empty-hint">请确认后端已配置可维护的数据表白名单</p>
+        </el-empty>
 
         <!-- T02909：备份/恢复写在 category=backup，此前只有 category=db_admin 读得到。
              恢复是「用旧快照覆盖当前库」的操作，事后要能在本页直接看到是谁做的 -->
@@ -232,6 +270,8 @@
           <component
             :is="getFormComponent(col)"
             v-model="formData[col.name]"
+            v-bind="getFormProps(col)"
+            :aria-label="col.name"
             :placeholder="col.type"
             :disabled="(formMode === 'edit' && (col.primary_key || col.sensitive)) || isAutoMaintained(col)"
             type="primary"
@@ -280,6 +320,7 @@
       <template #footer>
         <IconButton
           label="取消"
+          inline-text="取消"
           desc="关闭对话框"
           :icon="Close"
           @click="formDialogVisible = false"
@@ -287,6 +328,7 @@
         <IconButton
           type="primary"
           label="确认"
+          inline-text="确认"
           desc="保存当前行记录"
           :icon="Check"
           @click="submitForm"
@@ -310,6 +352,9 @@
         </el-table-column>
         <el-table-column prop="default" label="默认值" />
       </el-table>
+      <template #footer>
+        <el-button size="small" @click="schemaDialogVisible = false">关闭</el-button>
+      </template>
     </el-dialog>
 
     <!-- 审计日志弹窗 -->
@@ -327,6 +372,12 @@
           </template>
         </el-table-column>
       </el-table>
+      <template #footer>
+        <div class="audit-footer">
+          <span class="audit-limit-hint">仅展示最近 100 条</span>
+          <el-button size="small" @click="auditDialogVisible = false">关闭</el-button>
+        </div>
+      </template>
     </el-dialog>
 
     <!-- 导入弹窗 -->
@@ -340,6 +391,7 @@
             v-model="importCsvContent"
             type="textarea"
             :rows="8"
+            aria-label="CSV 导入内容"
             placeholder="粘贴 CSV 内容（首行为列名，支持引号内逗号与换行）"
             @input="importPreview = null"
           />
@@ -349,6 +401,7 @@
             v-model="importJsonContent"
             type="textarea"
             :rows="8"
+            aria-label="JSON 导入内容"
             placeholder='粘贴 JSON 数组，如 [{"id":1,"name":"test"}]'
             @input="importPreview = null"
           />
@@ -406,29 +459,40 @@
       <template #footer>
         <IconButton
           label="取消"
+          inline-text="取消"
           desc="关闭对话框"
           :icon="Close"
           @click="importDialogVisible = false"
         />
         <IconButton
           label="预览"
-          desc=" dry-run 预计写入行数，不写数据库"
+          inline-text="预览"
+          desc="dry-run 预计写入行数，不写数据库"
           :icon="View"
+          :disabled="!importContent.trim()"
           :loading="importPreviewing"
           @click="handlePreviewImport"
         />
         <IconButton
           type="warning"
           label="确认导入"
+          inline-text="确认导入"
           desc="将粘贴内容写入数据库"
           :icon="Check"
+          :disabled="!importPreview || importPreviewing"
+          :btn-style="{ color: 'var(--m-warning)' }"
           @click="handleImport"
         />
       </template>
     </el-dialog>
 
     <!-- 删除确认弹窗（含级联预览 + 确认词；预览失败不允许进入本弹窗） -->
-    <el-dialog v-model="deleteDialogVisible" title="确认删除" width="500px">
+    <el-dialog
+      v-model="deleteDialogVisible"
+      title="确认删除"
+      width="500px"
+      @closed="deleteConfirmInput = ''"
+    >
       <div v-if="deleteCascade" class="cascade-preview">
         <p class="cascade-title">
           删除「{{ selectedTableLabel }}」（{{ deleteTarget }}）表的
@@ -465,10 +529,16 @@
       </el-alert>
       <el-divider />
       <p class="confirm-hint">请输入表名 <code>{{ selectedTable }}</code> 以确认删除操作：</p>
-      <el-input v-model="deleteConfirmInput" :placeholder="selectedTable" clearable />
+      <el-input
+        v-model="deleteConfirmInput"
+        :placeholder="selectedTable"
+        aria-label="删除确认表名"
+        clearable
+      />
       <template #footer>
         <IconButton
           label="取消"
+          inline-text="取消"
           desc="关闭对话框"
           :icon="Close"
           @click="deleteDialogVisible = false"
@@ -477,8 +547,10 @@
           type="danger"
           :disabled="deleteConfirmInput !== selectedTable"
           label="确认删除"
+          inline-text="确认删除"
           desc="执行删除操作"
           :icon="Delete"
+          :btn-style="{ color: deleteConfirmInput === selectedTable ? 'var(--m-danger)' : undefined }"
           @click="confirmDelete"
         />
       </template>
@@ -515,6 +587,31 @@ const filteredTables = computed(() => {
     (t) => t.name.includes(kw) || t.label.includes(tableSearch.value),
   )
 })
+
+const tableEmptyText = computed(() => (tables.value.length ? '无匹配表' : '暂无可维护的数据表'))
+const tableEmptyHint = computed(() => (
+  tables.value.length ? '试试清空搜索关键词' : ''
+))
+const mainEmptyText = computed(() => (
+  tables.value.length ? '请从左侧选择一张表' : '暂无可用数据表'
+))
+// 表格空态跟「表清单」空态是两件事：表清单为空说「暂无可维护的数据表」，
+// 已有表只是当前表没有数据时不能说成「无匹配表」。
+const rowsEmptyText = computed(() => {
+  if (rowsError.value) return '数据加载失败'
+  if (schemaError.value) return '表结构加载失败'
+  if (searchKeyword.value) return '没有匹配的数据行'
+  return '该表暂无数据'
+})
+const batchDeleteText = computed(() => (
+  selectedRows.value.length ? `删除 ${selectedRows.value.length}` : '批量删除'
+))
+
+// 错误信封里的服务端文案优先于 axios 的 "Request failed with status code 500"，
+// 否则页面横幅和全局 toast 会对同一件事给出两种口径。
+function errorText(e, fallback) {
+  return e?.payload?.message || e?.response?.data?.message || e?.message || fallback
+}
 
 const currentTableLabel = computed(() => {
   const t = tables.value.find((x) => x.name === selectedTable.value)
@@ -563,6 +660,7 @@ const fieldErrors = ref({})
 const schemaDialogVisible = ref(false)
 const auditDialogVisible = ref(false)
 const auditLogs = ref([])
+const auditLoading = ref(false)
 
 const importDialogVisible = ref(false)
 const importFormat = ref('csv')
@@ -603,59 +701,87 @@ function debouncedSearch() {
 // ---- 加载方法 ----
 async function loadTables() {
   try {
-    tables.value = await listTables()
+    const list = await listTables()
+    tables.value = list
     tablesError.value = ''
-    if (tables.value.length > 0 && !selectedTable.value) {
-      selectTable(tables.value[0].name)
+    // 白名单可能在运行期间被移除当前表；继续用旧 selectedTable 会去请求一张不存在的表，
+    // 界面就会把 404 说成「表数据加载失败」。列表变化时一律回到第一张可用表。
+    const stillExists = list.some((t) => t.name === selectedTable.value)
+    if (!stillExists) {
+      selectedTable.value = ''
+      columns.value = []
+      rows.value = []
+      total.value = 0
+      rowsError.value = ''
+      schemaError.value = ''
+      currentPage.value = 1
+      if (list.length > 0) await selectTable(list[0].name)
     }
   } catch (e) {
-    tablesError.value = e?.message || '数据表清单加载失败'
+    tablesError.value = errorText(e, '数据表清单加载失败')
   }
 }
 
+let rowsRequestSeq = 0
+let schemaRequestSeq = 0
+
 async function selectTable(name) {
+  if (name === selectedTable.value) return
   selectedTable.value = name
   currentPage.value = 1
   searchKeyword.value = ''
   orderBy.value = ''
   selectedRows.value = []
+  // 切表先清掉上一张表的行：如果新表 rows 请求失败，旧 rows 不能和新 columns 同屏，
+  // 否则用户会以为旧表数据属于新表。刷新失败仍保留下方 loadRows 的 stale 语义。
+  rows.value = []
+  total.value = 0
+  rowsError.value = ''
   await loadSchema()
   await loadRows()
 }
 
 async function loadSchema() {
   if (!selectedTable.value) return
+  const seq = ++schemaRequestSeq
+  const table = selectedTable.value
   try {
-    const schema = await getTableSchema(selectedTable.value)
+    const schema = await getTableSchema(table)
+    if (seq !== schemaRequestSeq || table !== selectedTable.value) return
     columns.value = schema.columns || []
     schemaError.value = columns.value.length === 0 ? '表结构未返回列信息' : ''
   } catch (e) {
+    if (seq !== schemaRequestSeq || table !== selectedTable.value) return
     // 列信息缺失时编辑弹窗会渲染成空表单，必须按失败处理而不是「这张表没有字段」
-    schemaError.value = e?.message || '表结构加载失败'
+    schemaError.value = errorText(e, '表结构加载失败')
     columns.value = []
   }
 }
 
 async function loadRows() {
   if (!selectedTable.value) return
+  const seq = ++rowsRequestSeq
+  const table = selectedTable.value
   rowsLoading.value = true
   try {
-    const data = await listRows(selectedTable.value, {
+    const data = await listRows(table, {
       limit: pageSize.value,
       offset: (currentPage.value - 1) * pageSize.value,
       order_by: orderBy.value || undefined,
       order_dir: orderDir.value,
       search: searchKeyword.value || undefined,
     })
+    if (seq !== rowsRequestSeq || table !== selectedTable.value) return
     rows.value = data.rows || []
     total.value = data.total || 0
     rowsError.value = ''
   } catch (e) {
+    if (seq !== rowsRequestSeq || table !== selectedTable.value) return
     // 旧行为：置空 rows + console.warn → 界面显示空表，与「这张表真的没有数据」同形。
     // 现在保留上一次的行并进入错误态，写操作按钮同步禁用。
-    rowsError.value = e?.message || '表数据加载失败'
+    rowsError.value = errorText(e, '表数据加载失败')
   } finally {
-    rowsLoading.value = false
+    if (seq === rowsRequestSeq && table === selectedTable.value) rowsLoading.value = false
   }
 }
 
@@ -677,9 +803,21 @@ async function reloadAll() {
 }
 
 // ---- 新增/编辑 ----
+function initialFormValues(source = {}) {
+  const values = { ...source }
+  for (const col of columns.value) {
+    if (!String(col.type).toUpperCase().includes('BOOL')) continue
+    const raw = source[col.name]
+    // Element Plus el-switch 默认把 true/false 当 active/inactive；后端 SQLite 给的是 1/0，
+    // 不归一化会触发 model-value 警告并把「启用」显示成关闭。
+    values[col.name] = raw === true || raw === 1 ? 1 : 0
+  }
+  return values
+}
+
 function openCreateDialog() {
   formMode.value = 'create'
-  formData.value = {}
+  formData.value = initialFormValues()
   originalForm.value = {}
   fieldErrors.value = {}
   formDialogVisible.value = true
@@ -688,8 +826,8 @@ function openCreateDialog() {
 function openEditDialog(row) {
   formMode.value = 'edit'
   // 深拷贝行数据，避免直接修改原数据
-  formData.value = { ...row }
-  originalForm.value = { ...row }
+  formData.value = initialFormValues(row)
+  originalForm.value = initialFormValues(row)
   fieldErrors.value = {}
   // 记录主键值（用于更新接口）
   const pkCol = columns.value.find((c) => c.primary_key)
@@ -961,11 +1099,17 @@ async function handleImport() {
 
 // ---- 审计日志 ----
 async function loadAuditLogs() {
+  auditLoading.value = true
   try {
-    auditLogs.value = await listAuditLogs(100)
+    const logs = await listAuditLogs(100)
+    // 后端契约是数组；非数组数据不能直接塞给 el-table，否则弹窗会整块渲染失败
+    auditLogs.value = Array.isArray(logs) ? logs : []
     auditDialogVisible.value = true
   } catch (e) {
-    console.warn('loadAuditLogs failed:', e)
+    // 审计日志读取失败不能只写 console：用户会以为「点了没反应」
+    ElMessage.error(`审计日志读取失败：${errorText(e, '请稍后重试')}`)
+  } finally {
+    auditLoading.value = false
   }
 }
 
@@ -1006,6 +1150,12 @@ function getFormComponent(col) {
   return 'el-input'
 }
 
+// 布尔列必须和 SQLite 的 1/0 存储值对齐；其余组件忽略这两个 prop。
+function getFormProps(col) {
+  if (!String(col.type).toUpperCase().includes('BOOL')) return {}
+  return { activeValue: 1, inactiveValue: 0 }
+}
+
 function formatCellValue(val) {
   if (val === null || val === undefined) return '-'
   if (typeof val === 'object') return JSON.stringify(val)
@@ -1024,6 +1174,18 @@ onMounted(() => {
 .db-admin-page {
   height: 100%;
   background: $color-bg;
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
 
   .main-container {
     height: 100%;
@@ -1052,14 +1214,29 @@ onMounted(() => {
 
     .table-list {
       padding: 0 8px 8px;
+
+      .table-empty-hint {
+        margin: 4px 0 0;
+        text-align: center;
+        font-size: 12px;
+        color: $color-text-secondary;
+        line-height: 1.5;
+      }
     }
 
     .table-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 8px 12px;
+      width: 100%;
+      padding: 8px 12px 8px 9px;
+      border: 0;
+      border-left: 3px solid transparent;
       border-radius: $radius-sm;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      text-align: left;
       cursor: pointer;
       transition: all 0.2s;
       margin-bottom: 4px;
@@ -1068,9 +1245,14 @@ onMounted(() => {
         background: rgba(181, 234, 215, 0.4);
       }
 
+      &:focus-visible {
+        outline: 2px solid $color-primary;
+        outline-offset: 1px;
+      }
+
       &.active {
         background: $color-primary-light;
-        border-left: 3px solid $color-primary;
+        border-left-color: $color-primary;
       }
 
       .table-label {
@@ -1098,6 +1280,7 @@ onMounted(() => {
         gap: 16px;
 
         .current-table {
+          margin: 0;
           font-size: 18px;
           font-weight: 600;
           color: $color-text-primary;
@@ -1111,8 +1294,16 @@ onMounted(() => {
       .toolbar-right {
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 6px;
         flex-wrap: wrap;
+
+        // 图标+文字后按钮变宽；收紧水平内边距，并压掉 Element Plus
+        // `.el-button + .el-button` 的 12px 左外边距（否则 1024 下最后一个动作被挤到第二行）
+        :deep(.icon-btn) {
+          padding-left: 8px;
+          padding-right: 8px;
+          margin-left: 0 !important;
+        }
       }
     }
 
@@ -1145,6 +1336,26 @@ onMounted(() => {
   font-size: 12px;
   color: $color-text-secondary;
   margin-left: 8px;
+}
+
+.table-empty-hint {
+  margin: 4px 0 0;
+  text-align: center;
+  font-size: 12px;
+  color: $color-text-secondary;
+  line-height: 1.5;
+}
+
+.audit-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  .audit-limit-hint {
+    font-size: 12px;
+    color: $color-text-secondary;
+  }
 }
 
 // T02827：脱敏字段的「去哪里改」提示（编辑弹窗内，带可点跳转）
