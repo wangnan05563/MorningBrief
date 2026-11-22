@@ -10,6 +10,7 @@
           <el-select
             v-model="targetChannelId"
             placeholder="选择目标频道（必选）"
+            aria-label="选择目标频道"
             filterable
             clearable
             style="width: 280px"
@@ -30,6 +31,15 @@
         RSS（通用）与书籍 RSS 预制源在「频道管理」按频道选择（有声读物专用）；
         本页负责单条 / 批量素材录入，有声读物与课程频道共享以下输入渠道。
       </el-alert>
+      <!-- 频道是整页所有入库渠道的共同前置条件；放在 tabs 外，云端/手动/URL/分享页也能看到禁用原因 -->
+      <el-alert
+        v-if="!targetChannelId"
+        type="warning"
+        :closable="false"
+        show-icon
+        title="素材必须归属一个频道：请先在页面顶部「选择目标频道」，再录入"
+        style="margin-bottom: 12px"
+      />
 
       <el-tabs v-model="activeTab">
         <!-- 本地文件上传 -->
@@ -39,14 +49,6 @@
             数据格式：.txt / .md（按 Markdown 标题 # 或空行分章）；.epub / .docx / .html（按章节结构分章）；
             .pdf（按文本层分章，扫描版需先 OCR）。每章作为一条素材。
           </div>
-          <el-alert
-            v-if="!targetChannelId"
-            type="warning"
-            :closable="false"
-            show-icon
-            title="素材必须归属一个频道：请先在页面右上角「选择目标频道」，再上传"
-            style="margin-bottom: 12px"
-          />
           <el-upload
             drag
             data-guide="materials-upload"
@@ -79,6 +81,7 @@
                   :loading="uploading"
                   :icon="Plus"
                   label="上传并解析"
+                  inline-text="上传并解析"
                   desc="上传文件并解析为章节素材"
                   @click="doUpload"
                 />
@@ -108,6 +111,7 @@
               :loading="cosLoading"
               :icon="Upload"
               label="导入"
+              inline-text="导入"
               desc="从云端存储导入 COS 对象"
               @click="doCos"
             />
@@ -145,12 +149,13 @@
                 type="primary"
                 :icon="RefreshLeft"
                 label="改回手动录入"
+                inline-text="改回手动录入"
                 desc="撤销分享链接带来的来源类型标记"
                 @click="manualSourceType = 'list'"
               />
-              <span class="source-type-hint">该标记即入库后素材库「来源类型」列显示的值（C92）</span>
+              <span class="source-type-hint">该标记决定入库后按素材库「来源类型」筛选的结果</span>
             </el-form-item>
-            <IconButton type="primary" :disabled="!canManual" :loading="manualLoading" :icon="Check" label="保存到素材池" desc="将手动录入内容保存为素材" @click="doManual" />
+            <IconButton type="primary" :disabled="!canManual" :loading="manualLoading" :icon="Check" label="保存到素材池" inline-text="保存到素材池" desc="将手动录入内容保存为素材" @click="doManual" />
           </el-form>
         </el-tab-pane>
 
@@ -178,6 +183,7 @@
               :loading="urlLoading"
               :icon="Upload"
               label="拉取并入库"
+              inline-text="拉取并入库"
               desc="从 URL 拉取内容并入库为素材"
               @click="doUrl"
             />
@@ -195,14 +201,14 @@
             <el-form-item label="分享链接" required
               ><el-input v-model="shareUrl" placeholder="https://..." />
             </el-form-item>
-            <IconButton :disabled="!shareUrl || !targetChannelId" :loading="shareLoading" :icon="View" label="获取预览" desc="拉取分享链接的标题与正文预览" @click="doSharePreview" />
+            <IconButton :disabled="!shareUrl || !targetChannelId" :loading="shareLoading" :icon="View" label="获取预览" inline-text="获取预览" desc="拉取分享链接的标题与正文预览" @click="doSharePreview" />
           </el-form>
           <el-card v-if="shareData" shadow="never" style="margin-top: 12px">
             <div><b>标题：</b>{{ shareData.title }}</div>
             <div style="margin: 8px 0"><b>正文预览：</b></div>
             <el-input :model-value="shareData.content" type="textarea" :rows="6" readonly />
             <div style="margin-top: 8px">
-              <IconButton type="success" :disabled="!shareData.available" :icon="Plus" label="转为手动录入" desc="将预览内容预填到手动录入表单" @click="fillManualFromShare" />
+              <IconButton type="success" :disabled="!shareData.available" :icon="Plus" label="转为手动录入" inline-text="转为手动录入" desc="将预览内容预填到手动录入表单" @click="fillManualFromShare" />
               <span v-if="!shareData.available" style="color: #e6a23c; margin-left: 8px"
                 >未提取到正文，请改用手动录入</span
               >
@@ -227,7 +233,7 @@ import {
   importFromUrl,
   sharePreview,
 } from '../../api/materials'
-import { CHANNEL_TYPE, MATERIAL_SOURCE_TYPE, enumLabel } from '../../constants/enums'
+import { CHANNEL_TYPE, MATERIAL_SOURCE_TYPE, enumLabel, enumOptionLabel } from '../../constants/enums'
 
 // 频道类型文案取自 src/constants/enums.js（FR-UX-405 / T02504）；类型为空不再显示「资讯」
 const typeLabel = (t) => enumLabel(CHANNEL_TYPE, t)
@@ -251,8 +257,8 @@ const selectedFile = ref(null)
 const canUpload = computed(() => !!selectedFile.value && !!targetChannelId.value)
 /** 禁用原因（悬停按钮可见，T00621：不再静默置灰让用户猜） */
 const uploadDisabledReason = computed(() => {
-  if (!selectedFile.value && !targetChannelId.value) return '请先选择文件，并在页面右上角选择目标频道'
-  if (!targetChannelId.value) return '请先在页面右上角「选择目标频道」'
+  if (!selectedFile.value && !targetChannelId.value) return '请先选择文件，并在页面顶部选择目标频道'
+  if (!targetChannelId.value) return '请先在页面顶部「选择目标频道」'
   if (!selectedFile.value) return '请先选择要上传的文件'
   return ''
 })
@@ -355,7 +361,7 @@ const manualLoading = ref(false)
 // （source_type=qrcode）」，素材库「来源类型=二维码/链接分享」筛选因此恒为空。
 // 现在由分享预填写入 qrcode，并把它显示出来让运营可确认/改回。
 const manualSourceType = ref('list')
-const manualSourceLabel = computed(() => enumLabel(MATERIAL_SOURCE_TYPE, manualSourceType.value))
+const manualSourceLabel = computed(() => enumOptionLabel(MATERIAL_SOURCE_TYPE, manualSourceType.value))
 const canManual = computed(() => !!manual.title && !!manual.content && !!targetChannelId.value)
 async function doManual() {
   manualLoading.value = true
@@ -465,14 +471,19 @@ onMounted(async () => {
     if ((channels.value || []).some((c) => c.id === qChannel)) {
       targetChannelId.value = qChannel
     } else {
-      ElMessage.warning(`地址中的频道 #${qChannel} 不存在，已保留默认频道——上传前请重新选择目标频道`)
+      ElMessage.warning(`地址中的频道 #${qChannel} 不存在，请重新选择目标频道`)
     }
   }
   const qSource = String(Array.isArray(q.source) ? q.source[0] : (q.source || '')).trim()
   if (qSource) {
     uploadSource.value = qSource
     activeTab.value = 'upload'
-    ElMessage.info(`已按《${qSource}》预填来源与频道，请上传该书书稿（EPUB/DOCX 等）`)
+    const hasChannel = !!targetChannelId.value
+    ElMessage.info(
+      hasChannel
+        ? `已按《${qSource}》预填来源与频道，请上传该书书稿（EPUB/DOCX 等）`
+        : `已按《${qSource}》预填来源；请先在页面顶部选择目标频道，再上传该书书稿（EPUB/DOCX 等）`,
+    )
   }
 })
 </script>
