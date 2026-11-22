@@ -1,0 +1,211 @@
+{
+  "url": "http://localhost:5181/news/system/users",
+  "viewport": {
+    "w": 1440,
+    "h": 900
+  },
+  "overflow": {
+    "docScrollWidth": 1440,
+    "docClientWidth": 1440
+  },
+  "pager": null,
+  "hint": {
+    "text": "表格较宽，左右滑动可查看完整字段。",
+    "display": "none",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "right": 0,
+    "bottom": 0
+  },
+  "primary": [
+    {
+      "text": "查询",
+      "color": "rgb(74, 85, 104)",
+      "bg": "rgb(249, 253, 251)",
+      "ratio": 7.34,
+      "x": 512,
+      "y": 84,
+      "w": 60,
+      "h": 32,
+      "right": 572,
+      "bottom": 116
+    },
+    {
+      "text": "新增账号",
+      "color": "rgb(27, 74, 66)",
+      "bg": "rgb(126, 206, 193)",
+      "ratio": 5.46,
+      "x": 592,
+      "y": 84,
+      "w": 108,
+      "h": 32,
+      "right": 700,
+      "bottom": 116
+    }
+  ],
+  "inputs": [
+    {
+      "placeholder": "搜索用户名 / 昵称",
+      "aria": "搜索用户名或昵称",
+      "labels": [],
+      "type": "text",
+      "x": 255,
+      "y": 85,
+      "w": 216,
+      "h": 30,
+      "right": 471,
+      "bottom": 115
+    }
+  ],
+  "headings": [
+    {
+      "tag": "H2",
+      "text": "后台账号列表",
+      "cls": "list-head__title"
+    },
+    {
+      "tag": "H3",
+      "text": "最近账号变更审计",
+      "cls": "audit-trail__title"
+    }
+  ],
+  "regions": [
+    {
+      "name": null,
+      "cls": "list-section"
+    },
+    {
+      "name": "最近账号变更审计",
+      "cls": "audit-trail"
+    }
+  ],
+  "dialogs": [
+    {
+      "title": "",
+      "aria": "新增后台账号",
+      "labelledby": null,
+      "modal": "true",
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "right": 0,
+      "bottom": 0
+    },
+    {
+      "title": "",
+      "aria": "编辑账号「」",
+      "labelledby": null,
+      "modal": "true",
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "right": 0,
+      "bottom": 0
+    },
+    {
+      "title": "",
+      "aria": "重置口令「」",
+      "labelledby": null,
+      "modal": "true",
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "right": 0,
+      "bottom": 0
+    },
+    {
+      "title": "",
+      "aria": "修改密码",
+      "labelledby": null,
+      "modal": "true",
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "right": 0,
+      "bottom": 0
+    },
+    {
+      "title": "",
+      "aria": "系统主题",
+      "labelledby": null,
+      "modal": "true",
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "right": 0,
+      "bottom": 0
+    }
+  ],
+  "table": {
+    "aria": "后台账号列表",
+    "x": 265,
+    "y": 228,
+    "w": 1130,
+    "h": 276,
+    "right": 1395,
+    "bottom": 504,
+    "innerWidth": 1130,
+    "bodyScrollWidth": 1130,
+    "wrapClientWidth": 1130,
+    "wrapScrollWidth": 1130,
+    "headers": [
+      "用户名",
+      "昵称",
+      "角色",
+      "状态",
+      "最近登录",
+      "创建时间",
+      "操作"
+    ]
+  },
+  "actionButtons": [
+    {
+      "text": "新增账号",
+      "color": "rgb(27, 74, 66)",
+      "bg": "rgb(126, 206, 193)",
+      "ratio": 5.46,
+      "x": 776,
+      "y": 439,
+      "w": 108,
+      "h": 32,
+      "right": 884,
+      "bottom": 471,
+      "aria": null,
+      "disabled": false
+    }
+  ],
+  "tags": [],
+  "audit": {
+    "aria": "最近账号变更审计",
+    "title": {
+      "text": "最近账号变更审计",
+      "color": "rgb(74, 85, 104)",
+      "bg": "rgb(255, 255, 255)",
+      "ratio": 7.53,
+      "x": 261,
+      "y": 559,
+      "w": 112,
+      "h": 19,
+      "right": 373,
+      "bottom": 578
+    },
+    "refresh": {
+      "text": "刷新",
+      "x": 1353,
+      "y": 554,
+      "w": 46,
+      "h": 28,
+      "right": 1399,
+      "bottom": 582
+    }
+  },
+  "rows": [],
+  "bodyText": "MorningBrief\n内容运营\n广告管理\n数据分析\nAI 自动化\n云端存储\n系统配置\n内网穿透\n通知管理\n自动审批\n用户管理\n维护工具\n帮助\n用户管理\nA\nadmin\n管理员\n查询\n新增账号\n这里管理的是可登录运营后台的账号（管理员 / 运营）。小程序终端用户请在移动端「用户管理」中处理。\n后台账号列表\n共 0 个账号\n用户名\n\t\n昵称\n\t\n角色\n\t\n状态\n\t\n最近登录\n\t\n创建时间\n\t\n操作\n\n还没有后台账号\n\n创建第一个后台账号后，就能在这里管理登录权限。\n\n新增账号\n最近账号变更审计\n刷新\n2026-11-21 12:26:17\nadmin\ndelete · uiqa_mwqdt9u0\nreason=UI 验收：删除\n2026-11-21 12:26:16\nadmin\nupdate · uiqa_mwqdt9u0\nreason=UI 验收：启用\n2026-11-21 12:26:16\nadmin\nupdate · uiqa_mwqdt9u0\nreason=UI 验收：禁用\n2026-11-21 12:26:15\nadmin\nupdate · uiqa_mwqdt9u0\nreason=UI 验收：重置口令\n2026-11-21 12:26:14\nadmin\nupdate · uiqa_mwqdt9u0\nreason=UI 验收：改昵称与角色"
+}

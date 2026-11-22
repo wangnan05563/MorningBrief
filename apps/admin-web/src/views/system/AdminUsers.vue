@@ -5,11 +5,12 @@
         v-model="keyword"
         class="search-input"
         placeholder="搜索用户名 / 昵称"
+        aria-label="搜索用户名或昵称"
         clearable
-        @keyup.enter="load"
-        @clear="load"
+        @keyup.enter="search"
+        @clear="search"
       />
-      <el-button :loading="loading" @click="load">查询</el-button>
+      <el-button :loading="loading" @click="search">查询</el-button>
       <el-button type="primary" :icon="Plus" @click="openCreate">新增账号</el-button>
     </div>
 
@@ -19,16 +20,24 @@
       </template>
     </el-alert>
 
-    <el-card shadow="never">
-      <ListLoadError
-        v-if="error"
-        :message="error"
-        :retrying="loading"
-        :stale="list.length > 0"
-        @retry="load"
-      />
+    <div class="list-head">
+      <h2 id="admin-users-list-title" class="list-head__title">后台账号列表</h2>
+      <span class="list-head__count">共 {{ total }} 个账号</span>
+    </div>
+
+    <section class="list-section" role="region" aria-labelledby="admin-users-list-title">
+      <el-card shadow="never">
+        <ListLoadError
+          v-if="error"
+          :message="error"
+          :retrying="loading"
+          :stale="stale"
+          subject="账号列表"
+          @retry="load"
+        />
       <el-table
-        v-else
+        v-if="!error || list.length > 0"
+        ref="tableRef"
         data-guide="admin-users-table"
         :data="list"
         v-loading="loading"
@@ -67,27 +76,89 @@
         </el-table-column>
         <el-table-column label="操作" width="250" fixed="right">
           <template #default="{ row }">
-            <el-button link type="primary" @click="openEdit(row)">编辑</el-button>
-            <el-button link type="primary" :disabled="isSelf(row)" @click="openReset(row)">
+            <el-button
+              link
+              type="primary"
+              class="row-action"
+              :disabled="stale"
+              :aria-label="`编辑账号 ${row.username}`"
+              @click="openEdit(row)"
+            >
+              编辑
+            </el-button>
+            <el-button
+              link
+              type="primary"
+              class="row-action"
+              :disabled="stale || isSelf(row)"
+              :aria-label="`重置口令：${row.username}`"
+              @click="openReset(row)"
+            >
               重置口令
             </el-button>
             <el-button
               link
+              class="row-action"
               :type="row.status ? 'warning' : 'success'"
+              :disabled="stale || isSelf(row)"
+              :aria-label="`${row.status ? '禁用' : '启用'}账号 ${row.username}`"
               @click="toggleStatus(row)"
             >
               {{ row.status ? '禁用' : '启用' }}
             </el-button>
-            <el-button link type="danger" :disabled="isSelf(row)" @click="remove(row)">
+            <el-button
+              link
+              type="danger"
+              class="row-action"
+              :disabled="stale || isSelf(row)"
+              :aria-label="`删除账号 ${row.username}`"
+              @click="remove(row)"
+            >
               删除
             </el-button>
           </template>
         </el-table-column>
+        <template #empty>
+          <div v-if="!loading" class="empty-state" data-guide="admin-users-empty">
+            <p class="empty-state__title">
+              {{ keyword ? '没有找到匹配的账号' : '还没有后台账号' }}
+            </p>
+            <p class="empty-state__hint">
+              {{
+                keyword
+                  ? '试试其他用户名或昵称，或清空搜索查看全部账号。'
+                  : '创建第一个后台账号后，就能在这里管理登录权限。'
+              }}
+            </p>
+            <el-button v-if="keyword" @click="clearSearch">清空搜索</el-button>
+            <el-button v-else type="primary" :icon="Plus" @click="openCreate">新增账号</el-button>
+          </div>
+        </template>
       </el-table>
-    </el-card>
+      <p class="table-scroll-hint">表格较宽，左右滑动可查看完整字段。</p>
+      <div v-if="total > pageSize" class="pager">
+        <el-pagination
+          v-model:current-page="page"
+          v-model:page-size="pageSize"
+          background
+          layout="total, sizes, prev, pager, next"
+          :page-sizes="[20, 50, 100]"
+          :total="total"
+          @current-change="load"
+          @size-change="onPageSizeChange"
+        />
+      </div>
+      </el-card>
+    </section>
 
     <!-- T02909：账号增删改停都写 category=admin_user，审计挂在动作发生的同页 -->
-    <AuditTrail category="admin_user" guide="admin-user-audit" title="最近账号变更审计" :limit="5" />
+    <AuditTrail
+      ref="auditRef"
+      category="admin_user"
+      guide="admin-user-audit"
+      title="最近账号变更审计"
+      :limit="5"
+    />
 
     <el-dialog
       v-model="createVisible"
@@ -119,7 +190,8 @@
             type="password"
             show-password
             autocomplete="new-password"
-            :placeholder="`至少 ${MIN_ADMIN_PASSWORD_LEN} 位`"
+            :maxlength="MAX_ADMIN_PASSWORD_LEN"
+            :placeholder="`${MIN_ADMIN_PASSWORD_LEN}-${MAX_ADMIN_PASSWORD_LEN} 位`"
           />
         </el-form-item>
         <el-form-item label="备注 / 原因（可选，会写入审计）" prop="reason">
@@ -192,7 +264,8 @@
             type="password"
             show-password
             autocomplete="new-password"
-            :placeholder="`至少 ${MIN_ADMIN_PASSWORD_LEN} 位`"
+            :maxlength="MAX_ADMIN_PASSWORD_LEN"
+            :placeholder="`${MIN_ADMIN_PASSWORD_LEN}-${MAX_ADMIN_PASSWORD_LEN} 位`"
           />
         </el-form-item>
         <el-form-item label="确认新口令" prop="confirm">
@@ -201,6 +274,7 @@
             type="password"
             show-password
             autocomplete="new-password"
+            :maxlength="MAX_ADMIN_PASSWORD_LEN"
             placeholder="请再次输入新口令"
           />
         </el-form-item>
@@ -227,13 +301,13 @@
  * 会话边界：admin JWT 有效期 2 小时，禁用/降级不会立刻吊销已签发 token，
  * 因此界面文案只承诺「下次登录被拒」，不承诺「立即下线」。
  */
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, nextTick, onMounted, reactive, ref } from 'vue'
 import { Plus } from '@element-plus/icons-vue'
 import { ElMessage } from '../../utils/message'
 import { dangerConfirmWithReason } from '../../utils/dangerConfirm'
 import { useUserStore } from '../../stores/user'
 import { ADMIN_ROLE, enumLabel, enumOptions, enumTagType } from '../../constants/enums'
-import { MIN_ADMIN_PASSWORD_LEN } from '../../constants/password'
+import { MIN_ADMIN_PASSWORD_LEN, MAX_ADMIN_PASSWORD_LEN } from '../../constants/password'
 import {
   createAdminUser,
   deleteAdminUser,
@@ -248,9 +322,19 @@ const roleOptions = enumOptions(ADMIN_ROLE)
 
 const keyword = ref('')
 const list = ref([])
+const total = ref(0)
+const page = ref(1)
+const pageSize = ref(20)
 const loading = ref(false)
 const error = ref('')
 const submitting = ref(false)
+const tableRef = ref()
+const auditRef = ref()
+// 刷新失败但已有旧数据：错误条说「下方是上次数据」，表格就绝不能同时被藏起来
+const stale = computed(() => Boolean(error.value) && list.value.length > 0)
+
+// 请求序号：快速改关键词/翻页时，旧响应不能覆盖新响应
+let loadSeq = 0
 
 const createVisible = ref(false)
 const createFormRef = ref()
@@ -304,6 +388,11 @@ const createRules = {
       message: `口令至少 ${MIN_ADMIN_PASSWORD_LEN} 位`,
       trigger: 'blur',
     },
+    {
+      max: MAX_ADMIN_PASSWORD_LEN,
+      message: `口令最多 ${MAX_ADMIN_PASSWORD_LEN} 位`,
+      trigger: 'blur',
+    },
   ],
 }
 
@@ -317,6 +406,11 @@ const resetRules = {
     {
       min: MIN_ADMIN_PASSWORD_LEN,
       message: `口令至少 ${MIN_ADMIN_PASSWORD_LEN} 位`,
+      trigger: 'blur',
+    },
+    {
+      max: MAX_ADMIN_PASSWORD_LEN,
+      message: `口令最多 ${MAX_ADMIN_PASSWORD_LEN} 位`,
       trigger: 'blur',
     },
   ],
@@ -341,21 +435,64 @@ function formatTime(iso) {
   return iso.replace('T', ' ').slice(0, 19)
 }
 
+function syncTableLabel() {
+  // el-table 的 aria 属性落在外层 div，原生 table 仍无名；给读屏补一个表格名。
+  nextTick(() => {
+    const root = tableRef.value?.$el
+    root?.querySelectorAll('table').forEach((nativeTable) => {
+      nativeTable.setAttribute('aria-label', '后台账号列表')
+    })
+  })
+}
+
 async function load() {
+  const seq = ++loadSeq
   loading.value = true
   error.value = ''
   try {
     const data = await listAdminUsers({
       keyword: keyword.value.trim() || undefined,
-      page: 1,
-      size: 100,
+      page: page.value,
+      size: pageSize.value,
     })
-    list.value = data?.list ?? []
+    if (seq !== loadSeq) return
+    const rows = data?.list ?? []
+    list.value = rows
+    const nextTotal = Number(data?.total ?? rows.length)
+    total.value = Number.isFinite(nextTotal) ? nextTotal : rows.length
+    syncTableLabel()
+    // 删掉当前页最后一条（或筛选后页码越界）时回退到最后一个有效页
+    const maxPage = Math.max(1, Math.ceil(total.value / pageSize.value))
+    if (rows.length === 0 && page.value > maxPage) {
+      page.value = maxPage
+      return load()
+    }
   } catch (e) {
+    if (seq !== loadSeq) return
     error.value = e?.message || '账号列表读取失败'
   } finally {
-    loading.value = false
+    if (seq === loadSeq) loading.value = false
   }
+}
+
+function search() {
+  page.value = 1
+  load()
+}
+
+// 账号动作写审计；同页审计块必须跟着刷新，否则用户看到的是操作前的旧记录
+async function refreshAll() {
+  await Promise.all([load(), auditRef.value?.reload()])
+}
+
+function clearSearch() {
+  keyword.value = ''
+  search()
+}
+
+function onPageSizeChange() {
+  page.value = 1
+  load()
 }
 
 function openCreate() {
@@ -390,7 +527,7 @@ async function submitCreate() {
     })
     createVisible.value = false
     ElMessage.success('账号已创建')
-    await load()
+    await refreshAll()
   } catch {
     // 拦截器已提示（重名 / 口令长度 / 角色非法等）
   } finally {
@@ -469,7 +606,7 @@ async function submitEdit() {
     await updateAdminUser(editForm.id, payload)
     editVisible.value = false
     ElMessage.success('账号已更新')
-    await load()
+    await refreshAll()
   } catch {
     // 拦截器已提示
   } finally {
@@ -478,6 +615,10 @@ async function submitEdit() {
 }
 
 function openReset(row) {
+  if (isSelf(row)) {
+    ElMessage.info('请在右上角「修改密码」中修改自己的登录口令')
+    return
+  }
   Object.assign(resetForm, {
     id: row.id,
     username: row.username,
@@ -506,7 +647,7 @@ async function submitReset() {
     })
     resetVisible.value = false
     ElMessage.success('口令已重置，请通过安全渠道告知对方')
-    await load()
+    await refreshAll()
   } catch {
     // 拦截器已提示
   } finally {
@@ -515,6 +656,10 @@ async function submitReset() {
 }
 
 async function toggleStatus(row) {
+  if (isSelf(row)) {
+    ElMessage.info('不能禁用当前登录的账号')
+    return
+  }
   const next = row.status ? 0 : 1
   const action = next ? '启用后台账号' : '禁用后台账号'
   const { confirmed, reason } = await dangerConfirmWithReason({
@@ -534,13 +679,17 @@ async function toggleStatus(row) {
   try {
     await updateAdminUser(row.id, { status: next, reason })
     ElMessage.success(`已${next ? '启用' : '禁用'}`)
-    await load()
+    await refreshAll()
   } catch {
     // 拦截器已提示
   }
 }
 
 async function remove(row) {
+  if (isSelf(row)) {
+    ElMessage.info('不能删除当前登录的账号')
+    return
+  }
   const { confirmed, reason } = await dangerConfirmWithReason({
     action: '删除后台账号',
     target: `「${row.username}」`,
@@ -553,7 +702,7 @@ async function remove(row) {
   try {
     await deleteAdminUser(row.id, reason)
     ElMessage.success('账号已删除')
-    await load()
+    await refreshAll()
   } catch {
     // 拦截器已提示
   }
@@ -576,6 +725,75 @@ onMounted(load)
 
 .scope-tip {
   margin-bottom: 12px;
+}
+
+.list-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+
+  &__title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--el-text-color-primary);
+  }
+
+  &__count {
+    font-size: 12px;
+    color: var(--m-text-sub);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.list-section {
+  margin-bottom: 16px;
+}
+
+/* 行内操作是独立按钮，不是正文链接：补足 24px 最小点击高度 */
+.admin-users-page :deep(.el-table .el-button.row-action) {
+  min-height: 24px;
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+
+.pager {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+.table-scroll-hint {
+  display: none;
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--m-text-sub);
+}
+
+@media (max-width: 1100px) {
+  .table-scroll-hint {
+    display: block;
+  }
+}
+
+.empty-state {
+  padding: 18px 0 20px;
+  text-align: center;
+
+  &__title {
+    margin: 0 0 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--el-text-color-primary);
+  }
+
+  &__hint {
+    margin: 0 0 12px;
+    font-size: 13px;
+    color: var(--m-text-sub);
+  }
 }
 
 .self-tag {

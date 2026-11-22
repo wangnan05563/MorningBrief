@@ -1,0 +1,497 @@
+{
+  "url": "http://localhost:5181/news/system/users",
+  "viewport": {
+    "w": 1440,
+    "h": 900
+  },
+  "overflow": {
+    "docScrollWidth": 1440,
+    "docClientWidth": 1440
+  },
+  "primary": [
+    {
+      "text": "查询",
+      "color": "rgb(74, 85, 104)",
+      "bg": "rgb(249, 253, 251)",
+      "ratio": 7.34,
+      "x": 512,
+      "y": 84,
+      "w": 60,
+      "h": 32,
+      "right": 572,
+      "bottom": 116
+    },
+    {
+      "text": "新增账号",
+      "color": "rgb(45, 107, 95)",
+      "bg": "rgb(126, 206, 193)",
+      "ratio": 3.4,
+      "x": 592,
+      "y": 84,
+      "w": 108,
+      "h": 32,
+      "right": 700,
+      "bottom": 116
+    }
+  ],
+  "inputs": [
+    {
+      "placeholder": "搜索用户名 / 昵称",
+      "aria": null,
+      "labels": [],
+      "type": "text",
+      "x": 255,
+      "y": 85,
+      "w": 216,
+      "h": 30,
+      "right": 471,
+      "bottom": 115
+    },
+    {
+      "placeholder": "至少 8 位",
+      "aria": null,
+      "labels": [
+        "新口令"
+      ],
+      "type": "password",
+      "x": 507,
+      "y": 322,
+      "w": 426,
+      "h": 30,
+      "right": 933,
+      "bottom": 352
+    },
+    {
+      "placeholder": "请再次输入新口令",
+      "aria": null,
+      "labels": [
+        "确认新口令"
+      ],
+      "type": "password",
+      "x": 507,
+      "y": 402,
+      "w": 426,
+      "h": 30,
+      "right": 933,
+      "bottom": 432
+    },
+    {
+      "placeholder": "",
+      "aria": null,
+      "labels": [
+        "操作原因（可选，会写入审计）"
+      ],
+      "type": "text",
+      "x": 507,
+      "y": 482,
+      "w": 370,
+      "h": 30,
+      "right": 877,
+      "bottom": 512
+    }
+  ],
+  "headings": [
+    {
+      "tag": "H3",
+      "text": "最近账号变更审计",
+      "cls": "audit-trail__title"
+    },
+    {
+      "tag": "SPAN",
+      "text": "重置口令「ops01」",
+      "cls": "el-dialog__title"
+    }
+  ],
+  "regions": [],
+  "dialogs": [
+    {
+      "title": "重置口令「ops01」",
+      "aria": null,
+      "labelledby": null,
+      "modal": null,
+      "x": 480,
+      "y": 135,
+      "w": 480,
+      "h": 460,
+      "right": 960,
+      "bottom": 595
+    }
+  ],
+  "table": {
+    "aria": null,
+    "x": 265,
+    "y": 201,
+    "w": 1130,
+    "h": 209,
+    "right": 1395,
+    "bottom": 410,
+    "innerWidth": 1130,
+    "bodyScrollWidth": 1130,
+    "wrapClientWidth": 1130,
+    "wrapScrollWidth": 1130,
+    "headers": [
+      "用户名",
+      "昵称",
+      "角色",
+      "状态",
+      "最近登录",
+      "创建时间",
+      "操作"
+    ]
+  },
+  "actionButtons": [
+    {
+      "text": "编辑",
+      "color": "rgb(45, 107, 95)",
+      "bg": "rgb(249, 253, 251)",
+      "ratio": 6.06,
+      "x": 1157,
+      "y": 253,
+      "w": 34,
+      "h": 20,
+      "right": 1191,
+      "bottom": 273,
+      "aria": null,
+      "disabled": false
+    },
+    {
+      "text": "重置口令",
+      "color": "rgb(90, 106, 126)",
+      "bg": "rgb(249, 253, 251)",
+      "ratio": 5.39,
+      "x": 1203,
+      "y": 253,
+      "w": 62,
+      "h": 20,
+      "right": 1265,
+      "bottom": 273,
+      "aria": null,
+      "disabled": true
+    },
+    {
+      "text": "禁用",
+      "color": "rgb(255, 229, 180)",
+      "bg": "rgb(249, 253, 251)",
+      "ratio": 1.2,
+      "x": 1277,
+      "y": 253,
+      "w": 34,
+      "h": 20,
+      "right": 1311,
+      "bottom": 273,
+      "aria": null,
+      "disabled": false
+    },
+    {
+      "text": "删除",
+      "color": "rgb(90, 106, 126)",
+      "bg": "rgb(249, 253, 251)",
+      "ratio": 5.39,
+      "x": 1323,
+      "y": 253,
+      "w": 34,
+      "h": 20,
+      "right": 1357,
+      "bottom": 273,
+      "aria": null,
+      "disabled": true
+    },
+    {
+      "text": "编辑",
+      "color": "rgb(45, 107, 95)",
+      "bg": "rgb(250, 250, 250)",
+      "ratio": 5.95,
+      "x": 1157,
+      "y": 295,
+      "w": 34,
+      "h": 20,
+      "right": 1191,
+      "bottom": 315,
+      "aria": null,
+      "disabled": false
+    },
+    {
+      "text": "重置口令",
+      "color": "rgb(45, 107, 95)",
+      "bg": "rgb(250, 250, 250)",
+      "ratio": 5.95,
+      "x": 1203,
+      "y": 295,
+      "w": 62,
+      "h": 20,
+      "right": 1265,
+      "bottom": 315,
+      "aria": null,
+      "disabled": false
+    },
+    {
+      "text": "禁用",
+      "color": "rgb(255, 229, 180)",
+      "bg": "rgb(250, 250, 250)",
+      "ratio": 1.18,
+      "x": 1277,
+      "y": 295,
+      "w": 34,
+      "h": 20,
+      "right": 1311,
+      "bottom": 315,
+      "aria": null,
+      "disabled": false
+    },
+    {
+      "text": "删除",
+      "color": "rgb(255, 154, 162)",
+      "bg": "rgb(250, 250, 250)",
+      "ratio": 1.94,
+      "x": 1323,
+      "y": 295,
+      "w": 34,
+      "h": 20,
+      "right": 1357,
+      "bottom": 315,
+      "aria": null,
+      "disabled": false
+    },
+    {
+      "text": "编辑",
+      "color": "rgb(45, 107, 95)",
+      "bg": "rgb(249, 253, 251)",
+      "ratio": 6.06,
+      "x": 1157,
+      "y": 338,
+      "w": 34,
+      "h": 20,
+      "right": 1191,
+      "bottom": 358,
+      "aria": null,
+      "disabled": false
+    },
+    {
+      "text": "重置口令",
+      "color": "rgb(45, 107, 95)",
+      "bg": "rgb(249, 253, 251)",
+      "ratio": 6.06,
+      "x": 1203,
+      "y": 338,
+      "w": 62,
+      "h": 20,
+      "right": 1265,
+      "bottom": 358,
+      "aria": null,
+      "disabled": false
+    },
+    {
+      "text": "禁用",
+      "color": "rgb(255, 229, 180)",
+      "bg": "rgb(249, 253, 251)",
+      "ratio": 1.2,
+      "x": 1277,
+      "y": 338,
+      "w": 34,
+      "h": 20,
+      "right": 1311,
+      "bottom": 358,
+      "aria": null,
+      "disabled": false
+    },
+    {
+      "text": "删除",
+      "color": "rgb(255, 154, 162)",
+      "bg": "rgb(249, 253, 251)",
+      "ratio": 1.97,
+      "x": 1323,
+      "y": 338,
+      "w": 34,
+      "h": 20,
+      "right": 1357,
+      "bottom": 358,
+      "aria": null,
+      "disabled": false
+    },
+    {
+      "text": "编辑",
+      "color": "rgb(45, 107, 95)",
+      "bg": "rgb(250, 250, 250)",
+      "ratio": 5.95,
+      "x": 1157,
+      "y": 380,
+      "w": 34,
+      "h": 20,
+      "right": 1191,
+      "bottom": 400,
+      "aria": null,
+      "disabled": false
+    },
+    {
+      "text": "重置口令",
+      "color": "rgb(45, 107, 95)",
+      "bg": "rgb(250, 250, 250)",
+      "ratio": 5.95,
+      "x": 1203,
+      "y": 380,
+      "w": 62,
+      "h": 20,
+      "right": 1265,
+      "bottom": 400,
+      "aria": null,
+      "disabled": false
+    },
+    {
+      "text": "启用",
+      "color": "rgb(181, 234, 215)",
+      "bg": "rgb(250, 250, 250)",
+      "ratio": 1.28,
+      "x": 1277,
+      "y": 380,
+      "w": 34,
+      "h": 20,
+      "right": 1311,
+      "bottom": 400,
+      "aria": null,
+      "disabled": false
+    },
+    {
+      "text": "删除",
+      "color": "rgb(255, 154, 162)",
+      "bg": "rgb(250, 250, 250)",
+      "ratio": 1.94,
+      "x": 1323,
+      "y": 380,
+      "w": 34,
+      "h": 20,
+      "right": 1357,
+      "bottom": 400,
+      "aria": null,
+      "disabled": false
+    }
+  ],
+  "tags": [
+    {
+      "text": "当前登录",
+      "color": "rgb(74, 85, 104)",
+      "bg": "rgb(249, 253, 251)",
+      "ratio": 7.34,
+      "x": 325,
+      "y": 253,
+      "w": 64,
+      "h": 20,
+      "right": 389,
+      "bottom": 273
+    },
+    {
+      "text": "管理员",
+      "color": "rgb(31, 107, 69)",
+      "bg": "rgb(249, 253, 251)",
+      "ratio": 6.3,
+      "x": 627,
+      "y": 250,
+      "w": 56,
+      "h": 24,
+      "right": 683,
+      "bottom": 274
+    },
+    {
+      "text": "启用",
+      "color": "rgb(31, 107, 69)",
+      "bg": "rgb(249, 253, 251)",
+      "ratio": 6.3,
+      "x": 727,
+      "y": 250,
+      "w": 44,
+      "h": 24,
+      "right": 771,
+      "bottom": 274
+    },
+    {
+      "text": "运营",
+      "color": "rgb(74, 85, 104)",
+      "bg": "rgb(249, 253, 251)",
+      "ratio": 7.34,
+      "x": 627,
+      "y": 292,
+      "w": 44,
+      "h": 24,
+      "right": 671,
+      "bottom": 316
+    },
+    {
+      "text": "启用",
+      "color": "rgb(31, 107, 69)",
+      "bg": "rgb(249, 253, 251)",
+      "ratio": 6.3,
+      "x": 727,
+      "y": 292,
+      "w": 44,
+      "h": 24,
+      "right": 771,
+      "bottom": 316
+    },
+    {
+      "text": "运营",
+      "color": "rgb(74, 85, 104)",
+      "bg": "rgb(249, 253, 251)",
+      "ratio": 7.34,
+      "x": 627,
+      "y": 335,
+      "w": 44,
+      "h": 24,
+      "right": 671,
+      "bottom": 359
+    },
+    {
+      "text": "启用",
+      "color": "rgb(31, 107, 69)",
+      "bg": "rgb(249, 253, 251)",
+      "ratio": 6.3,
+      "x": 727,
+      "y": 335,
+      "w": 44,
+      "h": 24,
+      "right": 771,
+      "bottom": 359
+    },
+    {
+      "text": "运营",
+      "color": "rgb(74, 85, 104)",
+      "bg": "rgb(249, 253, 251)",
+      "ratio": 7.34,
+      "x": 627,
+      "y": 377,
+      "w": 44,
+      "h": 24,
+      "right": 671,
+      "bottom": 401
+    }
+  ],
+  "audit": {
+    "aria": null,
+    "title": {
+      "text": "最近账号变更审计",
+      "color": "rgb(74, 85, 104)",
+      "bg": "rgb(255, 255, 255)",
+      "ratio": 7.53,
+      "x": 261,
+      "y": 461,
+      "w": 112,
+      "h": 19,
+      "right": 373,
+      "bottom": 480
+    },
+    "refresh": {
+      "text": "刷新",
+      "x": 1353,
+      "y": 460,
+      "w": 46,
+      "h": 22,
+      "right": 1399,
+      "bottom": 482
+    }
+  },
+  "rows": [
+    "admin 当前登录 Admin 管理员 启用 2026-11-21 19:31:58 2026-07-12 08:53:01 编辑 重置口令 禁用 删除",
+    "ops01 夜班运营 运营 启用 - 2026-11-21 11:10:24 编辑 重置口令 禁用 删除",
+    "ops02 白班运营 运营 启用 - 2026-11-21 11:10:25 编辑 重置口令 禁用 删除",
+    "audit_user 审计测试 运营 禁用 - 2026-11-21 11:10:26 编辑 重置口令 启用 删除"
+  ],
+  "bodyText": "MorningBrief\n内容运营\n广告管理\n数据分析\nAI 自动化\n云端存储\n系统配置\n内网穿透\n通知管理\n自动审批\n用户管理\n维护工具\n帮助\n用户管理\nA\nadmin\n管理员\n查询\n新增账号\n这里管理的是可登录运营后台的账号（管理员 / 运营）。小程序终端用户请在移动端「用户管理」中处理。\n用户名\n\t\n昵称\n\t\n角色\n\t\n状态\n\t\n最近登录\n\t\n创建时间\n\t\n操作\nadmin\n当前登录\n\t\nAdmin\n\t\n管理员\n\t\n启用\n\t\n2026-11-21 19:31:58\n\t\n2026-07-12 08:53:01\n\t\n编辑\n重置口令\n禁用\n删除\n\n\nops01\n\t\n夜班运营\n\t\n运营\n\t\n启用\n\t\n-\n\t\n2026-11-21 11:10:24\n\t\n编辑\n重置口令\n禁用\n删除\n\n\nops02\n\t\n白班运营\n\t\n运营\n\t\n启用\n\t\n-\n\t\n2026-11-21 11:10:25\n\t\n编辑\n重置口令\n禁用\n删除\n\n\naudit_user\n\t\n审计测试\n\t\n运营\n\t\n禁用\n\t\n-\n\t\n2026-11-21 11:10:26\n\t\n编辑\n重置口令\n启用\n删除\n最近账号变更审计\n刷新\n2026-11-21 11:10:27\nadmin\nupdate · audit_user\nreason=UI 测试：验证禁用态\n2026-11-21 11:10:26\nadmin\ncreate · audit_user\nreason=UI 测试账号\n2026-11-21 11:10:25\nadmin\ncreate · ops02\nreason=UI 测试账号\n2026-11-21 11:10:24\nadmin\ncreate · ops01\nreason=UI 测试账号\n重置口令「ops01」\n重置后该账号的旧口令立即失效；已登录的会话最长仍会持续到当前凭证过期（约 2 小时）。 如需立即失效，请让其先退出登录。\n新口令\n确认新口令\n操作原因（可选，会写入审计）\n0 / 200\n取消\n确认重置"
+}

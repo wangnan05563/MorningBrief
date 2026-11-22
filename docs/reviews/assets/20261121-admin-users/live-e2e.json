@@ -1,0 +1,61 @@
+{
+  "username": "uiqa_mwqdt9u0",
+  "steps": [
+    {
+      "name": "打开用户管理页",
+      "ok": true,
+      "url": "http://localhost:5181/news/system/users"
+    },
+    {
+      "name": "后端拒绝禁用当前登录账号",
+      "ok": true,
+      "httpStatus": 200,
+      "businessCode": 400,
+      "message": "不能禁用当前登录的账号"
+    },
+    {
+      "name": "当前登录账号的禁用按钮不可点",
+      "ok": true
+    },
+    {
+      "name": "新增账号",
+      "ok": true,
+      "username": "uiqa_mwqdt9u0"
+    },
+    {
+      "name": "编辑昵称与角色",
+      "ok": true,
+      "nickname": "UI 验收改名 mwqdt9u0",
+      "role": "admin"
+    },
+    {
+      "name": "重置口令",
+      "ok": true
+    },
+    {
+      "name": "禁用账号",
+      "ok": true
+    },
+    {
+      "name": "启用账号",
+      "ok": true
+    },
+    {
+      "name": "删除账号",
+      "ok": true
+    },
+    {
+      "name": "审计块记录本次账号变更",
+      "ok": true,
+      "signals": [
+        "update",
+        "delete"
+      ]
+    },
+    {
+      "name": "删除后后端列表已清空",
+      "ok": true
+    }
+  ],
+  "failure": null
+}
