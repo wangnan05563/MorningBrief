@@ -1,5 +1,6 @@
 <template>
   <div data-guide="help-page" class="page-container help-page">
+    <h1 class="sr-only">帮助文档</h1>
     <!-- 文档头部 -->
     <div class="card-soft header-card">
       <div class="header-row">
@@ -19,6 +20,7 @@
           :icon="Document"
           label="API 文档"
           desc="打开后端 API 文档"
+          inline-text="API 文档"
           @click="openApiDocs"
         />
       </div>
@@ -31,24 +33,34 @@
         <el-input
           v-model="search"
           placeholder="搜索章节..."
+          aria-label="搜索文档章节"
           size="small"
           :prefix-icon="Search"
           clearable
           style="margin: 8px 0 12px"
         />
-        <div class="anchor-list">
+        <div
+          v-if="search && filteredSections.length"
+          class="search-meta"
+          role="status"
+          aria-live="polite"
+        >
+          <span>找到 {{ filteredSections.length }} 个章节</span>
+        </div>
+        <nav class="anchor-list" aria-label="文档章节">
           <a
             v-for="s in filteredSections"
             :key="s.id"
             :href="`#${s.id}`"
             class="anchor-item"
             :class="{ active: activeSection === s.id }"
+            :aria-current="activeSection === s.id ? 'location' : undefined"
             @click.prevent="scrollToSection(s.id)"
           >
             <el-icon class="anchor-icon"><component :is="s.icon" /></el-icon>
             <span class="anchor-text">{{ s.title }}</span>
           </a>
-        </div>
+        </nav>
 
         <!-- T02502 / FR-UX-403：引导重放入口。
              首访引导只弹一次、且点「跳过」后不再弹（同一需求要求的行为），
@@ -139,8 +151,12 @@
           </div>
         </div>
 
-        <div v-if="filteredSections.length === 0" class="empty-state">
-          未找到匹配的章节
+        <div v-if="filteredSections.length === 0" class="empty-state" role="status">
+          <div class="empty-title">未找到匹配的章节</div>
+          <div class="empty-hint">
+            试试更短的关键词，或
+            <button type="button" class="empty-clear" @click="search = ''">清空搜索</button>
+          </div>
         </div>
 
         <div class="footer-text">
@@ -153,7 +169,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted, markRaw } from 'vue'
+import { ref, computed, onMounted, onUnmounted, markRaw, watch, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox, notifyErrorOnce } from '../../utils/message'
 import {
@@ -406,7 +422,7 @@ const docSections = [
       {
         type: 'feature',
         title: '核心功能',
-        content: '顶部汇总卡统计健康、警告、严重与频道总数；下方每个频道一张卡片，展示今日待改写、区间入库、本频道已配源与关键词，并附每日入库迷你趋势。顶部可切换近 7 天 / 近 14 天 / 近 30 天。',
+        content: '顶部汇总卡统计健康、警告、严重与频道总数；下方每个频道一张卡片，按严重、警告、健康顺序排列，展示今日待改写、区间入库、本频道已配源与关键词，并附每日入库迷你趋势。顶部可切换近 7 天 / 近 14 天 / 近 30 天。',
       },
       {
         type: 'steps',
@@ -414,7 +430,7 @@ const docSections = [
         content: [
           '进入「频道健康度」页面，先看顶部汇总判断整体状态',
           '切换统计区间，页面会标明实际统计区间',
-          '按频道卡片查看今日待改写与区间入库，异常频道会以警告或严重配色标识',
+          '按频道卡片查看今日待改写与区间入库；严重频道排在最前，并以警告或严重配色标识',
           '需要排查抓取源时，转到「数据分析 → RSS 源状态」',
         ],
       },
@@ -436,7 +452,7 @@ const docSections = [
       {
         type: 'feature',
         title: '核心功能',
-        content: '展示后端 rss.yaml 的全局源清单，汇总总数、正常、失败与未巡检；可按状态筛选、按源名/URL/品类搜索，并可「立即巡检」触发后端探测全部源的可达性，失败源会标注失败原因。',
+        content: '展示后端 rss.yaml 的全局源清单，汇总总数、正常、失败与未巡检；失败源默认排在前面，可按状态筛选、按源名/URL/品类搜索。表格分页展示，点「诊断」可查看完整 URL、错误信息与修复建议；「立即巡检」会触发后端探测全部源的可达性。',
       },
       {
         type: 'steps',
@@ -444,14 +460,15 @@ const docSections = [
         content: [
           '进入「RSS 源状态」页面查看汇总卡与源列表',
           '用状态筛选切换全部 / 正常 / 失败 / 未巡检',
-          '按源名、URL 或品类搜索定位具体源',
-          '点「立即巡检」触发一次全量探测，巡检结束后查看最近巡检时间与失败原因',
+          '按源名、URL 或品类搜索定位具体源；源较多时用底部分页翻页',
+          '点失败源右侧「诊断」查看完整错误和修复建议',
+          '点「立即巡检」触发一次全量探测，巡检完成后查看最近巡检时间与结果',
         ],
       },
       {
         type: 'note',
         title: '注意事项',
-        content: '巡检状态与连续失败次数保存在服务进程内存中，服务重启后归零，页面会标明本轮统计的起点与已运行时长。',
+        content: '巡检状态与连续失败次数保存在服务进程内存中，服务重启后归零，页面会标明本轮统计的起点与已运行时长。全量巡检约需 1–2 分钟，期间按钮会显示进度提示，请勿重复点击。',
         noteType: 'warning',
       },
     ],
@@ -1142,21 +1159,65 @@ function scrollToSection(id) {
 
 // 监听滚动更新高亮章节
 let scrollContainer = null
+
+// 搜索是在固定侧栏里发起的，用户可能正停在长文档底部；过滤后浏览器只会把滚动位置
+// 夹到新的最大值，结果常停在某个章节中间，且旧的高亮项还可能指向已隐藏章节。
+// 统一在关键词变化后回到文档顶部，并把高亮落到首个命中项。
+watch(search, async () => {
+  await nextTick()
+  activeSection.value = filteredSections.value[0]?.id || ''
+  if (scrollContainer) scrollContainer.scrollTop = 0
+})
+
+// 正文滚到中后段时，目录内部的当前项可能已滚出卡片；只调整卡片自己的 scrollTop
+// （不调用 scrollIntoView），避免反过来把正文页面拽走。
+watch(activeSection, async (id) => {
+  if (!id) return
+  await nextTick()
+  const card = document.querySelector('.sidebar-card')
+  if (!card) return
+  const link = [...card.querySelectorAll('.anchor-item')].find(
+    (item) => item.getAttribute('href') === `#${id}`,
+  )
+  if (!link) return
+  const cardRect = card.getBoundingClientRect()
+  const linkRect = link.getBoundingClientRect()
+  if (linkRect.top < cardRect.top + 8) {
+    card.scrollTop += linkRect.top - cardRect.top - 8
+  } else if (linkRect.bottom > cardRect.bottom - 8) {
+    card.scrollTop += linkRect.bottom - cardRect.bottom + 8
+  }
+})
+
 function handleScroll() {
   if (!scrollContainer) return
-  const scrollTop = scrollContainer.scrollTop
-  // 找到当前可视区域顶部的章节
-  for (const section of docSections) {
+  const sections = filteredSections.value
+  if (!sections.length) {
+    activeSection.value = ''
+    return
+  }
+  // 末节（关于）在页面底部无法再滚到视口顶部；此时直接高亮末节，
+  // 否则会停留在上一个恰好经过 120px 线的章节上。
+  const atBottom =
+    scrollContainer.scrollTop + scrollContainer.clientHeight >= scrollContainer.scrollHeight - 2
+  if (atBottom) {
+    activeSection.value = sections[sections.length - 1].id
+    return
+  }
+  let current = sections[0].id
+  for (const section of sections) {
     const el = document.getElementById(section.id)
     if (el) {
       const rect = el.getBoundingClientRect()
-      // 章节顶部距视口顶部 80px 内视为当前章节
-      if (rect.top >= 0 && rect.top < 120) {
-        activeSection.value = section.id
+      // 章节顶部已越过视口顶部 120px 线，就是当前章节；遇到首个未越过的章节即停
+      if (rect.top <= 120) {
+        current = section.id
+      } else {
         break
       }
     }
   }
+  activeSection.value = current
 }
 
 onMounted(() => {
@@ -1181,6 +1242,18 @@ onUnmounted(() => {
 .help-page {
   max-width: 1200px;
   margin: 0 auto;
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
 }
 
 .header-card {
@@ -1231,12 +1304,40 @@ onUnmounted(() => {
   padding: 16px;
   position: sticky;
   top: 0;
+  // 27 个章节 + 26 个重放 chip 实测高 1538px，900 视口下底部锚点与重放永远够不到。
+  // 限制到视口内并让卡片自己滚动，目录和重放才真正可达，同时不拉长正文。
+  max-height: calc(100vh - 76px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.18) transparent;
+  scrollbar-gutter: stable;
+
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.18);
+    border-radius: 4px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
 
   .sidebar-title {
     font-size: 14px;
     font-weight: 600;
     color: $color-text-primary;
   }
+}
+
+.search-meta {
+  margin: -4px 0 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: $color-text-secondary;
 }
 
 .anchor-list {
@@ -1263,6 +1364,11 @@ onUnmounted(() => {
 
   &:hover {
     background: var(--color-primary-light);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $color-primary-dark;
+    outline-offset: 2px;
   }
 
   &.active {
@@ -1323,6 +1429,11 @@ onUnmounted(() => {
   &:hover {
     background: var(--color-primary-light);
     color: $color-primary-dark;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $color-primary-dark;
+    outline-offset: 2px;
   }
 }
 
@@ -1448,6 +1559,35 @@ onUnmounted(() => {
   padding: 64px 16px;
   color: $color-text-secondary;
   font-size: 14px;
+
+  .empty-title {
+    font-size: 15px;
+    color: $color-text-primary;
+  }
+
+  .empty-hint {
+    margin-top: 8px;
+    font-size: 13px;
+  }
+
+  .empty-clear {
+    margin-left: 4px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: $color-primary-dark;
+    font: inherit;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $color-primary-dark;
+      outline-offset: 2px;
+    }
+  }
 }
 
 .footer-text {
