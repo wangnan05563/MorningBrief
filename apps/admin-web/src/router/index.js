@@ -225,7 +225,7 @@ const routes = [
         path: 'about',
         name: 'About',
         component: () => import('../views/about/About.vue'),
-        meta: { title: '关于', icon: 'InfoFilled', group: '帮助' },
+        meta: { title: '关于', icon: 'InfoFilled', group: '帮助', requireRole: 'admin' },
       },
     ],
   },

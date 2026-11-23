@@ -399,4 +399,20 @@ test.describe('关于页 UI 评审回归', () => {
     expect(box.x + box.width).toBeLessThanOrEqual(1024)
     await expect(page.getByRole('textbox', { name: '搜索依赖名或许可证' })).toBeVisible()
   })
+
+  test('operator 不露出关于入口，深链被角色门禁拦截', async ({ page }) => {
+    await setLoginState(page, 'operator')
+    // 帮助页是纯静态页，不拉业务接口；避免 operator 的测试 token 被 401 清掉后看不到侧栏
+    await page.goto('/help', { waitUntil: 'domcontentloaded' })
+    await expect(page.locator('.sidebar-menu')).toBeVisible({ timeout: 30_000 })
+
+    // 后端 About 元信息仅 admin 可读；运营看到入口只会拿到兜底错误页，菜单必须同步隐藏
+    await expect(page.locator('.sidebar-menu').getByText('关于', { exact: true })).toHaveCount(0)
+
+    // 深链会被 vue-router 取消导航，Playwright 侧可能表现为 ERR_ABORTED；
+    // 测试 token 在整轮套件中还可能被 401 清掉转登录页。两条路径都属拦截，
+    // 这里只锁最关键的不变量：关于页内容绝不能渲染。
+    await page.goto('/about', { waitUntil: 'domcontentloaded' }).catch(() => {})
+    await expect(page.locator('.about-page')).toHaveCount(0)
+  })
 })
