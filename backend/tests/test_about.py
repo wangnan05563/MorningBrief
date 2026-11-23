@@ -16,10 +16,31 @@ from unittest.mock import AsyncMock, patch
 import pytest
 
 from app.routers.admin.about import (
+    _build_releases_api_url,
     _is_newer,
     _parse_version,
     _reset_cache_for_test,
 )
+
+
+@pytest.mark.parametrize(
+    ("repo_url", "expected"),
+    [
+        (
+            "https://github.com/wangnan05563/MorningBrief",
+            "https://api.github.com/repos/wangnan05563/MorningBrief/releases/latest",
+        ),
+        (
+            "https://github.com/wangnan05563/MorningBrief/",
+            "https://api.github.com/repos/wangnan05563/MorningBrief/releases/latest",
+        ),
+        ("https://git.example.com/team/repo", "https://git.example.com/team/repo/releases/latest"),
+        ("", ""),
+    ],
+)
+def test_build_releases_api_url(repo_url, expected):
+    """GitHub 网页地址必须转成 API 地址，避免 302 被误判为 bad_response。"""
+    assert _build_releases_api_url(repo_url) == expected
 
 
 def _admin_headers(admin_token):

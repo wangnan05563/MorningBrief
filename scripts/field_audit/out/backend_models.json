@@ -772,7 +772,7 @@
       "endpoint": "trigger_upgrade",
       "model": null,
       "handler": {
-        "source": "backend/app/routers/admin/about.py:297",
+        "source": "backend/app/routers/admin/about.py:317",
         "refs": [
           "/upgrade",
           "AdminPayload",

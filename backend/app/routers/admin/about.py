@@ -37,8 +37,28 @@ router = APIRouter(prefix="/admin/api/v1/about", tags=["关于"])
 # 从 settings.REPO_URL 读取（用户可在 .env 中配置），避免硬编码占位符
 # 留空时 check-update 端点自动降级为本地版本检测
 from app.config import get_settings as _get_settings
-_REPO_URL = _get_settings().REPO_URL
-_RELEASES_API = f"{_REPO_URL}/releases/latest" if _REPO_URL else ""
+_REPO_URL = _get_settings().REPO_URL.rstrip("/")
+
+
+def _build_releases_api_url(repo_url: str) -> str:
+    """由仓库网页地址推导 GitHub Releases API 地址。
+
+    仓库地址是给人看的 `https://github.com/{owner}/{repo}`，直接拼
+    `/releases/latest` 会落到网页路由并返回 302，后台把 302 记为
+    bad_response，更新检查永远无法确认。GitHub 的 release 数据必须走
+    `api.github.com/repos/{owner}/{repo}/releases/latest`。
+    非 GitHub 地址保持旧的拼接方式，避免影响自建 Git 服务。
+    """
+    if not repo_url:
+        return ""
+    prefix = "https://github.com/"
+    if repo_url.startswith(prefix):
+        owner_repo = repo_url[len(prefix):].strip("/")
+        return f"https://api.github.com/repos/{owner_repo}/releases/latest"
+    return f"{repo_url}/releases/latest"
+
+
+_RELEASES_API = _build_releases_api_url(_REPO_URL)
 _RELEASE_URL = f"{_REPO_URL}/releases" if _REPO_URL else ""
 _PRODUCT_NAME = "MorningBrief"
 
