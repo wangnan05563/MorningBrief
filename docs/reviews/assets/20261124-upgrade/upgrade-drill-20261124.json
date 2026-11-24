@@ -26,7 +26,7 @@
     "started_at": "2026-11-24T15:00:08.825+08:00",
     "finished_at": "2026-11-24T15:05:08.647+08:00",
     "duration_seconds": 299.8,
-    "log": "docs/reviews/assets/20261124-upgrade/install.log"
+    "log": "docs/reviews/assets/20261124-upgrade/install-log.txt"
   },
   "after_install": {
     "registry_display_version": "1.0.20261117.003",
