@@ -1,0 +1,87 @@
+{
+  "drill_date": "2026-11-24",
+  "result": "passed",
+  "baseline": {
+    "install_dir": "F:\\Program Files\\MorningBrief",
+    "version": "1.0.20261030.001",
+    "file_count": 1705,
+    "size_mib": 545.41,
+    "db_sha256": "61F842DB6917881A68903209A78025C5E86BE679A51C4C6B4FFEC04894F24161",
+    "env_sha256": "CD9CBA0646AAD698D709D7350384924C3B329DA1EE8BBBAD525DCC6106440ED9",
+    "channel_assets_files": 24
+  },
+  "installer": {
+    "source": "local build from repo commit c3f4cbc",
+    "path": "C:\\MorningBrief-upgrade-drill\\MorningBrief-Setup-v1.0.20261117.003.exe",
+    "size_bytes": 175906912,
+    "sha256": "683F18C52BAD1EA331A0A978097BE840C61E9F826B42C69EE8654EAC88BF4DA0",
+    "product_version": "1.0.20261117.003",
+    "build_exit_code": 0,
+    "pyinstaller_version": "6.22.3"
+  },
+  "install": {
+    "mode": "silent upgrade",
+    "command": "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG=C:\\MorningBrief-upgrade-drill\\install.log",
+    "exit_code": 0,
+    "started_at": "2026-11-24T15:00:08.825+08:00",
+    "finished_at": "2026-11-24T15:05:08.647+08:00",
+    "duration_seconds": 299.8,
+    "log": "docs/reviews/assets/20261124-upgrade/install.log"
+  },
+  "after_install": {
+    "registry_display_version": "1.0.20261117.003",
+    "install_location": "F:\\Program Files\\MorningBrief\\",
+    "file_count": 1801,
+    "size_mib": 592.43,
+    "env_sha256": "CD9CBA0646AAD698D709D7350384924C3B329DA1EE8BBBAD525DCC6106440ED9",
+    "db_sha256": "61F842DB6917881A68903209A78025C5E86BE679A51C4C6B4FFEC04894F24161",
+    "channel_assets_files": 26,
+    "admin_web_index_sha256": "0335AF720D3288958DAA36171AF684985552E2CDF2CC4612F5048A7EA5B02C02",
+    "admin_web_index_matches_repo_dist": true
+  },
+  "runtime": {
+    "health": {"app": "ok", "sqlite": "ok", "cache": "ok"},
+    "about_api_version": "1.0.20261117.003",
+    "build_date": "2026-11-24",
+    "git_sha": "c3f4cbc",
+    "python": "3.12.10",
+    "platform": "windows",
+    "check_update": {
+      "current": "1.0.20261117.003",
+      "latest": "1.0.20261117.003",
+      "has_update": false,
+      "source": "remote",
+      "published_at": "2026-11-17T16:04:23Z",
+      "remote_asset_size_bytes": 159991964
+    }
+  },
+  "real_page": {
+    "browser": "Playwright / installed Chrome, headless",
+    "login_redirect": "http://127.0.0.1:8000/news/review",
+    "about_version_text": "版本：1.0.20261117.003",
+    "announcement": "已是最新版本",
+    "update_now_buttons": 0,
+    "detail_buttons": 0,
+    "overflow_1024": {"scroll_width": 1024, "client_width": 1024},
+    "console_errors": 0,
+    "screenshots": [
+      "docs/reviews/assets/20261124-upgrade/about-after-install-1440.png",
+      "docs/reviews/assets/20261124-upgrade/about-after-install-1024.png"
+    ]
+  },
+  "restart": {
+    "cold_start_seconds": 84.0,
+    "cold_start_evidence": "process launch 15:10:09 -> Application startup complete 15:11:33",
+    "warm_startup_complete_seconds": 33.9,
+    "warm_health_ready_seconds": 37.1,
+    "post_restart_version": "1.0.20261117.003",
+    "post_restart_build_date": "2026-11-24",
+    "post_restart_git_sha": "c3f4cbc"
+  },
+  "boundaries": [
+    "About page in-app update download/silent replace was not exercised; GitHub API returned 403 and direct asset download measured ~11.4 KB/s, making the 159,991,964 B download impractical.",
+    "The locally built installer is not byte-identical to the GitHub release asset (175,906,912 B vs 159,991,964 B) although both report the same version.",
+    "installer.iss ships .env and overwrites the installed .env; this run had identical hashes, but field-customized .env must be backed up before upgrade.",
+    "Installed MorningBrief.exe has no PE FileVersion/ProductVersion resource; version is verified through the uninstall registry and the About API."
+  ]
+}
