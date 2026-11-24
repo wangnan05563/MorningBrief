@@ -1,13 +1,12 @@
 #!/usr/bin/env node
 /**
- * T06335 PRD 静态验收脚本（V1.1 增补版）
+ * T06335 PRD 静态验收脚本（V1.2 评审修订版）
  *
- * 目的：把 PRD 的「结构完整性 + 跨项目复用章节完整性」变成可执行门禁，
- * 避免文档漏章节、漏关键约束、误带开发环境敏感域名，或把「跨项目复用」写成空话。
+ * 目的：把 PRD 的「结构完整性 + 跨项目复用 + 评审修正」变成可执行门禁。
  * 只做文本结构校验，不评价内容质量。
  *
  * 用法：node scripts/verify-t06335-prd.mjs [文档文件名]
- * 默认校验 V1.1；传入文件名可校验其他版本。
+ * 默认校验 V1.2；传入文件名可校验其他版本。
  * 退出码：0 通过；1 失败。
  */
 import fs from 'node:fs';
@@ -15,7 +14,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const docName = process.argv[2] || 'MorningBrief-安卓App-PRD-v1.1-20261124.md';
+const docName = process.argv[2] || 'MorningBrief-安卓App-PRD-v1.2-20261124.md';
 const docPath = path.join(root, 'docs', docName);
 
 const failures = [];
@@ -57,10 +56,10 @@ check('包含验收标准与测试矩阵', text.includes('P0 验收表') && text
 check('包含参考链接不少于 10 条', (text.match(/https:\/\//g) || []).length >= 10, `${(text.match(/https:\/\//g) || []).length} links`);
 check('未夹带开发隧道敏感域名', !/tailbca47|ts\.net|tailscale/i.test(text));
 check('未遗留 TODO/TBD 占位', !/(^|\n)\s*(TODO|TBD)\b|\[TODO\]|\[TBD\]/i.test(text));
-check('变更记录含 V1.0 与 V1.1', text.includes('| V1.0 | 2026-11-24 |') && text.includes('| V1.1 | 2026-11-24 |'));
+check('变更记录含 V1.0、V1.1、V1.2', text.includes('| V1.0 | 2026-11-24 |') && text.includes('| V1.1 | 2026-11-24 |') && text.includes('| V1.2 | 2026-11-24 |'));
 
-// B. V1.1 跨项目复用增补
-check('标题/版本/关联项目正确', text.includes('V1.1（评审稿·跨项目复用增补）') && text.includes('AirMirror 334 / QuietSentry 186 / EmoReply 60'));
+// B. 跨项目复用章节
+check('标题/版本/关联项目正确', text.includes('V1.2（评审修订稿）') && text.includes('AirMirror 334 / QuietSentry 186 / EmoReply 60'));
 check('含第 10 章跨项目复用', text.includes('## 10. 跨项目复用与通用需求沉淀（V1.1 增补）'));
 check('含 7 个通用需求族 A–G', ['通用族 A：构建、版本与发布', '通用族 B：Android 生命周期与后台可靠性', '通用族 C：权限、安全与隐私', '通用族 D：设计系统与 UI/UX 治理', '通用族 E：性能、包体与端侧能力', '通用族 F：测试与质量门禁', '通用族 G：文档与项目治理'].every(k => text.includes(k)));
 check('含证据基线 580/571/490 与分级 A/B/C/D', ['580', '571', '490', 'A 运行时实测', 'B 构建或静态验证', 'C 方案/文档评估', 'D 未验证/缺环境'].every(k => text.includes(k)));
@@ -73,6 +72,28 @@ check('含证据矩阵关键任务号', ['T04727', 'T03980', 'T04726', 'T05716',
 check('含勿跨品类复用与风险', text.includes('跨品类误复用') && text.includes('包体阈值冲突') && text.includes('端侧模型成本低估'));
 check('无「待补充」类空章节', !/待补充|待完善|暂缺/.test(text));
 check('附录 K 检查项不少于 30 条', (text.match(/^- \[ \]/gm) || []).length >= 30, `${(text.match(/^- \[ \]/gm) || []).length} checks`);
+
+// C. V1.2 评审修正回归
+check('V1.2 修订：A1 进度接口不误标新增', text.includes('无（响应已含 `updated_at`') && text.includes('`play_progress.updated_at` 已存在'));
+check('V1.2 修订：A2 评论敏感词有落点', text.includes('**POST 增加敏感词过滤**') && text.includes('发布前经后端敏感词过滤'));
+check('V1.2 修订：A3 资产路径为现行仓库', !text.includes('tools/build.ps1') && !text.includes('scripts/一键发布.bat') && text.includes('scripts/build.ps1'));
+check('V1.2 修订：A4 版本状态目录统一', !text.includes('build/patch-sequence.json') && !text.includes('build/patch.txt') && text.includes('.build-state/patch-sequence.json'));
+check('V1.2 修订：B1 卡片圆角统一', text.includes('| `radius.card` | 16dp |') && text.includes('卡片 16dp、内嵌 12dp'));
+check('V1.2 修订：B2 Token 仅加密存储', text.includes('**EncryptedSharedPreferences 键（Keystore 加密，不进 DataStore）**') && text.includes('从加密存储读取 token'));
+check('V1.2 修订：B3 首启三标记 P0', text.includes('| FR-APP-17 | 首启教育页治理 | P0 |') && text.includes('FR-APP-17/18/19/20'));
+check('V1.2 修订：B4 7 日留存口径', text.includes('新增设备第 7 日回访口径'));
+check('V1.2 修订：B5 编辑残留清理', !text.includes('需登录？见下') && !text.includes('强制回退不可逆？'));
+check('V1.2 修订：B6 睡眠 P0/P1 边界', text.includes('P1 增加「本章结束」'));
+check('V1.2 修订：B7 P0 接口无 P1 unbind', !text.includes('解绑当前设备（P1；接口见附录 D）') && text.includes('`auth/app/unbind`'));
+check('V1.2 修订：B8 包体单位 MiB', text.includes('universal ≤35MiB') && text.includes('arm64 ≤25MiB') && text.includes('G5 包体 | universal ≤ 35MiB'));
+check('V1.2 修订：C1 dataSync 限制', text.includes('Service.onTimeout') && text.includes('不直接启动 `dataSync` 型 FGS'));
+check('V1.2 修订：C2 Android 字体栈', !text.includes('PingFang SC') && !text.includes('font-feature-settings'));
+check('V1.2 修订：C3 debug 包名', text.includes('AllowDebugSuffix') && text.includes('debug 允许 `.debug` 后缀'));
+check('V1.2 修订：C4 crash-free 数据源', text.includes('指标数据源：crash-free/ANR 由 `POST /api/v1/client/report`'));
+check('V1.2 修订：C5 令牌 TTL/限流', text.includes('默认 access 2h、refresh 30d') && text.includes('单设备 ≤5 次/10 分钟'));
+check('V1.2 修订：C6 人日重估', text.includes('V1.1 增补增量') && text.includes('约 7–9 周'));
+check('V1.2 修订：C7 原型日期星期', text.includes('11 月 24 日 · 周二') && text.includes('11月24日 周二'));
+check('V1.2 修订：C8 Android 8 验收载体', text.includes('Android 8 兼容项可用模拟器') && text.includes('性能/后台/耗电必须真机'));
 
 console.log(`Document: ${docPath}`);
 console.log(`Length: ${text.length} chars, ${lines.length} lines`);
