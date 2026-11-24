@@ -8,7 +8,7 @@ import { test, expect } from '@playwright/test'
 
 async function loginReal(page) {
   const response = await page.context().request.post(
-    'http://localhost:5181/news/admin/api/v1/auth/login',
+    'http://localhost:5190/news/admin/api/v1/auth/login',
     { data: { username: 'admin', password: 'admin123' } },
   )
   expect(response.ok()).toBeTruthy()

@@ -6,7 +6,8 @@ import { detectBrowserPlan } from './scripts/e2e-browser-plan.mjs'
  * Playwright 配置
  *
  * 设计要点：
- * - webServer 自动拉起 vite dev server，CI 下不复用已有实例避免污染
+ * - webServer 拉起生产构建产物的静态服务（scripts/e2e-static-server.mjs），
+ *   不再依赖 Vite dev 冷启动与首次按需编译；CI 复用前序 build，本地按源码 mtime 自动补构建
  * - 仅启用 chromium 项目，运营后台为内部系统无需跨浏览器测试
  * - trace 仅在首次重试时采集，平衡调试体验与磁盘开销
  * - globalSetup 跑导航一致性门禁（T02636）：门禁原先只挂 vite build，
@@ -32,13 +33,14 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   reporter: 'html',
   use: {
-    baseURL: 'http://localhost:5181',
+    // E2E 跑生产构建产物，端口与开发态 Vite 5181 隔离
+    baseURL: 'http://localhost:5190',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
-    // vite 首次编译各路由组件较慢，需更长导航超时
+    // 构建产物不再有 Vite 首次按需编译，保留较长导航超时用于后端/隧道抖动
     navigationTimeout: 60000,
   },
-  // 单个测试超时：vite 编译 + 多次重试可能耗时较长
+  // 单个测试超时：保留 60s，避免冷链后端/代理抖动
   timeout: 60000,
   projects: [
     // channel 来自浏览器前置：PW_CHANNEL 显式指定 > 自带 chromium > 系统 Chrome/Edge（仅本机）
@@ -52,11 +54,15 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npm run dev',
-    url: 'http://localhost:5181',
-    // 本地复用已运行的 dev server，避免每次跑测试都重启
-    reuseExistingServer: !process.env.CI,
-    // vite 首次冷启动 + 依赖预构建可能耗时 2-3 分钟（Windows + HDD 环境）
-    timeout: 180000,
+    // 生产构建产物静态服务，不再启动 Vite dev server：
+    // 本机 Vite 冷启动会先加载 100s+、再爬取 SFC 依赖 200s；安装期 vite optimize
+    // 预热后仍要 104s 启动，登录页在 60s 测试超时内仍未编译完。静态产物没有这段开销。
+    // 脚本只在 dist 过期时执行 npm run build；CI 已在前序步骤构建，直接复用。
+    command: 'node scripts/e2e-static-server.mjs',
+    url: 'http://localhost:5190',
+    // 强制每次走构建新鲜度检查；端口 5190 与开发态 Vite 隔离，不依赖复用外部服务
+    reuseExistingServer: false,
+    // 构建 + 启动上限；这是构建耗时，不是放宽页面断言
+    timeout: 300000,
   },
 })

@@ -372,7 +372,10 @@ test.describe('关于页 UI 评审回归', () => {
       check: remoteCheck({ latest: 'v9.9.9', has_update: true, release_url: `${REPO}/releases/tag/v9.9.9` }),
     })
     await openAbout(page, 1024, 900)
-    await checkBtn(page).click()
+    // About 挂载 5 秒后会自动 performCheck；idle 的「检查更新」按钮会在点击过程中
+    // 被 newer 态替换，点击会 detached。这里直接等自动检查后的 newer 态，布局断言不变。
+    const newer = page.getByRole('button', { name: /立即更新/ })
+    await expect(newer).toBeVisible({ timeout: 15_000 })
     await dismissNudge(page)
 
     const pageBox = await page.locator('.about-page').boundingBox()
@@ -384,8 +387,6 @@ test.describe('关于页 UI 评审回归', () => {
     }))
     expect(overflow.scrollWidth).toBe(overflow.clientWidth)
 
-    const newer = page.getByRole('button', { name: /立即更新/ })
-    await expect(newer).toBeVisible({ timeout: 15_000 })
     const newerBox = await newer.boundingBox()
     expect(newerBox.x).toBeGreaterThanOrEqual(0)
     expect(newerBox.x + newerBox.width).toBeLessThanOrEqual(1024)

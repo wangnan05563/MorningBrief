@@ -25,6 +25,12 @@ test.describe('登录流程', () => {
       Object.defineProperty(document, 'hidden', { get: () => false, configurable: true })
       Object.defineProperty(document, 'visibilityState', { get: () => 'visible', configurable: true })
     })
+    // 本文件只验证登录页 UI 契约，登录响应由 mock 提供；但生产构建预览会真实请求
+    // 8000（本地后端在跑时 401 会把页面踢回登录页）。先兜一层 admin API 空响应，
+    // 后面注册的 login/reviews 精确 mock 优先级更高，仍由它们决定业务数据。
+    await page.route('**/admin/api/v1/**', async (route) => {
+      await route.fulfill({ json: {} })
+    })
     // mock 登录成功响应：默认返回成功，单条用例可覆盖为失败
     await page.route('**/admin/api/v1/auth/login', async (route) => {
       await route.fulfill({ json: loginSuccessResponse })

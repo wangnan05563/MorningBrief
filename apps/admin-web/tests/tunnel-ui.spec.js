@@ -199,7 +199,7 @@ async function setTheme(page, theme) {
 test.beforeEach(async ({ page, context }) => {
   // 只注入 localStorage 的 admin_role 能过路由守卫，但后端鉴权是 HttpOnly Cookie：
   // 不先真实登录，Layout 1.5s 后的版本检查会吃 401，把页面踢回登录页，点击/轮询全部超时。
-  const login = await context.request.post('http://localhost:5181/news/admin/api/v1/auth/login', {
+  const login = await context.request.post('http://localhost:5190/news/admin/api/v1/auth/login', {
     data: { username: 'admin', password: 'admin123' },
   })
   expect(login.ok(), `真实登录失败：${login.status()} ${await login.text()}`).toBeTruthy()

@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test'
 
-// 临时配置：只跑排期日历相关回归，跳过 globalSetup（导航门禁单独跑）。
+// 专项回归配置：只跑排期日历，跳过 globalSetup（导航门禁已在主配置/单独跑过）。
 export default defineConfig({
   testDir: './tests',
   testMatch: [
@@ -15,7 +15,7 @@ export default defineConfig({
   timeout: 120000,
   reporter: 'line',
   use: {
-    baseURL: 'http://localhost:5181',
+    baseURL: 'http://localhost:5190',
     navigationTimeout: 60000,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
@@ -27,9 +27,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npm run dev',
-    url: 'http://localhost:5181',
-    reuseExistingServer: true,
-    timeout: 180000,
+    command: 'node scripts/e2e-static-server.mjs',
+    url: 'http://localhost:5190',
+    reuseExistingServer: false,
+    timeout: 300000,
   },
 })
