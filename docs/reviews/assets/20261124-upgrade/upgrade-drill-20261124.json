@@ -74,6 +74,7 @@
     "cold_start_evidence": "process launch 15:10:09 -> Application startup complete 15:11:33",
     "warm_startup_complete_seconds": 33.9,
     "warm_health_ready_seconds": 37.1,
+    "warm_health_ready_seconds_second_run": 44.1,
     "post_restart_version": "1.0.20261117.003",
     "post_restart_build_date": "2026-11-24",
     "post_restart_git_sha": "c3f4cbc"
