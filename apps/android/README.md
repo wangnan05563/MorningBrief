@@ -38,6 +38,28 @@ $env:JAVA_HOME = 'E:\Android\jdk17\jdk-17.0.20.1+1'
 
 patch 状态写入 `.build-state/patch.txt` 与 `patch-sequence.json`，两者均在 `.gitignore` 中；普通 IDE debug 构建不推进 patch。
 
+## 发布脚本
+
+`scripts/android/release.ps1` 负责完整发布链：工作区/分支/Tag/凭据预检 -> 构建 release APK -> aapt/apksigner/zipalign 校验 -> 生成 `latest.json`、SHA-256、`release-notes.md` -> annotated Tag -> GitHub Release / COS 双通道上传 -> 远端资产复核。任一步失败会回滚本次 Release、Tag 与已上传 COS 对象；COS 的 `android/latest.json` 会先备份，失败时恢复上一版。
+
+```powershell
+# 只打印计划，不构建、不打 Tag、不写远端
+.\scripts\android\release.ps1 -DryRun
+
+# 发行到 GitHub + COS
+.\scripts\android\release.ps1 -Tag v1.0.0-20261126-001 -Channel both -Notes "修复播放稳定性"
+
+# 校验已有 release 包（仍要求签名、Tag 不存在、工作区干净）
+.\scripts\android\release.ps1 -Tag v1.0.0-20261126-001 -Channel github -SkipBuild
+```
+
+发布前置条件：
+
+- 当前分支 `main`、工作区干净、远端与本地均不存在同名 Tag。
+- 正式发布使用签名后的 release APK；签名参数优先用脚本参数，也可在 `.env` 配置 `MORNINGBRIEF_KEYSTORE`、`MORNINGBRIEF_KEYSTORE_PASSWORD`、`MORNINGBRIEF_KEY_ALIAS`、`MORNINGBRIEF_KEY_PASSWORD`。
+- GitHub：`gh auth` 已登录，或在 `.env` 配 `GH_TOKEN`；无 `gh` 时走 `scripts/publish-release.py` REST 发布。
+- COS：`COS_SECRET_ID`、`COS_SECRET_KEY`、`COS_BUCKET`、`COS_REGION`，可选 `COS_CDN_DOMAIN`；Python 需能 `import qcloud_cos`（本仓库 `.venv` 已安装，脚本会自动探测）。
+
 ## 关键配置
 
 - Kotlin 2.0.21 + Jetpack Compose（Compose BOM）。
