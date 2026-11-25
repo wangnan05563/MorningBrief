@@ -24,6 +24,20 @@ $env:JAVA_HOME = 'E:\Android\jdk17\jdk-17.0.20.1+1'
 .\gradlew.bat :feature:home:assembleDebug
 ```
 
+## 构建脚本
+
+`scripts/android/build.ps1` 负责 JDK/SDK 门禁、patch 版本生成、Gradle 构建、aapt 回读、产物归档到 `release/` 与 `build-info.json`。`scripts/android/verify-apk.ps1` 负责签名、包名、版本、minSdk/targetSdk、35MiB 体积、16KB 对齐与密钥文件检查。
+
+```powershell
+# 生成当天 patch 的 debug 包，首次构建或依赖未缓存时加 -Online
+.\scripts\android\build.ps1 -Patch -Online
+
+# 显式 patch 的 release 包；未传签名参数时为 unsigned
+.\scripts\android\build.ps1 -Release -VersionPatch 20261126-001 -Online
+```
+
+patch 状态写入 `.build-state/patch.txt` 与 `patch-sequence.json`，两者均在 `.gitignore` 中；普通 IDE debug 构建不推进 patch。
+
 ## 关键配置
 
 - Kotlin 2.0.21 + Jetpack Compose（Compose BOM）。

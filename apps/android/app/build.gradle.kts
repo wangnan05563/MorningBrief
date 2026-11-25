@@ -1,3 +1,6 @@
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -6,7 +9,29 @@ plugins {
     alias(libs.plugins.hilt)
 }
 
-val versionPatch = providers.gradleProperty("versionPatch").orNull
+fun versionCodeOfPatch(patch: String?): Int? {
+    if (patch.isNullOrBlank()) return null
+    val parts = patch.split('-')
+    if (parts.size != 2) return null
+    val date = parts[0].takeLast(6).toIntOrNull() ?: return null
+    val seq = parts[1].toIntOrNull() ?: return null
+    return date * 1000 + seq
+}
+
+val versionPatch = providers.gradleProperty("versionPatch").orNull?.takeIf { it.isNotBlank() }
+val localPatch = rootProject.file(".build-state/patch.txt")
+    .takeIf { it.isFile }
+    ?.readText()
+    ?.trim()
+    ?.takeIf { it.isNotEmpty() }
+val plainVersionCode = versionCodeOfPatch(localPatch)
+    ?: (LocalDate.now().format(DateTimeFormatter.ofPattern("yyMMdd")).toInt() * 1000 + 999)
+val resolvedVersionCode = versionCodeOfPatch(versionPatch) ?: plainVersionCode
+
+val keystoreFile = providers.gradleProperty("keystoreFile").orNull?.takeIf { it.isNotBlank() }
+val keystorePassword = providers.gradleProperty("keystorePassword").orNull?.takeIf { it.isNotBlank() }
+val keyAliasName = providers.gradleProperty("keyAlias").orNull?.takeIf { it.isNotBlank() }
+val keyPasswordValue = providers.gradleProperty("keyPassword").orNull?.takeIf { it.isNotBlank() }
 
 hilt {
     // 骨架阶段关闭跨模块聚合，避免本机 android.jar 在 AggregatedPackagesTransform
@@ -22,9 +47,20 @@ android {
         applicationId = "com.morningbrief.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
+        versionCode = resolvedVersionCode
         versionName = "1.0.0" + (versionPatch?.let { "-$it" } ?: "")
         resourceConfigurations += listOf("zh")
+    }
+
+    signingConfigs {
+        if (!keystoreFile.isNullOrBlank() && !keystorePassword.isNullOrBlank() && !keyAliasName.isNullOrBlank()) {
+            create("release") {
+                storeFile = file(keystoreFile)
+                storePassword = keystorePassword
+                keyAlias = keyAliasName
+                keyPassword = keyPasswordValue ?: keystorePassword
+            }
+        }
     }
 
     buildFeatures {
@@ -53,6 +89,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
+            signingConfigs.findByName("release")?.let { signingConfig = it }
         }
     }
 
