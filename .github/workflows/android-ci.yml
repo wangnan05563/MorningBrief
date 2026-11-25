@@ -1,0 +1,120 @@
+# MorningBrief Android CI（T06359）
+# 触发：PR / push main，且变更涉及 Android 工程、PRD 或本 workflow。
+# 两个 job：quality-guards（G9-G12 静态守卫 + 守卫自测）、android-build（Lint + 单测 + Debug 构建）。
+# 边界：只做 PR 校验，不包含签名、发布、上传 COS / GitHub Release 的发布 Job（发布见 T06358）。
+name: Android CI
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'apps/android/**'
+      - 'docs/MorningBrief-安卓App-PRD-v1.2-20261124.md'
+      - 'README.md'
+      - '.github/workflows/android-ci.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'apps/android/**'
+      - 'docs/MorningBrief-安卓App-PRD-v1.2-20261124.md'
+      - 'README.md'
+      - '.github/workflows/android-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ==========================================================================
+  # Job 1: G9-G12 质量守卫
+  # 先跑守卫自测，证明「注入违规 → 守卫必须失败」不是恒真；
+  # 再对真实仓库跑四类守卫。守卫失败时 android-build 不会启动。
+  # ==========================================================================
+  quality-guards:
+    name: G9-G12 质量守卫
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 守卫自测（注入广告 SDK / 硬编码色值 / 明文 Token / 失效文档）
+        run: python -m unittest discover -s apps/android/scripts/guards -p 'test_*.py' -v
+
+      - name: G9 合规守卫
+        run: python apps/android/scripts/guards/verify_compliance.py
+
+      - name: G10 设计令牌守卫
+        run: python apps/android/scripts/guards/verify_design_tokens.py
+
+      - name: G11 日志卫生守卫
+        run: python apps/android/scripts/guards/verify_log_hygiene.py
+
+      - name: G12 文档守卫
+        run: python apps/android/scripts/guards/verify_docs.py
+
+  # ==========================================================================
+  # Job 2: Android 构建、Lint、单元测试
+  # JDK17 + Android SDK 35；不签名、不发布，只验证 PR 可构建。
+  # ==========================================================================
+  android-build:
+    name: Android Lint / 单测 / Debug 构建
+    needs: quality-guards
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GRADLE_OPTS: '-Dorg.gradle.jvmargs=-Xmx4g -Dorg.gradle.daemon=false'
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: 安装 Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: 安装 Android SDK 35 与构建工具
+        run: |
+          sdkmanager --install "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+          yes | sdkmanager --licenses > /dev/null
+
+      - name: 配置 Gradle 缓存
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: 赋权 Gradle Wrapper
+        run: chmod +x apps/android/gradlew
+
+      - name: Lint / 单元测试 / 构建 Debug
+        working-directory: apps/android
+        run: ./gradlew --no-daemon --stacktrace lintDebug testDebugUnitTest assembleDebug
+
+      - name: 上传 Lint 报告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-lint-report
+          path: apps/android/**/build/reports/lint-results-debug.*
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: 上传单测报告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-unit-test-report
+          path: apps/android/**/build/reports/tests/testDebugUnitTest/
+          if-no-files-found: ignore
+          retention-days: 7

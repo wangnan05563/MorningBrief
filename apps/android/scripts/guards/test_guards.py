@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Self-tests for the G9-G12 guards: clean passes, injected violations fail."""
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import verify_compliance
+import verify_design_tokens
+import verify_docs
+import verify_log_hygiene
+
+
+def write(path: Path, content: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content, encoding="utf-8")
+
+
+class GuardSelfTest(unittest.TestCase):
+    def test_g9_injected_ad_dependency_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            android = Path(tmp) / "apps/android"
+            write(android / "app/build.gradle.kts", 'dependencies {\n    implementation("com.google.android.gms:play-services-ads:23.0.0")\n}\n')
+            hits = verify_compliance.scan(android)
+            self.assertTrue(hits, "注入广告 SDK 依赖后 G9 必须失败")
+            self.assertIn("play-services-ads", str(hits[0]))
+
+    def test_g9_clean_project_passes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            android = Path(tmp) / "apps/android"
+            write(android / "app/build.gradle.kts", "dependencies {\n    implementation(\"androidx.core:core-ktx:1.13.1\")\n}\n")
+            write(android / "app/src/main/AndroidManifest.xml", '<manifest xmlns:android="http://schemas.android.com/apk/res/android" />\n')
+            write(android / "app/src/main/res/values/strings.xml", '<resources><string name="app_name">MorningBrief</string></resources>\n')
+            self.assertEqual(verify_compliance.scan(android), [])
+
+    def test_g10_injected_hardcoded_color_and_dp_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            android = Path(tmp) / "apps/android"
+            write(
+                android / "feature/home/src/main/kotlin/HomePlaceholder.kt",
+                'val color = Color(0xFF112233)\nval padding = 16.dp\n',
+            )
+            hits = verify_design_tokens.scan(android)
+            self.assertGreaterEqual(len(hits), 2, "硬编码色值与 dp 都必须被 G10 捕获")
+
+    def test_g10_clean_placeholder_passes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            android = Path(tmp) / "apps/android"
+            write(
+                android / "feature/home/src/main/kotlin/HomePlaceholder.kt",
+                "internal object FeatureHomePlaceholder\n",
+            )
+            self.assertEqual(verify_design_tokens.scan(android), [])
+
+    def test_g11_injected_secrets_and_println_fail(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            android = Path(tmp) / "apps/android"
+            write(
+                android / "app/src/main/kotlin/Leaky.kt",
+                'val accessToken = "abcdefgh12345678"\n'
+                'val injectedToken = "abcdefgh12345678"\n'
+                'fun log() { println(token) }\n'
+                'fun log2() { Log.d("sync", url) }\n'
+                'fun dir() { getExternalStorageDirectory() }\n',
+            )
+            hits = verify_log_hygiene.scan(android)
+            self.assertGreaterEqual(len(hits), 5, "明文 token、println、URL 日志、外部存储都必须失败")
+
+    def test_g11_clean_source_passes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            android = Path(tmp) / "apps/android"
+            write(android / "app/src/main/kotlin/Clean.kt", "internal object Clean\n")
+            self.assertEqual(verify_log_hygiene.scan(android), [])
+
+    def test_g12_injected_doc_violations_fail(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            write(repo / "docs/MorningBrief-安卓App-PRD-v1.2-20261124.md", "TODO\nlocalhost\n與\n永久免费\n[缺失](missing.md)\n")
+            write(repo / "README.md", "正常\n")
+            write(repo / "apps/android/README.md", "正常\n")
+            hits = verify_docs.scan(repo)
+            rules = {h.rule for h in hits}
+            self.assertIn("G12-doc", rules)
+            self.assertIn("G12-traditional", rules)
+            self.assertIn("G12-link", rules)
+
+    def test_g12_clean_docs_pass(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            write(repo / "docs/MorningBrief-安卓App-PRD-v1.2-20261124.md", "PRD 正文\n")
+            write(repo / "README.md", "MorningBrief\n")
+            write(repo / "apps/android/README.md", "Android\n")
+            self.assertEqual(verify_docs.scan(repo), [])
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
