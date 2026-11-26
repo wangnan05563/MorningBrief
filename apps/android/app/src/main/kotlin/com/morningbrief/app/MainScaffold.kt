@@ -183,14 +183,14 @@ fun MainScaffold(
                 )
             }
             composable("feedback") {
-                SimpleBackScreen(title = "意见反馈", onBack = navController::popBackStack) {
-                    Text("反馈入口将在评论与合规任务接入。", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+                FeedbackScreen(onBack = navController::popBackStack)
             }
-            composable("legal/{kind}") {
-                SimpleBackScreen(title = "合规说明", onBack = navController::popBackStack) {
-                    Text("协议全文将在安全与隐私任务接入。", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+            composable("legal/{kind}") { entry ->
+                LegalScreen(
+                    container = container,
+                    kind = entry.arguments?.getString("kind").orEmpty(),
+                    onBack = navController::popBackStack,
+                )
             }
             composable("pairing") {
                 PairingScreen(
@@ -214,6 +214,13 @@ fun MainScaffold(
                     downloadManager = container.downloadManager,
                     onBack = navController::popBackStack,
                     onPlay = player::play,
+                    onOpenComments = { navController.navigate("comments/${Uri.encode(id)}") },
+                )
+            }
+            composable("comments/{id}") { entry ->
+                CommentsScreen(
+                    episodeId = entry.arguments?.getString("id").orEmpty(),
+                    onBack = navController::popBackStack,
                 )
             }
             composable("player") {

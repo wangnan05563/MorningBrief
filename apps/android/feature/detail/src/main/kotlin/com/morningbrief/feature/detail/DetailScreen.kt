@@ -66,6 +66,7 @@ fun DetailRoute(
     downloadManager: DownloadManager,
     onBack: () -> Unit,
     onPlay: (Episode) -> Unit,
+    onOpenComments: () -> Unit,
 ) {
     val viewModel: DetailViewModel = viewModel(
         key = "detail-$episodeId",
@@ -80,6 +81,7 @@ fun DetailRoute(
         state = state,
         onBack = onBack,
         onPlay = { episode -> onPlay(episode) },
+        onOpenComments = onOpenComments,
         onToggleScript = viewModel::toggleScript,
         onToggleFavorite = viewModel::toggleFavorite,
         onDownload = {
@@ -94,6 +96,7 @@ fun DetailScreen(
     state: DetailUiState,
     onBack: () -> Unit,
     onPlay: (Episode) -> Unit,
+    onOpenComments: () -> Unit,
     onToggleScript: () -> Unit,
     onToggleFavorite: () -> Unit,
     onDownload: () -> Unit,
@@ -123,6 +126,7 @@ fun DetailScreen(
                 downloadError = state.downloadError,
                 scriptExpanded = state.scriptExpanded,
                 onPlay = { onPlay(episode) },
+                onOpenComments = onOpenComments,
                 onToggleScript = onToggleScript,
                 onToggleFavorite = onToggleFavorite,
                 onDownload = onDownload,
@@ -161,6 +165,7 @@ private fun DetailContent(
     downloadError: String?,
     scriptExpanded: Boolean,
     onPlay: () -> Unit,
+    onOpenComments: () -> Unit,
     onToggleScript: () -> Unit,
     onToggleFavorite: () -> Unit,
     onDownload: () -> Unit,
@@ -187,7 +192,7 @@ private fun DetailContent(
         if (episode.sources.isNotEmpty()) {
             SourceSection(sources = episode.sources)
         }
-        CommentSection(count = episode.commentCount)
+        CommentSection(count = episode.commentCount, onOpen = onOpenComments)
     }
 }
 
@@ -500,7 +505,7 @@ private fun SourceSection(sources: List<EpisodeSource>) {
 }
 
 @Composable
-private fun CommentSection(count: Int) {
+private fun CommentSection(count: Int, onOpen: () -> Unit) {
     Surface(
         modifier = Modifier
             .fillMaxWidth()
@@ -515,10 +520,11 @@ private fun CommentSection(count: Int) {
         ) {
             Text("评论 ($count)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             Text(
-                text = if (count > 0) "评论内容将在评论任务接入后展示。" else "还没有评论，来听听第一期。",
+                text = if (count > 0) "查看全部 $count 条评论，可点赞或发布。" else "还没有评论，来听听第一期。",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            TextButton(onClick = onOpen, modifier = Modifier.testTag("open-comments")) { Text("进入评论") }
         }
     }
 }
