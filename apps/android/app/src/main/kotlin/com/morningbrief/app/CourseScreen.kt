@@ -148,7 +148,7 @@ fun CourseScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                             Text(
-                                downloadStatus(download?.state, download?.bytes ?: 0L),
+                                downloadStatus(download?.state, download?.bytes ?: 0L, download?.error),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.primary,
                             )
@@ -222,12 +222,12 @@ private fun CourseHeader(
     }
 }
 
-private fun downloadStatus(state: String?, bytes: Long): String = when (state) {
+private fun downloadStatus(state: String?, bytes: Long, error: String? = null): String = when (state) {
     "COMPLETED" -> "已下载 ${formatBytes(bytes)}"
     "DOWNLOADING" -> "下载中 ${formatBytes(bytes)}"
     "QUEUED" -> "排队中"
     "PAUSED" -> "已暂停 ${formatBytes(bytes)}"
-    "FAILED" -> "下载失败，可重试"
+    "FAILED" -> error?.substringAfter('|')?.takeIf { it.isNotBlank() } ?: "下载失败，可重试"
     else -> "未下载"
 }
 

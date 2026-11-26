@@ -62,6 +62,8 @@ class PlaybackErrorUiTest {
 
         rule.onNodeWithTag("playerErrorCard").performScrollTo().assertIsDisplayed()
         rule.onNodeWithText("当前无网络").assertExists()
+        rule.onNodeWithTag("playerErrorCode").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText("错误码 ERR_OFFLINE").assertExists()
         rule.onNodeWithTag("playerRetry").performScrollTo().performClick()
         assertTrue(controller.retried)
         rule.onNodeWithTag("playerOpenDownloads").performClick()

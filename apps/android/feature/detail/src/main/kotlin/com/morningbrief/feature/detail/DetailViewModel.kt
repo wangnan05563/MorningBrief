@@ -59,10 +59,6 @@ class DetailViewModel(
         viewModelScope.launch { repository.toggleFavorite(episodeId) }
     }
 
-    fun requestDownload() {
-        viewModelScope.launch { repository.requestDownload(episodeId) }
-    }
-
     private companion object {
         const val STOP_TIMEOUT_MS = 5_000L
     }

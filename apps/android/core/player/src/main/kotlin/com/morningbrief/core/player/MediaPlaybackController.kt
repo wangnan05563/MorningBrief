@@ -37,6 +37,7 @@ class MediaPlaybackController(
 ) : PlayerController {
     private val player = ExoPlayer.Builder(context).build()
     private val connectivity = context.getSystemService(ConnectivityManager::class.java)
+    private val activePrefs = context.getSharedPreferences("playback_state", Context.MODE_PRIVATE)
     private val _state = MutableStateFlow(PlaybackState())
     override val state: StateFlow<PlaybackState> = _state.asStateFlow()
     private var settingsSnapshot = com.morningbrief.core.datastore.AppSettings()
@@ -70,13 +71,23 @@ class MediaPlaybackController(
         )
         player.addListener(object : Player.Listener {
             override fun onIsPlayingChanged(isPlaying: Boolean) {
+                // 只把「正在播」和「用户已暂停/停止」落盘；音频焦点瞬时丢失时
+                // playWhenReady 仍为 true，不能误判成用户停止，否则重建后不会续播。
+                if (isPlaying) {
+                    activePrefs.edit().putBoolean(KEY_ACTIVE, true).apply()
+                } else if (!player.playWhenReady) {
+                    activePrefs.edit().putBoolean(KEY_ACTIVE, false).apply()
+                }
                 publish()
                 persist()
             }
 
             override fun onPlaybackStateChanged(playbackState: Int) {
                 publish()
-                if (playbackState == Player.STATE_ENDED) persist()
+                if (playbackState == Player.STATE_ENDED) {
+                    if (index >= queue.lastIndex) activePrefs.edit().putBoolean(KEY_ACTIVE, false).apply()
+                    persist()
+                }
             }
 
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
@@ -301,7 +312,10 @@ class MediaPlaybackController(
             index = 0
             player.setMediaItems(episodes.map(::toMediaItem), 0, positionMs.coerceAtLeast(0L))
             player.prepare()
-            player.playWhenReady = false
+            // 进程被系统回收时若上一次是「正在播」，恢复队列后继续播；用户主动暂停则保持暂停。
+            val resume = activePrefs.getBoolean(KEY_ACTIVE, false)
+            player.playWhenReady = resume
+            if (resume) startTicker()
             publish()
         }
     }
@@ -423,5 +437,9 @@ class MediaPlaybackController(
                     .build(),
             )
             .build()
+    }
+
+    private companion object {
+        const val KEY_ACTIVE = "active"
     }
 }

@@ -254,6 +254,17 @@ fun PlayerRoute(
                         color = MaterialTheme.colorScheme.onErrorContainer,
                         modifier = Modifier.testTag("playerErrorMessage"),
                     )
+                    Text(
+                        text = "错误码 " + when (state.errorKind) {
+                            PlaybackErrorKind.OFFLINE -> "ERR_OFFLINE"
+                            PlaybackErrorKind.NETWORK -> "ERR_NETWORK"
+                            PlaybackErrorKind.SOURCE -> "ERR_SOURCE"
+                            null -> "ERR_UNKNOWN"
+                        },
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        modifier = Modifier.testTag("playerErrorCode"),
+                    )
                     Row(horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm)) {
                         Button(
                             onClick = controller::retry,

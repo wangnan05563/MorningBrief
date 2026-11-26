@@ -86,10 +86,7 @@ fun DetailRoute(
         offline = offline,
         onToggleScript = viewModel::toggleScript,
         onToggleFavorite = viewModel::toggleFavorite,
-        onDownload = {
-            viewModel.requestDownload()
-            downloadManager.enqueue(episodeId)
-        },
+        onDownload = { downloadManager.enqueue(episodeId) },
     )
 }
 

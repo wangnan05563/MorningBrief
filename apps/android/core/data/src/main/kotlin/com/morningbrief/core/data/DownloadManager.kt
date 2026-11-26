@@ -83,6 +83,13 @@ class DownloadManager(
         }
     }
 
+    /** 进程重建后，把上次仍在进行/排队的下载重新入队；用户主动暂停的 PAUSED 不复活。 */
+    suspend fun resumePending() {
+        repository.allDownloadRecords()
+            .filter { it.state == "QUEUED" || it.state == "DOWNLOADING" }
+            .forEach { enqueue(it.episodeId) }
+    }
+
     suspend fun localUriFor(episodeId: String): String? {
         val record = repository.downloadRecord(episodeId) ?: return null
         if (record.state != "COMPLETED") return null
@@ -239,7 +246,19 @@ class DownloadManager(
     }
 
     private suspend fun fail(episodeId: String, code: String) {
-        repository.updateDownloadState(episodeId, "FAILED", 0L, code)
+        val existing = repository.downloadRecord(episodeId)
+        repository.saveDownloadRecord(
+            DownloadEntity(
+                episodeId = episodeId,
+                state = "FAILED",
+                bytes = 0L,
+                totalBytes = existing?.totalBytes ?: 0L,
+                localUri = null,
+                quality = existing?.quality ?: "standard",
+                error = code,
+                updatedAt = System.currentTimeMillis(),
+            ),
+        )
     }
 
     private fun fileFor(episodeId: String): File =

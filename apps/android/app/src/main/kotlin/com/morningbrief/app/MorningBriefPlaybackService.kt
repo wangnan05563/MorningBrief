@@ -38,6 +38,12 @@ class MorningBriefPlaybackService : MediaLibraryService() {
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = librarySession
 
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        super.onStartCommand(intent, flags, startId)
+        // 进程被系统回收后重建服务；是否续播由 PlayerController 的持久化 active 标记决定。
+        return START_STICKY
+    }
+
     override fun onTaskRemoved(rootIntent: Intent?) {
         // 用户只是划掉任务时，正在播放的内容继续在通知栏可控；暂停态则随服务回收。
         val playing = librarySession?.player?.isPlaying == true

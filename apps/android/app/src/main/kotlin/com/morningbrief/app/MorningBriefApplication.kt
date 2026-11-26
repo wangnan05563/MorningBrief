@@ -36,7 +36,11 @@ class MorningBriefApplication : Application() {
         player
         // T06369：启动时对账下载索引，完成态但文件被系统清理的记录标为可重试。
         appScope.launch {
-            withContext(Dispatchers.IO) { container.downloadManager.reconcile() }
+            withContext(Dispatchers.IO) {
+                container.downloadManager.reconcile()
+                // T06381/AC-12：进程重建后恢复未完成的下载；暂停态不自动复活。
+                container.downloadManager.resumePending()
+            }
             // T06376：启动时为已订阅频道补齐最新 N 期；无网络/非 Wi-Fi 时由下载器拒绝并给出错误码。
             delay(1_500)
             withContext(Dispatchers.IO) {
