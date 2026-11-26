@@ -50,6 +50,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import coil.compose.AsyncImage
 import com.morningbrief.core.data.ContentRepository
+import com.morningbrief.core.data.DownloadManager
 import com.morningbrief.core.designsystem.MorningBriefDimensions
 import com.morningbrief.core.designsystem.MorningBriefSpacing
 import com.morningbrief.core.model.Episode
@@ -62,6 +63,7 @@ import java.util.Locale
 fun DetailRoute(
     repository: ContentRepository,
     episodeId: String,
+    downloadManager: DownloadManager,
     onBack: () -> Unit,
     onPlay: (Episode) -> Unit,
 ) {
@@ -80,7 +82,10 @@ fun DetailRoute(
         onPlay = { episode -> onPlay(episode) },
         onToggleScript = viewModel::toggleScript,
         onToggleFavorite = viewModel::toggleFavorite,
-        onDownload = viewModel::requestDownload,
+        onDownload = {
+            viewModel.requestDownload()
+            downloadManager.enqueue(episodeId)
+        },
     )
 }
 

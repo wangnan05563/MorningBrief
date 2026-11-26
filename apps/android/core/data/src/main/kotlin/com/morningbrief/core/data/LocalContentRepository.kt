@@ -92,6 +92,8 @@ class LocalContentRepository(private val database: MorningBriefDatabase) {
         database.downloadDao().updateState(episodeId, state, bytes, error, System.currentTimeMillis())
     }
 
+    suspend fun deleteDownload(episodeId: String) = database.downloadDao().delete(episodeId)
+
     suspend fun completedDownloadBytes(): Long = database.downloadDao().completedBytes()
 
     suspend fun enqueueSyncOp(type: String, payload: String) {

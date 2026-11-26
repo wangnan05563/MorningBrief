@@ -1,0 +1,274 @@
+package com.morningbrief.core.data
+
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.net.Uri
+import com.morningbrief.core.database.DownloadEntity
+import com.morningbrief.core.model.Episode
+import java.io.File
+import java.io.RandomAccessFile
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
+
+/**
+ * T06369：单集/批量下载、断点续传、仅 Wi-Fi、空间预检与索引对账。
+ * 下载文件落在 app 私有 files/downloads，Room 只存索引；失败时不保留半文件。
+ */
+class DownloadManager(
+    private val context: Context,
+    private val repository: ContentRepository,
+    private val settingsRepository: SettingsRepository,
+    private val scope: CoroutineScope,
+) {
+    private val jobs = ConcurrentHashMap<String, Job>()
+
+    fun enqueue(episodeId: String) {
+        if (jobs[episodeId]?.isActive == true) return
+        jobs[episodeId] = scope.launch(Dispatchers.IO) {
+            try {
+                download(episodeId)
+            } finally {
+                jobs.remove(episodeId)
+            }
+        }
+    }
+
+    fun enqueueAll(episodeIds: List<String>) {
+        episodeIds.forEach(::enqueue)
+    }
+
+    fun pause(episodeId: String) {
+        val job = jobs.remove(episodeId) ?: return
+        job.cancel()
+        scope.launch(Dispatchers.IO) {
+            val record = repository.downloadRecord(episodeId) ?: return@launch
+            if (record.state == "DOWNLOADING" || record.state == "QUEUED") {
+                repository.updateDownloadState(episodeId, "PAUSED", record.bytes)
+            }
+        }
+    }
+
+    fun isActive(episodeId: String): Boolean = jobs[episodeId]?.isActive == true
+
+    suspend fun delete(episodeId: String) {
+        jobs.remove(episodeId)?.cancel()
+        fileFor(episodeId).delete()
+        partFor(episodeId).delete()
+        repository.removeDownloadRecord(episodeId)
+    }
+
+    /** 索引对账：完成态却找不到文件时标记为 FAILED，避免离线播放指向不存在的 URI。 */
+    suspend fun reconcile() {
+        repository.allDownloadRecords().forEach { record ->
+            if (record.state == "COMPLETED") {
+                val file = record.localUri?.let { Uri.parse(it).path }?.let(::File) ?: fileFor(record.episodeId)
+                if (!file.exists() || file.length() == 0L) {
+                    repository.updateDownloadState(
+                        record.episodeId,
+                        "FAILED",
+                        0L,
+                        "ERR_FILE_MISSING|已下载文件被系统清理，请重新下载",
+                    )
+                }
+            }
+        }
+    }
+
+    suspend fun localUriFor(episodeId: String): String? {
+        val record = repository.downloadRecord(episodeId) ?: return null
+        if (record.state != "COMPLETED") return null
+        val path = record.localUri?.let { Uri.parse(it).path } ?: return null
+        return if (File(path).exists()) record.localUri else null
+    }
+
+    private suspend fun download(episodeId: String) {
+        val episode = repository.episode(episodeId) ?: return
+        val existing = repository.downloadRecord(episodeId)
+        val settings = settingsRepository.current()
+        if (settings.wifiOnlyDownload && !isUnmeteredNetwork()) {
+            fail(episodeId, "ERR_WIFI_REQUIRED|已开启仅 Wi-Fi 下载，请连接 Wi-Fi 后重试")
+            return
+        }
+        if (!networkAvailable() && !episode.audioUrl.startsWith("asset://")) {
+            fail(episodeId, "ERR_NETWORK_OFFLINE|网络不可用，请检查网络")
+            return
+        }
+
+        val target = fileFor(episodeId)
+        val part = partFor(episodeId)
+        target.parentFile?.mkdirs()
+        val completed = repository.completedDownloadBytes()
+        val quotaLeft = (settings.downloadLimitBytes - completed).coerceAtLeast(0L)
+        val estimated = existing?.totalBytes?.takeIf { it > 0 }
+            ?: if (episode.audioUrl.startsWith("asset://")) assetSize(episode.audioUrl) else 8L * 1024 * 1024
+        val required = (estimated * 1.2).toLong()
+        if ((part.parentFile?.usableSpace ?: 0L) < required) {
+            fail(episodeId, "ERR_SPACE|存储空间不足，需要约 ${formatBytes(required)}")
+            return
+        }
+        if (quotaLeft < estimated) {
+            fail(episodeId, "ERR_QUOTA|已超过下载配额，可在设置中清理或调高上限")
+            return
+        }
+
+        repository.saveDownloadRecord(
+            DownloadEntity(
+                episodeId = episodeId,
+                state = "DOWNLOADING",
+                bytes = part.takeIf { it.exists() }?.length() ?: 0L,
+                totalBytes = existing?.totalBytes ?: 0L,
+                localUri = null,
+                quality = existing?.quality ?: "standard",
+                error = null,
+                updatedAt = System.currentTimeMillis(),
+            ),
+        )
+
+        try {
+            val total = when {
+                episode.audioUrl.startsWith("asset://") -> copyAsset(episode, part)
+                episode.audioUrl.startsWith("file://") -> copyFile(episode, part)
+                else -> downloadHttp(episode, part, episodeId)
+            }
+            require(part.length() > 0) { "empty file" }
+            if (target.exists()) target.delete()
+            if (!part.renameTo(target)) {
+                part.copyTo(target, overwrite = true)
+                part.delete()
+            }
+            repository.saveDownloadRecord(
+                DownloadEntity(
+                    episodeId = episodeId,
+                    state = "COMPLETED",
+                    bytes = target.length(),
+                    totalBytes = total.takeIf { it > 0 } ?: target.length(),
+                    localUri = Uri.fromFile(target).toString(),
+                    quality = "standard",
+                    error = null,
+                    updatedAt = System.currentTimeMillis(),
+                ),
+            )
+        } catch (cancel: CancellationException) {
+            // 暂停/删除由调用方写状态；这里不删 .part，保证继续下载能断点续传。
+            throw cancel
+        } catch (error: Exception) {
+            part.delete()
+            val code = when {
+                error.message?.contains("404") == true -> "ERR_HTTP_404|内容已下架，请稍后重试"
+                error is java.net.SocketTimeoutException -> "ERR_TIMEOUT|下载超时，请重试"
+                error is java.net.UnknownHostException -> "ERR_NETWORK|无法连接服务器，请检查网络"
+                else -> "ERR_IO|下载失败：${error.message.orEmpty().take(80)}"
+            }
+            fail(episodeId, code)
+        }
+    }
+
+    private suspend fun copyAsset(episode: Episode, part: File): Long {
+        val assetPath = episode.audioUrl.removePrefix("asset:///")
+        context.assets.open(assetPath).use { input ->
+            part.outputStream().use { output ->
+                input.copyTo(output)
+            }
+        }
+        return part.length()
+    }
+
+    private suspend fun copyFile(episode: Episode, part: File): Long {
+        val source = File(Uri.parse(episode.audioUrl).path ?: error("bad file uri"))
+        source.copyTo(part, overwrite = true)
+        return part.length()
+    }
+
+    private suspend fun downloadHttp(episode: Episode, part: File, episodeId: String): Long {
+        val existingBytes = part.takeIf { it.exists() }?.length() ?: 0L
+        val connection = (URL(episode.audioUrl).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 15_000
+            readTimeout = 20_000
+            setRequestProperty("Accept-Encoding", "identity")
+            if (existingBytes > 0) setRequestProperty("Range", "bytes=$existingBytes-")
+        }
+        try {
+            val response = connection.responseCode
+            if (response !in 200..299) error("HTTP $response")
+            val append = response == HttpURLConnection.HTTP_PARTIAL && existingBytes > 0
+            val contentLength = connection.contentLengthLong.takeIf { it > 0 } ?: 0L
+            val total = if (append) existingBytes + contentLength else contentLength
+            repository.saveDownloadRecord(
+                DownloadEntity(
+                    episodeId = episodeId,
+                    state = "DOWNLOADING",
+                    bytes = existingBytes,
+                    totalBytes = total,
+                    localUri = null,
+                    quality = "standard",
+                    error = null,
+                    updatedAt = System.currentTimeMillis(),
+                ),
+            )
+            RandomAccessFile(part, "rw").use { file ->
+                if (!append) file.setLength(0)
+                file.seek(if (append) existingBytes else 0L)
+                var written = if (append) existingBytes else 0L
+                connection.inputStream.use { input ->
+                    val buffer = ByteArray(64 * 1024)
+                    while (true) {
+                        currentCoroutineContext().ensureActive()
+                        val read = input.read(buffer)
+                        if (read <= 0) break
+                        file.write(buffer, 0, read)
+                        written += read
+                        if (written % (256L * 1024) < 64L * 1024) {
+                            repository.updateDownloadState(episodeId, "DOWNLOADING", written)
+                        }
+                    }
+                }
+            }
+            return total
+        } finally {
+            connection.disconnect()
+        }
+    }
+
+    private suspend fun fail(episodeId: String, code: String) {
+        repository.updateDownloadState(episodeId, "FAILED", 0L, code)
+    }
+
+    private fun fileFor(episodeId: String): File =
+        File(context.filesDir, "downloads/${safeName(episodeId)}.bin")
+
+    private fun partFor(episodeId: String): File =
+        File(context.filesDir, "downloads/${safeName(episodeId)}.bin.part")
+
+    private fun safeName(id: String): String = id.replace(Regex("[^A-Za-z0-9._-]"), "_")
+
+    private fun assetSize(uri: String): Long = runCatching {
+        context.assets.openFd(uri.removePrefix("asset:///")).use { it.length }
+    }.getOrDefault(640_044L)
+
+    private fun networkAvailable(): Boolean {
+        val manager = context.getSystemService(ConnectivityManager::class.java) ?: return false
+        return manager.activeNetwork != null
+    }
+
+    private fun isUnmeteredNetwork(): Boolean {
+        val manager = context.getSystemService(ConnectivityManager::class.java) ?: return false
+        val caps = manager.getNetworkCapabilities(manager.activeNetwork) ?: return false
+        return caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ||
+            caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
+    }
+
+    private fun formatBytes(bytes: Long): String = when {
+        bytes >= 1024L * 1024 * 1024 -> "%.1fGB".format(bytes / (1024.0 * 1024 * 1024))
+        bytes >= 1024L * 1024 -> "%.1fMB".format(bytes / (1024.0 * 1024))
+        else -> "${bytes / 1024}KB"
+    }
+}

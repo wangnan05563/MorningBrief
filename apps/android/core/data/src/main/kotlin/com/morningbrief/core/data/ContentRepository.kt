@@ -9,6 +9,7 @@ import com.morningbrief.core.model.Episode
 import com.morningbrief.core.model.EpisodeSource
 import com.morningbrief.core.model.PlayProgress
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 /**
@@ -30,7 +31,9 @@ class ContentRepository(private val local: LocalContentRepository) {
     fun favoriteIds(): Flow<Set<String>> = local.favorites().map { rows -> rows.map { it.episodeId }.toSet() }
 
     fun downloads(): Flow<List<DownloadedEpisode>> = local.downloads().map { rows ->
-        rows.map { DownloadedEpisode(it.episodeId, it.state, it.bytes, it.totalBytes, it.localUri) }
+        rows.map {
+            DownloadedEpisode(it.episodeId, it.state, it.bytes, it.totalBytes, it.localUri, it.error)
+        }
     }
 
     fun queueIds(): Flow<List<String>> = local.queue().map { rows -> rows.map { it.episodeId } }
@@ -98,6 +101,22 @@ class ContentRepository(private val local: LocalContentRepository) {
             ),
         )
     }
+
+    suspend fun downloadRecord(episodeId: String): com.morningbrief.core.database.DownloadEntity? =
+        local.downloadOf(episodeId)
+
+    suspend fun saveDownloadRecord(record: com.morningbrief.core.database.DownloadEntity) =
+        local.upsertDownload(record)
+
+    suspend fun updateDownloadState(episodeId: String, state: String, bytes: Long, error: String? = null) =
+        local.updateDownloadState(episodeId, state, bytes, error)
+
+    suspend fun removeDownloadRecord(episodeId: String) = local.deleteDownload(episodeId)
+
+    suspend fun completedDownloadBytes(): Long = local.completedDownloadBytes()
+
+    suspend fun allDownloadRecords(): List<com.morningbrief.core.database.DownloadEntity> =
+        local.downloads().first()
 
     private fun toChannel(entity: com.morningbrief.core.database.ChannelEntity): Channel = Channel(
         id = entity.id,

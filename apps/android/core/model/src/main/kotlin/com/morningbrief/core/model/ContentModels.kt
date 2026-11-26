@@ -61,4 +61,5 @@ data class DownloadedEpisode(
     val bytes: Long,
     val totalBytes: Long,
     val localUri: String?,
+    val error: String? = null,
 )
