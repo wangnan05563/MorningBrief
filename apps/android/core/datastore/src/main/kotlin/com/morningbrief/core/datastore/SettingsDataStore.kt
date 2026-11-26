@@ -31,6 +31,7 @@ data class AppSettings(
     val wifiOnlyDownload: Boolean = true,
     val skipSilence: Boolean = false,
     val volumeBoost: Boolean = false,
+    val pauseRewindMs: Long = 5000L,
     val autoDownloadNew: Boolean = false,
     val autoDownloadKeepCount: Int = 2,
     val themeMode: String = "system",
@@ -55,6 +56,7 @@ object SettingsKeys {
     val wifiOnlyDownload = booleanPreferencesKey("wifi_only_download")
     val skipSilence = booleanPreferencesKey("skip_silence")
     val volumeBoost = booleanPreferencesKey("volume_boost")
+    val pauseRewindMs = longPreferencesKey("pause_rewind_ms")
     val autoDownloadNew = booleanPreferencesKey("auto_download_new")
     val autoDownloadKeepCount = longPreferencesKey("auto_download_keep_count")
     val themeMode = stringPreferencesKey("theme_mode")
@@ -115,6 +117,7 @@ class SettingsDataStore(private val context: Context) {
         wifiOnlyDownload = preferences[SettingsKeys.wifiOnlyDownload] ?: true,
         skipSilence = preferences[SettingsKeys.skipSilence] ?: false,
         volumeBoost = preferences[SettingsKeys.volumeBoost] ?: false,
+        pauseRewindMs = preferences[SettingsKeys.pauseRewindMs] ?: 5000L,
         autoDownloadNew = preferences[SettingsKeys.autoDownloadNew] ?: false,
         autoDownloadKeepCount = (preferences[SettingsKeys.autoDownloadKeepCount] ?: 2L).toInt(),
         themeMode = preferences[SettingsKeys.themeMode] ?: "system",

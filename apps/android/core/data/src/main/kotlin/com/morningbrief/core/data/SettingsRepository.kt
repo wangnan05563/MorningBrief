@@ -33,6 +33,10 @@ class SettingsRepository(private val store: SettingsDataStore) {
 
     suspend fun setVolumeBoost(value: Boolean) = store.update { it[SettingsKeys.volumeBoost] = value }
 
+    suspend fun setPauseRewindMs(value: Long) = store.update {
+        it[SettingsKeys.pauseRewindMs] = value.coerceIn(0L, 30000L)
+    }
+
     suspend fun setAutoDownloadNew(value: Boolean) = store.update {
         it[SettingsKeys.autoDownloadNew] = value
     }

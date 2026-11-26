@@ -138,10 +138,19 @@ fun ProfileScreen(
                     scope.launch { container.settingsRepository.setVolumeBoost(value) }
                 }
                 Text(
-                    "倍速 ${formatSpeed(settings?.defaultSpeed ?: 1f)} · 播放器支持 0.75–3.0×",
+                    "倍速 ${formatSpeed(settings?.defaultSpeed ?: 1f)} · 暂停回退 ${(settings?.pauseRewindMs ?: 5000L) / 1000} 秒 · 播放器支持 0.75–3.0×",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                Row(horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm)) {
+                    listOf(0L to "不回退", 5000L to "5秒", 10000L to "10秒").forEach { (ms, label) ->
+                        FilterChip(
+                            selected = (settings?.pauseRewindMs ?: 5000L) == ms,
+                            onClick = { scope.launch { container.settingsRepository.setPauseRewindMs(ms) } },
+                            label = { Text(label) },
+                        )
+                    }
+                }
             }
         }
         item { SettingsSectionTitle("下载与存储") }

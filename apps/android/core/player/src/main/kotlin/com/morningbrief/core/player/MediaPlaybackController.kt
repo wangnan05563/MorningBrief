@@ -32,10 +32,12 @@ class MediaPlaybackController(
     context: Context,
     private val scope: CoroutineScope,
     private val repository: ContentRepository? = null,
+    private val settingsRepository: com.morningbrief.core.data.SettingsRepository? = null,
 ) : PlayerController {
     private val player = ExoPlayer.Builder(context).build()
     private val _state = MutableStateFlow(PlaybackState())
     override val state: StateFlow<PlaybackState> = _state.asStateFlow()
+    private var settingsSnapshot = com.morningbrief.core.datastore.AppSettings()
 
     /** MediaSessionService 需要共享同一个 ExoPlayer，保证通知/锁屏与页面状态同源。 */
     val mediaPlayer: Player get() = player
@@ -46,6 +48,14 @@ class MediaPlaybackController(
     private var localUris: Map<String, String> = emptyMap()
 
     init {
+        settingsRepository?.let { repository ->
+            scope.launch {
+                repository.settings.collect { snapshot ->
+                    settingsSnapshot = snapshot
+                    applyEnhancements(snapshot)
+                }
+            }
+        }
         // 语音内容 + 媒体用途：自动处理音频焦点，锁屏/车机按键共享同一播放实例。
         player.setAudioAttributes(
             AudioAttributes.Builder()
@@ -135,22 +145,30 @@ class MediaPlaybackController(
 
     override fun toggle() {
         if (player.isPlaying) {
-            player.pause()
-        } else {
-            if (player.playbackState == Player.STATE_ENDED || player.currentPosition >= player.duration.coerceAtLeast(1L)) {
-                player.seekTo(0L)
-            }
-            player.play()
+            pause()
+            return
         }
+        if (player.playbackState == Player.STATE_ENDED || player.currentPosition >= player.duration.coerceAtLeast(1L)) {
+            player.seekTo(0L)
+        }
+        player.play()
         startTicker()
         publish()
         persist()
     }
 
     override fun pause() {
+        if (player.isPlaying && settingsSnapshot.pauseRewindMs > 0L) {
+            player.seekTo((player.currentPosition - settingsSnapshot.pauseRewindMs).coerceAtLeast(0L))
+        }
         player.pause()
         publish()
         persist()
+    }
+
+    private fun applyEnhancements(settings: com.morningbrief.core.datastore.AppSettings) {
+        player.volume = if (settings.volumeBoost) 1.25f else 1f
+        player.setSkipSilenceEnabled(settings.skipSilence)
     }
 
     override fun next() {
