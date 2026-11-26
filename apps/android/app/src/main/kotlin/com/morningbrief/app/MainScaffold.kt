@@ -145,7 +145,13 @@ fun MainScaffold(
                 )
             }
             composable("updates") {
-                UpdatesPlaceholderScreen()
+                UpdatesScreen(
+                    repository = container.contentRepository,
+                    settingsRepository = container.settingsRepository,
+                    onOpenEpisode = { id -> navController.navigate("episode/${Uri.encode(id)}") },
+                    onPlayEpisode = { episode -> player.play(episode) },
+                    onOpenPlayer = { navController.navigate("player") },
+                )
             }
             composable("profile") {
                 ProfilePlaceholderScreen(
@@ -162,9 +168,11 @@ fun MainScaffold(
                 )
             }
             composable("search") {
-                SimpleBackScreen(title = "搜索", onBack = navController::popBackStack) {
-                    Text("搜索将在更新历史任务中接入。", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+                SearchScreen(
+                    repository = container.contentRepository,
+                    onBack = navController::popBackStack,
+                    onOpenEpisode = { id -> navController.navigate("episode/${Uri.encode(id)}") },
+                )
             }
             composable("episode/{id}") { entry ->
                 val id = entry.arguments?.getString("id").orEmpty()

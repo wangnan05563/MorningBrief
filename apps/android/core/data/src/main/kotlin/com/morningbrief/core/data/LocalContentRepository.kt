@@ -32,6 +32,9 @@ class LocalContentRepository(private val database: MorningBriefDatabase) {
 
     fun progress(): Flow<List<PlayProgressEntity>> = database.playbackDao().observeProgress()
 
+    fun searchHistory(): Flow<List<com.morningbrief.core.database.SearchHistoryEntity>> =
+        database.searchHistoryDao().observeRecent()
+
     suspend fun episode(id: String): EpisodeEntity? = database.episodeDao().findById(id)
 
     suspend fun replaceEpisodes(episodes: List<EpisodeEntity>) {

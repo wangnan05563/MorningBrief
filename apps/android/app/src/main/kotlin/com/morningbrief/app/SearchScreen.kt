@@ -1,0 +1,243 @@
+package com.morningbrief.app
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.morningbrief.core.data.ContentRepository
+import com.morningbrief.core.designsystem.MorningBriefSpacing
+import com.morningbrief.core.model.ChannelType
+import com.morningbrief.core.model.Episode
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+@Composable
+fun SearchScreen(
+    repository: ContentRepository,
+    onOpenEpisode: (String) -> Unit,
+    onBack: () -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    val allEpisodes by repository.episodes().collectAsStateWithLifecycle(initialValue = emptyList())
+    val history by repository.searchHistory().collectAsStateWithLifecycle(initialValue = emptyList())
+    var query by remember { mutableStateOf("") }
+    var filter by remember { mutableStateOf<ChannelType?>(null) }
+    var results by remember { mutableStateOf<List<Episode>>(emptyList()) }
+    var searched by remember { mutableStateOf(false) }
+
+    LaunchedEffect(query, filter, allEpisodes) {
+        if (query.isBlank()) {
+            results = emptyList()
+            searched = false
+            return@LaunchedEffect
+        }
+        delay(300)
+        val keyword = query.trim()
+        results = allEpisodes
+            .filter { filter == null || it.channelType == filter }
+            .filter { episode ->
+                episode.title.contains(keyword, ignoreCase = true) ||
+                    episode.description.contains(keyword, ignoreCase = true) ||
+                    episode.script.any { it.contains(keyword, ignoreCase = true) }
+            }
+        searched = true
+        repository.recordSearch(keyword)
+    }
+
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .testTag("search-screen"),
+        contentPadding = PaddingValues(bottom = MorningBriefSpacing.xl),
+        verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.md),
+    ) {
+        item {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = MorningBriefSpacing.lg, vertical = MorningBriefSpacing.md),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TextButton(onClick = onBack) { Text("返回") }
+                Text("搜索", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            }
+        }
+        item {
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = MorningBriefSpacing.lg)
+                    .testTag("search-input"),
+                singleLine = true,
+                placeholder = { Text("搜索节目标题、简介或文稿（1 字符起）") },
+                trailingIcon = {
+                    if (query.isNotEmpty()) {
+                        TextButton(onClick = { query = "" }) { Text("清空") }
+                    }
+                },
+            )
+        }
+        item {
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = MorningBriefSpacing.lg),
+                horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
+            ) {
+                item {
+                    FilterChip(
+                        selected = filter == null,
+                        onClick = { filter = null },
+                        label = { Text("全部") },
+                        modifier = Modifier.minimumInteractiveComponentSize(),
+                    )
+                }
+                items(ChannelType.entries.filter { it != ChannelType.UNKNOWN }) { type ->
+                    FilterChip(
+                        selected = filter == type,
+                        onClick = { filter = type },
+                        label = { Text(type.label()) },
+                        modifier = Modifier.minimumInteractiveComponentSize(),
+                    )
+                }
+            }
+        }
+        if (query.isBlank()) {
+            item {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = MorningBriefSpacing.lg),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        "最近搜索",
+                        modifier = Modifier.weight(1f),
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    if (history.isNotEmpty()) {
+                        TextButton(onClick = { scope.launch { repository.clearSearchHistory() } }) {
+                            Text("清空历史")
+                        }
+                    }
+                }
+            }
+            if (history.isEmpty()) {
+                item {
+                    Text(
+                        "暂无搜索历史。输入 1 个字符即可搜索本地缓存，防抖 300ms。",
+                        modifier = Modifier.padding(horizontal = MorningBriefSpacing.lg),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            } else {
+                items(history, key = { "history-$it" }) { keyword ->
+                    TextButton(
+                        onClick = { query = keyword },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = MorningBriefSpacing.md)
+                            .minimumInteractiveComponentSize(),
+                    ) {
+                        Text(keyword)
+                    }
+                }
+            }
+        } else if (searched && results.isEmpty()) {
+            item {
+                Text(
+                    "没有匹配的节目。可尝试更短的关键词或切换类型。",
+                    modifier = Modifier.padding(horizontal = MorningBriefSpacing.lg),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        } else {
+            item {
+                Text(
+                    "找到 ${results.size} 条 · ${if (filter == null) "全部类型" else filter?.label()}",
+                    modifier = Modifier.padding(horizontal = MorningBriefSpacing.lg),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            items(results, key = { "result-${it.id}" }) { episode ->
+                SearchResultRow(episode = episode, onClick = { onOpenEpisode(episode.id) })
+            }
+        }
+        item {
+            Text(
+                "搜索使用本地缓存 LIKE 匹配（FTS5 需数据库索引升级；当前 demo 数据可直接验证防抖与历史）。",
+                modifier = Modifier.padding(horizontal = MorningBriefSpacing.lg),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun SearchResultRow(episode: Episode, onClick: () -> Unit) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = MorningBriefSpacing.lg)
+            .clickable(onClick = onClick)
+            .testTag("search-result-${episode.id}"),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+    ) {
+        Column(modifier = Modifier.padding(MorningBriefSpacing.md)) {
+            Text(
+                episode.title,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                "${episode.channelType.label()} · ${episode.date}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                episode.description,
+                style = MaterialTheme.typography.bodySmall,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+private fun ChannelType.label(): String = when (this) {
+    ChannelType.NEWS -> "新闻"
+    ChannelType.AUDIOBOOK -> "听书"
+    ChannelType.COURSE -> "课程"
+    else -> name
+}

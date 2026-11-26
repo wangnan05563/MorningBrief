@@ -38,6 +38,12 @@ class ContentRepository(private val local: LocalContentRepository) {
 
     fun queueIds(): Flow<List<String>> = local.queue().map { rows -> rows.map { it.episodeId } }
 
+    fun searchHistory(): Flow<List<String>> = local.searchHistory().map { rows -> rows.map { it.keyword } }
+
+    suspend fun recordSearch(keyword: String) = local.recordSearch(keyword)
+
+    suspend fun clearSearchHistory() = local.clearSearches()
+
     suspend fun setChannelSubscribed(channelId: String, subscribed: Boolean) =
         local.setChannelSubscribed(channelId, subscribed)
 
