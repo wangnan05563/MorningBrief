@@ -9,6 +9,7 @@ import com.morningbrief.core.database.PlayProgressEntity
 import com.morningbrief.core.database.QueueItemEntity
 import com.morningbrief.core.database.SyncOpEntity
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 
 /**
  * 本地优先的内容仓库：页面先订阅 Room Flow，拿到缓存立即渲染；
@@ -66,6 +67,18 @@ class LocalContentRepository(private val database: MorningBriefDatabase) {
 
     suspend fun isFavorite(episodeId: String): Boolean =
         database.favoriteDao().findActive(episodeId) != null
+
+    suspend fun favoriteRows(): List<com.morningbrief.core.database.FavoriteEntity> =
+        database.favoriteDao().observeActive().first()
+
+    suspend fun progressRows(): List<PlayProgressEntity> =
+        database.playbackDao().observeProgress().first()
+
+    suspend fun upsertFavorite(entity: com.morningbrief.core.database.FavoriteEntity) =
+        database.favoriteDao().upsert(entity)
+
+    suspend fun upsertProgress(progress: PlayProgressEntity) =
+        database.playbackDao().upsertProgress(progress)
 
     suspend fun recordSearch(keyword: String, now: Long = System.currentTimeMillis()) {
         database.searchHistoryDao().recordAndTrim(keyword, now)

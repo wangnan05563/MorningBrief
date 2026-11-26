@@ -24,6 +24,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -147,7 +148,18 @@ fun MainScaffold(
                 UpdatesPlaceholderScreen()
             }
             composable("profile") {
-                ProfilePlaceholderScreen(guestMode = guestMode, onAcceptPrivacy = onAcceptPrivacy)
+                ProfilePlaceholderScreen(
+                    guestMode = guestMode,
+                    onAcceptPrivacy = onAcceptPrivacy,
+                    onPairing = { navController.navigate("pairing") },
+                )
+            }
+            composable("pairing") {
+                PairingScreen(
+                    repository = container.contentRepository,
+                    settingsRepository = container.settingsRepository,
+                    onBack = navController::popBackStack,
+                )
             }
             composable("search") {
                 SimpleBackScreen(title = "搜索", onBack = navController::popBackStack) {
@@ -274,7 +286,11 @@ private fun UpdatesPlaceholderScreen() {
 }
 
 @Composable
-private fun ProfilePlaceholderScreen(guestMode: Boolean, onAcceptPrivacy: () -> Unit) {
+private fun ProfilePlaceholderScreen(
+    guestMode: Boolean,
+    onAcceptPrivacy: () -> Unit,
+    onPairing: () -> Unit,
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -286,6 +302,7 @@ private fun ProfilePlaceholderScreen(guestMode: Boolean, onAcceptPrivacy: () -> 
         if (guestMode) {
             Button(onClick = onAcceptPrivacy) { Text("同意隐私政策并启用网络") }
         }
+        OutlinedButton(onClick = onPairing, modifier = Modifier.fillMaxWidth()) { Text("配对码登录") }
         Text("统计、课程与设置将在后续任务接入。", color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

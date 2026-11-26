@@ -38,6 +38,51 @@ class ContentRepository(private val local: LocalContentRepository) {
 
     fun queueIds(): Flow<List<String>> = local.queue().map { rows -> rows.map { it.episodeId } }
 
+    suspend fun setChannelSubscribed(channelId: String, subscribed: Boolean) =
+        local.setChannelSubscribed(channelId, subscribed)
+
+    /**
+     * T06370：把对端快照合并进本地。收藏/进度均以 updatedAt 大者为准；
+     * 远端删除收藏也通过 tombstone 写入，避免离线补传时把删除又同步回来。
+     */
+    suspend fun mergeRemote(snapshot: RemoteSnapshot): MergeSummary {
+        var favoritesApplied = 0
+        val localFavorites = local.favoriteRows().associateBy { it.episodeId }
+        snapshot.favorites.forEach { remote ->
+            val current = localFavorites[remote.episodeId]
+            if (current != null && current.updatedAt >= remote.updatedAt) return@forEach
+            local.upsertFavorite(
+                com.morningbrief.core.database.FavoriteEntity(
+                    episodeId = remote.episodeId,
+                    createdAt = remote.createdAt ?: remote.updatedAt,
+                    updatedAt = remote.updatedAt,
+                    deletedAt = remote.deletedAt,
+                    dirty = false,
+                ),
+            )
+            favoritesApplied += 1
+        }
+        var progressApplied = 0
+        val localProgress = local.progressRows().associateBy { it.episodeId }
+        snapshot.progress.forEach { remote ->
+            val current = localProgress[remote.episodeId]
+            if (current != null && current.updatedAt >= remote.updatedAt) return@forEach
+            local.upsertProgress(
+                com.morningbrief.core.database.PlayProgressEntity(
+                    episodeId = remote.episodeId,
+                    positionMs = remote.positionMs,
+                    durationMs = remote.durationMs,
+                    completed = remote.completed,
+                    updatedAt = remote.updatedAt,
+                    dirty = false,
+                    listenedSeconds = remote.listenedSeconds,
+                ),
+            )
+            progressApplied += 1
+        }
+        return MergeSummary(favoritesApplied, progressApplied)
+    }
+
     suspend fun episode(id: String): Episode? = local.episode(id)?.let(::toEpisode)
 
     suspend fun replaceChannels(channels: List<Channel>) {
@@ -199,3 +244,26 @@ class ContentRepository(private val local: LocalContentRepository) {
         const val SOURCE_ROW_SEPARATOR = "\u001E"
     }
 }
+
+data class RemoteFavorite(
+    val episodeId: String,
+    val updatedAt: Long,
+    val createdAt: Long? = null,
+    val deletedAt: Long? = null,
+)
+
+data class RemoteProgress(
+    val episodeId: String,
+    val positionMs: Long,
+    val durationMs: Long,
+    val completed: Boolean,
+    val updatedAt: Long,
+    val listenedSeconds: Long = 0L,
+)
+
+data class RemoteSnapshot(
+    val favorites: List<RemoteFavorite> = emptyList(),
+    val progress: List<RemoteProgress> = emptyList(),
+)
+
+data class MergeSummary(val favoritesApplied: Int, val progressApplied: Int)
