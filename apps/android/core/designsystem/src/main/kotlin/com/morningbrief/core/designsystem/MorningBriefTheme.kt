@@ -1,9 +1,77 @@
 package com.morningbrief.core.designsystem
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+
+/** 品牌色只在这里定义，feature 层必须引用令牌，禁止硬编码（G10）。 */
+object MorningBriefColors {
+    val BrandBlue = Color(0xFF3F6C8F)
+    val BrandBlueDark = Color(0xFF24485F)
+    val Sunrise = Color(0xFFF5C16C)
+    val SunriseSoft = Color(0xFFFFE7B8)
+    val Ink = Color(0xFF172027)
+    val Muted = Color(0xFF5B6B76)
+    val Paper = Color(0xFFF7F5F0)
+    val Surface = Color(0xFFFFFFFF)
+    val Success = Color(0xFF2E7D5B)
+    val Danger = Color(0xFFB3261E)
+    val GuestBanner = Color(0xFFFFF4D9)
+    val DarkSurface = Color(0xFF141B20)
+    val DarkPaper = Color(0xFF0D1216)
+}
+
+object MorningBriefSpacing {
+    val xs = 4.dp
+    val sm = 8.dp
+    val md = 16.dp
+    val lg = 24.dp
+    val xl = 32.dp
+}
+
+private val LightColors = lightColorScheme(
+    primary = MorningBriefColors.BrandBlue,
+    onPrimary = Color.White,
+    primaryContainer = MorningBriefColors.SunriseSoft,
+    onPrimaryContainer = MorningBriefColors.Ink,
+    secondary = MorningBriefColors.Sunrise,
+    onSecondary = MorningBriefColors.Ink,
+    background = MorningBriefColors.Paper,
+    onBackground = MorningBriefColors.Ink,
+    surface = MorningBriefColors.Surface,
+    onSurface = MorningBriefColors.Ink,
+    surfaceVariant = Color(0xFFE8EDF0),
+    onSurfaceVariant = MorningBriefColors.Muted,
+    error = MorningBriefColors.Danger,
+)
+
+private val DarkColors = darkColorScheme(
+    primary = MorningBriefColors.Sunrise,
+    onPrimary = MorningBriefColors.Ink,
+    primaryContainer = MorningBriefColors.BrandBlueDark,
+    onPrimaryContainer = Color.White,
+    secondary = MorningBriefColors.BrandBlue,
+    onSecondary = Color.White,
+    background = MorningBriefColors.DarkPaper,
+    onBackground = Color(0xFFE8EDF0),
+    surface = MorningBriefColors.DarkSurface,
+    onSurface = Color(0xFFE8EDF0),
+    surfaceVariant = Color(0xFF26323A),
+    onSurfaceVariant = Color(0xFFB8C4CC),
+    error = Color(0xFFFFB4AB),
+)
 
 @Composable
-fun MorningBriefTheme(content: @Composable () -> Unit) {
-    MaterialTheme(content = content)
+fun MorningBriefTheme(
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    content: @Composable () -> Unit,
+) {
+    MaterialTheme(
+        colorScheme = if (darkTheme) DarkColors else LightColors,
+        content = content,
+    )
 }

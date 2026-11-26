@@ -1,0 +1,81 @@
+package com.morningbrief.app
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import com.morningbrief.core.data.AppDataContainer
+import com.morningbrief.core.designsystem.MorningBriefSpacing
+import kotlinx.coroutines.launch
+
+@Composable
+fun MorningBriefApp(container: AppDataContainer) {
+    val settings by container.settingsRepository.settings.collectAsState(initial = null)
+    val scope = rememberCoroutineScope()
+
+    LaunchedEffect(Unit) {
+        container.settingsRepository.ensureDeviceId()
+    }
+
+    when (val state = settings) {
+        null -> LoadingScreen()
+        else -> if (!state.introSeen) {
+            OnboardingScreen(
+                privacyAccepted = state.privacyAccepted,
+                onPrivacyAccepted = {
+                    scope.launch { container.settingsRepository.setPrivacyAccepted(true) }
+                },
+                onGuestContinue = {
+                    scope.launch {
+                        container.settingsRepository.setPrivacyAccepted(false)
+                        container.settingsRepository.setBindingOnboarded(true)
+                        container.settingsRepository.setIntroSeen(true)
+                    }
+                },
+                onBindingOnboarded = {
+                    scope.launch { container.settingsRepository.setBindingOnboarded(true) }
+                },
+                onFinish = { channels ->
+                    scope.launch {
+                        container.settingsRepository.setPreferredChannels(channels)
+                        container.settingsRepository.setBindingOnboarded(true)
+                        container.settingsRepository.setIntroSeen(true)
+                    }
+                },
+            )
+        } else {
+            GuestHomeScreen(
+                guestMode = !state.privacyAccepted,
+                onAcceptPrivacy = {
+                    scope.launch { container.settingsRepository.setPrivacyAccepted(true) }
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun LoadingScreen() {
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.md),
+        ) {
+            CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+            Text(text = "正在准备你的晨间简报…", style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}

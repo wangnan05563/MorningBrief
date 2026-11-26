@@ -22,6 +22,7 @@ val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(na
 
 data class AppSettings(
     val privacyAccepted: Boolean = false,
+    val privacyConsent: Boolean = privacyAccepted,
     val deviceId: String = "",
     val userJson: String? = null,
     val defaultSpeed: Float = 1.0f,
@@ -43,6 +44,7 @@ data class AppSettings(
 
 object SettingsKeys {
     val privacyAccepted = booleanPreferencesKey("privacy_accepted")
+    val privacyConsent = booleanPreferencesKey("privacy_consent")
     val deviceId = stringPreferencesKey("device_id")
     val userJson = stringPreferencesKey("user_json")
     val defaultSpeed = floatPreferencesKey("default_speed")
@@ -83,7 +85,10 @@ class SettingsDataStore(private val context: Context) {
         return generated
     }
 
-    suspend fun setPrivacyAccepted(value: Boolean) = update { it[SettingsKeys.privacyAccepted] = value }
+    suspend fun setPrivacyAccepted(value: Boolean) = update {
+        it[SettingsKeys.privacyAccepted] = value
+        it[SettingsKeys.privacyConsent] = value
+    }
 
     suspend fun setThemeMode(value: String) = update { it[SettingsKeys.themeMode] = value }
 
@@ -95,6 +100,9 @@ class SettingsDataStore(private val context: Context) {
 
     private fun toSettings(preferences: Preferences): AppSettings = AppSettings(
         privacyAccepted = preferences[SettingsKeys.privacyAccepted] ?: false,
+        privacyConsent = preferences[SettingsKeys.privacyConsent]
+            ?: preferences[SettingsKeys.privacyAccepted]
+            ?: false,
         deviceId = preferences[SettingsKeys.deviceId].orEmpty(),
         userJson = preferences[SettingsKeys.userJson],
         defaultSpeed = preferences[SettingsKeys.defaultSpeed] ?: 1.0f,
