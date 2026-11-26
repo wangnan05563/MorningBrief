@@ -11,7 +11,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.morningbrief.core.datastore.SettingsDataStore
-import java.io.File
+import com.morningbrief.core.datastore.SettingsKeys
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -28,8 +28,18 @@ class OnboardingTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
 
     @Before
-    fun clearOnboardingState() {
-        File(context.filesDir, "datastore/settings.preferences_pb").delete()
+    fun resetOnboardingState() {
+        // 同一测试进程里 DataStore 是单例，只删文件不会清掉内存缓存，必须显式写回默认值。
+        runBlocking {
+            SettingsDataStore(context).update { prefs ->
+                prefs[SettingsKeys.privacyAccepted] = false
+                prefs[SettingsKeys.privacyConsent] = false
+                prefs[SettingsKeys.introSeen] = false
+                prefs[SettingsKeys.bindingOnboarded] = false
+                prefs[SettingsKeys.notificationsAsked] = false
+                prefs.remove(SettingsKeys.preferredChannelIds)
+            }
+        }
     }
 
     @Test

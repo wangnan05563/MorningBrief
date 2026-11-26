@@ -4,9 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -19,15 +16,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.morningbrief.core.data.AppDataContainer
 import com.morningbrief.core.designsystem.MorningBriefSpacing
+import com.morningbrief.core.player.PlayerController
 import kotlinx.coroutines.launch
 
 @Composable
-fun MorningBriefApp(container: AppDataContainer) {
+fun MorningBriefApp(container: AppDataContainer, player: PlayerController) {
     val settings by container.settingsRepository.settings.collectAsState(initial = null)
     val scope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
         container.settingsRepository.ensureDeviceId()
+    }
+    LaunchedEffect(settings?.introSeen) {
+        if (BuildConfig.DEBUG && settings?.introSeen == true) {
+            DemoContent.seedIfEmpty(container.contentRepository)
+        }
     }
 
     when (val state = settings) {
@@ -57,8 +60,10 @@ fun MorningBriefApp(container: AppDataContainer) {
                 },
             )
         } else {
-            GuestHomeScreen(
-                guestMode = !state.privacyAccepted,
+            MainScaffold(
+                container = container,
+                player = player,
+                guestMode = !state.privacyConsent,
                 onAcceptPrivacy = {
                     scope.launch { container.settingsRepository.setPrivacyAccepted(true) }
                 },

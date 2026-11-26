@@ -11,11 +11,11 @@ import com.morningbrief.core.designsystem.MorningBriefTheme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val container = (application as MorningBriefApplication).container
+        val app = application as MorningBriefApplication
         setContent {
             MorningBriefTheme {
                 Box(modifier = Modifier.fillMaxSize()) {
-                    MorningBriefApp(container)
+                    MorningBriefApp(app.container, app.player)
                 }
             }
         }

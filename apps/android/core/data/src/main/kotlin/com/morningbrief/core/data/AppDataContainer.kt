@@ -15,6 +15,6 @@ class AppDataContainer(context: Context) {
     val database: MorningBriefDatabase by lazy { MorningBriefDatabase.build(appContext) }
     val settingsDataStore: SettingsDataStore by lazy { SettingsDataStore(appContext) }
     val tokenStore: EncryptedTokenStore by lazy { EncryptedTokenStore(appContext) }
-    val contentRepository: LocalContentRepository by lazy { LocalContentRepository(database) }
+    val contentRepository: ContentRepository by lazy { ContentRepository(LocalContentRepository(database)) }
     val settingsRepository: SettingsRepository by lazy { SettingsRepository(settingsDataStore) }
 }

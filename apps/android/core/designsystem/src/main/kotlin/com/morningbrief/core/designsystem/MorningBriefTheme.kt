@@ -33,6 +33,25 @@ object MorningBriefSpacing {
     val xl = 32.dp
 }
 
+object MorningBriefDimensions {
+    val iconSm = 16.dp
+    val icon = 24.dp
+    val iconLg = 32.dp
+    val avatar = 40.dp
+    val avatarLg = 64.dp
+    val coverSm = 56.dp
+    val coverMd = 72.dp
+    val coverLg = 240.dp
+    val heroHeight = 220.dp
+    val playButton = 56.dp
+    val miniPlayerHeight = 64.dp
+    val progressHeight = 4.dp
+    val divider = 1.dp
+    val corner = 12.dp
+    val cornerLarge = 20.dp
+    val cornerPill = 999.dp
+}
+
 private val LightColors = lightColorScheme(
     primary = MorningBriefColors.BrandBlue,
     onPrimary = Color.White,
