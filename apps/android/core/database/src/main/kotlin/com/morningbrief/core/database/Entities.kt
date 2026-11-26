@@ -25,6 +25,13 @@ data class EpisodeEntity(
     val description: String = "",
     val scriptUpdatedAt: Long = 0L,
     val updatedAt: Long = 0L,
+    /** 段落以空行分隔，详情页展开时按段落渲染。 */
+    val script: String = "",
+    /** 来源以 U+001F 分隔字段、U+001E 分隔条目，避免额外建表。 */
+    val sources: String = "",
+    val aiGenerated: Boolean = true,
+    val aiDisclaimer: String? = null,
+    val commentCount: Int = 0,
 )
 
 @Entity(tableName = "channels")

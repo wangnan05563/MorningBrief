@@ -4,6 +4,7 @@ import com.morningbrief.core.data.ContentRepository
 import com.morningbrief.core.model.Channel
 import com.morningbrief.core.model.ChannelType
 import com.morningbrief.core.model.Episode
+import com.morningbrief.core.model.EpisodeSource
 import java.time.LocalDate
 import kotlinx.coroutines.flow.first
 
@@ -29,6 +30,18 @@ object DemoContent {
             Episode(
                 "ep-news-today", "ch-news", "今日要闻：城市更新与 AI 治理新进展", today, 1_800_000L,
                 AUDIO, null, null, "本期梳理今天最重要的三条新闻，并给出背景解读。", ChannelType.NEWS, 0L,
+                script = listOf(
+                    "今天最值得关注的是城市更新专项资金的落地节奏。多地开始把老旧小区改造与社区服务补短板合并推进，重点不再是单一工程，而是后续运营。",
+                    "第二条与 AI 治理有关。监管部门强调生成内容标识与平台责任，企业需要在产品上线前补齐内容审核和投诉通道。",
+                    "最后是一条与通勤相关的公共服务调整。地铁接驳与公交时刻正在做联动优化，早高峰换乘时间预计缩短。",
+                ),
+                sources = listOf(
+                    EpisodeSource("城市更新专项资金进入实施阶段", "https://example.com/city-update", "城市观察"),
+                    EpisodeSource("生成式内容标识要求发布", "https://example.com/ai-label", "政策简报"),
+                    EpisodeSource("早高峰接驳时刻优化", "https://example.com/commute", "公共服务台"),
+                ),
+                aiDisclaimer = "本节目由 AI 汇总公开报道生成，事实请以原始来源为准。",
+                commentCount = 12,
             ),
             Episode(
                 "ep-books-today", "ch-books", "《思考，快与慢》第 12 章", today, 1_500_000L,
@@ -41,6 +54,17 @@ object DemoContent {
             Episode(
                 "ep-tech-today", "ch-tech", "AI 周报：端侧模型与轻量智能体", today, 1_200_000L,
                 AUDIO, null, null, "端侧推理、智能体编排与本周产品更新。", ChannelType.NEWS, 0L,
+                script = listOf(
+                    "本周最明显的变化是端侧模型开始进入日常工具。手机与笔记本可以在本地完成摘要、翻译和简单编排，延迟更低，隐私成本也更可控。",
+                    "轻量智能体则把多个单点能力串成工作流。它不再只回答一个问题，而是根据目标拆解步骤、调用工具，并在失败时回退。",
+                    "对产品团队来说，关键不再是模型参数，而是如何设计可观测的任务状态和清晰的失败提示。",
+                ),
+                sources = listOf(
+                    EpisodeSource("端侧推理的工程进展", "https://example.com/on-device", "技术周刊"),
+                    EpisodeSource("智能体编排的产品实践", "https://example.com/agents", "产品观察"),
+                ),
+                aiDisclaimer = "本节目由 AI 辅助生成，涉及产品判断的部分仅供讨论。",
+                commentCount = 6,
             ),
             Episode(
                 "ep-news-yesterday", "ch-news", "昨日回顾：城市交通与公共服务", todayDate.minusDays(1).toString(), 1_700_000L,

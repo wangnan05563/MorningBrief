@@ -42,6 +42,10 @@ object MorningBriefDimensions {
     val coverSm = 56.dp
     val coverMd = 72.dp
     val coverLg = 240.dp
+    val detailHeroHeight = 300.dp
+    val detailCover = 96.dp
+    val detailBlur = 24.dp
+    val sourceChipMaxWidth = 240.dp
     val heroHeight = 220.dp
     val playButton = 56.dp
     val miniPlayerHeight = 64.dp

@@ -1,0 +1,101 @@
+package com.morningbrief.app
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import com.morningbrief.core.designsystem.MorningBriefTheme
+import com.morningbrief.core.model.Channel
+import com.morningbrief.core.model.ChannelType
+import com.morningbrief.core.model.Episode
+import com.morningbrief.core.model.EpisodeSource
+import com.morningbrief.feature.detail.DetailScreen
+import com.morningbrief.feature.detail.DetailUiState
+import org.junit.Rule
+import org.junit.Test
+
+class DetailScreenTest {
+    @get:Rule
+    val rule = createComposeRule()
+
+    private val episode = Episode(
+        id = "ep-detail",
+        channelId = "ch-news",
+        title = "今日要闻：城市更新与 AI 治理新进展",
+        date = "2026-11-26",
+        durationMs = 1_800_000L,
+        audioUrl = "asset:///demo_tone.wav",
+        hlsUrl = null,
+        coverUrl = null,
+        description = "本期梳理今天最重要的三条新闻，并给出背景解读。",
+        channelType = ChannelType.NEWS,
+        updatedAt = 0L,
+        script = listOf(
+            "第一段文稿：城市更新专项资金进入实施阶段，重点转向后续运营。",
+            "第二段文稿：生成式内容标识要求发布，平台需要补齐审核与投诉通道。",
+        ),
+        sources = listOf(
+            EpisodeSource("城市更新专项资金进入实施阶段", "https://example.com/city", "城市观察"),
+            EpisodeSource("生成式内容标识要求发布", "https://example.com/ai", "政策简报"),
+        ),
+        aiDisclaimer = "本节目由 AI 汇总公开报道生成，事实请以原始来源为准；本提示必须完整展示，不能被布局裁掉。",
+        commentCount = 12,
+    )
+
+    @Test
+    fun aiTipIsCompleteAndScriptExpands() {
+        rule.setContent {
+            MorningBriefTheme {
+                var expanded by remember { mutableStateOf(false) }
+                DetailScreen(
+                    state = DetailUiState(
+                        loading = false,
+                        episode = episode,
+                        channel = Channel("ch-news", "新闻早报", ChannelType.NEWS, null, "", true),
+                        scriptExpanded = expanded,
+                    ),
+                    onBack = {},
+                    onPlay = { _ -> },
+                    onToggleScript = { expanded = !expanded },
+                    onToggleFavorite = {},
+                    onDownload = {},
+                )
+            }
+        }
+
+        rule.onNodeWithTag("detail-ai-tip").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText(episode.aiDisclaimer!!).assertExists()
+        rule.onNodeWithTag("detail-script-toggle").performScrollTo().performClick()
+        rule.onNodeWithText("第二段文稿：生成式内容标识要求发布，平台需要补齐审核与投诉通道。").assertExists()
+        rule.onNodeWithText("收起文稿").assertExists()
+    }
+
+    @Test
+    fun emptyScriptShowsNonBlankFallback() {
+        rule.setContent {
+            MorningBriefTheme {
+                DetailScreen(
+                    state = DetailUiState(
+                        loading = false,
+                        episode = episode.copy(script = emptyList(), sources = emptyList()),
+                        channel = Channel("ch-news", "新闻早报", ChannelType.NEWS, null, "", true),
+                    ),
+                    onBack = {},
+                    onPlay = { _ -> },
+                    onToggleScript = {},
+                    onToggleFavorite = {},
+                    onDownload = {},
+                )
+            }
+        }
+
+        rule.onNodeWithTag("detail-empty-script").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText("节目简介与音频仍可正常查看；文稿上线后会自动出现在这里。").assertExists()
+    }
+}

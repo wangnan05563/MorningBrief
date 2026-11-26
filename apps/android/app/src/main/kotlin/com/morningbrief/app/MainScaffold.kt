@@ -51,6 +51,7 @@ import com.morningbrief.core.designsystem.MorningBriefSpacing
 import com.morningbrief.core.model.Episode
 import com.morningbrief.core.player.PlaybackState
 import com.morningbrief.core.player.PlayerController
+import com.morningbrief.feature.detail.DetailRoute
 import com.morningbrief.feature.home.HomeRoute
 import kotlinx.coroutines.flow.StateFlow
 
@@ -140,10 +141,12 @@ fun MainScaffold(
             }
             composable("episode/{id}") { entry ->
                 val id = entry.arguments?.getString("id").orEmpty()
-                SimpleBackScreen(title = "节目详情", onBack = navController::popBackStack) {
-                    Text("节目 $id", fontWeight = FontWeight.SemiBold)
-                    Text("详情页将在下一任务接入文稿、来源与收藏下载。", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+                DetailRoute(
+                    repository = container.contentRepository,
+                    episodeId = id,
+                    onBack = navController::popBackStack,
+                    onPlay = player::play,
+                )
             }
             composable("player") {
                 PlayerPlaceholderScreen(

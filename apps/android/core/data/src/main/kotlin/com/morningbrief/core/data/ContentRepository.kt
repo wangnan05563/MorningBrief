@@ -1,10 +1,12 @@
 package com.morningbrief.core.data
 
+import com.morningbrief.core.database.DownloadEntity
 import com.morningbrief.core.database.EpisodeEntity
 import com.morningbrief.core.model.Channel
 import com.morningbrief.core.model.ChannelType
 import com.morningbrief.core.model.DownloadedEpisode
 import com.morningbrief.core.model.Episode
+import com.morningbrief.core.model.EpisodeSource
 import com.morningbrief.core.model.PlayProgress
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -82,6 +84,21 @@ class ContentRepository(private val local: LocalContentRepository) {
 
     suspend fun toggleFavorite(episodeId: String): Boolean = local.toggleFavorite(episodeId)
 
+    /** 详情页的「下载」入口先入队；真正的下载/校验由 T06369 的 DownloadWorker 消费 QUEUED。 */
+    suspend fun requestDownload(episodeId: String) {
+        if (local.downloadOf(episodeId) != null) return
+        val now = System.currentTimeMillis()
+        local.upsertDownload(
+            DownloadEntity(
+                episodeId = episodeId,
+                state = "QUEUED",
+                bytes = 0L,
+                totalBytes = 0L,
+                updatedAt = now,
+            ),
+        )
+    }
+
     private fun toChannel(entity: com.morningbrief.core.database.ChannelEntity): Channel = Channel(
         id = entity.id,
         name = entity.name,
@@ -103,6 +120,11 @@ class ContentRepository(private val local: LocalContentRepository) {
         description = entity.description,
         channelType = ChannelType.from(entity.channelType),
         updatedAt = entity.updatedAt,
+        script = decodeScript(entity.script),
+        sources = decodeSources(entity.sources),
+        aiGenerated = entity.aiGenerated,
+        aiDisclaimer = entity.aiDisclaimer,
+        commentCount = entity.commentCount,
     )
 
     private fun toEntity(episode: Episode): EpisodeEntity = EpisodeEntity(
@@ -118,5 +140,43 @@ class ContentRepository(private val local: LocalContentRepository) {
         description = episode.description,
         scriptUpdatedAt = 0L,
         updatedAt = episode.updatedAt,
+        script = encodeScript(episode.script),
+        sources = encodeSources(episode.sources),
+        aiGenerated = episode.aiGenerated,
+        aiDisclaimer = episode.aiDisclaimer,
+        commentCount = episode.commentCount,
     )
+
+    private fun encodeScript(paragraphs: List<String>): String =
+        paragraphs.map { it.trim() }.filter { it.isNotEmpty() }.joinToString(PARAGRAPH_SEPARATOR)
+
+    private fun decodeScript(raw: String): List<String> =
+        raw.split(PARAGRAPH_SEPARATOR).map { it.trim() }.filter { it.isNotEmpty() }
+
+    private fun encodeSources(sources: List<EpisodeSource>): String = sources.joinToString(SOURCE_ROW_SEPARATOR) { source ->
+        listOf(source.title, source.url.orEmpty(), source.publisher).joinToString(SOURCE_FIELD_SEPARATOR)
+    }
+
+    private fun decodeSources(raw: String): List<EpisodeSource> {
+        if (raw.isBlank()) return emptyList()
+        return raw.split(SOURCE_ROW_SEPARATOR).mapNotNull { row ->
+            val fields = row.split(SOURCE_FIELD_SEPARATOR)
+            val title = fields.firstOrNull()?.trim().orEmpty()
+            if (title.isEmpty()) {
+                null
+            } else {
+                EpisodeSource(
+                    title = title,
+                    url = fields.getOrNull(1)?.takeIf { it.isNotBlank() },
+                    publisher = fields.getOrNull(2).orEmpty(),
+                )
+            }
+        }
+    }
+
+    private companion object {
+        const val PARAGRAPH_SEPARATOR = "\n\n"
+        const val SOURCE_FIELD_SEPARATOR = "\u001F"
+        const val SOURCE_ROW_SEPARATOR = "\u001E"
+    }
 }

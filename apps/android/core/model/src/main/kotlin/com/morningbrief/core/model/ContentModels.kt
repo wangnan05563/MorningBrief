@@ -33,6 +33,18 @@ data class Episode(
     val description: String,
     val channelType: ChannelType,
     val updatedAt: Long,
+    /** 完整文稿按段落存储；空列表代表「本期无文稿」，详情页必须给出说明而非留白。 */
+    val script: List<String> = emptyList(),
+    val sources: List<EpisodeSource> = emptyList(),
+    val aiGenerated: Boolean = true,
+    val aiDisclaimer: String? = null,
+    val commentCount: Int = 0,
+)
+
+data class EpisodeSource(
+    val title: String,
+    val url: String? = null,
+    val publisher: String = "",
 )
 
 data class PlayProgress(
