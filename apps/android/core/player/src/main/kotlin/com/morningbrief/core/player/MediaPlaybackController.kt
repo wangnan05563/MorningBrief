@@ -328,8 +328,17 @@ class MediaPlaybackController(
     private fun startTicker() {
         if (ticker?.isActive == true) return
         ticker = scope.launch(Dispatchers.Main.immediate) {
+            var lastPersistAt = 0L
             while (isActive) {
                 publish()
+                // 进程可能被系统直接 kill，不能只依赖播放/暂停事件；播放中每 5 秒落一次进度。
+                if (player.isPlaying) {
+                    val now = System.currentTimeMillis()
+                    if (now - lastPersistAt >= 5_000L) {
+                        lastPersistAt = now
+                        persist()
+                    }
+                }
                 delay(if (player.isPlaying) 500L else 1_500L)
             }
         }
