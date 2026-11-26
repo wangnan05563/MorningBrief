@@ -1,12 +1,16 @@
 package com.morningbrief.core.player
 
 import android.content.Context
+import androidx.media3.common.AudioAttributes
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
+import com.morningbrief.core.data.ContentRepository
 import com.morningbrief.core.model.Episode
+import com.morningbrief.core.model.PlayProgress
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -14,31 +18,61 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
- * 单例播放内核：Media3 ExoPlayer + 队列。T06367/T06368 会在其上加全屏 UI 与 MediaSession。
- * 所有方法必须在主线程调用。
+ * 单例播放内核：Media3 ExoPlayer + 队列。T06367 在其上加全屏 UI / 队列持久化，
+ * T06368 再把它接到 MediaSessionService 与媒体通知。
  */
 class MediaPlaybackController(
     context: Context,
     private val scope: CoroutineScope,
+    private val repository: ContentRepository? = null,
 ) : PlayerController {
     private val player = ExoPlayer.Builder(context).build()
     private val _state = MutableStateFlow(PlaybackState())
     override val state: StateFlow<PlaybackState> = _state.asStateFlow()
 
+    /** MediaSessionService 需要共享同一个 ExoPlayer，保证通知/锁屏与页面状态同源。 */
+    val mediaPlayer: Player get() = player
+
     private var queue: List<Episode> = emptyList()
     private var index: Int = -1
     private var ticker: Job? = null
+    private var localUris: Map<String, String> = emptyMap()
 
     init {
+        // 语音内容 + 媒体用途：自动处理音频焦点，锁屏/车机按键共享同一播放实例。
+        player.setAudioAttributes(
+            AudioAttributes.Builder()
+                .setUsage(C.USAGE_MEDIA)
+                .setContentType(C.AUDIO_CONTENT_TYPE_SPEECH)
+                .build(),
+            true,
+        )
         player.addListener(object : Player.Listener {
-            override fun onIsPlayingChanged(isPlaying: Boolean) = publish()
+            override fun onIsPlayingChanged(isPlaying: Boolean) {
+                publish()
+                persist()
+            }
 
-            override fun onPlaybackStateChanged(playbackState: Int) = publish()
+            override fun onPlaybackStateChanged(playbackState: Int) {
+                publish()
+                if (playbackState == Player.STATE_ENDED) persist()
+            }
+
+            override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                // ExoPlayer 自动连播时不会回调 next()，必须在这里同步队列索引。
+                val mediaId = mediaItem?.mediaId
+                val matched = queue.indexOfFirst { it.id == mediaId }
+                if (matched >= 0) index = matched
+                publish()
+                persist()
+            }
 
             override fun onPlayerError(error: PlaybackException) {
                 _state.update { it.copy(error = error.errorCodeName, isPlaying = false) }
@@ -50,8 +84,27 @@ class MediaPlaybackController(
     override fun play(episode: Episode) {
         val current = queue.getOrNull(index)
         if (current?.id == episode.id && player.mediaItemCount > 0) {
+            if (player.playbackState == Player.STATE_ENDED || player.currentPosition >= player.duration.coerceAtLeast(1L)) {
+                player.seekTo(0L)
+            }
             player.play()
             startTicker()
+            persist()
+            return
+        }
+        val repo = repository
+        if (repo != null && queue.none { it.id == episode.id }) {
+            // 从频道卡片起播/切换到另一频道时，按同频道节目重建队列，避免「队列 1/1」。
+            scope.launch {
+                val episodes = withContext(Dispatchers.IO) {
+                    repo.episodes().first()
+                        .filter { it.channelId == episode.channelId }
+                        .sortedWith(compareByDescending<Episode> { it.date }.thenBy { it.title })
+                }
+                localUris = withContext(Dispatchers.IO) { loadLocalUris() }
+                val targetIndex = episodes.indexOfFirst { it.id == episode.id }.coerceAtLeast(0)
+                playQueue(episodes.ifEmpty { listOf(episode) }, targetIndex)
+            }
             return
         }
         playQueue(listOf(episode), 0)
@@ -66,17 +119,38 @@ class MediaPlaybackController(
         player.playWhenReady = true
         startTicker()
         publish()
+        persist()
+    }
+
+    override fun playAt(index: Int) {
+        if (queue.isEmpty()) return
+        val target = index.coerceIn(0, queue.lastIndex)
+        this.index = target
+        player.seekToDefaultPosition(target)
+        player.play()
+        startTicker()
+        publish()
+        persist()
     }
 
     override fun toggle() {
-        if (player.isPlaying) player.pause() else player.play()
+        if (player.isPlaying) {
+            player.pause()
+        } else {
+            if (player.playbackState == Player.STATE_ENDED || player.currentPosition >= player.duration.coerceAtLeast(1L)) {
+                player.seekTo(0L)
+            }
+            player.play()
+        }
         startTicker()
         publish()
+        persist()
     }
 
     override fun pause() {
         player.pause()
         publish()
+        persist()
     }
 
     override fun next() {
@@ -86,6 +160,7 @@ class MediaPlaybackController(
         player.play()
         startTicker()
         publish()
+        persist()
     }
 
     override fun previous() {
@@ -95,16 +170,81 @@ class MediaPlaybackController(
         player.play()
         startTicker()
         publish()
+        persist()
     }
 
     override fun seekTo(positionMs: Long) {
         player.seekTo(positionMs.coerceAtLeast(0L))
         publish()
+        persist()
     }
 
     override fun setSpeed(speed: Float) {
-        player.setPlaybackSpeed(speed.coerceIn(0.5f, 3.0f))
-        _state.update { it.copy(speed = speed) }
+        val normalized = speed.coerceIn(0.5f, 3.0f)
+        player.setPlaybackSpeed(normalized)
+        _state.update { it.copy(speed = normalized) }
+    }
+
+    override fun moveQueueItem(fromIndex: Int, toIndex: Int) {
+        if (queue.size < 2) return
+        if (fromIndex !in queue.indices || toIndex !in queue.indices) return
+        val currentId = queue.getOrNull(index)?.id
+        val position = player.currentPosition
+        val wasPlaying = player.isPlaying
+        val mutable = queue.toMutableList()
+        val moved = mutable.removeAt(fromIndex)
+        mutable.add(toIndex, moved)
+        queue = mutable
+        index = currentId?.let { id -> queue.indexOfFirst { it.id == id } }?.takeIf { it >= 0 } ?: 0
+        player.setMediaItems(queue.map(::toMediaItem), index, position)
+        player.prepare()
+        player.playWhenReady = wasPlaying
+        publish()
+        persist()
+    }
+
+    override fun removeQueueItem(episodeId: String) {
+        val removedIndex = queue.indexOfFirst { it.id == episodeId }
+        if (removedIndex < 0) return
+        val removedCurrent = removedIndex == index
+        val position = player.currentPosition
+        val wasPlaying = player.isPlaying
+        queue = queue.filterNot { it.id == episodeId }
+        if (queue.isEmpty()) {
+            index = -1
+            player.stop()
+            player.clearMediaItems()
+            stopTicker()
+            publish()
+            persist()
+            return
+        }
+        index = when {
+            removedCurrent -> removedIndex.coerceAtMost(queue.lastIndex)
+            removedIndex < index -> index - 1
+            else -> index
+        }.coerceIn(0, queue.lastIndex)
+        player.setMediaItems(queue.map(::toMediaItem), index, if (removedCurrent) 0L else position)
+        player.prepare()
+        player.playWhenReady = wasPlaying && removedCurrent
+        if (removedCurrent) player.play()
+        startTicker()
+        publish()
+        persist()
+    }
+
+    override fun restoreQueue(episodes: List<Episode>, positionMs: Long) {
+        if (episodes.isEmpty() || queue.isNotEmpty()) return
+        scope.launch {
+            localUris = withContext(Dispatchers.IO) { loadLocalUris() }
+            if (queue.isNotEmpty()) return@launch
+            queue = episodes
+            index = 0
+            player.setMediaItems(episodes.map(::toMediaItem), 0, positionMs.coerceAtLeast(0L))
+            player.prepare()
+            player.playWhenReady = false
+            publish()
+        }
     }
 
     override fun release() {
@@ -140,17 +280,48 @@ class MediaPlaybackController(
                 speed = player.playbackParameters.speed,
                 queueSize = queue.size,
                 queueIndex = index,
+                queue = queue,
                 error = null,
             )
         }
         if (!player.isPlaying && player.playbackState == Player.STATE_IDLE) stopTicker()
     }
 
+    private fun persist() {
+        val repo = repository ?: return
+        if (queue.isEmpty()) return
+        val current = queue.getOrNull(index) ?: return
+        val position = player.currentPosition.coerceAtLeast(0L)
+        val duration = player.duration.takeIf { it > 0 } ?: current.durationMs
+        val progress = PlayProgress(
+            episodeId = current.id,
+            positionMs = position,
+            durationMs = duration,
+            completed = duration > 0 && position >= duration - 2_000L,
+            updatedAt = System.currentTimeMillis(),
+        )
+        val ids = queue.map { it.id }
+        scope.launch(Dispatchers.IO) {
+            runCatching { repo.saveProgress(progress, ids) }
+        }
+    }
+
+    private suspend fun loadLocalUris(): Map<String, String> {
+        val repo = repository ?: return emptyMap()
+        return repo.downloads().first()
+            .filter { it.state == "COMPLETED" && !it.localUri.isNullOrBlank() }
+            .associate { it.episodeId to it.localUri!! }
+    }
+
     private fun toMediaItem(episode: Episode): MediaItem {
         val artwork = episode.coverUrl?.takeIf { it.startsWith("http") }?.let { android.net.Uri.parse(it) }
+        // 已下载内容优先本地文件：断网/弱网时 AC-03 自动播本地版本。
+        val playbackUri = localUris[episode.id]
+            ?: episode.hlsUrl?.takeIf { it.isNotBlank() }
+            ?: episode.audioUrl
         return MediaItem.Builder()
             .setMediaId(episode.id)
-            .setUri(episode.hlsUrl?.takeIf { it.isNotBlank() } ?: episode.audioUrl)
+            .setUri(playbackUri)
             .setMediaMetadata(
                 MediaMetadata.Builder()
                     .setTitle(episode.title)

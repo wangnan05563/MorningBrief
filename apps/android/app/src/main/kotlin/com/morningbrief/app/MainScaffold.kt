@@ -53,6 +53,7 @@ import com.morningbrief.core.player.PlaybackState
 import com.morningbrief.core.player.PlayerController
 import com.morningbrief.feature.detail.DetailRoute
 import com.morningbrief.feature.home.HomeRoute
+import com.morningbrief.feature.player.PlayerRoute
 import kotlinx.coroutines.flow.StateFlow
 
 private data class MainTab(val route: String, val label: String, val glyph: String)
@@ -144,12 +145,13 @@ fun MainScaffold(
                 DetailRoute(
                     repository = container.contentRepository,
                     episodeId = id,
+                    downloadManager = container.downloadManager,
                     onBack = navController::popBackStack,
                     onPlay = player::play,
                 )
             }
             composable("player") {
-                PlayerPlaceholderScreen(
+                PlayerRoute(
                     state = playback,
                     controller = player,
                     onBack = navController::popBackStack,

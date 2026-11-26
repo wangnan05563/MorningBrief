@@ -9,6 +9,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @HiltAndroidApp
 class MorningBriefApplication : Application() {
@@ -16,7 +19,27 @@ class MorningBriefApplication : Application() {
 
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
-    val player: PlayerController by lazy { MediaPlaybackController(this, appScope) }
+    val player: PlayerController by lazy {
+        MediaPlaybackController(this, appScope, container.contentRepository).also { restoreQueue(it) }
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        // 触发惰性初始化：进程被杀后由系统重建时恢复队列与上次进度，但保持暂停。
+        player
+    }
+
+    private fun restoreQueue(controller: PlayerController) {
+        appScope.launch {
+            val repository = container.contentRepository
+            val ids = withContext(Dispatchers.IO) { repository.queueIds().first() }
+            if (ids.isEmpty()) return@launch
+            val episodes = withContext(Dispatchers.IO) { ids.mapNotNull { repository.episode(it) } }
+            if (episodes.isEmpty()) return@launch
+            val progress = withContext(Dispatchers.IO) { repository.progressOf(episodes.first().id) }
+            controller.restoreQueue(episodes, progress?.positionMs ?: 0L)
+        }
+    }
 
     override fun onTerminate() {
         player.release()

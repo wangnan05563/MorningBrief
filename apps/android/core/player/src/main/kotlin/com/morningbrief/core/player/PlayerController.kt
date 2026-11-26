@@ -1,6 +1,7 @@
 package com.morningbrief.core.player
 
 import com.morningbrief.core.model.Episode
+import kotlinx.coroutines.flow.StateFlow
 
 data class PlaybackState(
     val episode: Episode? = null,
@@ -11,15 +12,18 @@ data class PlaybackState(
     val speed: Float = 1.0f,
     val queueSize: Int = 0,
     val queueIndex: Int = -1,
+    val queue: List<Episode> = emptyList(),
     val error: String? = null,
 )
 
 interface PlayerController {
-    val state: kotlinx.coroutines.flow.StateFlow<PlaybackState>
+    val state: StateFlow<PlaybackState>
 
     fun play(episode: Episode)
 
     fun playQueue(episodes: List<Episode>, startIndex: Int = 0)
+
+    fun playAt(index: Int)
 
     fun toggle()
 
@@ -32,6 +36,14 @@ interface PlayerController {
     fun seekTo(positionMs: Long)
 
     fun setSpeed(speed: Float)
+
+    /** 队列管理：拖拽排序、删除当前项、跳播与重启恢复都由这里统一维护。 */
+    fun moveQueueItem(fromIndex: Int, toIndex: Int)
+
+    fun removeQueueItem(episodeId: String)
+
+    /** 冷启动恢复队列但不自动播放：用户主动停止过的播放器不能在后台复活。 */
+    fun restoreQueue(episodes: List<Episode>, positionMs: Long = 0L)
 
     fun release()
 }
