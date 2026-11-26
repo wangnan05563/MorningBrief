@@ -1,6 +1,7 @@
 package com.morningbrief.core.player
 
 import android.content.Context
+import android.net.ConnectivityManager
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -35,9 +36,12 @@ class MediaPlaybackController(
     private val settingsRepository: com.morningbrief.core.data.SettingsRepository? = null,
 ) : PlayerController {
     private val player = ExoPlayer.Builder(context).build()
+    private val connectivity = context.getSystemService(ConnectivityManager::class.java)
     private val _state = MutableStateFlow(PlaybackState())
     override val state: StateFlow<PlaybackState> = _state.asStateFlow()
     private var settingsSnapshot = com.morningbrief.core.datastore.AppSettings()
+    private var failure: PlaybackFailure? = null
+    private var failurePosition: Long = 0L
 
     /** MediaSessionService 需要共享同一个 ExoPlayer，保证通知/锁屏与页面状态同源。 */
     val mediaPlayer: Player get() = player
@@ -85,13 +89,28 @@ class MediaPlaybackController(
             }
 
             override fun onPlayerError(error: PlaybackException) {
-                _state.update { it.copy(error = error.errorCodeName, isPlaying = false) }
+                val episode = queue.getOrNull(index)
+                failurePosition = player.currentPosition.coerceAtLeast(0L)
+                val localUri = episode?.let { localUris[it.id] }
+                if (episode != null && localUri != null) {
+                    // 有本地文件时先自动切本地，避免弱网下直接报错（AC-03）。
+                    failure = null
+                    player.replaceMediaItem(index, toMediaItem(episode))
+                    player.seekTo(index, failurePosition)
+                    player.prepare()
+                    player.playWhenReady = true
+                    publish()
+                    return
+                }
+                failure = PlaybackErrorClassifier.classify(error.errorCodeName, networkAvailable())
+                publish()
                 stopTicker()
             }
         })
     }
 
     override fun play(episode: Episode) {
+        resetFailure()
         val current = queue.getOrNull(index)
         if (current?.id == episode.id && player.mediaItemCount > 0) {
             if (player.playbackState == Player.STATE_ENDED || player.currentPosition >= player.duration.coerceAtLeast(1L)) {
@@ -100,6 +119,7 @@ class MediaPlaybackController(
             player.play()
             startTicker()
             persist()
+            refreshLocalUris()
             return
         }
         val repo = repository
@@ -122,6 +142,7 @@ class MediaPlaybackController(
 
     override fun playQueue(episodes: List<Episode>, startIndex: Int) {
         if (episodes.isEmpty()) return
+        resetFailure()
         queue = episodes
         index = startIndex.coerceIn(0, episodes.lastIndex)
         player.setMediaItems(episodes.map(::toMediaItem), index, 0L)
@@ -130,10 +151,12 @@ class MediaPlaybackController(
         startTicker()
         publish()
         persist()
+        refreshLocalUris()
     }
 
     override fun playAt(index: Int) {
         if (queue.isEmpty()) return
+        resetFailure()
         val target = index.coerceIn(0, queue.lastIndex)
         this.index = target
         player.seekToDefaultPosition(target)
@@ -141,6 +164,7 @@ class MediaPlaybackController(
         startTicker()
         publish()
         persist()
+        refreshLocalUris()
     }
 
     override fun toggle() {
@@ -173,22 +197,26 @@ class MediaPlaybackController(
 
     override fun next() {
         if (queue.isEmpty()) return
+        resetFailure()
         index = (index + 1) % queue.size
         player.seekToDefaultPosition(index)
         player.play()
         startTicker()
         publish()
         persist()
+        refreshLocalUris()
     }
 
     override fun previous() {
         if (queue.isEmpty()) return
+        resetFailure()
         index = if (index > 0) index - 1 else queue.lastIndex
         player.seekToDefaultPosition(index)
         player.play()
         startTicker()
         publish()
         persist()
+        refreshLocalUris()
     }
 
     override fun seekTo(positionMs: Long) {
@@ -201,6 +229,19 @@ class MediaPlaybackController(
         val normalized = speed.coerceIn(0.5f, 3.0f)
         player.setPlaybackSpeed(normalized)
         _state.update { it.copy(speed = normalized) }
+    }
+
+    override fun retry() {
+        val episode = queue.getOrNull(index) ?: return
+        resetFailure()
+        player.replaceMediaItem(index, toMediaItem(episode))
+        player.seekTo(index, failurePosition.coerceAtLeast(0L))
+        player.prepare()
+        player.playWhenReady = true
+        startTicker()
+        publish()
+        persist()
+        refreshLocalUris()
     }
 
     override fun moveQueueItem(fromIndex: Int, toIndex: Int) {
@@ -285,6 +326,38 @@ class MediaPlaybackController(
         ticker = null
     }
 
+    private fun resetFailure() {
+        failure = null
+        failurePosition = 0L
+    }
+
+    private fun networkAvailable(): Boolean {
+        val caps = connectivity?.getNetworkCapabilities(connectivity.activeNetwork) ?: return false
+        return caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)
+    }
+
+    /**
+     * 下载状态可能在播放器启动后才变化；异步刷新本地映射，
+     * 若当前节目已有本地文件则无缝切到本地源（保持进度）。
+     */
+    private fun refreshLocalUris() {
+        scope.launch {
+            val refreshed = withContext(Dispatchers.IO) { loadLocalUris() }
+            localUris = refreshed
+            val current = queue.getOrNull(index) ?: return@launch
+            val localUri = refreshed[current.id] ?: return@launch
+            val currentItemUri = player.currentMediaItem?.localConfiguration?.uri?.toString()
+            if (currentItemUri == localUri) return@launch
+            val position = player.currentPosition.coerceAtLeast(0L)
+            val wasPlaying = player.playWhenReady
+            player.replaceMediaItem(index, toMediaItem(current))
+            player.seekTo(index, position)
+            player.prepare()
+            player.playWhenReady = wasPlaying
+            publish()
+        }
+    }
+
     private fun publish() {
         val episode = queue.getOrNull(index)
         val duration = player.duration.takeIf { it > 0 } ?: episode?.durationMs ?: 0L
@@ -299,7 +372,9 @@ class MediaPlaybackController(
                 queueSize = queue.size,
                 queueIndex = index,
                 queue = queue,
-                error = null,
+                error = failure?.message,
+                errorKind = failure?.kind,
+                usingOffline = episode?.let { localUris.containsKey(it.id) } == true,
             )
         }
         if (!player.isPlaying && player.playbackState == Player.STATE_IDLE) stopTicker()

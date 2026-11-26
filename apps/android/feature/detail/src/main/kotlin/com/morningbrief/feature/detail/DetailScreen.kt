@@ -67,6 +67,7 @@ fun DetailRoute(
     onBack: () -> Unit,
     onPlay: (Episode) -> Unit,
     onOpenComments: () -> Unit,
+    offline: Boolean = false,
 ) {
     val viewModel: DetailViewModel = viewModel(
         key = "detail-$episodeId",
@@ -82,6 +83,7 @@ fun DetailRoute(
         onBack = onBack,
         onPlay = { episode -> onPlay(episode) },
         onOpenComments = onOpenComments,
+        offline = offline,
         onToggleScript = viewModel::toggleScript,
         onToggleFavorite = viewModel::toggleFavorite,
         onDownload = {
@@ -100,6 +102,7 @@ fun DetailScreen(
     onToggleScript: () -> Unit,
     onToggleFavorite: () -> Unit,
     onDownload: () -> Unit,
+    offline: Boolean = false,
 ) {
     if (state.loading) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -125,6 +128,7 @@ fun DetailScreen(
                 downloadState = state.downloadState,
                 downloadError = state.downloadError,
                 scriptExpanded = state.scriptExpanded,
+                offline = offline,
                 onPlay = { onPlay(episode) },
                 onOpenComments = onOpenComments,
                 onToggleScript = onToggleScript,
@@ -164,6 +168,7 @@ private fun DetailContent(
     downloadState: String?,
     downloadError: String?,
     scriptExpanded: Boolean,
+    offline: Boolean,
     onPlay: () -> Unit,
     onOpenComments: () -> Unit,
     onToggleScript: () -> Unit,
@@ -182,6 +187,7 @@ private fun DetailContent(
             favorite = favorite,
             downloadState = downloadState,
             downloadError = downloadError,
+            offline = offline,
             onPlay = onPlay,
             onToggleFavorite = onToggleFavorite,
             onDownload = onDownload,
@@ -192,7 +198,7 @@ private fun DetailContent(
         if (episode.sources.isNotEmpty()) {
             SourceSection(sources = episode.sources)
         }
-        CommentSection(count = episode.commentCount, onOpen = onOpenComments)
+        CommentSection(count = episode.commentCount, offline = offline, onOpen = onOpenComments)
     }
 }
 
@@ -312,6 +318,7 @@ private fun DetailActions(
     favorite: Boolean,
     downloadState: String?,
     downloadError: String?,
+    offline: Boolean,
     onPlay: () -> Unit,
     onToggleFavorite: () -> Unit,
     onDownload: () -> Unit,
@@ -330,13 +337,23 @@ private fun DetailActions(
             OutlinedButton(onClick = onToggleFavorite, modifier = Modifier.weight(1f)) {
                 Text(if (favorite) "★ 已收藏" else "☆ 收藏")
             }
-            OutlinedButton(
-                onClick = onDownload,
-                enabled = downloadState == null || downloadState == "FAILED",
-                modifier = Modifier.weight(1f),
-            ) {
-                Text(downloadLabel(downloadState))
+            if (!offline || downloadState != null) {
+                OutlinedButton(
+                    onClick = onDownload,
+                    enabled = !offline && (downloadState == null || downloadState == "FAILED"),
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text(downloadLabel(downloadState, offline))
+                }
             }
+        }
+        if (offline && downloadState == null) {
+            Text(
+                text = "离线状态，无法发起新下载；已下载节目仍可播放。",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.testTag("detail-offline-hint"),
+            )
         }
         if (downloadState == "FAILED" && !downloadError.isNullOrBlank()) {
             Text(
@@ -505,7 +522,7 @@ private fun SourceSection(sources: List<EpisodeSource>) {
 }
 
 @Composable
-private fun CommentSection(count: Int, onOpen: () -> Unit) {
+private fun CommentSection(count: Int, offline: Boolean, onOpen: () -> Unit) {
     Surface(
         modifier = Modifier
             .fillMaxWidth()
@@ -520,22 +537,24 @@ private fun CommentSection(count: Int, onOpen: () -> Unit) {
         ) {
             Text("评论 ($count)", style = MaterialTheme.typography.titleMedium, fontWeight = MorningBriefFontWeights.semiBold)
             Text(
-                text = if (count > 0) "查看全部 $count 条评论，可点赞或发布。" else "还没有评论，来听听第一期。",
+                text = if (offline) "离线状态，评论暂不可用。" else if (count > 0) "查看全部 $count 条评论，可点赞或发布。" else "还没有评论，来听听第一期。",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            TextButton(onClick = onOpen, modifier = Modifier.testTag("open-comments")) { Text("进入评论") }
+            if (!offline) {
+                TextButton(onClick = onOpen, modifier = Modifier.testTag("open-comments")) { Text("进入评论") }
+            }
         }
     }
 }
 
-private fun downloadLabel(state: String?): String = when (state) {
-    null -> "⬇ 下载"
+private fun downloadLabel(state: String?, offline: Boolean): String = when (state) {
+    null -> if (offline) "离线不可下载" else "⬇ 下载"
     "QUEUED" -> "已加入下载"
     "DOWNLOADING" -> "下载中"
     "COMPLETED" -> "已下载"
-    "FAILED" -> "重试下载"
-    else -> "下载"
+    "FAILED" -> if (offline) "离线不可重试" else "重试下载"
+    else -> if (offline) "离线不可下载" else "下载"
 }
 
 private fun formatDate(date: String): String = runCatching {

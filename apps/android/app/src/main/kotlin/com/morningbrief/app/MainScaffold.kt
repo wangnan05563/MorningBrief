@@ -81,6 +81,7 @@ fun MainScaffold(
     val playback by player.state.collectAsStateWithLifecycle()
     val isTab = tabs.any { it.route == route }
     val context = LocalContext.current
+    val networkAvailable = rememberNetworkAvailable()
 
     LaunchedEffect(playback.episode?.id) {
         if (playback.episode != null) {
@@ -224,6 +225,7 @@ fun MainScaffold(
                     onBack = navController::popBackStack,
                     onPlay = player::play,
                     onOpenComments = { navController.navigate("comments/${Uri.encode(id)}") },
+                    offline = !networkAvailable,
                 )
             }
             composable("comments/{id}") { entry ->
@@ -245,6 +247,7 @@ fun MainScaffold(
                     controller = player,
                     onBack = navController::popBackStack,
                     onDriveMode = { navController.navigate("drive") },
+                    onOpenDownloads = { navController.navigate("library/downloads") },
                 )
             }
         }

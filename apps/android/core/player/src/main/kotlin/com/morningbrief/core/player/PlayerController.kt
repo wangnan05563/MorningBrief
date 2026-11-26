@@ -14,6 +14,8 @@ data class PlaybackState(
     val queueIndex: Int = -1,
     val queue: List<Episode> = emptyList(),
     val error: String? = null,
+    val errorKind: PlaybackErrorKind? = null,
+    val usingOffline: Boolean = false,
 )
 
 interface PlayerController {
@@ -36,6 +38,9 @@ interface PlayerController {
     fun seekTo(positionMs: Long)
 
     fun setSpeed(speed: Float)
+
+    /** 失败后按当前可用来源重试：有本地文件走本地，否则重连网络。 */
+    fun retry()
 
     /** 队列管理：拖拽排序、删除当前项、跳播与重启恢复都由这里统一维护。 */
     fun moveQueueItem(fromIndex: Int, toIndex: Int)

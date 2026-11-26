@@ -27,6 +27,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -50,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import com.morningbrief.core.designsystem.MorningBriefDimensions
 import com.morningbrief.core.designsystem.MorningBriefFontWeights
 import com.morningbrief.core.designsystem.MorningBriefSpacing
+import com.morningbrief.core.player.PlaybackErrorKind
 import com.morningbrief.core.player.PlaybackState
 import com.morningbrief.core.player.PlayerController
 import kotlinx.coroutines.delay
@@ -65,6 +67,7 @@ fun PlayerRoute(
     controller: PlayerController,
     onBack: () -> Unit,
     onDriveMode: () -> Unit,
+    onOpenDownloads: () -> Unit,
 ) {
     var showQueue by remember { mutableStateOf(false) }
     var dragTotal by remember { mutableFloatStateOf(0f) }
@@ -167,6 +170,20 @@ fun PlayerRoute(
             state.episode?.channelId.orEmpty().ifBlank { "选择一期节目开始播放" },
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        if (state.usingOffline) {
+            Surface(
+                color = MaterialTheme.colorScheme.secondaryContainer,
+                shape = RoundedCornerShape(MorningBriefDimensions.cornerPill),
+                modifier = Modifier.testTag("playerOfflineBadge"),
+            ) {
+                Text(
+                    "已下载版本 · 离线播放",
+                    modifier = Modifier.padding(horizontal = MorningBriefSpacing.md, vertical = MorningBriefSpacing.xs),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                )
+            }
+        }
 
         Slider(
             value = dragPosition.coerceIn(0f, state.durationMs.toFloat().coerceAtLeast(1f)),
@@ -213,12 +230,45 @@ fun PlayerRoute(
             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
         }
         state.error?.let { error ->
-            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
-                Text(
-                    "播放失败：$error",
+            val title = when (state.errorKind) {
+                PlaybackErrorKind.OFFLINE -> "当前无网络"
+                PlaybackErrorKind.NETWORK -> "网络不稳定"
+                PlaybackErrorKind.SOURCE -> "音频源不可用"
+                null -> "播放失败"
+            }
+            Card(
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+                modifier = Modifier.testTag("playerErrorCard"),
+            ) {
+                Column(
                     modifier = Modifier.padding(MorningBriefSpacing.md),
-                    color = MaterialTheme.colorScheme.onErrorContainer,
-                )
+                    verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
+                ) {
+                    Text(
+                        title,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                    )
+                    Text(
+                        error,
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        modifier = Modifier.testTag("playerErrorMessage"),
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm)) {
+                        Button(
+                            onClick = controller::retry,
+                            modifier = Modifier.testTag("playerRetry"),
+                        ) {
+                            Text("重试")
+                        }
+                        OutlinedButton(
+                            onClick = onOpenDownloads,
+                            modifier = Modifier.testTag("playerOpenDownloads"),
+                        ) {
+                            Text("查看下载")
+                        }
+                    }
+                }
             }
         }
 

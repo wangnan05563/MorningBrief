@@ -256,7 +256,8 @@ class DownloadManager(
 
     private fun networkAvailable(): Boolean {
         val manager = context.getSystemService(ConnectivityManager::class.java) ?: return false
-        return manager.activeNetwork != null
+        val caps = manager.getNetworkCapabilities(manager.activeNetwork) ?: return false
+        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
     }
 
     private fun isUnmeteredNetwork(): Boolean {
