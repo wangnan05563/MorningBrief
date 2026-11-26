@@ -27,6 +27,10 @@ class MorningBriefApplication : Application() {
         super.onCreate()
         // 触发惰性初始化：进程被杀后由系统重建时恢复队列与上次进度，但保持暂停。
         player
+        // T06369：启动时对账下载索引，完成态但文件被系统清理的记录标为可重试。
+        appScope.launch {
+            withContext(Dispatchers.IO) { container.downloadManager.reconcile() }
+        }
     }
 
     private fun restoreQueue(controller: PlayerController) {
