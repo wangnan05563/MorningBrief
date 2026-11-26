@@ -45,10 +45,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.morningbrief.core.designsystem.MorningBriefDimensions
+import com.morningbrief.core.designsystem.MorningBriefFontWeights
 import com.morningbrief.core.designsystem.MorningBriefSpacing
 import com.morningbrief.core.player.PlaybackState
 import com.morningbrief.core.player.PlayerController
@@ -142,7 +142,7 @@ fun PlayerRoute(
 
         Box(
             modifier = Modifier
-                .size(180.dp)
+                .size(MorningBriefDimensions.playerCover)
                 .clip(RoundedCornerShape(MorningBriefDimensions.cornerLarge))
                 .background(MaterialTheme.colorScheme.primaryContainer),
             contentAlignment = Alignment.Center,
@@ -152,7 +152,7 @@ fun PlayerRoute(
         Text(
             state.episode?.title ?: "还没有播放内容",
             style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
+            fontWeight = MorningBriefFontWeights.bold,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
@@ -187,7 +187,7 @@ fun PlayerRoute(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             TextButton(onClick = controller::previous, modifier = Modifier.testTag("playerPrevious")) {
-                Text("上一首", fontWeight = FontWeight.SemiBold)
+                Text("上一首", fontWeight = MorningBriefFontWeights.semiBold)
             }
             Button(
                 onClick = controller::toggle,
@@ -196,10 +196,10 @@ fun PlayerRoute(
                     .testTag("playerToggle"),
                 shape = RoundedCornerShape(MorningBriefDimensions.cornerPill),
             ) {
-                Text(if (state.isPlaying) "暂停" else "播放", fontWeight = FontWeight.Bold)
+                Text(if (state.isPlaying) "暂停" else "播放", fontWeight = MorningBriefFontWeights.bold)
             }
             TextButton(onClick = controller::next, modifier = Modifier.testTag("playerNext")) {
-                Text("下一首", fontWeight = FontWeight.SemiBold)
+                Text("下一首", fontWeight = MorningBriefFontWeights.semiBold)
             }
         }
         if (state.isBuffering) {
@@ -279,7 +279,7 @@ fun PlayerRoute(
                     .padding(MorningBriefSpacing.lg),
                 verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
             ) {
-                Text("播放队列", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Text("播放队列", style = MaterialTheme.typography.titleLarge, fontWeight = MorningBriefFontWeights.bold)
                 Text(
                     "当前 ${state.queueIndex + 1}/${state.queueSize}；删除当前项会自动播下一首。",
                     style = MaterialTheme.typography.bodySmall,
@@ -300,7 +300,7 @@ fun PlayerRoute(
                             modifier = Modifier.padding(MorningBriefSpacing.sm),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text(if (current) "▶" else "·", modifier = Modifier.width(24.dp))
+                            Text(if (current) "▶" else "·", modifier = Modifier.width(MorningBriefDimensions.queueIndicator))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(episode.title, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                 Text(
@@ -335,7 +335,7 @@ private fun SettingCard(title: String, content: @Composable () -> Unit) {
         shape = RoundedCornerShape(MorningBriefDimensions.corner),
     ) {
         Column(modifier = Modifier.padding(MorningBriefSpacing.md), verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm)) {
-            Text(title, fontWeight = FontWeight.SemiBold)
+            Text(title, fontWeight = MorningBriefFontWeights.semiBold)
             content()
         }
     }

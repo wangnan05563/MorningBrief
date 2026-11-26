@@ -34,7 +34,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -46,6 +45,7 @@ import com.morningbrief.core.data.ContentRepository
 import com.morningbrief.core.data.SettingsRepository
 import com.morningbrief.core.designsystem.MorningBriefColors
 import com.morningbrief.core.designsystem.MorningBriefDimensions
+import com.morningbrief.core.designsystem.MorningBriefFontWeights
 import com.morningbrief.core.designsystem.MorningBriefSpacing
 import com.morningbrief.core.model.Channel
 import com.morningbrief.core.model.Episode
@@ -164,7 +164,7 @@ private fun HomeHeader(onSearch: () -> Unit) {
                     DateTimeFormatter.ofPattern("M月d日 EEEE", Locale.CHINA),
                 ),
                 style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = MorningBriefFontWeights.semiBold,
             )
             Text(
                 text = "每天早上，听见世界",
@@ -191,7 +191,7 @@ private fun GuestBanner(onAcceptPrivacy: () -> Unit) {
             modifier = Modifier.padding(MorningBriefSpacing.md),
             verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
         ) {
-            Text("游客模式 · 仅本地内容", fontWeight = FontWeight.SemiBold)
+            Text("游客模式 · 仅本地内容", fontWeight = MorningBriefFontWeights.semiBold)
             Text(
                 "尚未同意隐私政策，不会发起网络请求；本地缓存与已下载内容仍可播放。",
                 style = MaterialTheme.typography.bodySmall,
@@ -286,7 +286,7 @@ private fun HeroCard(
                         Text(
                             text = episode.title,
                             style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = MorningBriefFontWeights.bold,
                             color = MaterialTheme.colorScheme.onPrimary,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
@@ -324,7 +324,7 @@ private fun ContinueCard(
         Column(modifier = Modifier.padding(MorningBriefSpacing.md)) {
             Text("继续收听", style = MaterialTheme.typography.labelLarge, color = MorningBriefColors.BrandBlue)
             Spacer(Modifier.height(MorningBriefSpacing.xs))
-            Text(episode.title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold)
+            Text(episode.title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = MorningBriefFontWeights.semiBold)
             Spacer(Modifier.height(MorningBriefSpacing.sm))
             LinearProgressIndicator(
                 progress = { ratio },
@@ -359,7 +359,7 @@ private fun ChannelSectionBlock(
                 .padding(horizontal = MorningBriefSpacing.lg),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(section.channel.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(section.channel.name, style = MaterialTheme.typography.titleMedium, fontWeight = MorningBriefFontWeights.semiBold)
             Spacer(Modifier.weight(1f))
             if (section.total > section.episodes.size) {
                 TextButton(onClick = onSeeAll) { Text("查看全部") }
@@ -398,7 +398,7 @@ private fun EpisodeRow(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium,
+                fontWeight = MorningBriefFontWeights.medium,
             )
             Spacer(Modifier.height(MorningBriefSpacing.xs))
             Text(
@@ -489,7 +489,7 @@ private fun EmptyCard(title: String, body: String, action: String, onAction: () 
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
         ) {
-            Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = MorningBriefFontWeights.semiBold)
             Text(
                 body,
                 style = MaterialTheme.typography.bodyMedium,

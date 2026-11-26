@@ -1,9 +1,8 @@
 package com.morningbrief.app
 
 import android.content.Context
+import android.util.Log
 import org.json.JSONArray
-import java.io.PrintWriter
-import java.io.StringWriter
 
 /**
  * T06375：本地保留最近 3 份崩溃栈，写入前脱敏路径、邮箱、长 token。
@@ -12,9 +11,7 @@ class CrashStore(context: Context) {
     private val prefs = context.getSharedPreferences("crash_store", Context.MODE_PRIVATE)
 
     fun record(throwable: Throwable) {
-        val writer = StringWriter()
-        throwable.printStackTrace(PrintWriter(writer))
-        recordText(writer.toString())
+        recordText(Log.getStackTraceString(throwable))
     }
 
     fun recordText(raw: String) {

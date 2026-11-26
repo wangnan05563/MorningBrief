@@ -41,7 +41,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -52,6 +51,7 @@ import coil.compose.AsyncImage
 import com.morningbrief.core.data.ContentRepository
 import com.morningbrief.core.data.DownloadManager
 import com.morningbrief.core.designsystem.MorningBriefDimensions
+import com.morningbrief.core.designsystem.MorningBriefFontWeights
 import com.morningbrief.core.designsystem.MorningBriefSpacing
 import com.morningbrief.core.model.Episode
 import com.morningbrief.core.model.EpisodeSource
@@ -254,7 +254,7 @@ private fun DetailHero(episode: Episode, channelName: String) {
                 Text(
                     text = episode.title,
                     style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = MorningBriefFontWeights.bold,
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -367,7 +367,7 @@ private fun AiNotice(episode: Episode) {
             Text(
                 text = "AI 提示",
                 style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = MorningBriefFontWeights.semiBold,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
             Text(
@@ -392,7 +392,7 @@ private fun DescriptionCard(description: String) {
             modifier = Modifier.padding(MorningBriefSpacing.md),
             verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.xs),
         ) {
-            Text("节目简介", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text("节目简介", style = MaterialTheme.typography.titleMedium, fontWeight = MorningBriefFontWeights.semiBold)
             Text(
                 text = description.ifBlank { "本期暂无节目简介。" },
                 style = MaterialTheme.typography.bodyMedium,
@@ -416,7 +416,7 @@ private fun ScriptCard(episode: Episode, expanded: Boolean, onToggle: () -> Unit
             verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("节目文稿", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text("节目文稿", style = MaterialTheme.typography.titleMedium, fontWeight = MorningBriefFontWeights.semiBold)
                 Spacer(Modifier.weight(1f))
                 if (episode.script.isNotEmpty()) {
                     TextButton(
@@ -431,7 +431,7 @@ private fun ScriptCard(episode: Episode, expanded: Boolean, onToggle: () -> Unit
                 Text(
                     text = "本期暂无完整文稿",
                     style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
+                    fontWeight = MorningBriefFontWeights.medium,
                     modifier = Modifier.testTag("detail-empty-script"),
                 )
                 Text(
@@ -470,7 +470,7 @@ private fun SourceSection(sources: List<EpisodeSource>) {
         Text(
             text = "来源",
             style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = MorningBriefFontWeights.semiBold,
             modifier = Modifier.padding(horizontal = MorningBriefSpacing.lg),
         )
         LazyRow(
@@ -518,7 +518,7 @@ private fun CommentSection(count: Int, onOpen: () -> Unit) {
             modifier = Modifier.padding(MorningBriefSpacing.md),
             verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.xs),
         ) {
-            Text("评论 ($count)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text("评论 ($count)", style = MaterialTheme.typography.titleMedium, fontWeight = MorningBriefFontWeights.semiBold)
             Text(
                 text = if (count > 0) "查看全部 $count 条评论，可点赞或发布。" else "还没有评论，来听听第一期。",
                 style = MaterialTheme.typography.bodySmall,

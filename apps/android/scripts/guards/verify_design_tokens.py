@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""G10 设计令牌守卫：feature 层硬编码色值与 dp/sp 尺寸。"""
+"""G10 设计令牌守卫：feature 层硬编码色值、dp/sp 尺寸、字重/字体族与自建排版。"""
 import argparse
 import re
 from pathlib import Path
@@ -14,6 +14,10 @@ RULES = [
     (r"\b\d+(?:\.\d+)?\.(?:dp|sp)\b", "硬编码尺寸：数字 dp/sp"),
     (r"\bDp\(\s*\d", "硬编码 Dp(...)"),
     (r"\bTextUnit\(\s*\d", "硬编码 TextUnit(...)"),
+    (r"FontWeight\.[A-Za-z]", "硬编码字重：FontWeight.*，改用 MorningBriefFontWeights"),
+    (r"TextStyle\(", "硬编码 TextStyle，改用 MaterialTheme.typography"),
+    (r"FontFamily\.", "硬编码字体族：FontFamily.*"),
+    (r"\bTypography\(", "Feature 层禁止自建 Typography"),
 ]
 
 

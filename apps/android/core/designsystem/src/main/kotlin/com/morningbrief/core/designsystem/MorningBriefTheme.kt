@@ -3,12 +3,14 @@ package com.morningbrief.core.designsystem
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 
@@ -38,6 +40,8 @@ object MorningBriefSpacing {
 }
 
 object MorningBriefDimensions {
+    val playerCover = 180.dp
+    val queueIndicator = 24.dp
     val iconSm = 16.dp
     val icon = 24.dp
     val iconLg = 32.dp
@@ -59,6 +63,17 @@ object MorningBriefDimensions {
     val cornerLarge = 20.dp
     val cornerPill = 999.dp
 }
+
+/** 字重单一来源：Feature 层只引用令牌，禁止直接写 FontWeight.*（G10）。 */
+object MorningBriefFontWeights {
+    val normal = FontWeight.Normal
+    val medium = FontWeight.Medium
+    val semiBold = FontWeight.SemiBold
+    val bold = FontWeight.Bold
+}
+
+/** 字体族与排版单一来源：Feature 层通过 MaterialTheme.typography 使用。 */
+val MorningBriefTypography = Typography()
 
 private val LightColors = lightColorScheme(
     primary = MorningBriefColors.BrandBlue,
@@ -107,6 +122,7 @@ fun MorningBriefTheme(
     }
     MaterialTheme(
         colorScheme = colorScheme,
+        typography = MorningBriefTypography,
         content = content,
     )
 }
