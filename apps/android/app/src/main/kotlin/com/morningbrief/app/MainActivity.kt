@@ -33,7 +33,10 @@ class MainActivity : ComponentActivity() {
                 "light" -> false
                 else -> isSystemInDarkTheme()
             }
-            MorningBriefTheme(darkTheme = darkTheme) {
+            MorningBriefTheme(
+                darkTheme = darkTheme,
+                dynamicColor = settings?.dynamicColor ?: true,
+            ) {
                 Box(modifier = Modifier.fillMaxSize()) {
                     MorningBriefApp(app.container, app.player)
                 }

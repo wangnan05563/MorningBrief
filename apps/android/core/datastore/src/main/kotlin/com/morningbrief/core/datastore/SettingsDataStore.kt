@@ -35,6 +35,7 @@ data class AppSettings(
     val autoDownloadNew: Boolean = false,
     val autoDownloadKeepCount: Int = 2,
     val themeMode: String = "system",
+    val dynamicColor: Boolean = true,
     val downloadLimitBytes: Long = 2L * 1024 * 1024 * 1024,
     val preferredChannelIds: Set<String> = emptySet(),
     val updateChannel: String = "stable",
@@ -60,6 +61,7 @@ object SettingsKeys {
     val autoDownloadNew = booleanPreferencesKey("auto_download_new")
     val autoDownloadKeepCount = longPreferencesKey("auto_download_keep_count")
     val themeMode = stringPreferencesKey("theme_mode")
+    val dynamicColor = booleanPreferencesKey("dynamic_color")
     val downloadLimitBytes = longPreferencesKey("download_limit_bytes")
     val preferredChannelIds = stringSetPreferencesKey("preferred_channel_ids")
     val updateChannel = stringPreferencesKey("update_channel")
@@ -121,6 +123,7 @@ class SettingsDataStore(private val context: Context) {
         autoDownloadNew = preferences[SettingsKeys.autoDownloadNew] ?: false,
         autoDownloadKeepCount = (preferences[SettingsKeys.autoDownloadKeepCount] ?: 2L).toInt(),
         themeMode = preferences[SettingsKeys.themeMode] ?: "system",
+        dynamicColor = preferences[SettingsKeys.dynamicColor] ?: true,
         downloadLimitBytes = preferences[SettingsKeys.downloadLimitBytes] ?: 2L * 1024 * 1024 * 1024,
         preferredChannelIds = preferences[SettingsKeys.preferredChannelIds].orEmpty(),
         updateChannel = preferences[SettingsKeys.updateChannel] ?: "stable",

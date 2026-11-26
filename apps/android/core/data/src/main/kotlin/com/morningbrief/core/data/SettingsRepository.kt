@@ -17,6 +17,8 @@ class SettingsRepository(private val store: SettingsDataStore) {
 
     suspend fun setThemeMode(value: String) = store.setThemeMode(value)
 
+    suspend fun setDynamicColor(value: Boolean) = store.update { it[SettingsKeys.dynamicColor] = value }
+
     suspend fun setPreferredChannels(ids: Set<String>) = store.setPreferredChannels(ids)
 
     suspend fun setUserJson(value: String?) = store.setUserJson(value)

@@ -214,6 +214,9 @@ fun ProfileScreen(
                         )
                     }
                 }
+                ToggleRow("动态取色（Android 12+）", settings?.dynamicColor == true) { value ->
+                    scope.launch { container.settingsRepository.setDynamicColor(value) }
+                }
                 LinearProgressIndicator(
                     progress = { 0.5f },
                     modifier = Modifier.fillMaxWidth(),
