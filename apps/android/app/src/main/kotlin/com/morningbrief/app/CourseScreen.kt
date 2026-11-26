@@ -1,0 +1,237 @@
+package com.morningbrief.app
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.morningbrief.core.data.ContentRepository
+import com.morningbrief.core.data.DownloadManager
+import com.morningbrief.core.designsystem.MorningBriefSpacing
+import com.morningbrief.core.model.Channel
+import com.morningbrief.core.model.ChannelType
+import com.morningbrief.core.model.Episode
+import kotlinx.coroutines.launch
+
+@Composable
+fun CourseScreen(
+    repository: ContentRepository,
+    downloadManager: DownloadManager,
+    onBack: () -> Unit,
+    onOpenEpisode: (String) -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    val channels by repository.channels().collectAsStateWithLifecycle(initialValue = emptyList())
+    val episodes by repository.episodes().collectAsStateWithLifecycle(initialValue = emptyList())
+    val progress by repository.progress().collectAsStateWithLifecycle(initialValue = emptyList())
+    val downloads by repository.downloads().collectAsStateWithLifecycle(initialValue = emptyList())
+    val courseChannels = remember(channels) {
+        channels.filter { it.type == ChannelType.COURSE || it.type == ChannelType.AUDIOBOOK }
+    }
+    var selectedId by remember { mutableStateOf<String?>(null) }
+    val selected = courseChannels.firstOrNull { it.id == (selectedId ?: courseChannels.firstOrNull()?.id) }
+    val chapters = remember(episodes, selected) {
+        selected?.let { channel -> episodes.filter { it.channelId == channel.id } }.orEmpty()
+    }
+    val completed = chapters.count { chapter -> progress.firstOrNull { it.episodeId == chapter.id }?.completed == true }
+    val downloaded = chapters.count { chapter -> downloads.firstOrNull { it.episodeId == chapter.id }?.state == "COMPLETED" }
+    val completion = if (chapters.isEmpty()) 0f else completed.toFloat() / chapters.size
+
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .testTag("course-screen"),
+        contentPadding = PaddingValues(bottom = MorningBriefSpacing.xl),
+        verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.md),
+    ) {
+        item {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = MorningBriefSpacing.lg, vertical = MorningBriefSpacing.md),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TextButton(onClick = onBack) { Text("返回") }
+                Text("课程与有声书", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            }
+        }
+        item {
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = MorningBriefSpacing.lg),
+                horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
+            ) {
+                items(courseChannels, key = { it.id }) { channel ->
+                    FilterChip(
+                        selected = selected?.id == channel.id,
+                        onClick = { selectedId = channel.id },
+                        label = { Text(channel.name) },
+                    )
+                }
+            }
+        }
+        if (selected == null) {
+            item {
+                Text(
+                    "当前没有课程或有声书频道。等待内容同步后再试。",
+                    modifier = Modifier.padding(horizontal = MorningBriefSpacing.lg),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        } else {
+            item {
+                CourseHeader(
+                    channel = selected,
+                    chapterCount = chapters.size,
+                    completed = completed,
+                    downloaded = downloaded,
+                    completion = completion,
+                    onSubscribe = { subscribed ->
+                        scope.launch { repository.setChannelSubscribed(selected.id, subscribed) }
+                    },
+                    onDownloadAll = {
+                        downloadManager.enqueueAll(chapters.map(Episode::id))
+                    },
+                    onPauseAll = {
+                        chapters.forEach { downloadManager.pause(it.id) }
+                    },
+                )
+            }
+            items(chapters, key = Episode::id) { chapter ->
+                val itemProgress = progress.firstOrNull { it.episodeId == chapter.id }
+                val download = downloads.firstOrNull { it.episodeId == chapter.id }
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = MorningBriefSpacing.lg)
+                        .testTag("chapter-${chapter.id}"),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(MorningBriefSpacing.md),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(chapter.title, fontWeight = FontWeight.SemiBold)
+                            Text(
+                                when {
+                                    itemProgress?.completed == true -> "✓ 已学完"
+                                    (itemProgress?.positionMs ?: 0L) > 0L -> "进行中 ${formatCourseTime(itemProgress?.positionMs ?: 0L)} / ${formatCourseTime(chapter.durationMs)}"
+                                    else -> "未开始 · ${formatCourseTime(chapter.durationMs)}"
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Text(
+                                downloadStatus(download?.state, download?.bytes ?: 0L),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                        Column(horizontalAlignment = Alignment.End) {
+                            TextButton(onClick = { onOpenEpisode(chapter.id) }) { Text("章节") }
+                            TextButton(
+                                onClick = {
+                                    if (downloadManager.isActive(chapter.id)) {
+                                        downloadManager.pause(chapter.id)
+                                    } else {
+                                        downloadManager.enqueue(chapter.id)
+                                    }
+                                },
+                                modifier = Modifier.testTag("chapter-download-${chapter.id}"),
+                            ) {
+                                Text(if (downloadManager.isActive(chapter.id)) "暂停" else "下载")
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        item {
+            Text(
+                "完成度按已学完章节/总章节计算；批量下载逐集入队，暂停后再次下载走 Range 续传。自动下载新节目由 T06376 实现。",
+                modifier = Modifier.padding(horizontal = MorningBriefSpacing.lg),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun CourseHeader(
+    channel: Channel,
+    chapterCount: Int,
+    completed: Int,
+    downloaded: Int,
+    completion: Float,
+    onSubscribe: (Boolean) -> Unit,
+    onDownloadAll: () -> Unit,
+    onPauseAll: () -> Unit,
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = MorningBriefSpacing.lg),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+    ) {
+        Column(modifier = Modifier.padding(MorningBriefSpacing.md), verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(channel.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text("${channel.description.ifBlank { "系统课程" }}", style = MaterialTheme.typography.bodySmall)
+                }
+                Switch(checked = channel.subscribed, onCheckedChange = onSubscribe)
+            }
+            Text("完成度 ${(completion * 100).toInt()}% · $completed/$chapterCount 章 · 已下载 $downloaded 章")
+            LinearProgressIndicator(progress = { completion }, modifier = Modifier.fillMaxWidth())
+            Row(horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm)) {
+                Button(onClick = onDownloadAll, modifier = Modifier.weight(1f).testTag("course-download-all")) {
+                    Text("整课批量下载")
+                }
+                OutlinedButton(onClick = onPauseAll, modifier = Modifier.weight(1f).testTag("course-pause-all")) {
+                    Text("暂停全部")
+                }
+            }
+        }
+    }
+}
+
+private fun downloadStatus(state: String?, bytes: Long): String = when (state) {
+    "COMPLETED" -> "已下载 ${formatBytes(bytes)}"
+    "DOWNLOADING" -> "下载中 ${formatBytes(bytes)}"
+    "QUEUED" -> "排队中"
+    "PAUSED" -> "已暂停 ${formatBytes(bytes)}"
+    "FAILED" -> "下载失败，可重试"
+    else -> "未下载"
+}
+
+private fun formatCourseTime(ms: Long): String {
+    val seconds = (ms / 1000).coerceAtLeast(0)
+    return "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
+}

@@ -175,9 +175,12 @@ fun MainScaffold(
                 )
             }
             composable("course") {
-                SimpleBackScreen(title = "课程与有声书", onBack = navController::popBackStack) {
-                    Text("章节列表与批量下载将在课程任务接入。", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+                CourseScreen(
+                    repository = container.contentRepository,
+                    downloadManager = container.downloadManager,
+                    onBack = navController::popBackStack,
+                    onOpenEpisode = { id -> navController.navigate("episode/${Uri.encode(id)}") },
+                )
             }
             composable("feedback") {
                 SimpleBackScreen(title = "意见反馈", onBack = navController::popBackStack) {
