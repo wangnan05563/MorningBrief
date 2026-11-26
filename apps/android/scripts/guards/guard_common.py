@@ -7,21 +7,24 @@ from pathlib import Path
 from typing import Iterable
 
 _THIS_FILE = Path(__file__).resolve()
+ROOT_MARKER = "settings.gradle.kts"
 
 
-def _find_repo_root() -> Path:
+def find_repo_root(start: Path | None = None) -> Path:
+    """Locate the repo root by the stable Gradle marker, never by a movable doc."""
+    anchor = (start or _THIS_FILE).resolve()
     # 正常仓库：.../MorningBrief/apps/android/scripts/guards/guard_common.py
-    for parent in _THIS_FILE.parents:
-        if (parent / "apps" / "android" / "settings.gradle.kts").is_file():
+    for parent in anchor.parents:
+        if (parent / "apps" / "android" / ROOT_MARKER).is_file():
             return parent
     # 独立复制出来的 Android 工程：.../morningbrief-android-build/scripts/guards
-    for parent in _THIS_FILE.parents:
-        if (parent / "settings.gradle.kts").is_file() and (parent / "app").is_dir():
+    for parent in anchor.parents:
+        if (parent / ROOT_MARKER).is_file() and (parent / "app").is_dir():
             return parent
     return Path.cwd()
 
 
-REPO_ROOT = _find_repo_root()
+REPO_ROOT = find_repo_root()
 ANDROID_ROOT = REPO_ROOT / "apps" / "android"
 EXCLUDED_PARTS = {"build", ".gradle", ".git", "release", ".build-state", ".kotlin", "__pycache__"}
 

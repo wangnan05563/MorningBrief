@@ -11,6 +11,8 @@
 
 ![项目预览](docs/github-social-preview.png)
 
+> 文档导航：[`docs/README.md`](docs/README.md)（产品、设计、工程、评审与合规文档索引）。
+
 ## 项目概述
 
 一个把「新闻资讯 / 专业资料」自动转成**可订阅语音节目**的完整内容生产系统：

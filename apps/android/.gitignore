@@ -4,6 +4,10 @@ build/
 local.properties
 release/
 .build-state/
+.env
+.env.local
+.env.*.local
+!.env.example
 *.iml
 .idea/
 captures/

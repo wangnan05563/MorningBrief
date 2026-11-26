@@ -8,6 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import guard_common
 import verify_compliance
 import verify_design_tokens
 import verify_docs
@@ -20,6 +21,21 @@ def write(path: Path, content: str) -> None:
 
 
 class GuardSelfTest(unittest.TestCase):
+    def test_repo_root_uses_settings_gradle_marker(self):
+        self.assertTrue(
+            (guard_common.REPO_ROOT / "apps/android" / guard_common.ROOT_MARKER).is_file()
+            or (guard_common.REPO_ROOT / guard_common.ROOT_MARKER).is_file(),
+            "仓库根必须通过 settings.gradle.kts 定位",
+        )
+
+    def test_repo_root_does_not_depend_on_docs_readme(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            marker = repo / "apps/android/settings.gradle.kts"
+            write(marker, 'rootProject.name = "MarkerTest"\n')
+            start = repo / "apps/android/scripts/guards/guard_common.py"
+            self.assertEqual(guard_common.find_repo_root(start), Path(tmp).resolve())
+
     def test_g9_injected_ad_dependency_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
             android = Path(tmp) / "apps/android"
@@ -79,6 +95,7 @@ class GuardSelfTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             write(repo / "docs/MorningBrief-安卓App-PRD-v1.2-20261124.md", "TODO\nlocalhost\n與\n永久免费\n[缺失](missing.md)\n")
+            write(repo / "docs/README.md", "文档索引\n")
             write(repo / "README.md", "正常\n")
             write(repo / "apps/android/README.md", "正常\n")
             hits = verify_docs.scan(repo)
@@ -91,6 +108,7 @@ class GuardSelfTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             write(repo / "docs/MorningBrief-安卓App-PRD-v1.2-20261124.md", "PRD 正文\n")
+            write(repo / "docs/README.md", "文档索引\n")
             write(repo / "README.md", "MorningBrief\n")
             write(repo / "apps/android/README.md", "Android\n")
             self.assertEqual(verify_docs.scan(repo), [])

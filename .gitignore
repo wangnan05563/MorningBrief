@@ -233,6 +233,8 @@ test-last-run.txt
 runtime/.cleanup-trash-*/
 
 release/
+# Android 版本序列与构建状态，任何层级都不入库
+.build-state/
 # 压测回归门禁产物（perf_gate.py 每轮覆盖生成，属本机态，不入库）
 scripts/jmeter_test/results_S*/
 scripts/jmeter_test/gate_report.json

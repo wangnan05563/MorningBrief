@@ -9,6 +9,7 @@ from urllib.parse import urlparse
 from guard_common import print_result, read_text, repo_root_from_args, Violation
 
 DOCS = [
+    "docs/README.md",
     "docs/MorningBrief-安卓App-PRD-v1.2-20261124.md",
     "README.md",
     "apps/android/README.md",
