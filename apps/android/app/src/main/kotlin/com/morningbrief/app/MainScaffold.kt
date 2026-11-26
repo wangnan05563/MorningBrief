@@ -1,5 +1,6 @@
 package com.morningbrief.app
 
+import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -28,6 +29,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
@@ -36,6 +38,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -76,6 +79,17 @@ fun MainScaffold(
     val route = backStackEntry?.destination?.route.orEmpty()
     val playback by player.state.collectAsStateWithLifecycle()
     val isTab = tabs.any { it.route == route }
+    val context = LocalContext.current
+
+    LaunchedEffect(playback.episode?.id) {
+        if (playback.episode != null) {
+            runCatching {
+                // 前台 Activity 只负责启动服务；是否进入前台由 MediaSessionService 在真正播放时决定，
+                // 避免「恢复队列但暂停」时触发 startForegroundService 5 秒超时。
+                context.startService(Intent(context, MorningBriefPlaybackService::class.java))
+            }
+        }
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
