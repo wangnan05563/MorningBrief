@@ -26,6 +26,12 @@ class MorningBriefApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // T06375：崩溃栈本地保留 3 份，写入前脱敏；随后交回系统默认处理器。
+        val previousHandler = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
+            runCatching { CrashStore(this).record(throwable) }
+            previousHandler?.uncaughtException(thread, throwable)
+        }
         // 触发惰性初始化：进程被杀后由系统重建时恢复队列与上次进度，但保持暂停。
         player
         // T06369：启动时对账下载索引，完成态但文件被系统清理的记录标为可重试。

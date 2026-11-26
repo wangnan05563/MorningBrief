@@ -163,7 +163,15 @@ fun MainScaffold(
                     onCourse = { navController.navigate("course") },
                     onFeedback = { navController.navigate("feedback") },
                     onLegal = { kind -> navController.navigate("legal/$kind") },
+                    onUpdate = { navController.navigate("update") },
+                    onCrashLogs = { navController.navigate("crashes") },
                 )
+            }
+            composable("update") {
+                UpdateScreen(blocked = false, onRetry = navController::popBackStack)
+            }
+            composable("crashes") {
+                CrashLogScreen(onBack = navController::popBackStack)
             }
             composable("library/{kind}") { entry ->
                 LibraryScreen(

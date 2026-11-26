@@ -22,8 +22,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -49,7 +51,11 @@ fun ProfileScreen(
     onCourse: () -> Unit,
     onFeedback: () -> Unit,
     onLegal: (String) -> Unit,
+    onUpdate: () -> Unit,
+    onCrashLogs: () -> Unit,
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val updateManager = remember { UpdateManager(context) }
     val scope = rememberCoroutineScope()
     val settings by container.settingsRepository.settings.collectAsStateWithLifecycle(initialValue = null)
     val favorites by container.contentRepository.favoriteIds().collectAsStateWithLifecycle(initialValue = emptySet())
@@ -221,11 +227,55 @@ fun ProfileScreen(
             SettingsCard {
                 TextButton(onClick = onPairing, modifier = Modifier.fillMaxWidth()) { Text("配对码登录 / 多端同步") }
                 TextButton(onClick = onFeedback, modifier = Modifier.fillMaxWidth()) { Text("意见反馈") }
+                TextButton(onClick = onUpdate, modifier = Modifier.fillMaxWidth()) { Text("检查更新") }
+                TextButton(onClick = onCrashLogs, modifier = Modifier.fillMaxWidth()) {
+                    Text("崩溃记录（${CrashStore(context).recent().size}/3）")
+                }
                 TextButton(onClick = { onLegal("privacy") }, modifier = Modifier.fillMaxWidth()) { Text("隐私政策") }
                 TextButton(onClick = { onLegal("terms") }, modifier = Modifier.fillMaxWidth()) { Text("用户协议") }
                 TextButton(onClick = { onLegal("delete") }, modifier = Modifier.fillMaxWidth()) { Text("删除我的数据") }
                 TextButton(onClick = { onLibrary("downloads") }, modifier = Modifier.fillMaxWidth()) { Text("下载管理") }
                 Text("版本 ${BuildConfig.VERSION_NAME} · 调试包 ${BuildConfig.DEBUG}", style = MaterialTheme.typography.bodySmall)
+            }
+        }
+        if (BuildConfig.DEBUG) {
+            item { SettingsSectionTitle("开发者调试") }
+            item {
+                var demoForced by remember { mutableStateOf(updateManager.isDemoForceUpdate()) }
+                SettingsCard {
+                    ToggleRow("模拟强制更新（重启后阻断）", demoForced) { value ->
+                        demoForced = value
+                        updateManager.setDemoForceUpdate(value)
+                    }
+                    TextButton(
+                        onClick = {
+                            val ok = updateManager.verifyCurrentApk()
+                            android.widget.Toast.makeText(
+                                context,
+                                if (ok) "签名指纹一致" else "签名指纹未配置或不一致",
+                                android.widget.Toast.LENGTH_SHORT,
+                            ).show()
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text("验证当前 APK 签名") }
+                    TextButton(
+                        onClick = {
+                            CrashStore(context).recordText(
+                                "java.lang.IllegalStateException: demo crash at /data/user/0/com.morningbrief.app.debug/files/a.txt token=abcdef1234567890 user@example.com",
+                            )
+                            android.widget.Toast.makeText(context, "已写入 1 份脱敏样本", android.widget.Toast.LENGTH_SHORT).show()
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text("生成脱敏崩溃样本") }
+                    TextButton(
+                        onClick = {
+                            Thread {
+                                throw RuntimeException("T06375 debug crash token=abcdef1234567890 /data/user/0/demo user@example.com")
+                            }.start()
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text("模拟真实崩溃（调试）") }
+                }
             }
         }
     }

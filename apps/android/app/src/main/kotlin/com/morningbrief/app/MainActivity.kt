@@ -22,6 +22,11 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val app = application as MorningBriefApplication
         setContent {
+            val updateManager = androidx.compose.runtime.remember { UpdateManager(this) }
+            if (updateManager.shouldBlock()) {
+                UpdateScreen(blocked = true)
+                return@setContent
+            }
             val settings by app.container.settingsRepository.settings.collectAsStateWithLifecycle(initialValue = null)
             val darkTheme = when (settings?.themeMode) {
                 "dark" -> true
