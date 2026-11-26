@@ -120,6 +120,7 @@ fun DetailScreen(
                 channelName = state.channel?.name.orEmpty(),
                 favorite = state.favorite,
                 downloadState = state.downloadState,
+                downloadError = state.downloadError,
                 scriptExpanded = state.scriptExpanded,
                 onPlay = { onPlay(episode) },
                 onToggleScript = onToggleScript,
@@ -157,6 +158,7 @@ private fun DetailContent(
     channelName: String,
     favorite: Boolean,
     downloadState: String?,
+    downloadError: String?,
     scriptExpanded: Boolean,
     onPlay: () -> Unit,
     onToggleScript: () -> Unit,
@@ -174,6 +176,7 @@ private fun DetailContent(
         DetailActions(
             favorite = favorite,
             downloadState = downloadState,
+            downloadError = downloadError,
             onPlay = onPlay,
             onToggleFavorite = onToggleFavorite,
             onDownload = onDownload,
@@ -303,6 +306,7 @@ private fun EpisodeCover(episode: Episode, channelName: String) {
 private fun DetailActions(
     favorite: Boolean,
     downloadState: String?,
+    downloadError: String?,
     onPlay: () -> Unit,
     onToggleFavorite: () -> Unit,
     onDownload: () -> Unit,
@@ -323,11 +327,19 @@ private fun DetailActions(
             }
             OutlinedButton(
                 onClick = onDownload,
-                enabled = downloadState == null,
+                enabled = downloadState == null || downloadState == "FAILED",
                 modifier = Modifier.weight(1f),
             ) {
                 Text(downloadLabel(downloadState))
             }
+        }
+        if (downloadState == "FAILED" && !downloadError.isNullOrBlank()) {
+            Text(
+                text = downloadError.substringAfter('|'),
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.testTag("detail-download-error"),
+            )
         }
     }
 }

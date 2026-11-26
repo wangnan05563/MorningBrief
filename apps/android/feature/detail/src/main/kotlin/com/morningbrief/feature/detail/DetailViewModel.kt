@@ -18,6 +18,7 @@ data class DetailUiState(
     val channel: Channel? = null,
     val favorite: Boolean = false,
     val downloadState: String? = null,
+    val downloadError: String? = null,
     val scriptExpanded: Boolean = false,
 )
 
@@ -41,6 +42,7 @@ class DetailViewModel(
             channel = episode?.let { item -> channels.firstOrNull { it.id == item.channelId } },
             favorite = episodeId in favorites,
             downloadState = downloads.firstOrNull { it.episodeId == episodeId }?.state,
+            downloadError = downloads.firstOrNull { it.episodeId == episodeId }?.error,
             scriptExpanded = expanded,
         )
     }.stateIn(
