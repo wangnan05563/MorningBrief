@@ -154,11 +154,40 @@ fun MainScaffold(
                 )
             }
             composable("profile") {
-                ProfilePlaceholderScreen(
+                ProfileScreen(
+                    container = container,
                     guestMode = guestMode,
                     onAcceptPrivacy = onAcceptPrivacy,
                     onPairing = { navController.navigate("pairing") },
+                    onLibrary = { kind -> navController.navigate("library/$kind") },
+                    onCourse = { navController.navigate("course") },
+                    onFeedback = { navController.navigate("feedback") },
+                    onLegal = { kind -> navController.navigate("legal/$kind") },
                 )
+            }
+            composable("library/{kind}") { entry ->
+                LibraryScreen(
+                    kind = entry.arguments?.getString("kind").orEmpty(),
+                    repository = container.contentRepository,
+                    downloadManager = container.downloadManager,
+                    onBack = navController::popBackStack,
+                    onOpenEpisode = { id -> navController.navigate("episode/${Uri.encode(id)}") },
+                )
+            }
+            composable("course") {
+                SimpleBackScreen(title = "课程与有声书", onBack = navController::popBackStack) {
+                    Text("章节列表与批量下载将在课程任务接入。", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            composable("feedback") {
+                SimpleBackScreen(title = "意见反馈", onBack = navController::popBackStack) {
+                    Text("反馈入口将在评论与合规任务接入。", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            composable("legal/{kind}") {
+                SimpleBackScreen(title = "合规说明", onBack = navController::popBackStack) {
+                    Text("协议全文将在安全与隐私任务接入。", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
             composable("pairing") {
                 PairingScreen(
