@@ -13,6 +13,7 @@ import verify_compliance
 import verify_design_tokens
 import verify_docs
 import verify_log_hygiene
+import verify_supply_chain
 
 
 def write(path: Path, content: str) -> None:
@@ -112,6 +113,57 @@ class GuardSelfTest(unittest.TestCase):
             write(repo / "README.md", "MorningBrief\n")
             write(repo / "apps/android/README.md", "Android\n")
             self.assertEqual(verify_docs.scan(repo), [])
+
+
+    def test_g13_dynamic_version_and_weak_wrapper_fail(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            android = Path(tmp) / "apps/android"
+            write(
+                android / "gradle/wrapper/gradle-wrapper.properties",
+                "distributionUrl=http\\://example.com/gradle.zip\nvalidateDistributionUrl=false\n",
+            )
+            write(android / "gradle/libs.versions.toml", '[versions]\nfoo = "1.0.+"\n')
+            write(android / "settings.gradle.kts", 'maven { url = uri("http://example.com/repo") }\n')
+            hits = verify_supply_chain.scan(android)
+            rules = {hit.rule for hit in hits}
+            self.assertIn("G13-wrapper", rules)
+            self.assertIn("G13-version", rules)
+            self.assertIn("G13-repo", rules)
+
+    def test_g13_dangerous_permission_and_copyleft_fail(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            android = Path(tmp) / "apps/android"
+            write(
+                android / "app/src/main/AndroidManifest.xml",
+                '<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n'
+                '    <uses-permission android:name="android.permission.READ_CONTACTS" />\n'
+                "</manifest>\n",
+            )
+            write(android / "app/build.gradle.kts", 'implementation("com.mysql:mysql-connector-j:8.0.33")\n')
+            hits = verify_supply_chain.scan(android)
+            rules = {hit.rule for hit in hits}
+            self.assertIn("G13-permission", rules)
+            self.assertIn("G13-copyleft", rules)
+
+    def test_g13_clean_project_passes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            android = Path(tmp) / "apps/android"
+            write(
+                android / "gradle/wrapper/gradle-wrapper.properties",
+                "distributionUrl=https\\://services.gradle.org/distributions/gradle-8.9-bin.zip\n"
+                "distributionSha256Sum=d725d707bfabd4dfdc958c624003b3c80accc03f7037b5122c4b1d0ef15cecab\n"
+                "validateDistributionUrl=true\n",
+            )
+            write(android / "gradle/libs.versions.toml", '[versions]\ncore = "1.15.0"\n')
+            write(android / "settings.gradle.kts", 'maven { url = uri("https://maven.aliyun.com/repository/google") }\n')
+            write(
+                android / "app/src/main/AndroidManifest.xml",
+                '<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n'
+                '    <uses-permission android:name="android.permission.INTERNET" />\n'
+                "</manifest>\n",
+            )
+            write(android / "app/build.gradle.kts", 'implementation(libs.androidx.core.ktx)\n')
+            self.assertEqual(verify_supply_chain.scan(android), [])
 
 
 if __name__ == "__main__":

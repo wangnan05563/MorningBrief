@@ -18,7 +18,7 @@
 ## Android 专用脚本
 
 - `apps/android/scripts/android/`：Gradle 构建、APK 校验、GitHub/COS 发布。
-- `apps/android/scripts/guards/`：G9-G12 质量守卫及自测。
+- `apps/android/scripts/guards/`：G9-G13 质量守卫及自测。
 - `apps/android/branding/gen-branding.py`：品牌图标与商店图生成，不是 App 依赖。
 
 ## 约定
