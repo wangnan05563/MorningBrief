@@ -44,12 +44,13 @@ abstract class MorningBriefDatabase : RoomDatabase() {
 }
 
 /**
- * V1 没有缓存新鲜度字段，V2 增加 `episodes.updated_at` 用于「7 天过期」判定。
- * 迁移只加列，不重建表，避免老用户升级时丢失缓存与进度。
+ * V1 的 EpisodeEntity 已经包含 `updatedAt`（T06363 建库时落库），V2 只是把它确认为
+ * 缓存新鲜度字段，因此迁移不需要再加列。早期实现误加 `updated_at`，会让 Room
+ * 在 V1→V2 升级时因多出未知列而校验失败；这里保持空迁移，由 T06399 的旧库测试锁定。
  */
 val MIGRATION_1_2: Migration = object : Migration(1, 2) {
     override fun migrate(db: SupportSQLiteDatabase) {
-        db.execSQL("ALTER TABLE episodes ADD COLUMN updated_at INTEGER NOT NULL DEFAULT 0")
+        // V1 已含 updatedAt；仅提升版本号，保留原表与原数据。
     }
 }
 
