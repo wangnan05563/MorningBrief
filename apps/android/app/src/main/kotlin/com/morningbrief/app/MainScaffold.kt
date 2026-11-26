@@ -96,7 +96,7 @@ fun MainScaffold(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             Column {
-                if (route != "player" && playback.episode != null) {
+                if (route != "player" && route != "drive" && playback.episode != null) {
                     MiniPlayerBar(
                         state = playback,
                         onToggle = player::toggle,
@@ -165,6 +165,7 @@ fun MainScaffold(
                     onLegal = { kind -> navController.navigate("legal/$kind") },
                     onUpdate = { navController.navigate("update") },
                     onCrashLogs = { navController.navigate("crashes") },
+                    onDriveMode = { navController.navigate("drive") },
                 )
             }
             composable("update") {
@@ -231,11 +232,19 @@ fun MainScaffold(
                     onBack = navController::popBackStack,
                 )
             }
+            composable("drive") {
+                DriveScreen(
+                    state = playback,
+                    controller = player,
+                    onBack = navController::popBackStack,
+                )
+            }
             composable("player") {
                 PlayerRoute(
                     state = playback,
                     controller = player,
                     onBack = navController::popBackStack,
+                    onDriveMode = { navController.navigate("drive") },
                 )
             }
         }

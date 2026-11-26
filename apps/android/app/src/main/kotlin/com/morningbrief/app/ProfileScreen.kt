@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -35,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.morningbrief.core.data.AppDataContainer
 import com.morningbrief.core.designsystem.MorningBriefColors
+import com.morningbrief.core.designsystem.MorningBriefDimensions
 import com.morningbrief.core.designsystem.MorningBriefSpacing
 import com.morningbrief.core.model.ChannelType
 import com.morningbrief.core.model.Episode
@@ -53,6 +55,7 @@ fun ProfileScreen(
     onLegal: (String) -> Unit,
     onUpdate: () -> Unit,
     onCrashLogs: () -> Unit,
+    onDriveMode: () -> Unit,
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val updateManager = remember { UpdateManager(context) }
@@ -125,6 +128,10 @@ fun ProfileScreen(
                         OutlinedButton(onClick = { onLibrary("downloads") }, modifier = Modifier.weight(1f)) { Text("下载") }
                         OutlinedButton(onClick = onCourse, modifier = Modifier.weight(1f)) { Text("课程") }
                     }
+                    OutlinedButton(
+                        onClick = onDriveMode,
+                        modifier = Modifier.fillMaxWidth().height(MorningBriefDimensions.driveEntry),
+                    ) { Text("驾驶模式（大按钮）", style = MaterialTheme.typography.titleMedium) }
                 }
             }
         }

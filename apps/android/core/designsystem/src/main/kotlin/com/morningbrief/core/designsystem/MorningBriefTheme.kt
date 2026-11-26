@@ -42,6 +42,9 @@ object MorningBriefSpacing {
 object MorningBriefDimensions {
     val playerCover = 180.dp
     val queueIndicator = 24.dp
+    val driveControl = 112.dp
+    val driveQueueRow = 64.dp
+    val driveEntry = 56.dp
     val iconSm = 16.dp
     val icon = 24.dp
     val iconLg = 32.dp

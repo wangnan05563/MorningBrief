@@ -65,6 +65,7 @@ class DetailScreenTest {
                     onToggleScript = { expanded = !expanded },
                     onToggleFavorite = {},
                     onDownload = {},
+                    onOpenComments = {},
                 )
             }
         }
@@ -91,6 +92,7 @@ class DetailScreenTest {
                     onToggleScript = {},
                     onToggleFavorite = {},
                     onDownload = {},
+                    onOpenComments = {},
                 )
             }
         }

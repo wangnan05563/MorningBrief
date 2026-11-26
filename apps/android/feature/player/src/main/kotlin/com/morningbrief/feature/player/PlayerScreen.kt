@@ -64,6 +64,7 @@ fun PlayerRoute(
     state: PlaybackState,
     controller: PlayerController,
     onBack: () -> Unit,
+    onDriveMode: () -> Unit,
 ) {
     var showQueue by remember { mutableStateOf(false) }
     var dragTotal by remember { mutableFloatStateOf(0f) }
@@ -132,6 +133,12 @@ fun PlayerRoute(
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            TextButton(
+                onClick = onDriveMode,
+                modifier = Modifier.testTag("playerDriveButton"),
+            ) {
+                Text("驾驶")
+            }
             TextButton(
                 onClick = { showQueue = true },
                 modifier = Modifier.testTag("playerQueueButton"),
