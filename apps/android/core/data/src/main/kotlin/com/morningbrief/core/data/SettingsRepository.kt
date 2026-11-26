@@ -33,6 +33,14 @@ class SettingsRepository(private val store: SettingsDataStore) {
 
     suspend fun setVolumeBoost(value: Boolean) = store.update { it[SettingsKeys.volumeBoost] = value }
 
+    suspend fun setAutoDownloadNew(value: Boolean) = store.update {
+        it[SettingsKeys.autoDownloadNew] = value
+    }
+
+    suspend fun setAutoDownloadKeepCount(value: Int) = store.update {
+        it[SettingsKeys.autoDownloadKeepCount] = value.coerceIn(1, 10).toLong()
+    }
+
     suspend fun setDownloadLimitBytes(value: Long) = store.update {
         it[SettingsKeys.downloadLimitBytes] = value.coerceAtLeast(256L * 1024 * 1024)
     }

@@ -138,7 +138,7 @@ fun ProfileScreen(
                     scope.launch { container.settingsRepository.setVolumeBoost(value) }
                 }
                 Text(
-                    "倍速 ${formatSpeed(settings?.defaultSpeed ?: 1f)} · 暂停回退 5 秒 · 播放器支持 0.75–3.0×",
+                    "倍速 ${formatSpeed(settings?.defaultSpeed ?: 1f)} · 播放器支持 0.75–3.0×",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -150,7 +150,19 @@ fun ProfileScreen(
                 ToggleRow("仅 Wi-Fi 下载", settings?.wifiOnlyDownload == true) { value ->
                     scope.launch { container.settingsRepository.setWifiOnlyDownload(value) }
                 }
-                Text("已占用 ${formatBytes(completedBytes)} / 配额 ${formatBytes(settings?.downloadLimitBytes ?: 0L)}")
+                ToggleRow("自动下载新节目", settings?.autoDownloadNew == true, "testTag" to "setting-auto-download") { value ->
+                    scope.launch { container.settingsRepository.setAutoDownloadNew(value) }
+                }
+                Text("已占用 ${formatBytes(completedBytes)} / 配额 ${formatBytes(settings?.downloadLimitBytes ?: 0L)} · 保留最新 ${settings?.autoDownloadKeepCount ?: 2} 期")
+                Row(horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm)) {
+                    listOf(1, 2, 3).forEach { count ->
+                        FilterChip(
+                            selected = (settings?.autoDownloadKeepCount ?: 2) == count,
+                            onClick = { scope.launch { container.settingsRepository.setAutoDownloadKeepCount(count) } },
+                            label = { Text("保留 $count 期") },
+                        )
+                    }
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm)) {
                     listOf(512L to "512M", 1024L to "1G", 2048L to "2G").forEach { (mb, label) ->
                         OutlinedButton(

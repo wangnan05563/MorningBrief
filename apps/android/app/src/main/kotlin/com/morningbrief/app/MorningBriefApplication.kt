@@ -9,6 +9,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -20,7 +21,7 @@ class MorningBriefApplication : Application() {
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     val player: PlayerController by lazy {
-        MediaPlaybackController(this, appScope, container.contentRepository).also { restoreQueue(it) }
+        MediaPlaybackController(this, appScope, container.contentRepository, container.settingsRepository).also { restoreQueue(it) }
     }
 
     override fun onCreate() {
@@ -30,6 +31,15 @@ class MorningBriefApplication : Application() {
         // T06369：启动时对账下载索引，完成态但文件被系统清理的记录标为可重试。
         appScope.launch {
             withContext(Dispatchers.IO) { container.downloadManager.reconcile() }
+            // T06376：启动时为已订阅频道补齐最新 N 期；无网络/非 Wi-Fi 时由下载器拒绝并给出错误码。
+            delay(1_500)
+            withContext(Dispatchers.IO) {
+                AutoDownloadCoordinator(
+                    repository = container.contentRepository,
+                    settingsRepository = container.settingsRepository,
+                    downloadManager = container.downloadManager,
+                ).run()
+            }
         }
     }
 
