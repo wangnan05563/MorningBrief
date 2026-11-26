@@ -1,0 +1,116 @@
+package com.morningbrief.core.datastore
+
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import java.io.IOException
+import java.util.UUID
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+
+val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
+
+data class AppSettings(
+    val privacyAccepted: Boolean = false,
+    val deviceId: String = "",
+    val userJson: String? = null,
+    val defaultSpeed: Float = 1.0f,
+    val autoPlayNext: Boolean = true,
+    val wifiOnlyAutoplay: Boolean = true,
+    val wifiOnlyDownload: Boolean = true,
+    val skipSilence: Boolean = false,
+    val volumeBoost: Boolean = false,
+    val themeMode: String = "system",
+    val downloadLimitBytes: Long = 2L * 1024 * 1024 * 1024,
+    val preferredChannelIds: Set<String> = emptySet(),
+    val updateChannel: String = "stable",
+    val analyticsEnabled: Boolean = false,
+    val lastSyncAt: Long = 0L,
+    val introSeen: Boolean = false,
+    val bindingOnboarded: Boolean = false,
+    val notificationsAsked: Boolean = false,
+)
+
+object SettingsKeys {
+    val privacyAccepted = booleanPreferencesKey("privacy_accepted")
+    val deviceId = stringPreferencesKey("device_id")
+    val userJson = stringPreferencesKey("user_json")
+    val defaultSpeed = floatPreferencesKey("default_speed")
+    val autoPlayNext = booleanPreferencesKey("auto_play_next")
+    val wifiOnlyAutoplay = booleanPreferencesKey("wifi_only_autoplay")
+    val wifiOnlyDownload = booleanPreferencesKey("wifi_only_download")
+    val skipSilence = booleanPreferencesKey("skip_silence")
+    val volumeBoost = booleanPreferencesKey("volume_boost")
+    val themeMode = stringPreferencesKey("theme_mode")
+    val downloadLimitBytes = longPreferencesKey("download_limit_bytes")
+    val preferredChannelIds = stringSetPreferencesKey("preferred_channel_ids")
+    val updateChannel = stringPreferencesKey("update_channel")
+    val analyticsEnabled = booleanPreferencesKey("analytics_enabled")
+    val lastSyncAt = longPreferencesKey("last_sync_at")
+    val introSeen = booleanPreferencesKey("intro_seen")
+    val bindingOnboarded = booleanPreferencesKey("binding_onboarded")
+    val notificationsAsked = booleanPreferencesKey("notifications_asked")
+}
+
+class SettingsDataStore(private val context: Context) {
+    val settings: Flow<AppSettings> = context.settingsDataStore.data
+        .catch { error ->
+            if (error is IOException) emit(emptyPreferences()) else throw error
+        }
+        .map(::toSettings)
+
+    suspend fun current(): AppSettings = settings.first()
+
+    suspend fun update(block: (androidx.datastore.preferences.core.MutablePreferences) -> Unit) {
+        context.settingsDataStore.edit(block)
+    }
+
+    suspend fun ensureDeviceId(): String {
+        val existing = context.settingsDataStore.data.map { it[SettingsKeys.deviceId] }.first()
+        if (!existing.isNullOrBlank()) return existing
+        val generated = UUID.randomUUID().toString()
+        context.settingsDataStore.edit { it[SettingsKeys.deviceId] = generated }
+        return generated
+    }
+
+    suspend fun setPrivacyAccepted(value: Boolean) = update { it[SettingsKeys.privacyAccepted] = value }
+
+    suspend fun setThemeMode(value: String) = update { it[SettingsKeys.themeMode] = value }
+
+    suspend fun setPreferredChannels(ids: Set<String>) = update { it[SettingsKeys.preferredChannelIds] = ids }
+
+    suspend fun setUserJson(value: String?) = update {
+        if (value == null) it.remove(SettingsKeys.userJson) else it[SettingsKeys.userJson] = value
+    }
+
+    private fun toSettings(preferences: Preferences): AppSettings = AppSettings(
+        privacyAccepted = preferences[SettingsKeys.privacyAccepted] ?: false,
+        deviceId = preferences[SettingsKeys.deviceId].orEmpty(),
+        userJson = preferences[SettingsKeys.userJson],
+        defaultSpeed = preferences[SettingsKeys.defaultSpeed] ?: 1.0f,
+        autoPlayNext = preferences[SettingsKeys.autoPlayNext] ?: true,
+        wifiOnlyAutoplay = preferences[SettingsKeys.wifiOnlyAutoplay] ?: true,
+        wifiOnlyDownload = preferences[SettingsKeys.wifiOnlyDownload] ?: true,
+        skipSilence = preferences[SettingsKeys.skipSilence] ?: false,
+        volumeBoost = preferences[SettingsKeys.volumeBoost] ?: false,
+        themeMode = preferences[SettingsKeys.themeMode] ?: "system",
+        downloadLimitBytes = preferences[SettingsKeys.downloadLimitBytes] ?: 2L * 1024 * 1024 * 1024,
+        preferredChannelIds = preferences[SettingsKeys.preferredChannelIds].orEmpty(),
+        updateChannel = preferences[SettingsKeys.updateChannel] ?: "stable",
+        analyticsEnabled = preferences[SettingsKeys.analyticsEnabled] ?: false,
+        lastSyncAt = preferences[SettingsKeys.lastSyncAt] ?: 0L,
+        introSeen = preferences[SettingsKeys.introSeen] ?: false,
+        bindingOnboarded = preferences[SettingsKeys.bindingOnboarded] ?: false,
+        notificationsAsked = preferences[SettingsKeys.notificationsAsked] ?: false,
+    )
+}

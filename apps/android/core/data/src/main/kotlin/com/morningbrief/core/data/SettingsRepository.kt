@@ -1,0 +1,53 @@
+package com.morningbrief.core.data
+
+import com.morningbrief.core.datastore.AppSettings
+import com.morningbrief.core.datastore.SettingsDataStore
+import com.morningbrief.core.datastore.SettingsKeys
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+
+class SettingsRepository(private val store: SettingsDataStore) {
+    val settings: Flow<AppSettings> = store.settings
+
+    suspend fun current(): AppSettings = store.current()
+
+    suspend fun ensureDeviceId(): String = store.ensureDeviceId()
+
+    suspend fun setPrivacyAccepted(value: Boolean) = store.setPrivacyAccepted(value)
+
+    suspend fun setThemeMode(value: String) = store.setThemeMode(value)
+
+    suspend fun setPreferredChannels(ids: Set<String>) = store.setPreferredChannels(ids)
+
+    suspend fun setUserJson(value: String?) = store.setUserJson(value)
+
+    suspend fun setSpeed(value: Float) = store.update { it[SettingsKeys.defaultSpeed] = value }
+
+    suspend fun setAutoPlayNext(value: Boolean) = store.update { it[SettingsKeys.autoPlayNext] = value }
+
+    suspend fun setWifiOnlyAutoplay(value: Boolean) = store.update { it[SettingsKeys.wifiOnlyAutoplay] = value }
+
+    suspend fun setWifiOnlyDownload(value: Boolean) = store.update { it[SettingsKeys.wifiOnlyDownload] = value }
+
+    suspend fun setSkipSilence(value: Boolean) = store.update { it[SettingsKeys.skipSilence] = value }
+
+    suspend fun setVolumeBoost(value: Boolean) = store.update { it[SettingsKeys.volumeBoost] = value }
+
+    suspend fun setDownloadLimitBytes(value: Long) = store.update {
+        it[SettingsKeys.downloadLimitBytes] = value.coerceAtLeast(256L * 1024 * 1024)
+    }
+
+    suspend fun setUpdateChannel(value: String) = store.update { it[SettingsKeys.updateChannel] = value }
+
+    suspend fun setAnalyticsEnabled(value: Boolean) = store.update { it[SettingsKeys.analyticsEnabled] = value }
+
+    suspend fun setLastSyncAt(value: Long) = store.update { it[SettingsKeys.lastSyncAt] = value }
+
+    suspend fun setIntroSeen(value: Boolean) = store.update { it[SettingsKeys.introSeen] = value }
+
+    suspend fun setBindingOnboarded(value: Boolean) = store.update { it[SettingsKeys.bindingOnboarded] = value }
+
+    suspend fun setNotificationsAsked(value: Boolean) = store.update { it[SettingsKeys.notificationsAsked] = value }
+
+    fun preferredChannelIds(): Flow<Set<String>> = settings.map { it.preferredChannelIds }
+}
