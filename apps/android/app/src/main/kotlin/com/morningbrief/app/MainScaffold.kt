@@ -3,6 +3,7 @@ package com.morningbrief.app
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,6 +29,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -159,6 +164,7 @@ private fun MiniPlayerBar(
     onClick: () -> Unit,
 ) {
     val ratio = if (state.durationMs > 0) (state.positionMs.toFloat() / state.durationMs).coerceIn(0f, 1f) else 0f
+    var dragTotal by remember(state.episode?.id) { mutableFloatStateOf(0f) }
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.surface,
@@ -175,6 +181,20 @@ private fun MiniPlayerBar(
                     .fillMaxWidth()
                     .height(MorningBriefDimensions.miniPlayerHeight)
                     .clickable(onClick = onClick)
+                    .pointerInput(state.episode?.id) {
+                        detectVerticalDragGestures(
+                            onDragStart = { dragTotal = 0f },
+                            onDragCancel = { dragTotal = 0f },
+                            onVerticalDrag = { change, amount ->
+                                change.consume()
+                                dragTotal += amount
+                            },
+                            onDragEnd = {
+                                if (dragTotal < -40f) onClick()
+                                dragTotal = 0f
+                            },
+                        )
+                    }
                     .padding(horizontal = MorningBriefSpacing.md),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
