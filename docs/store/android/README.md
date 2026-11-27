@@ -1,16 +1,18 @@
 # MorningBrief Android 发布材料包
 
-更新日期：2026-11-26
+更新日期：2026-11-27
 适用版本：`1.0.0`（versionCode `261126001`），包名 `com.morningbrief.app`
 
-> 本目录是 T06380 的本地发布材料。签名与构建已达到可上传状态；**商店后台登记、公网隐私 URL、真人审核视频**必须由持有开发者账号/公网托管权限的人完成，本机无法伪造。
+> 本目录是 T06380/T06385 的本地发布材料。签名与构建已达到可上传状态；**商店后台登记、公网隐私 URL、真人审核视频、代表真机验收与值班人确认**必须由持有账号/设备/权限的人完成，本机无法伪造。完整检查单与回滚方案见 `release-checklist-261126001.md`。
 
 ## 一、发布产物
 
 | 产物 | 路径 | 大小 | SHA-256 |
 |---|---|---|---|
-| 签名 AAB | `apps/android/app/build/outputs/bundle/release/app-release.aab` | 6,398,824 B（6.10 MiB） | `4FB250AA2D4C2094BC19DF07D0CC1B319C33269CE40CFB3936A933E9D0D8E4CB` |
-| 签名 APK | `apps/android/app/build/outputs/apk/release/app-release.apk` | 3,211,557 B（3.06 MiB） | `FF379EB66C581716626E1A407DFD7048E69254DA57A0D56B292E249116408C19` |
+| 签名 AAB | `apps/android/app/build/outputs/bundle/release/app-release.aab` | 6,403,062 B（6.11 MiB） | `2DA076F51C7C41882E10F663BF78EB3753ED139E4D1C6E4840DC0A145AF62F3B` |
+| 签名 APK | `apps/android/app/build/outputs/apk/release/app-release.apk` | 3,211,593 B（3.06 MiB） | `E1862E2CB32EB33DBA28EC843C1926F170C5031A69898CD9EDFA1D8B36142058` |
+| 本地回滚 APK | `E:\morningbrief-rollback-1.0.0-261126001.apk` | 3,211,581 B（3.06 MiB） | `7301BD66B009F14B5B6544DE4221FAF267E822216E85E5C7EAB7CC1E6568E9D5` |
+| 本地回滚 AAB | `E:\morningbrief-rollback-1.0.0-261126001.aab` | 6,400,221 B（6.10 MiB） | `14C55D8788CD81B5BF08799D45A8DA7E43206DDED5FAD1684AB4122189120617` |
 
 - `minSdk 26` / `targetSdk 35` / `compileSdk 35`，仅 `zh` 资源。
 - Release APK 3.06 MiB，低于 G9 守卫的 35 MiB 上限。
@@ -72,7 +74,8 @@
 | 图标/特色图/截图 | ✅ | 512 图标、1024×500 特色图、6 张 720×1280 截图 |
 | 真人审核视频 | ❌ 阻塞 | 当前 `qsui(AVD)` 软件渲染模拟器冷启动持续 ANR，无法产出可信录屏；不得用静态图合成冒充 |
 | 商店后台签名指纹登记 | ❌ 阻塞 | 无 Play/国内商店开发者后台账号；登记字段已备好，见 `registration-template.md` |
-| 发布回滚包 | ⚠ 待 T06385 | 同版本签名 APK 可作为本地回滚包，商店回滚需保留上一版 AAB |
+| 发布检查单 | ⚠ 未全绿 | `release-checklist-261126001.md`；真机/真实更新源/值班确认未完成 |
+| 发布回滚包 | ✅ 本地可用 | 同包名、同证书、同 versionCode 的 APK/AAB 已构建并在 `emulator-5554` 覆盖安装、冷启动；商店后台回滚仍需值班人执行 |
 
 权限清单（`aapt2 dump badging`）：
 
@@ -103,4 +106,6 @@
 - 对齐校验：`E:\t06380-zipalign.txt`
 - keystore 生成日志：`E:\t06380-keytool.log`
 - 安装/启动：`E:\t06380-release-home.png`、`E:\t06380-release-home2.png`
+- 最新发布候选：`E:\t06384-verify-apk.txt`、`E:\t06385-aab-build.log`
+- 回滚包：`E:\t06385-rollback-build2.log`、`E:\t06385-rollback-verify.txt`、`E:\t06385-rollback-home.png`
 - MTask 任务详情：`E:\t06380-get2.txt`
