@@ -1,5 +1,7 @@
 package com.morningbrief.app
 
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -49,9 +51,10 @@ class PlaybackErrorUiTest {
         )
         var downloadsOpened = 0
         rule.setContent {
+            val state by controller.state.collectAsState()
             MorningBriefTheme {
                 PlayerRoute(
-                    state = controller.state.value,
+                    state = state,
                     controller = controller,
                     onBack = {},
                     onDriveMode = {},

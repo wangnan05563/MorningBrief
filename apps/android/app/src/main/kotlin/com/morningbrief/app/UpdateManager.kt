@@ -2,6 +2,7 @@ package com.morningbrief.app
 
 import android.content.Context
 import android.content.pm.PackageManager
+import android.os.Build
 import org.json.JSONObject
 import java.io.File
 import java.security.MessageDigest
@@ -76,7 +77,11 @@ object ApkVerifier {
             apkPath,
             PackageManager.GET_SIGNING_CERTIFICATES,
         ) ?: return@runCatching null
-        val signer = info.signingInfo?.apkContentsSigners?.firstOrNull() ?: return@runCatching null
+        val signer = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            info.signingInfo?.apkContentsSigners?.firstOrNull()
+        } else {
+            info.signatures?.firstOrNull()
+        } ?: return@runCatching null
         MessageDigest.getInstance("SHA-256").run {
             update(signer.toByteArray())
             digest().joinToString("") { "%02x".format(it) }
