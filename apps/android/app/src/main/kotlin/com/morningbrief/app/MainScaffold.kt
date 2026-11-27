@@ -4,6 +4,7 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -40,6 +42,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -277,8 +285,7 @@ private fun MiniPlayerBar(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(MorningBriefDimensions.miniPlayerHeight)
-                    .clickable(onClick = onClick)
+                    .heightIn(min = MorningBriefDimensions.miniPlayerHeight)
                     .pointerInput(state.episode?.id) {
                         detectVerticalDragGestures(
                             onDragStart = { dragTotal = 0f },
@@ -296,37 +303,76 @@ private fun MiniPlayerBar(
                     .padding(horizontal = MorningBriefSpacing.md),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(
+                Row(
                     modifier = Modifier
-                        .size(MorningBriefDimensions.avatar)
-                        .clip(RoundedCornerShape(MorningBriefDimensions.corner))
-                        .background(MaterialTheme.colorScheme.primaryContainer),
-                    contentAlignment = Alignment.Center,
+                        .weight(1f)
+                        .semantics(mergeDescendants = true) {
+                            contentDescription = "打开播放器：" + state.episode?.title.orEmpty().ifBlank { "正在播放" }
+                        }
+                        .clickable(onClick = onClick),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("♪", color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    Box(
+                        modifier = Modifier
+                            .size(MorningBriefDimensions.avatar)
+                            .clip(RoundedCornerShape(MorningBriefDimensions.corner))
+                            .background(MaterialTheme.colorScheme.primaryContainer),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text("♪", color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    }
+                    Spacer(Modifier.width(MorningBriefSpacing.md))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            state.episode?.title.orEmpty().ifBlank { "正在播放" },
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Text(
+                            if (state.error != null) "播放失败，点按重试" else "正在播放 · ${formatTime(state.positionMs)} / ${formatTime(state.durationMs)}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (state.error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
-                Spacer(Modifier.width(MorningBriefSpacing.md))
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        state.episode?.title.orEmpty().ifBlank { "正在播放" },
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Text(
-                        if (state.error != null) "播放失败，点按重试" else "正在播放 · ${formatTime(state.positionMs)} / ${formatTime(state.durationMs)}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (state.error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                TextButton(onClick = onToggle) {
-                    Text(if (state.isPlaying) "⏸" else "▶", style = MaterialTheme.typography.titleLarge)
-                }
-                TextButton(onClick = onNext) {
-                    Text("⏭", style = MaterialTheme.typography.titleLarge)
-                }
+                MiniPlayerControl(
+                    label = if (state.isPlaying) "暂停" else "播放",
+                    glyph = if (state.isPlaying) "⏸" else "▶",
+                    onPress = onToggle,
+                )
+                MiniPlayerControl(
+                    label = "下一集",
+                    glyph = "⏭",
+                    onPress = onNext,
+                )
             }
         }
+    }
+}
+
+@Composable
+private fun MiniPlayerControl(
+    label: String,
+    glyph: String,
+    onPress: () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .size(MorningBriefDimensions.miniControl)
+            .focusable()
+            .clearAndSetSemantics {
+                contentDescription = label
+                role = Role.Button
+                onClick {
+                    onPress()
+                    true
+                }
+            }
+            .clickable(onClick = onPress),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(glyph, style = MaterialTheme.typography.titleLarge)
     }
 }
 

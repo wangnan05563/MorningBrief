@@ -8,8 +8,8 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -107,30 +107,34 @@ fun PlayerRoute(
                     ),
                 ),
             )
-            .pointerInput(Unit) {
-                detectVerticalDragGestures(
-                    onDragStart = { dragTotal = 0f },
-                    onDragCancel = { dragTotal = 0f },
-                    onVerticalDrag = { change, amount ->
-                        change.consume()
-                        dragTotal += amount
-                    },
-                    onDragEnd = {
-                        if (dragTotal > 120f) onBack()
-                        dragTotal = 0f
-                    },
-                )
-            }
             .verticalScroll(rememberScrollState())
             .padding(horizontal = MorningBriefSpacing.lg, vertical = MorningBriefSpacing.md),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.md),
     ) {
-        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        FlowRow(
+            modifier = Modifier
+                .fillMaxWidth()
+                .pointerInput(Unit) {
+                    detectVerticalDragGestures(
+                        onDragStart = { dragTotal = 0f },
+                        onDragCancel = { dragTotal = 0f },
+                        onVerticalDrag = { change, amount ->
+                            change.consume()
+                            dragTotal += amount
+                        },
+                        onDragEnd = {
+                            if (dragTotal > 120f) onBack()
+                            dragTotal = 0f
+                        },
+                    )
+                },
+            horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
+            verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.xs),
+        ) {
             TextButton(onClick = onBack, modifier = Modifier.testTag("playerCollapse")) {
                 Text("收起")
             }
-            Spacer(Modifier.weight(1f))
             Text(
                 "队列 ${state.queueIndex + 1}/${state.queueSize.coerceAtLeast(1)}",
                 style = MaterialTheme.typography.labelLarge,
@@ -219,8 +223,15 @@ fun PlayerRoute(
                     .size(MorningBriefDimensions.playButton)
                     .testTag("playerToggle"),
                 shape = RoundedCornerShape(MorningBriefDimensions.cornerPill),
+                contentPadding = PaddingValues(),
             ) {
-                Text(if (state.isPlaying) "暂停" else "播放", fontWeight = MorningBriefFontWeights.bold)
+                Text(
+                    if (state.isPlaying) "暂停" else "播放",
+                    fontWeight = MorningBriefFontWeights.bold,
+                    style = MaterialTheme.typography.labelLarge,
+                    maxLines = 1,
+                    softWrap = false,
+                )
             }
             TextButton(onClick = controller::next, modifier = Modifier.testTag("playerNext")) {
                 Text("下一首", fontWeight = MorningBriefFontWeights.semiBold)

@@ -59,6 +59,7 @@ object MorningBriefDimensions {
     val sourceChipMaxWidth = 240.dp
     val heroHeight = 220.dp
     val playButton = 56.dp
+    val miniControl = 56.dp
     val miniPlayerHeight = 64.dp
     val progressHeight = 4.dp
     val divider = 1.dp
