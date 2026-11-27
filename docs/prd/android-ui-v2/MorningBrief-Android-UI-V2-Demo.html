@@ -1,0 +1,2263 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>MorningBrief · Android UI V2 交互 DEMO</title>
+<style>
+  /* ============================================================
+     PRD §8.2 视觉规范：设计令牌
+     暖纸底 / 晨雾蓝 / 日出橙；亮暗双主题；不依赖外部字体与图片
+     ============================================================ */
+  :root{
+    --stage: #EDE8DE;
+    --stage-ink: #172027;
+    --stage-muted: #5B6B76;
+    --paper: #F7F5F0;
+    --surface: #FFFFFF;
+    --surface-2: #EFF4F6;
+    --surface-3: #E7EEF1;
+    --line: #DEE7EA;
+    --line-strong: #CAD7DC;
+    --ink: #172027;
+    --muted: #5B6B76;
+    --primary: #3F6C8F;
+    --primary-strong: #24485F;
+    --on-primary: #FFFFFF;
+    --accent: #F5C16C;
+    --accent-soft: #FFE7B8;
+    --success: #2E7D5B;
+    --danger: #B3261E;
+    --shadow: 0 18px 45px rgba(23,32,39,.12);
+    --shadow-soft: 0 8px 22px rgba(23,32,39,.08);
+    --hero-a: #24485F;
+    --hero-b: #3F6C8F;
+    --hero-c: #7FA3B9;
+    --nav-active: #E8F0F5;
+    --code: #EFF4F6;
+    --radius-s: 12px;
+    --radius-m: 16px;
+    --radius-l: 22px;
+    --radius-xl: 28px;
+  }
+  html[data-theme="dark"]{
+    --stage: #080D10;
+    --stage-ink: #E8EDF0;
+    --stage-muted: #9AABB5;
+    --paper: #0D1216;
+    --surface: #141B20;
+    --surface-2: #1C2730;
+    --surface-3: #23313A;
+    --line: #26343C;
+    --line-strong: #34454F;
+    --ink: #E8EDF0;
+    --muted: #B8C4CC;
+    --primary: #9CC7E8;
+    --primary-strong: #C7E2F5;
+    --on-primary: #0D1216;
+    --accent: #F5C16C;
+    --accent-soft: #3D3322;
+    --success: #6FD3A8;
+    --danger: #FFB4AB;
+    --shadow: 0 22px 55px rgba(0,0,0,.52);
+    --shadow-soft: 0 10px 26px rgba(0,0,0,.38);
+    --hero-a: #101E29;
+    --hero-b: #24485F;
+    --hero-c: #3F6C8F;
+    --nav-active: #24343D;
+    --code: #1C2730;
+  }
+  /* 模拟动态取色：只改变普通控件色相，Hero 品牌渐变保持不变 */
+  body.dynamic{
+    --primary: #46786F;
+    --primary-strong: #315B56;
+    --nav-active: #E4F2EE;
+  }
+  html[data-theme="dark"] body.dynamic{
+    --primary: #9AD6C7;
+    --primary-strong: #C5ECE4;
+    --on-primary: #0D1216;
+    --nav-active: #213832;
+  }
+
+  /* ============================================================
+     基础布局与舞台
+     ============================================================ */
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    color:var(--stage-ink);
+    background:
+      radial-gradient(900px 520px at 12% 8%, rgba(245,193,108,.22), transparent 62%),
+      radial-gradient(820px 540px at 92% 88%, rgba(63,108,143,.18), transparent 65%),
+      var(--stage);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x:hidden;
+    transition: background .3s ease, color .3s ease;
+  }
+  body::before{
+    content:"MORNING";
+    position:fixed;
+    right:-4vw;
+    bottom:-5vh;
+    font-size:clamp(90px, 18vw, 250px);
+    line-height:1;
+    letter-spacing:-.08em;
+    font-weight:800;
+    color:var(--stage-ink);
+    opacity:.035;
+    pointer-events:none;
+    z-index:0;
+  }
+  .stage{
+    min-height:100vh;
+    display:grid;
+    grid-template-columns:minmax(280px, 360px) 410px;
+    gap:clamp(36px, 6vw, 96px);
+    align-items:center;
+    justify-content:center;
+    padding:48px 40px;
+    position:relative;
+    z-index:1;
+  }
+  .side{max-width:360px;}
+  .brandline{
+    display:flex;align-items:center;gap:10px;
+    font-size:12px;letter-spacing:.13em;text-transform:uppercase;
+    color:var(--stage-muted);font-weight:650;
+  }
+  .brand-mark{
+    width:30px;height:30px;border-radius:10px;
+    display:grid;place-items:center;
+    background:var(--primary);color:var(--on-primary);
+    font-size:12px;font-weight:800;letter-spacing:.04em;
+    box-shadow:0 8px 20px rgba(63,108,143,.28);
+  }
+  .side h1{
+    margin:20px 0 14px;
+    font-size:clamp(34px, 3.1vw, 46px);
+    line-height:1.06;
+    letter-spacing:-.055em;
+    font-weight:800;
+    color:var(--stage-ink);
+  }
+  .side h1 em{
+    font-style:normal;
+    color:var(--primary);
+    display:inline-block;
+  }
+  .side p{
+    margin:0;
+    max-width:34em;
+    color:var(--stage-muted);
+    font-size:14px;
+    line-height:1.8;
+  }
+  .page-switcher{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+    margin:26px 0 16px;
+  }
+  .page-switcher button{
+    appearance:none;
+    border:1px solid var(--line);
+    background:rgba(255,255,255,.35);
+    color:var(--stage-ink);
+    border-radius:14px;
+    padding:11px 12px;
+    display:flex;align-items:center;justify-content:space-between;
+    gap:10px;
+    font:inherit;font-size:12px;font-weight:650;
+    cursor:pointer;
+    text-align:left;
+    transition:transform .18s ease, background .18s ease, border-color .18s ease;
+  }
+  html[data-theme="dark"] .page-switcher button{background:rgba(255,255,255,.04);}
+  .page-switcher button:hover{border-color:var(--primary);transform:translateY(-1px);}
+  .page-switcher button.active{
+    background:var(--surface);
+    border-color:var(--primary);
+    box-shadow:var(--shadow-soft);
+  }
+  .page-switcher button .idx{
+    font-size:10px;color:var(--stage-muted);font-weight:500;
+  }
+  .page-switcher button.active .idx{color:var(--primary);}
+  .theme-block{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:12px;
+    border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+    padding:14px 0;
+  }
+  .theme-label{
+    font-size:11px;color:var(--stage-muted);
+    letter-spacing:.08em;text-transform:uppercase;font-weight:650;
+  }
+  .theme-pills{
+    display:flex;gap:3px;padding:3px;
+    border-radius:999px;background:var(--surface-2);
+  }
+  .theme-pills button{
+    appearance:none;border:0;background:transparent;
+    color:var(--stage-muted);
+    font:inherit;font-size:11px;font-weight:600;
+    padding:6px 10px;border-radius:999px;cursor:pointer;
+    transition:background .18s ease,color .18s ease;
+  }
+  .theme-pills button.active{
+    background:var(--primary);color:var(--on-primary);
+  }
+  .gesture-note{
+    margin-top:16px;
+    display:flex;gap:10px;align-items:flex-start;
+    font-size:11.5px;line-height:1.65;color:var(--stage-muted);
+  }
+  .gesture-note .dot{
+    width:7px;height:7px;border-radius:50%;
+    background:var(--accent);
+    margin-top:6px;flex:none;
+    box-shadow:0 0 0 5px rgba(245,193,108,.18);
+  }
+  .side-meta{
+    margin-top:18px;
+    font-size:10.5px;letter-spacing:.06em;
+    color:var(--stage-muted);
+    display:flex;gap:12px;flex-wrap:wrap;
+  }
+  .side-meta span{display:flex;align-items:center;gap:6px;}
+  .side-meta i{width:5px;height:5px;border-radius:50%;background:var(--primary);display:inline-block;}
+
+  /* ============================================================
+     手机壳 / 状态栏 / 页面容器
+     ============================================================ */
+  .phone{
+    position:relative;
+    width:410px;
+    height:860px;
+    padding:10px;
+    border-radius:54px;
+    background:#11161A;
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,.08) inset,
+      0 38px 90px rgba(0,0,0,.28),
+      0 8px 20px rgba(0,0,0,.16);
+    flex:none;
+    transition:transform .3s ease;
+  }
+  .phone::after{
+    content:"";
+    position:absolute;right:-3px;top:180px;
+    width:3px;height:86px;border-radius:0 4px 4px 0;
+    background:#252C30;
+  }
+  .screen{
+    position:relative;
+    width:100%;height:100%;
+    border-radius:44px;
+    overflow:hidden;
+    background:var(--paper);
+    color:var(--ink);
+    transition:background .3s ease,color .3s ease;
+  }
+  .statusbar{
+    position:absolute;top:0;left:0;right:0;height:46px;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:0 26px;
+    z-index:40;
+    font-size:12px;font-weight:700;letter-spacing:.02em;
+    color:var(--ink);
+    background:var(--paper);
+    pointer-events:none;
+    transition:background .3s ease,color .3s ease;
+  }
+  .statusbar .icons{display:flex;align-items:center;gap:6px;opacity:.85;}
+  .statusbar svg{width:15px;height:15px;}
+  .punch{
+    position:absolute;top:13px;left:50%;transform:translateX(-50%);
+    width:12px;height:12px;border-radius:50%;
+    background:#050708;z-index:45;
+    box-shadow:0 0 0 2px rgba(255,255,255,.05);
+  }
+
+  /* 页面：绝对铺满；首页/更新/我的保留底部导航安全区 */
+  .page{
+    position:absolute;inset:0;
+    overflow-y:auto;overflow-x:hidden;
+    padding:56px 20px 164px;
+    display:none;
+    scrollbar-width:none;
+    overscroll-behavior:contain;
+  }
+  .page::-webkit-scrollbar{display:none;}
+  .page.active{display:block;animation:pageIn .28s cubic-bezier(.22,.8,.3,1);}
+  @keyframes pageIn{
+    from{opacity:.55;transform:translateY(7px);}
+    to{opacity:1;transform:translateY(0);}
+  }
+
+  /* ============================================================
+     PRD §8.7 通用组件：按钮、chip、section、图标
+     ============================================================ */
+  button{font:inherit;color:inherit;}
+  button:focus-visible{outline:2px solid var(--primary);outline-offset:3px;}
+  .icon{
+    width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;flex:none;
+  }
+  .icon svg{width:100%;height:100%;}
+  .icon-btn{
+    appearance:none;border:1px solid var(--line);
+    background:var(--surface);
+    width:44px;height:44px;border-radius:50%;
+    display:grid;place-items:center;
+    cursor:pointer;
+    box-shadow:0 2px 8px rgba(23,32,39,.04);
+    transition:transform .16s ease, background .16s ease, border-color .16s ease;
+  }
+  .icon-btn:hover{border-color:var(--line-strong);}
+  .icon-btn:active{transform:scale(.94);}
+  .chip{
+    appearance:none;border:1px solid var(--line);
+    background:var(--surface);
+    color:var(--muted);
+    height:36px;padding:0 14px;border-radius:999px;
+    font-size:13px;font-weight:600;white-space:nowrap;
+    cursor:pointer;
+    transition:background .18s ease,color .18s ease,border-color .18s ease,transform .16s ease;
+  }
+  .chip:active{transform:scale(.96);}
+  .chip.active{
+    background:var(--primary);border-color:var(--primary);
+    color:var(--on-primary);
+    box-shadow:0 6px 14px rgba(63,108,143,.18);
+  }
+  .section-head{
+    display:flex;align-items:flex-end;justify-content:space-between;
+    margin:24px 0 10px;
+  }
+  .section-head h4{
+    margin:0;font-size:18px;line-height:1.2;letter-spacing:-.02em;font-weight:750;
+  }
+  .section-head .link{
+    appearance:none;border:0;background:transparent;
+    color:var(--primary);font-size:12px;font-weight:700;
+    padding:4px 0;cursor:pointer;
+  }
+  .overline{
+    display:flex;align-items:center;gap:7px;
+    font-size:11px;letter-spacing:.08em;
+    color:var(--muted);font-weight:650;
+    text-transform:uppercase;
+  }
+  .overline .sunrise-dot{
+    width:7px;height:7px;border-radius:50%;
+    background:var(--accent);
+    box-shadow:0 0 0 4px rgba(245,193,108,.20);
+  }
+  .pill{
+    display:inline-flex;align-items:center;gap:6px;
+    height:26px;padding:0 10px;border-radius:999px;
+    font-size:10.5px;font-weight:700;letter-spacing:.04em;
+    background:rgba(255,255,255,.18);
+    border:1px solid rgba(255,255,255,.28);
+    color:#fff;
+    backdrop-filter:blur(8px);
+  }
+  .play-orb{
+    appearance:none;border:0;
+    width:54px;height:54px;border-radius:50%;
+    background:var(--accent);color:#172027;
+    display:grid;place-items:center;
+    cursor:pointer;
+    box-shadow:0 10px 24px rgba(245,193,108,.32);
+    transition:transform .16s ease,filter .16s ease;
+  }
+  .play-orb:active{transform:scale(.92);}
+  .play-orb svg{width:22px;height:22px;}
+  .mini-orb{
+    appearance:none;border:0;width:36px;height:36px;
+    border-radius:50%;background:var(--surface-2);color:var(--primary);
+    display:grid;place-items:center;cursor:pointer;
+    transition:transform .16s ease,background .16s ease;
+  }
+  .mini-orb:active{transform:scale(.92);}
+  .mini-orb svg{width:16px;height:16px;}
+
+  /* ============================================================
+     PRD §8.3 首页：日期问候 / 频道 chips / Hero / 继续收听 / 精选
+     ============================================================ */
+  .app-header{
+    display:flex;align-items:flex-start;justify-content:space-between;gap:14px;
+    margin-top:6px;
+  }
+  .app-header h2{
+    margin:10px 0 0;
+    font-size:28px;line-height:1.2;letter-spacing:-.04em;font-weight:800;
+  }
+  .app-header h2 span{color:var(--primary);}
+  .header-actions{display:flex;align-items:center;gap:9px;margin-top:2px;}
+  .avatar{
+    width:40px;height:40px;border-radius:14px;
+    display:grid;place-items:center;
+    background:linear-gradient(145deg,var(--hero-b),var(--hero-a));
+    color:#fff;font-weight:800;font-size:13px;letter-spacing:.02em;
+    border:1px solid rgba(255,255,255,.18);
+    box-shadow:0 6px 16px rgba(36,72,95,.18);
+    cursor:pointer;
+  }
+  .chips{
+    display:flex;gap:8px;overflow-x:auto;
+    padding:18px 0 4px;
+    scrollbar-width:none;
+    -webkit-overflow-scrolling:touch;
+  }
+  .chips::-webkit-scrollbar{display:none;}
+
+  .hero-card{
+    position:relative;
+    min-height:248px;
+    margin-top:14px;
+    border-radius:26px;
+    overflow:hidden;
+    background:
+      radial-gradient(120% 150% at 100% 0%, rgba(245,193,108,.42) 0%, transparent 46%),
+      linear-gradient(145deg,var(--hero-a) 0%,var(--hero-b) 58%,var(--hero-c) 100%);
+    color:#fff;
+    cursor:pointer;
+    box-shadow:0 18px 34px rgba(36,72,95,.22);
+    isolation:isolate;
+    transition:transform .2s ease,box-shadow .2s ease;
+  }
+  .hero-card:hover{transform:translateY(-2px);box-shadow:0 24px 44px rgba(36,72,95,.26);}
+  .hero-card::before{
+    content:"";
+    position:absolute;right:-72px;top:-86px;
+    width:220px;height:220px;border-radius:50%;
+    border:1px solid rgba(255,255,255,.24);
+    box-shadow:0 0 0 26px rgba(255,255,255,.05),0 0 0 56px rgba(255,255,255,.035);
+    z-index:-1;
+  }
+  .hero-card::after{
+    content:"";
+    position:absolute;left:-40px;bottom:-80px;
+    width:190px;height:190px;border-radius:50%;
+    background:rgba(245,193,108,.22);
+    filter:blur(28px);
+    z-index:-1;
+  }
+  .hero-inner{
+    min-height:248px;
+    padding:20px;
+    display:flex;flex-direction:column;justify-content:space-between;
+    position:relative;z-index:1;
+  }
+  .hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+  .hero-badge{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:5px 10px;border-radius:999px;
+    background:rgba(255,255,255,.14);
+    border:1px solid rgba(255,255,255,.2);
+    font-size:10.5px;font-weight:700;letter-spacing:.05em;
+    color:rgba(255,255,255,.92);
+    backdrop-filter:blur(8px);
+  }
+  .hero-badge i{width:5px;height:5px;border-radius:50%;background:var(--accent);}
+  .hero-bookmark{
+    appearance:none;border:1px solid rgba(255,255,255,.2);
+    width:38px;height:38px;border-radius:50%;
+    background:rgba(255,255,255,.10);color:#fff;
+    display:grid;place-items:center;cursor:pointer;
+    backdrop-filter:blur(8px);
+    transition:transform .16s ease,background .16s ease;
+  }
+  .hero-bookmark:active{transform:scale(.92);}
+  .hero-bookmark.active{background:var(--accent);color:#172027;border-color:var(--accent);}
+  .hero-bookmark svg{width:17px;height:17px;}
+  .hero-bottom{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;}
+  .hero-copy{min-width:0;}
+  .hero-copy h3{
+    margin:0 0 9px;
+    font-size:25px;line-height:1.18;letter-spacing:-.045em;font-weight:800;
+    max-width:280px;
+    text-wrap:balance;
+  }
+  .hero-meta{
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+    font-size:11.5px;color:rgba(255,255,255,.76);font-weight:500;
+  }
+  .hero-meta b{color:rgba(255,255,255,.92);font-weight:650;}
+  .hero-meta .sep{width:3px;height:3px;border-radius:50%;background:rgba(255,255,255,.4);}
+  .hero-play{flex:none;}
+
+  .continue-card{
+    display:flex;align-items:center;gap:12px;
+    margin-top:14px;
+    padding:12px;
+    border-radius:18px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    box-shadow:var(--shadow-soft);
+    cursor:pointer;
+    transition:transform .18s ease,border-color .18s ease;
+  }
+  .continue-card:hover{transform:translateY(-1px);border-color:var(--line-strong);}
+  .continue-cover{
+    width:46px;height:46px;border-radius:14px;flex:none;
+    position:relative;overflow:hidden;
+    background:linear-gradient(145deg,var(--hero-b),var(--hero-a));
+    display:grid;place-items:center;
+    color:#fff;font-size:12px;font-weight:800;
+  }
+  .continue-copy{min-width:0;flex:1;}
+  .continue-top{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .continue-top span{font-size:10px;color:var(--accent);font-weight:750;letter-spacing:.06em;text-transform:uppercase;}
+  .continue-top small{font-size:10px;color:var(--muted);}
+  .continue-copy h5{
+    margin:3px 0 6px;font-size:13.5px;line-height:1.2;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;
+  }
+  .continue-progress{height:3px;border-radius:999px;background:var(--surface-3);overflow:hidden;}
+  .continue-progress span{display:block;height:100%;border-radius:999px;background:var(--accent);}
+  .continue-btn{
+    appearance:none;border:1px solid var(--line);
+    background:var(--surface-2);color:var(--primary);
+    height:34px;padding:0 12px;border-radius:999px;
+    font-size:11.5px;font-weight:700;cursor:pointer;flex:none;
+  }
+  .continue-btn:active{transform:scale(.96);}
+
+  .story-list{display:flex;flex-direction:column;gap:9px;}
+  .story-card{
+    appearance:none;
+    display:flex;align-items:center;gap:13px;
+    width:100%;padding:10px;
+    border-radius:18px;border:1px solid var(--line);
+    background:var(--surface);
+    text-align:left;cursor:pointer;
+    box-shadow:0 5px 16px rgba(23,32,39,.035);
+    transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
+  }
+  .story-card:hover{transform:translateY(-1px);border-color:var(--line-strong);box-shadow:var(--shadow-soft);}
+  .story-card:active{transform:scale(.985);}
+  .story-cover{
+    position:relative;width:70px;height:70px;border-radius:16px;flex:none;overflow:hidden;
+    display:grid;place-items:center;
+    color:#fff;font-weight:800;font-size:17px;letter-spacing:-.02em;
+  }
+  .story-cover::after{
+    content:"";position:absolute;inset:0;
+    background:repeating-linear-gradient(118deg,transparent 0 9px,rgba(255,255,255,.075) 9px 10px);
+    mix-blend-mode:soft-light;
+  }
+  .story-cover .glyph{position:relative;z-index:1;text-shadow:0 2px 8px rgba(0,0,0,.18);}
+  .cover-art{position:absolute;inset:0;z-index:0;}
+  .art-ai{
+    background:
+      radial-gradient(circle at 76% 22%, #F5C16C 0 13%, transparent 14%),
+      radial-gradient(circle at 18% 82%, rgba(255,255,255,.24) 0 9%, transparent 10%),
+      linear-gradient(145deg,#24485F 0%,#3F6C8F 62%,#7FA3B9 100%);
+  }
+  .art-city{
+    background:
+      linear-gradient(90deg,transparent 0 26%,rgba(255,255,255,.20) 26% 34%,transparent 34% 58%,rgba(255,255,255,.15) 58% 66%,transparent 66%),
+      linear-gradient(160deg,#6B4E3D 0%,#A56E4C 52%,#E5B56F 100%);
+  }
+  .art-business{
+    background:
+      radial-gradient(circle at 74% 24%, rgba(245,193,108,.85) 0 18%, transparent 19%),
+      linear-gradient(150deg,#264B46 0%,#40746A 55%,#8FB7A6 100%);
+  }
+  .art-science{
+    background:
+      radial-gradient(circle at 25% 24%, rgba(255,255,255,.26) 0 10%, transparent 11%),
+      radial-gradient(circle at 72% 76%, rgba(245,193,108,.5) 0 16%, transparent 17%),
+      linear-gradient(145deg,#3B355F 0%,#526C91 58%,#7BA6B1 100%);
+  }
+  .story-copy{min-width:0;flex:1;}
+  .story-kicker{display:flex;align-items:center;gap:7px;font-size:10px;color:var(--muted);font-weight:600;}
+  .story-kicker b{color:var(--primary);font-weight:750;}
+  .story-kicker .sep{width:3px;height:3px;border-radius:50%;background:var(--line-strong);}
+  .story-card h5{
+    margin:4px 0 6px;
+    font-size:14px;line-height:1.28;font-weight:720;letter-spacing:-.015em;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .story-meta{display:flex;align-items:center;gap:8px;font-size:10.5px;color:var(--muted);}
+  .story-meta .mini-play{
+    margin-left:auto;flex:none;
+    width:32px;height:32px;border-radius:50%;
+    background:var(--surface-2);color:var(--primary);
+    display:grid;place-items:center;
+    border:1px solid var(--line);
+  }
+  .story-meta .mini-play svg{width:13px;height:13px;}
+  .updates-date{
+    margin:16px 0 8px;font-size:10px;font-weight:700;
+    color:var(--muted);letter-spacing:.08em;text-transform:uppercase;
+  }
+  .updates-list{display:flex;flex-direction:column;gap:9px;}
+  .new-badge{
+    display:inline-flex;align-items:center;height:20px;padding:0 7px;
+    border-radius:999px;background:var(--accent-soft);color:#5C3B08;
+    font-size:9.5px;font-weight:750;letter-spacing:.04em;
+  }
+  html[data-theme="dark"] .new-badge{color:#FFDCA0;}
+
+  /* ============================================================
+     PRD §8.4 文章/节目详情
+     ============================================================ */
+  .page-detail{padding:52px 20px 32px;}
+  .page-detail .detail-inner{position:relative;}
+  .detail-topbar{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:10px;margin-bottom:10px;
+  }
+  .detail-topbar .left{display:flex;align-items:center;gap:10px;min-width:0;}
+  .detail-topbar .channel{
+    font-size:11px;font-weight:700;color:var(--muted);
+    letter-spacing:.06em;text-transform:uppercase;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .detail-topbar .right{display:flex;gap:5px;}
+  .article-cover{
+    position:relative;height:180px;border-radius:22px;overflow:hidden;
+    display:flex;align-items:flex-end;
+    padding:16px;
+    color:#fff;
+    box-shadow:0 18px 30px rgba(23,32,39,.16);
+    isolation:isolate;
+  }
+  .article-cover::before{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(180deg,transparent 22%,rgba(0,0,0,.48) 100%);
+    z-index:1;
+  }
+  .article-cover::after{
+    content:"";position:absolute;right:-46px;top:-54px;
+    width:160px;height:160px;border-radius:50%;
+    border:1px solid rgba(255,255,255,.28);
+    box-shadow:0 0 0 24px rgba(255,255,255,.06),0 0 0 50px rgba(255,255,255,.04);
+    z-index:0;
+  }
+  .article-cover .cover-glyph{
+    position:absolute;right:18px;bottom:12px;
+    font-size:56px;font-weight:800;letter-spacing:-.08em;
+    opacity:.42;z-index:2;
+  }
+  .article-cover .cover-caption{
+    position:relative;z-index:3;
+    display:flex;align-items:center;gap:8px;
+    font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;
+    color:rgba(255,255,255,.82);
+  }
+  .article-cover .cover-caption i{width:6px;height:6px;border-radius:50%;background:var(--accent);}
+  .detail-title{
+    margin:18px 0 9px;
+    font-size:28px;line-height:1.2;letter-spacing:-.045em;font-weight:800;
+    text-wrap:balance;
+  }
+  .detail-meta{
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+    font-size:11.5px;color:var(--muted);
+  }
+  .detail-meta b{color:var(--ink);font-weight:650;}
+  .detail-meta .sep{width:3px;height:3px;border-radius:50%;background:var(--line-strong);}
+  .detail-player{
+    margin-top:16px;padding:11px 12px;
+    border-radius:20px;background:var(--surface);border:1px solid var(--line);
+    box-shadow:var(--shadow-soft);
+  }
+  .detail-player-top{display:flex;align-items:center;gap:10px;}
+  .detail-player .play-small{
+    appearance:none;border:0;width:44px;height:44px;border-radius:50%;
+    background:var(--primary);color:var(--on-primary);display:grid;place-items:center;
+    cursor:pointer;flex:none;box-shadow:0 7px 16px rgba(63,108,143,.24);
+    transition:transform .16s ease;
+  }
+  .detail-player .play-small:active{transform:scale(.92);}
+  .detail-player .play-small svg{width:18px;height:18px;}
+  .player-main{flex:1;min-width:0;}
+  .player-main .player-progress{
+    height:4px;border-radius:999px;background:var(--surface-3);position:relative;cursor:pointer;
+  }
+  .player-main .player-progress span{
+    display:block;height:100%;border-radius:999px;background:var(--accent);position:relative;
+  }
+  .player-main .player-progress span::after{
+    content:"";position:absolute;right:-2px;top:50%;transform:translateY(-50%);
+    width:10px;height:10px;border-radius:50%;background:var(--accent);
+    box-shadow:0 0 0 3px var(--surface);
+  }
+  .player-times{display:flex;justify-content:space-between;margin-top:6px;font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums;}
+  .speed-chip{
+    appearance:none;border:1px solid var(--line);
+    background:var(--surface-2);color:var(--primary);
+    height:32px;padding:0 10px;border-radius:999px;
+    font-size:11px;font-weight:700;cursor:pointer;flex:none;
+  }
+
+  .detail-actions{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:7px;
+    margin-top:12px;
+  }
+  .action-btn{
+    appearance:none;border:1px solid var(--line);
+    background:var(--surface);border-radius:14px;
+    padding:9px 4px 8px;
+    display:flex;flex-direction:column;align-items:center;gap:4px;
+    color:var(--muted);font-size:10px;font-weight:650;
+    cursor:pointer;transition:background .16s ease,color .16s ease,border-color .16s ease,transform .16s ease;
+  }
+  .action-btn:active{transform:scale(.96);}
+  .action-btn .icon{width:18px;height:18px;}
+  .action-btn.active{background:var(--accent-soft);border-color:var(--accent);color:var(--primary-strong);}
+  html[data-theme="dark"] .action-btn.active{color:#FFDCA0;}
+
+  .tabs{
+    display:flex;gap:3px;padding:3px;margin-top:16px;
+    background:var(--surface-2);border-radius:14px;
+  }
+  .tab-btn{
+    appearance:none;border:0;background:transparent;
+    flex:1;height:34px;border-radius:11px;
+    font-size:11.5px;font-weight:700;color:var(--muted);
+    cursor:pointer;transition:background .18s ease,color .18s ease;
+  }
+  .tab-btn.active{background:var(--surface);color:var(--ink);box-shadow:0 2px 8px rgba(23,32,39,.06);}
+  .tab-panel{display:none;padding-top:16px;animation:pageIn .22s ease;}
+  .tab-panel.active{display:block;}
+  .panel-heading{
+    font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+    font-weight:750;color:var(--muted);margin:0 0 9px;
+  }
+  .detail-summary{font-size:14px;line-height:1.85;color:var(--ink);}
+  .detail-summary p{margin:0 0 11px;}
+  .detail-summary p:last-child{margin-bottom:0;}
+  .key-points{
+    margin:16px 0 0;padding:13px 14px;
+    border-radius:16px;background:var(--surface);border:1px solid var(--line);
+  }
+  .key-points h6{margin:0 0 9px;font-size:11px;color:var(--primary);letter-spacing:.06em;text-transform:uppercase;}
+  .key-points ol{margin:0;padding-left:18px;color:var(--ink);font-size:12.5px;line-height:1.75;}
+  .key-points li{margin-bottom:5px;}
+  .key-points li:last-child{margin-bottom:0;}
+  .source-card{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    margin-top:14px;padding:12px 14px;border-radius:16px;
+    background:var(--surface);border:1px solid var(--line);cursor:pointer;
+  }
+  .source-card .left{display:flex;align-items:center;gap:9px;min-width:0;}
+  .source-card .source-icon{
+    width:32px;height:32px;border-radius:10px;background:var(--surface-2);
+    display:grid;place-items:center;color:var(--primary);
+  }
+  .source-card b{display:block;font-size:10px;color:var(--muted);font-weight:600;}
+  .source-card strong{display:block;font-size:12px;color:var(--ink);margin-top:2px;font-weight:700;}
+  .transcript-toolbar{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    margin-bottom:12px;
+  }
+  .transcript-toolbar .label{font-size:10px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;font-weight:700;}
+  .follow-toggle{
+    appearance:none;border:0;background:transparent;display:flex;align-items:center;gap:8px;
+    color:var(--muted);font-size:10.5px;font-weight:650;cursor:pointer;
+  }
+  .follow-toggle .track{
+    width:36px;height:22px;border-radius:999px;background:var(--surface-3);position:relative;transition:background .18s ease;
+  }
+  .follow-toggle .track::after{
+    content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;
+    background:var(--surface);box-shadow:0 2px 4px rgba(0,0,0,.12);transition:transform .18s ease;
+  }
+  .follow-toggle[aria-checked="true"]{color:var(--primary);}
+  .follow-toggle[aria-checked="true"] .track{background:var(--primary);}
+  .follow-toggle[aria-checked="true"] .track::after{transform:translateX(14px);}
+  .transcript-list{display:flex;flex-direction:column;gap:2px;}
+  .transcript-line{
+    appearance:none;border:0;background:transparent;color:var(--ink);
+    display:grid;grid-template-columns:38px 1fr;gap:8px;
+    padding:8px 8px;border-radius:10px;text-align:left;cursor:pointer;
+    font-size:12.5px;line-height:1.65;
+    transition:background .18s ease,color .18s ease;
+  }
+  .transcript-line .t{font-size:9.5px;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:3px;}
+  .transcript-line.active{background:var(--accent-soft);color:var(--primary-strong);}
+  html[data-theme="dark"] .transcript-line.active{color:#FFDCA0;}
+  .transcript-line.active .t{color:var(--primary);font-weight:700;}
+  .comment-list{display:flex;flex-direction:column;gap:10px;}
+  .comment-card{display:flex;gap:10px;padding:12px;border-radius:14px;background:var(--surface);border:1px solid var(--line);}
+  .comment-avatar{width:30px;height:30px;border-radius:10px;background:var(--surface-2);display:grid;place-items:center;font-size:10px;font-weight:800;color:var(--primary);flex:none;}
+  .comment-body b{font-size:11px;color:var(--ink);}
+  .comment-body p{margin:4px 0 0;font-size:11.5px;line-height:1.65;color:var(--muted);}
+  .comment-input{
+    display:flex;align-items:center;gap:8px;margin-top:12px;
+    padding:10px 12px;border-radius:14px;background:var(--surface);border:1px solid var(--line);
+    color:var(--muted);font-size:11.5px;
+  }
+  .comment-input span{flex:1;}
+  .comment-input .send{width:28px;height:28px;border-radius:50%;background:var(--primary);color:var(--on-primary);display:grid;place-items:center;}
+
+  /* ============================================================
+     PRD §8.5 设置
+     ============================================================ */
+  .page-settings{padding:52px 20px 32px;}
+  .settings-topbar{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+  .settings-topbar h2{margin:0;font-size:24px;letter-spacing:-.03em;font-weight:800;}
+  .settings-account{
+    display:flex;align-items:center;gap:12px;
+    padding:13px 14px;border-radius:18px;
+    background:linear-gradient(135deg,var(--surface),var(--surface-2));
+    border:1px solid var(--line);margin-bottom:18px;
+  }
+  .settings-avatar{
+    width:40px;height:40px;border-radius:13px;background:linear-gradient(145deg,var(--hero-b),var(--hero-a));
+    color:#fff;display:grid;place-items:center;font-size:13px;font-weight:800;flex:none;
+  }
+  .settings-account .copy{flex:1;min-width:0;}
+  .settings-account strong{display:block;font-size:13px;font-weight:750;}
+  .settings-account small{display:block;margin-top:2px;font-size:10px;color:var(--muted);}
+  .settings-account .badge{font-size:9px;color:var(--success);background:rgba(46,125,91,.1);padding:4px 7px;border-radius:999px;font-weight:700;white-space:nowrap;}
+
+  .settings-group{margin-bottom:18px;}
+  .group-title{
+    font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--muted);font-weight:750;margin:0 0 8px 3px;
+  }
+  .settings-card{
+    background:var(--surface);border:1px solid var(--line);
+    border-radius:18px;overflow:hidden;box-shadow:0 4px 14px rgba(23,32,39,.03);
+  }
+  .setting-row{
+    appearance:none;border:0;background:transparent;
+    width:100%;display:flex;align-items:center;gap:11px;
+    padding:12px 13px;text-align:left;cursor:pointer;
+    border-bottom:1px solid var(--line);
+    transition:background .16s ease;
+  }
+  .setting-row:last-child{border-bottom:0;}
+  .setting-row:hover{background:var(--surface-2);}
+  .setting-row .tile{
+    width:34px;height:34px;border-radius:10px;background:var(--surface-2);
+    color:var(--primary);display:grid;place-items:center;flex:none;
+  }
+  .setting-row .tile svg{width:17px;height:17px;}
+  .setting-row .copy{min-width:0;flex:1;}
+  .setting-row strong{display:block;font-size:12.5px;font-weight:700;line-height:1.35;}
+  .setting-row small{display:block;margin-top:2px;font-size:10px;line-height:1.45;color:var(--muted);}
+  .setting-row .value{font-size:10px;color:var(--muted);flex:none;display:flex;align-items:center;gap:5px;}
+  .setting-row .value svg{width:12px;height:12px;}
+  .switch{
+    width:44px;height:26px;border-radius:999px;background:var(--surface-3);
+    position:relative;flex:none;transition:background .18s ease;
+  }
+  .switch::after{
+    content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;
+    background:var(--surface);box-shadow:0 2px 5px rgba(0,0,0,.16);
+    transition:transform .18s ease;
+  }
+  .setting-row[role="switch"][aria-checked="true"] .switch,
+  .setting-row[aria-checked="true"] .switch{background:var(--primary);}
+  .setting-row[role="switch"][aria-checked="true"] .switch::after,
+  .setting-row[aria-checked="true"] .switch::after{transform:translateX(18px);}
+  .segmented{
+    display:flex;gap:3px;padding:3px;border-radius:12px;background:var(--surface-2);margin-left:8px;flex:none;
+  }
+  .segmented button{
+    appearance:none;border:0;background:transparent;color:var(--muted);
+    font:inherit;font-size:9.5px;font-weight:700;padding:6px 7px;border-radius:9px;cursor:pointer;
+    transition:background .18s ease,color .18s ease;
+  }
+  .segmented button.active{background:var(--surface);color:var(--ink);box-shadow:0 2px 6px rgba(23,32,39,.06);}
+  .storage-box{padding:13px 14px 14px;}
+  .storage-row{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:8px;}
+  .storage-row strong{font-size:12px;font-weight:700;}
+  .storage-row small{font-size:10px;color:var(--muted);}
+  .storage-track{height:7px;border-radius:999px;background:var(--surface-3);overflow:hidden;}
+  .storage-track span{display:block;height:100%;width:34%;border-radius:999px;background:linear-gradient(90deg,var(--primary),var(--accent));}
+  .storage-legend{display:flex;gap:12px;margin-top:8px;font-size:9px;color:var(--muted);}
+  .storage-legend span{display:flex;align-items:center;gap:4px;}
+  .storage-legend i{width:5px;height:5px;border-radius:50%;background:var(--primary);display:inline-block;}
+  .storage-legend i:nth-child(2){background:var(--accent);}
+  .danger-row{color:var(--danger);}
+  .danger-row .tile{background:rgba(179,38,30,.08);color:var(--danger);}
+  .settings-footer{padding:8px 4px 0;text-align:center;font-size:9.5px;line-height:1.7;color:var(--muted);}
+
+  /* ============================================================
+     PRD §8.6 我的
+     ============================================================ */
+  .profile-head{display:flex;align-items:center;gap:14px;margin-top:6px;}
+  .profile-avatar{
+    width:64px;height:64px;border-radius:22px;
+    background:
+      radial-gradient(circle at 78% 22%, rgba(245,193,108,.65) 0 16%, transparent 17%),
+      linear-gradient(145deg,var(--hero-b),var(--hero-a));
+    color:#fff;display:grid;place-items:center;
+    font-size:24px;font-weight:800;letter-spacing:-.04em;
+    box-shadow:0 14px 28px rgba(36,72,95,.26);
+    flex:none;
+  }
+  .profile-copy{min-width:0;flex:1;}
+  .profile-copy .overline{margin-bottom:5px;}
+  .profile-copy h2{margin:0;font-size:25px;line-height:1.2;letter-spacing:-.035em;font-weight:800;}
+  .profile-copy small{display:flex;align-items:center;gap:5px;margin-top:5px;font-size:10.5px;color:var(--muted);}
+  .sync-dot{width:5px;height:5px;border-radius:50%;background:var(--success);box-shadow:0 0 0 3px rgba(46,125,91,.12);}
+  .profile-head .icon-btn{flex:none;}
+
+  .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:20px;}
+  .stat-card{
+    appearance:none;border:1px solid var(--line);
+    background:var(--surface);border-radius:17px;
+    padding:12px 12px 11px;text-align:left;cursor:pointer;
+    transition:transform .16s ease,border-color .16s ease;
+  }
+  .stat-card:active{transform:scale(.97);}
+  .stat-card:hover{border-color:var(--line-strong);}
+  .stat-card strong{display:block;font-size:23px;line-height:1.1;letter-spacing:-.04em;font-weight:800;}
+  .stat-card span{display:block;margin-top:5px;font-size:9.5px;color:var(--muted);font-weight:600;}
+  .stat-card .accent-line{width:18px;height:2px;border-radius:99px;background:var(--accent);margin-top:8px;}
+
+  .chart-card{
+    margin-top:14px;padding:14px;
+    border-radius:18px;background:var(--surface);border:1px solid var(--line);
+    box-shadow:0 5px 16px rgba(23,32,39,.035);
+  }
+  .chart-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:12px;}
+  .chart-head strong{display:block;font-size:13px;font-weight:750;}
+  .chart-head small{display:block;margin-top:2px;font-size:9.5px;color:var(--muted);}
+  .chart-head .total{font-size:22px;font-weight:800;letter-spacing:-.04em;color:var(--primary);}
+  .chart-head .total em{font-style:normal;font-size:9px;color:var(--muted);font-weight:600;margin-left:3px;}
+  .bars{display:grid;grid-template-columns:repeat(7,1fr);gap:9px;align-items:end;height:76px;}
+  .bar-col{display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end;}
+  .bar{
+    width:100%;border-radius:7px 7px 4px 4px;
+    background:linear-gradient(180deg,var(--accent),rgba(245,193,108,.28));
+    min-height:5px;
+    transition:height .3s ease;
+  }
+  .bar.today{background:linear-gradient(180deg,var(--primary),rgba(63,108,143,.24));}
+  .bar-col span{font-size:8.5px;color:var(--muted);}
+  .bar-col.today span{color:var(--primary);font-weight:750;}
+
+  .quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+  .quick-btn{
+    appearance:none;border:1px solid var(--line);
+    background:var(--surface);border-radius:16px;
+    padding:12px;display:flex;align-items:center;gap:10px;
+    text-align:left;cursor:pointer;
+    transition:transform .16s ease,border-color .16s ease,background .16s ease;
+  }
+  .quick-btn:hover{border-color:var(--line-strong);background:var(--surface-2);}
+  .quick-btn:active{transform:scale(.97);}
+  .quick-btn .tile{width:34px;height:34px;border-radius:10px;background:var(--surface-2);color:var(--primary);display:grid;place-items:center;flex:none;}
+  .quick-btn .tile svg{width:17px;height:17px;}
+  .quick-btn strong{display:block;font-size:11.5px;font-weight:700;}
+  .quick-btn small{display:block;margin-top:1px;font-size:9px;color:var(--muted);}
+
+  .profile-list{
+    margin-top:10px;background:var(--surface);border:1px solid var(--line);
+    border-radius:18px;overflow:hidden;
+  }
+  .profile-list .setting-row{padding:12px 13px;}
+  .version-foot{
+    text-align:center;margin-top:16px;font-size:9px;line-height:1.7;color:var(--muted);
+  }
+
+  /* ============================================================
+     全局迷你播放器 / 底部导航
+     ============================================================ */
+  .mini-player{
+    position:absolute;left:14px;right:14px;bottom:86px;height:62px;
+    border-radius:19px;background:var(--surface);border:1px solid var(--line);
+    box-shadow:0 14px 30px rgba(23,32,39,.14);
+    display:flex;align-items:center;gap:9px;padding:8px 9px;
+    z-index:25;cursor:pointer;
+    transition:transform .24s cubic-bezier(.22,.8,.3,1),opacity .24s ease;
+  }
+  .phone.no-chrome .mini-player{transform:translateY(120%);opacity:0;pointer-events:none;}
+  .mini-player .mini-cover{
+    width:42px;height:42px;border-radius:12px;flex:none;position:relative;overflow:hidden;
+    display:grid;place-items:center;color:#fff;font-size:11px;font-weight:800;
+  }
+  .mini-player .mini-copy{flex:1;min-width:0;}
+  .mini-player .mini-title{font-size:12.5px;font-weight:750;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .mini-player .mini-sub{display:flex;align-items:center;gap:5px;margin-top:3px;font-size:9.5px;color:var(--muted);}
+  .mini-player .mini-sub b{color:var(--accent);font-weight:750;}
+  .mini-player .mini-sub .sep{width:3px;height:3px;border-radius:50%;background:var(--line-strong);}
+  .mini-player .mini-ctrl{display:flex;gap:2px;align-items:center;}
+  .mini-player .mini-progress{
+    position:absolute;left:9px;right:9px;bottom:3px;height:2px;border-radius:99px;overflow:hidden;background:var(--surface-3);
+  }
+  .mini-player .mini-progress span{display:block;height:100%;background:var(--accent);}
+
+  .bottom-nav{
+    position:absolute;left:12px;right:12px;bottom:12px;height:64px;
+    border-radius:24px;background:var(--surface);border:1px solid var(--line);
+    box-shadow:0 12px 28px rgba(23,32,39,.14);
+    display:flex;align-items:center;justify-content:space-around;
+    padding:6px 8px;z-index:30;
+    transition:transform .24s cubic-bezier(.22,.8,.3,1),opacity .24s ease;
+  }
+  .phone.no-chrome .bottom-nav{transform:translateY(120%);opacity:0;pointer-events:none;}
+  .nav-btn{
+    appearance:none;border:0;background:transparent;
+    flex:1;height:52px;border-radius:16px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    color:var(--muted);font-size:9px;font-weight:650;cursor:pointer;
+    transition:color .18s ease,background .18s ease;
+  }
+  .nav-btn .nav-icon{
+    width:32px;height:28px;border-radius:10px;
+    display:grid;place-items:center;
+    transition:background .18s ease,color .18s ease;
+  }
+  .nav-btn .nav-icon svg{width:19px;height:19px;}
+  .nav-btn.active{color:var(--primary);}
+  .nav-btn.active .nav-icon{background:var(--nav-active);color:var(--primary);}
+
+  /* ============================================================
+     Toast / 演示反馈
+     ============================================================ */
+  .toast{
+    position:absolute;left:50%;bottom:154px;transform:translate(-50%,12px);
+    max-width:calc(100% - 40px);
+    padding:9px 14px;border-radius:999px;
+    background:rgba(23,32,39,.92);color:#fff;
+    font-size:11px;font-weight:600;line-height:1.45;text-align:center;
+    box-shadow:0 10px 24px rgba(0,0,0,.25);
+    opacity:0;pointer-events:none;z-index:60;
+    transition:opacity .2s ease,transform .2s ease;
+  }
+  html[data-theme="dark"] .toast{background:rgba(232,237,240,.94);color:#172027;}
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+  .phone.no-chrome .toast{bottom:26px;}
+
+  /* ============================================================
+     响应式：中屏、手机
+     ============================================================ */
+  @media (max-width: 980px){
+    .stage{grid-template-columns:1fr;gap:24px;padding:28px 18px;align-items:start;}
+    .side{max-width:680px;margin:0 auto;width:100%;}
+    .side h1{font-size:34px;margin-top:14px;}
+    .page-switcher{grid-template-columns:repeat(4,1fr);margin:18px 0 14px;}
+    .theme-block{margin-top:4px;}
+    .phone{margin:0 auto;}
+  }
+  @media (max-width: 520px){
+    .stage{padding:0;display:block;}
+    .side{display:none;}
+    .phone{width:100%;height:100dvh;padding:0;border-radius:0;background:var(--paper);box-shadow:none;}
+    .phone::after{display:none;}
+    .screen{border-radius:0;}
+    .statusbar{padding-top:env(safe-area-inset-top);height:calc(46px + env(safe-area-inset-top));}
+    .page{padding-top:calc(56px + env(safe-area-inset-top));padding-bottom:calc(164px + env(safe-area-inset-bottom));}
+    .page-detail,.page-settings{padding-top:calc(52px + env(safe-area-inset-top));padding-bottom:calc(28px + env(safe-area-inset-bottom));}
+    .bottom-nav{bottom:calc(12px + env(safe-area-inset-bottom));}
+    .mini-player{bottom:calc(86px + env(safe-area-inset-bottom));}
+    .toast{bottom:calc(154px + env(safe-area-inset-bottom));}
+  }
+  @media (max-height: 900px) and (min-width: 981px){
+    .stage{padding:16px 24px;}
+    /* 用 zoom 参与布局，避免 transform 只缩放不占位导致小屏笔记本被裁切 */
+    .phone{zoom:.86;}
+    .side h1{font-size:36px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:.01ms !important;transition-duration:.01ms !important;}
+  }
+</style>
+</head>
+<body>
+
+<!-- 内联 SVG 图标库：无外部图标依赖 -->
+<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.3v2.2M12 19.5v2.2M2.3 12h2.2M19.5 12h2.2M5.1 5.1l1.6 1.6M17.3 17.3l1.6 1.6M18.9 5.1l-1.6 1.6M6.7 17.3l-1.6 1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7.5v4.2h-4.2M4 16.5v-4.2h4.2M18.4 9.6A6.8 6.8 0 0 0 6.3 6.6M5.6 14.4a6.8 6.8 0 0 0 12.1 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.9 20.1c.8-4 3.5-6 7.1-6s6.3 2 7.1 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.4 15.4l4.1 4.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8.8 6.2v11.6c0 .7.8 1.1 1.4.7l9.1-5.8c.6-.4.6-1.2 0-1.6L10.2 5.5c-.6-.4-1.4 0-1.4.7Z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="7.2" y="5.5" width="3.6" height="13" rx="1.2" fill="currentColor"/><rect x="13.2" y="5.5" width="3.6" height="13" rx="1.2" fill="currentColor"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M7.2 4.8h9.6v15l-4.8-3.4-4.8 3.4v-15Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.8 5.8 8.6 12l6.2 6.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="17.4" cy="5.2" r="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="6.4" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="17.4" cy="18.8" r="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.7 10.8l6.4-4.3M8.7 13.2l6.4 4.3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 7.2v5.3l3.7 2.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-headphone" viewBox="0 0 24 24"><path d="M4.2 13.5v-1.2a7.8 7.8 0 0 1 15.6 0v1.2M4.2 13.5v3.2a2.4 2.4 0 0 0 4.8 0v-2.7a1.4 1.4 0 0 0-1.4-1.4H4.2ZM19.8 13.5v3.2a2.4 2.4 0 0 1-4.8 0v-2.7a1.4 1.4 0 0 1 1.4-1.4h3.4Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4.2v10.1M8.2 10.9l3.8 3.8 3.8-3.8M5 18.8h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.4 4.3 4.2L19 6.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 3.8v2M12 18.2v2M3.8 12h2M18.2 12h2M6.2 6.2l1.4 1.4M16.4 16.4l1.4 1.4M17.8 6.2l-1.4 1.4M7.6 16.4l-1.4 1.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9.2 5.8 6.2 6.2-6.2 6.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="6.2" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="17.8" cy="12" r="1.4" fill="currentColor"/></symbol>
+  <symbol id="i-queue" viewBox="0 0 24 24"><path d="M5 7h14M5 12h9M5 17h11M15.8 15.4l3 2.2-3 2.2v-4.4Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-comment" viewBox="0 0 24 24"><path d="M5 6.2h14v9.4H9.7L5 19.3V6.2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8.3 10.2h7.4M8.3 13h4.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.1 14.8a7.7 7.7 0 1 1-9.9-9.9 7.7 7.7 0 0 0 9.9 9.9Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.8l1.5 4.4 4.4 1.5-4.4 1.5L12 15.6l-1.5-4.4-4.4-1.5 4.4-1.5L12 3.8ZM18.4 15.6l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7.7-2Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3.5 8.5a12.6 12.6 0 0 1 17 0M6.4 12a8.2 8.2 0 0 1 11.2 0M9.2 15.5a4 4 0 0 1 5.6 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="19.2" r="1.2" fill="currentColor"/></symbol>
+  <symbol id="i-battery" viewBox="0 0 24 24"><rect x="3.4" y="7.4" width="15.4" height="9.2" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="5.4" y="9.3" width="10.6" height="5.4" rx="1" fill="currentColor"/><path d="M20.2 10.2v3.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-signal" viewBox="0 0 24 24"><path d="M4 18.2v-2.2M8 18.2v-4.8M12 18.2v-7.4M16 18.2v-10M20 18.2v-12.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.2" y="7.5" width="10.2" height="11.6" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.2 15.8H5.5A1.7 1.7 0 0 1 3.8 14V5.8A1.7 1.7 0 0 1 5.5 4.1h8.2A1.7 1.7 0 0 1 15.4 5.8v.5" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+</svg>
+
+<div class="stage">
+  <aside class="side" aria-label="演示说明">
+    <div class="brandline">
+      <span class="brand-mark">MB</span>
+      MorningBrief / Android UI V2
+    </div>
+    <h1>把早晨，<br><em>做成一段<br>好听的旅程。</em></h1>
+    <p>基于现有 BrandBlue、Sunrise、Paper 设计令牌的安卓用户端 UI 升级概念稿。四页可切换，支持亮暗模式、模拟动态取色、详情手势与播放状态反馈。</p>
+
+    <nav class="page-switcher" aria-label="页面切换">
+      <button type="button" data-go="home" class="active"><span>01 首页</span><span class="idx">HOME</span></button>
+      <button type="button" data-go="detail"><span>02 文章详情</span><span class="idx">DETAIL</span></button>
+      <button type="button" data-go="settings"><span>03 设置</span><span class="idx">SETTINGS</span></button>
+      <button type="button" data-go="profile"><span>04 我的</span><span class="idx">PROFILE</span></button>
+    </nav>
+
+    <div class="theme-block">
+      <div class="theme-label">Appearance</div>
+      <div class="theme-pills" role="group" aria-label="主题切换">
+        <button type="button" data-theme-choice="light" class="active">浅色</button>
+        <button type="button" data-theme-choice="dark">深色</button>
+        <button type="button" data-theme-choice="system">跟随系统</button>
+      </div>
+    </div>
+
+    <div class="gesture-note">
+      <span class="dot"></span>
+      <span>手势：详情页左右滑动切换上一条/下一条；顶部下滑返回首页；迷你播放器上滑展开详情。点击卡片、播放、收藏、开关均有即时反馈。</span>
+    </div>
+    <div class="side-meta">
+      <span><i></i>PRD §8</span>
+      <span><i></i>4 个核心页面</span>
+      <span><i></i>0 外部依赖</span>
+    </div>
+  </aside>
+
+  <main class="phone" id="phone" aria-label="MorningBrief 交互演示手机">
+    <div class="screen">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="icons">
+          <svg aria-hidden="true"><use href="#i-signal"></use></svg>
+          <svg aria-hidden="true"><use href="#i-wifi"></use></svg>
+          <svg aria-hidden="true"><use href="#i-battery"></use></svg>
+        </span>
+      </div>
+      <div class="punch" aria-hidden="true"></div>
+
+      <!-- ======================================================
+           PRD §8.3 首页：日期问候 / 频道 chips / 今日焦点 /
+           继续收听 / 为你精选 / 迷你播放器 / 底部导航
+           ====================================================== -->
+      <section class="page page-home active" data-page="home" aria-label="首页">
+        <header class="app-header">
+          <div>
+            <div class="overline"><span class="sunrise-dot"></span>11月27日 · 星期五</div>
+            <h2>早安，今天有 <span>8</span> 条新声音</h2>
+          </div>
+          <div class="header-actions">
+            <button class="icon-btn" type="button" aria-label="搜索" data-action="search">
+              <span class="icon"><svg aria-hidden="true"><use href="#i-search"></use></svg></span>
+            </button>
+            <button class="avatar" type="button" aria-label="进入个人主页" data-go="profile">M</button>
+          </div>
+        </header>
+
+        <div class="chips" role="group" aria-label="频道筛选">
+          <button class="chip active" type="button">全部</button>
+          <button class="chip" type="button">新闻早报</button>
+          <button class="chip" type="button">科技前沿</button>
+          <button class="chip" type="button">城市观察</button>
+          <button class="chip" type="button">我的偏爱</button>
+        </div>
+
+        <article class="hero-card" data-story="0" role="button" tabindex="0" aria-label="今日焦点：AI 周报，端侧模型与轻量智能体">
+          <div class="hero-inner">
+            <div class="hero-top">
+              <span class="hero-badge"><i></i>今日焦点 · 科技前沿</span>
+              <button class="hero-bookmark" type="button" data-action="hero-bookmark" aria-label="收藏今日焦点">
+                <svg aria-hidden="true"><use href="#i-bookmark"></use></svg>
+              </button>
+            </div>
+            <div class="hero-bottom">
+              <div class="hero-copy">
+                <h3 id="heroTitle">AI 周报：端侧模型与轻量智能体</h3>
+                <div class="hero-meta">
+                  <b>20 分钟</b><span class="sep"></span><span>今早 07:00</span><span class="sep"></span><span>12.4k 次收听</span>
+                </div>
+              </div>
+              <button class="play-orb hero-play" type="button" data-action="play-focus" aria-label="播放今日焦点">
+                <svg aria-hidden="true"><use href="#i-play"></use></svg>
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <div class="continue-card" data-story="0" role="button" tabindex="0" aria-label="继续收听 AI 周报">
+          <div class="continue-cover art-ai"><span class="glyph" style="position:relative;z-index:1">AI</span></div>
+          <div class="continue-copy">
+            <div class="continue-top"><span>继续收听</span><small id="continueRemain">还剩 11:36</small></div>
+            <h5>AI 周报：端侧模型与轻量智能体</h5>
+            <div class="continue-progress"><span id="continueFill" style="width:42%"></span></div>
+          </div>
+          <button class="continue-btn" type="button" data-action="continue-play">继续播放</button>
+        </div>
+
+        <div class="section-head">
+          <h4>为你精选</h4>
+          <button class="link" type="button" data-go="updates">查看全部</button>
+        </div>
+
+        <div class="story-list">
+          <button class="story-card" type="button" data-story="1">
+            <div class="story-cover"><span class="cover-art art-city"></span><span class="glyph">城</span></div>
+            <div class="story-copy">
+              <div class="story-kicker"><b>城市观察</b><span class="sep"></span><span>18 分钟</span></div>
+              <h5>城市更新：把旧厂房变成周末目的地</h5>
+              <div class="story-meta"><span>今早 06:45</span><span>3.8k 次收听</span><span class="mini-play"><svg aria-hidden="true"><use href="#i-play"></use></svg></span></div>
+            </div>
+          </button>
+
+          <button class="story-card" type="button" data-story="2">
+            <div class="story-cover"><span class="cover-art art-business"></span><span class="glyph">商</span></div>
+            <div class="story-copy">
+              <div class="story-kicker"><b>商业慢慢说</b><span class="sep"></span><span>24 分钟</span></div>
+              <h5>一周商业：小团队如何做出大产品</h5>
+              <div class="story-meta"><span>昨天 18:30</span><span>2.1k 次收听</span><span class="mini-play"><svg aria-hidden="true"><use href="#i-play"></use></svg></span></div>
+            </div>
+          </button>
+
+          <button class="story-card" type="button" data-story="3">
+            <div class="story-cover"><span class="cover-art art-science"></span><span class="glyph">科</span></div>
+            <div class="story-copy">
+              <div class="story-kicker"><b>科学现场</b><span class="sep"></span><span>16 分钟</span></div>
+              <h5>深海里的新物种，如何改写生命地图</h5>
+              <div class="story-meta"><span>昨天 07:00</span><span>5.6k 次收听</span><span class="mini-play"><svg aria-hidden="true"><use href="#i-play"></use></svg></span></div>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- ======================================================
+           PRD §8.3 信息流变体：更新页
+           ====================================================== -->
+      <section class="page page-updates" data-page="updates" aria-label="更新">
+        <header class="app-header">
+          <div>
+            <div class="overline"><span class="sunrise-dot"></span>更新 · 本周</div>
+            <h2>新鲜声音，<span>按时间抵达</span></h2>
+          </div>
+          <button class="icon-btn" type="button" aria-label="搜索" data-action="search">
+            <span class="icon"><svg aria-hidden="true"><use href="#i-search"></use></svg></span>
+          </button>
+        </header>
+
+        <div class="updates-date">今天 · 11月27日</div>
+        <div class="updates-list">
+          <button class="story-card" type="button" data-story="0">
+            <div class="story-cover"><span class="cover-art art-ai"></span><span class="glyph">AI</span></div>
+            <div class="story-copy">
+              <div class="story-kicker"><b>科技前沿</b><span class="sep"></span><span class="new-badge">NEW</span></div>
+              <h5>AI 周报：端侧模型与轻量智能体</h5>
+              <div class="story-meta"><span>07:00</span><span>20 分钟</span><span class="mini-play"><svg aria-hidden="true"><use href="#i-play"></use></svg></span></div>
+            </div>
+          </button>
+          <button class="story-card" type="button" data-story="1">
+            <div class="story-cover"><span class="cover-art art-city"></span><span class="glyph">城</span></div>
+            <div class="story-copy">
+              <div class="story-kicker"><b>城市观察</b><span class="sep"></span><span class="new-badge">NEW</span></div>
+              <h5>城市更新：把旧厂房变成周末目的地</h5>
+              <div class="story-meta"><span>06:45</span><span>18 分钟</span><span class="mini-play"><svg aria-hidden="true"><use href="#i-play"></use></svg></span></div>
+            </div>
+          </button>
+        </div>
+
+        <div class="updates-date">昨天 · 11月26日</div>
+        <div class="updates-list">
+          <button class="story-card" type="button" data-story="2">
+            <div class="story-cover"><span class="cover-art art-business"></span><span class="glyph">商</span></div>
+            <div class="story-copy">
+              <div class="story-kicker"><b>商业慢慢说</b><span class="sep"></span><span>24 分钟</span></div>
+              <h5>一周商业：小团队如何做出大产品</h5>
+              <div class="story-meta"><span>18:30</span><span>2.1k 次收听</span><span class="mini-play"><svg aria-hidden="true"><use href="#i-play"></use></svg></span></div>
+            </div>
+          </button>
+          <button class="story-card" type="button" data-story="3">
+            <div class="story-cover"><span class="cover-art art-science"></span><span class="glyph">科</span></div>
+            <div class="story-copy">
+              <div class="story-kicker"><b>科学现场</b><span class="sep"></span><span>16 分钟</span></div>
+              <h5>深海里的新物种，如何改写生命地图</h5>
+              <div class="story-meta"><span>07:00</span><span>5.6k 次收听</span><span class="mini-play"><svg aria-hidden="true"><use href="#i-play"></use></svg></span></div>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- ======================================================
+           PRD §8.4 文章/节目详情：Hero / 播放条 / 操作栏 /
+           概览·文稿·评论 / 左右滑动 / 下滑返回
+           ====================================================== -->
+      <section class="page page-detail" data-page="detail" aria-label="文章详情">
+        <div class="detail-inner">
+          <header class="detail-topbar">
+            <div class="left">
+              <button class="icon-btn" type="button" aria-label="返回首页" data-go="home">
+                <span class="icon"><svg aria-hidden="true"><use href="#i-back"></use></svg></span>
+              </button>
+              <span class="channel" id="detailChannel">科技前沿</span>
+            </div>
+            <div class="right">
+              <button class="icon-btn" type="button" aria-label="分享" data-action="share">
+                <span class="icon"><svg aria-hidden="true"><use href="#i-share"></use></svg></span>
+              </button>
+              <button class="icon-btn" type="button" aria-label="更多" data-action="more">
+                <span class="icon"><svg aria-hidden="true"><use href="#i-more"></use></svg></span>
+              </button>
+            </div>
+          </header>
+
+          <div class="article-cover art-ai" id="articleCover">
+            <div class="cover-caption"><i></i>MORNING BRIEF · DAILY AUDIO</div>
+            <div class="cover-glyph" id="detailGlyph">AI</div>
+          </div>
+
+          <h1 class="detail-title" id="detailTitle">AI 周报：端侧模型与轻量智能体</h1>
+          <div class="detail-meta">
+            <b id="detailSource">科技前沿</b><span class="sep"></span>
+            <span id="detailDate">今天 07:00</span><span class="sep"></span>
+            <span id="detailDuration">20:00</span><span class="sep"></span>
+            <span id="detailPlays">12.4k 次收听</span>
+          </div>
+
+          <div class="detail-player">
+            <div class="detail-player-top">
+              <button class="play-small" type="button" id="detailPlay" aria-label="播放">
+                <svg aria-hidden="true"><use id="detailPlayIcon" href="#i-play"></use></svg>
+              </button>
+              <div class="player-main">
+                <div class="player-progress" id="detailProgress" role="slider" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="42" tabindex="0">
+                  <span id="detailFill" style="width:42%"></span>
+                </div>
+                <div class="player-times"><span id="detailCurrent">08:24</span><span id="detailTotal">20:00</span></div>
+              </div>
+              <button class="speed-chip" type="button" data-action="speed" aria-label="播放速度 1.0 倍">1.0×</button>
+            </div>
+          </div>
+
+          <div class="detail-actions">
+            <button class="action-btn" type="button" data-action="bookmark" aria-label="收藏">
+              <span class="icon"><svg aria-hidden="true"><use href="#i-bookmark"></use></svg></span>
+              <span class="action-label">收藏</span>
+            </button>
+            <button class="action-btn" type="button" data-action="queue" aria-label="加入队列">
+              <span class="icon"><svg aria-hidden="true"><use href="#i-queue"></use></svg></span>
+              <span class="action-label">加队列</span>
+            </button>
+            <button class="action-btn" type="button" data-action="download" aria-label="下载">
+              <span class="icon"><svg aria-hidden="true"><use href="#i-download"></use></svg></span>
+              <span class="action-label">下载</span>
+            </button>
+            <button class="action-btn" type="button" data-action="comments" aria-label="查看评论">
+              <span class="icon"><svg aria-hidden="true"><use href="#i-comment"></use></svg></span>
+              <span class="action-label">评论</span>
+            </button>
+          </div>
+
+          <div class="tabs" role="tablist" aria-label="详情内容">
+            <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="overview">概览</button>
+            <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="transcript">文稿</button>
+            <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="comments">评论</button>
+          </div>
+
+          <div class="tab-panel active" data-panel="overview" role="tabpanel">
+            <p class="panel-heading">本期简介</p>
+            <div class="detail-summary" id="detailSummary">
+              <p>当模型从云端走向设备，AI 产品开始拥有更短的响应时间、更低的网络依赖和更细的隐私边界。本期我们从端侧模型、轻量智能体和本地任务三条线索，拆解接下来一年值得关注的变化。</p>
+              <p>这不是一次参数规模的竞赛，而是一次“把智能放进日常”的工程选择：更小的模型、更清晰的场景、更克制的交互。</p>
+            </div>
+            <div class="key-points">
+              <h6>三条要点</h6>
+              <ol id="detailPoints">
+                <li>端侧模型的价值在于响应速度与隐私，而不是替代云端大模型。</li>
+                <li>轻量智能体的关键是任务闭环，而不是多轮对话的拟人感。</li>
+                <li>产品体验的分水岭，会从“能不能做”转向“是否愿意每天用”。</li>
+              </ol>
+            </div>
+            <div class="source-card" role="button" tabindex="0" data-action="source">
+              <div class="left">
+                <span class="source-icon"><svg aria-hidden="true"><use href="#i-spark"></use></svg></span>
+                <div><b>节目来源</b><strong>MorningBrief · 科技前沿</strong></div>
+              </div>
+              <span class="icon" style="color:var(--muted)"><svg aria-hidden="true"><use href="#i-chevron"></use></svg></span>
+            </div>
+          </div>
+
+          <div class="tab-panel" data-panel="transcript" role="tabpanel">
+            <div class="transcript-toolbar">
+              <span class="label">节目文稿 · 示例</span>
+              <button class="follow-toggle" type="button" id="followToggle" role="switch" aria-checked="true" aria-label="跟随播放">
+                <span>跟随播放</span><span class="track"></span>
+              </button>
+            </div>
+            <div class="transcript-list" id="transcriptList">
+              <button class="transcript-line" type="button" data-start="0"><span class="t">00:00</span><span>早上好，这里是 MorningBrief。今天的第一条，来自科技前沿。</span></button>
+              <button class="transcript-line" type="button" data-start="42"><span class="t">00:42</span><span>过去一年，端侧模型从概念走向量产，手机、电脑和车机都开始拥有本地推理能力。</span></button>
+              <button class="transcript-line active" type="button" data-start="96"><span class="t">01:36</span><span>第二个变化，是智能体开始学会在本地完成任务，而不是把每一步都送回云端。</span></button>
+              <button class="transcript-line" type="button" data-start="150"><span class="t">02:30</span><span>当然，端侧并不意味着云端退场。它更像是一次分工：即时任务留在本地，复杂任务交给云端。</span></button>
+              <button class="transcript-line" type="button" data-start="204"><span class="t">03:24</span><span>对普通用户来说，最直接的变化是更快的响应、更少的等待，以及更清楚的数据边界。</span></button>
+              <button class="transcript-line" type="button" data-start="264"><span class="t">04:24</span><span>以上是今天的科技前沿，接下来是城市观察。</span></button>
+            </div>
+          </div>
+
+          <div class="tab-panel" data-panel="comments" role="tabpanel">
+            <p class="panel-heading">听众评论 · 3 条</p>
+            <div class="comment-list">
+              <div class="comment-card"><div class="comment-avatar">林</div><div class="comment-body"><b>林间有风</b><p>“即时任务留在本地，复杂任务交给云端”这个分工说得很清楚。</p></div></div>
+              <div class="comment-card"><div class="comment-avatar">周</div><div class="comment-body"><b>周末听众</b><p>希望后面能讲讲端侧模型对旧手机的影响。</p></div></div>
+              <div class="comment-card"><div class="comment-avatar">陈</div><div class="comment-body"><b>陈小满</b><p>早上通勤听这期，20 分钟刚好。</p></div></div>
+            </div>
+            <div class="comment-input"><span>说点什么…</span><span class="send"><svg aria-hidden="true" style="width:14px;height:14px"><use href="#i-play"></use></svg></span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================
+           PRD §8.5 设置：账号 / 外观 / 播放 / 下载与存储 /
+           通知与隐私 / 关于 / 危险操作
+           ====================================================== -->
+      <section class="page page-settings" data-page="settings" aria-label="设置">
+        <header class="settings-topbar">
+          <button class="icon-btn" type="button" aria-label="返回我的" data-go="profile">
+            <span class="icon"><svg aria-hidden="true"><use href="#i-back"></use></svg></span>
+          </button>
+          <h2>设置</h2>
+        </header>
+
+        <div class="settings-account">
+          <div class="settings-avatar">M</div>
+          <div class="copy"><strong>早安听众</strong><small>设备 203f75ed · 最近同步 08:01</small></div>
+          <span class="badge">已同步</span>
+        </div>
+
+        <section class="settings-group" id="settingAppearance">
+          <p class="group-title">外观</p>
+          <div class="settings-card">
+            <div class="setting-row" style="cursor:default">
+              <span class="tile"><svg aria-hidden="true"><use href="#i-sun"></use></svg></span>
+              <div class="copy"><strong>主题模式</strong><small>亮色、深色或跟随系统</small></div>
+              <div class="segmented" role="group" aria-label="主题模式">
+                <button type="button" data-theme-choice="light" class="active">亮</button>
+                <button type="button" data-theme-choice="dark">暗</button>
+                <button type="button" data-theme-choice="system">系统</button>
+              </div>
+            </div>
+            <button class="setting-row" type="button" role="switch" aria-checked="false" data-setting="dynamicColor">
+              <span class="tile"><svg aria-hidden="true"><use href="#i-spark"></use></svg></span>
+              <div class="copy"><strong>动态取色（演示）</strong><small>Android 12+ 从壁纸取色；品牌 Hero 保持不变</small></div>
+              <span class="switch"></span>
+            </button>
+          </div>
+        </section>
+
+        <section class="settings-group" id="settingPlayback">
+          <p class="group-title">播放</p>
+          <div class="settings-card">
+            <button class="setting-row" type="button" role="switch" aria-checked="true" data-setting="autoNext">
+              <span class="tile"><svg aria-hidden="true"><use href="#i-play"></use></svg></span>
+              <div class="copy"><strong>自动连播</strong><small>播完当前节目后继续下一条</small></div>
+              <span class="switch"></span>
+            </button>
+            <button class="setting-row" type="button" role="switch" aria-checked="true" data-setting="wifiOnly">
+              <span class="tile"><svg aria-hidden="true"><use href="#i-wifi"></use></svg></span>
+              <div class="copy"><strong>仅 Wi-Fi 自动播放</strong><small>蜂窝网络下只加入队列，不自动消耗流量</small></div>
+              <span class="switch"></span>
+            </button>
+            <button class="setting-row" type="button" role="switch" aria-checked="false" data-setting="skipSilence">
+              <span class="tile"><svg aria-hidden="true"><use href="#i-clock"></use></svg></span>
+              <div class="copy"><strong>跳过静音</strong><small>自动跳过音频中的空白片段</small></div>
+              <span class="switch"></span>
+            </button>
+            <button class="setting-row" type="button" role="switch" aria-checked="false" data-setting="volumeBoost">
+              <span class="tile"><svg aria-hidden="true"><use href="#i-headphone"></use></svg></span>
+              <div class="copy"><strong>音量增强</strong><small>提升人声清晰度，可能增加耗电</small></div>
+              <span class="switch"></span>
+            </button>
+          </div>
+        </section>
+
+        <section class="settings-group" id="settingDownload">
+          <p class="group-title">下载与存储</p>
+          <div class="settings-card">
+            <button class="setting-row" type="button" role="switch" aria-checked="true" data-setting="wifiDownload">
+              <span class="tile"><svg aria-hidden="true"><use href="#i-download"></use></svg></span>
+              <div class="copy"><strong>仅 Wi-Fi 下载</strong><small>避免移动网络下的大流量下载</small></div>
+              <span class="switch"></span>
+            </button>
+            <button class="setting-row" type="button" role="switch" aria-checked="true" data-setting="autoDownload">
+              <span class="tile"><svg aria-hidden="true"><use href="#i-refresh"></use></svg></span>
+              <div class="copy"><strong>自动下载新节目</strong><small>订阅频道更新时自动准备离线内容</small></div>
+              <span class="switch"></span>
+            </button>
+            <button class="setting-row" type="button" role="switch" aria-checked="false" data-setting="offlinePack">
+              <span class="tile"><svg aria-hidden="true"><use href="#i-sun"></use></svg></span>
+              <div class="copy"><strong>晨间离线包（R2）</strong><small>每日 06:30，Wi-Fi + 充电时准备今日节目</small></div>
+              <span class="switch"></span>
+            </button>
+            <div class="storage-box">
+              <div class="storage-row"><strong>已占用 1.7 GB</strong><small>配额 5 GB</small></div>
+              <div class="storage-track"><span></span></div>
+              <div class="storage-legend"><span><i></i>音频 1.4 GB</span><span><i></i>封面与文稿 0.3 GB</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-group" id="settingPrivacy">
+          <p class="group-title">通知与隐私</p>
+          <div class="settings-card">
+            <button class="setting-row" type="button" role="switch" aria-checked="true" data-setting="notifications">
+              <span class="tile"><svg aria-hidden="true"><use href="#i-comment"></use></svg></span>
+              <div class="copy"><strong>播放通知</strong><small>在通知栏显示播放控制与进度</small></div>
+              <span class="switch"></span>
+            </button>
+            <button class="setting-row" type="button" role="switch" aria-checked="true" data-setting="crashLog">
+              <span class="tile"><svg aria-hidden="true"><use href="#i-settings"></use></svg></span>
+              <div class="copy"><strong>崩溃记录（最多 3 份）</strong><small>仅本地脱敏保存，便于问题排查</small></div>
+              <span class="switch"></span>
+            </button>
+            <button class="setting-row" type="button" data-action="privacy">
+              <span class="tile"><svg aria-hidden="true"><use href="#i-bookmark"></use></svg></span>
+              <div class="copy"><strong>隐私政策</strong><small>查看数据使用与权限说明</small></div>
+              <span class="value">查看 <svg aria-hidden="true"><use href="#i-chevron"></use></svg></span>
+            </button>
+            <button class="setting-row" type="button" data-action="terms">
+              <span class="tile"><svg aria-hidden="true"><use href="#i-copy"></use></svg></span>
+              <div class="copy"><strong>用户协议</strong><small>服务条款与内容版权说明</small></div>
+              <span class="value">查看 <svg aria-hidden="true"><use href="#i-chevron"></use></svg></span>
+            </button>
+          </div>
+        </section>
+
+        <section class="settings-group" id="settingAbout">
+          <p class="group-title">关于</p>
+          <div class="settings-card">
+            <button class="setting-row" type="button" data-action="update">
+              <span class="tile"><svg aria-hidden="true"><use href="#i-refresh"></use></svg></span>
+              <div class="copy"><strong>检查更新</strong><small>当前版本 1.0.0 · 已是最新</small></div>
+              <span class="value">检查 <svg aria-hidden="true"><use href="#i-chevron"></use></svg></span>
+            </button>
+            <button class="setting-row" type="button" data-action="feedback">
+              <span class="tile"><svg aria-hidden="true"><use href="#i-comment"></use></svg></span>
+              <div class="copy"><strong>意见反馈</strong><small>帮助我们把早晨做得更好</small></div>
+              <span class="value">前往 <svg aria-hidden="true"><use href="#i-chevron"></use></svg></span>
+            </button>
+          </div>
+        </section>
+
+        <section class="settings-group">
+          <p class="group-title">危险操作</p>
+          <div class="settings-card">
+            <button class="setting-row danger-row" type="button" data-action="clearCache">
+              <span class="tile"><svg aria-hidden="true"><use href="#i-download"></use></svg></span>
+              <div class="copy"><strong>清除缓存</strong><small>不会删除手动下载的节目</small></div>
+              <span class="value">清除 <svg aria-hidden="true"><use href="#i-chevron"></use></svg></span>
+            </button>
+          </div>
+        </section>
+
+        <p class="settings-footer">MorningBrief Android 1.0.0<br>UI V2 概念稿 · 示例数据</p>
+      </section>
+
+      <!-- ======================================================
+           PRD §8.6 我的：头像 / 统计 / 本周收听 / 快捷入口 /
+           设置入口
+           ====================================================== -->
+      <section class="page page-profile" data-page="profile" aria-label="我的">
+        <header class="profile-head">
+          <div class="profile-avatar" aria-hidden="true">M</div>
+          <div class="profile-copy">
+            <div class="overline"><span class="sync-dot"></span>已同步 · 11月27日 08:01</div>
+            <h2>早安听众</h2>
+            <small>设备 203f75ed · 本地优先</small>
+          </div>
+          <button class="icon-btn" type="button" aria-label="打开设置" data-go="settings">
+            <span class="icon"><svg aria-hidden="true"><use href="#i-settings"></use></svg></span>
+          </button>
+        </header>
+
+        <div class="stat-grid">
+          <button class="stat-card" type="button" data-action="stat-favorites">
+            <strong>12</strong><span>收藏</span><div class="accent-line"></div>
+          </button>
+          <button class="stat-card" type="button" data-action="stat-completed">
+            <strong>38</strong><span>已听完</span><div class="accent-line"></div>
+          </button>
+          <button class="stat-card" type="button" data-action="stat-downloads">
+            <strong>6</strong><span>已下载</span><div class="accent-line"></div>
+          </button>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-head">
+            <div><strong>本周收听</strong><small>每天早晨，听见一点新东西</small></div>
+            <div class="total">3.8<em>小时</em></div>
+          </div>
+          <div class="bars" aria-label="本周收听时长柱状图">
+            <div class="bar-col"><div class="bar" style="height:36%"></div><span>一</span></div>
+            <div class="bar-col"><div class="bar" style="height:58%"></div><span>二</span></div>
+            <div class="bar-col"><div class="bar" style="height:44%"></div><span>三</span></div>
+            <div class="bar-col"><div class="bar" style="height:82%"></div><span>四</span></div>
+            <div class="bar-col"><div class="bar" style="height:64%"></div><span>五</span></div>
+            <div class="bar-col"><div class="bar" style="height:24%"></div><span>六</span></div>
+            <div class="bar-col today"><div class="bar today" style="height:52%"></div><span>日</span></div>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <h4>快捷入口</h4>
+          <button class="link" type="button" data-action="library">全部</button>
+        </div>
+        <div class="quick-grid">
+          <button class="quick-btn" type="button" data-action="recent">
+            <span class="tile"><svg aria-hidden="true"><use href="#i-clock"></use></svg></span>
+            <span><strong>最近收听</strong><small>3 条未听完</small></span>
+          </button>
+          <button class="quick-btn" type="button" data-action="favorites">
+            <span class="tile"><svg aria-hidden="true"><use href="#i-bookmark"></use></svg></span>
+            <span><strong>我的收藏</strong><small>12 条节目</small></span>
+          </button>
+          <button class="quick-btn" type="button" data-action="downloads">
+            <span class="tile"><svg aria-hidden="true"><use href="#i-download"></use></svg></span>
+            <span><strong>离线下载</strong><small>6 条可离线</small></span>
+          </button>
+          <button class="quick-btn" type="button" data-action="course">
+            <span class="tile"><svg aria-hidden="true"><use href="#i-spark"></use></svg></span>
+            <span><strong>晨间课程</strong><small>本周 2 节</small></span>
+          </button>
+        </div>
+
+        <div class="section-head">
+          <h4>设置</h4>
+          <button class="link" type="button" data-go="settings">管理</button>
+        </div>
+        <div class="profile-list">
+          <button class="setting-row" type="button" data-go="settings" data-focus="settingAppearance">
+            <span class="tile"><svg aria-hidden="true"><use href="#i-sun"></use></svg></span>
+            <div class="copy"><strong>外观</strong><small>亮色 · 动态取色关闭</small></div>
+            <span class="value">浅色 <svg aria-hidden="true"><use href="#i-chevron"></use></svg></span>
+          </button>
+          <button class="setting-row" type="button" data-go="settings" data-focus="settingPlayback">
+            <span class="tile"><svg aria-hidden="true"><use href="#i-play"></use></svg></span>
+            <div class="copy"><strong>播放</strong><small>自动连播 · 仅 Wi-Fi 自动播放</small></div>
+            <span class="value">1.0× <svg aria-hidden="true"><use href="#i-chevron"></use></svg></span>
+          </button>
+          <button class="setting-row" type="button" data-go="settings" data-focus="settingDownload">
+            <span class="tile"><svg aria-hidden="true"><use href="#i-download"></use></svg></span>
+            <div class="copy"><strong>下载与存储</strong><small>已占用 1.7 GB / 5 GB</small></div>
+            <span class="value"><svg aria-hidden="true"><use href="#i-chevron"></use></svg></span>
+          </button>
+          <button class="setting-row" type="button" data-go="settings" data-focus="settingPrivacy">
+            <span class="tile"><svg aria-hidden="true"><use href="#i-bookmark"></use></svg></span>
+            <div class="copy"><strong>通知与隐私</strong><small>播放通知开启 · 崩溃记录本地脱敏</small></div>
+            <span class="value"><svg aria-hidden="true"><use href="#i-chevron"></use></svg></span>
+          </button>
+        </div>
+
+        <p class="version-foot">MorningBrief · Android 1.0.0<br>示例数据，仅用于 UI 概念评审</p>
+      </section>
+
+      <!-- 全局迷你播放器（详情/设置页自动隐藏） -->
+      <div class="mini-player" id="miniPlayer" role="button" tabindex="0" aria-label="迷你播放器，点击展开详情">
+        <div class="mini-cover art-ai" id="miniCover"><span style="position:relative;z-index:1">AI</span></div>
+        <div class="mini-copy">
+          <div class="mini-title" id="miniTitle">AI 周报：端侧模型与轻量智能体</div>
+          <div class="mini-sub"><b id="miniState">正在播放</b><span class="sep"></span><span id="miniTime">08:24 / 20:00</span></div>
+        </div>
+        <div class="mini-ctrl">
+          <button class="mini-orb" type="button" id="miniPlay" aria-label="暂停">
+            <svg aria-hidden="true"><use id="miniPlayIcon" href="#i-pause"></use></svg>
+          </button>
+          <button class="mini-orb" type="button" aria-label="打开队列" data-action="queue">
+            <svg aria-hidden="true"><use href="#i-queue"></use></svg>
+          </button>
+        </div>
+        <div class="mini-progress"><span id="miniFill" style="width:42%"></span></div>
+      </div>
+
+      <!-- 底部导航：今日 / 更新 / 我的 -->
+      <nav class="bottom-nav" aria-label="主导航">
+        <button class="nav-btn active" type="button" data-nav="home" aria-label="今日">
+          <span class="nav-icon"><svg aria-hidden="true"><use href="#i-sun"></use></svg></span>
+          <span>今日</span>
+        </button>
+        <button class="nav-btn" type="button" data-nav="updates" aria-label="更新">
+          <span class="nav-icon"><svg aria-hidden="true"><use href="#i-refresh"></use></svg></span>
+          <span>更新</span>
+        </button>
+        <button class="nav-btn" type="button" data-nav="profile" aria-label="我的">
+          <span class="nav-icon"><svg aria-hidden="true"><use href="#i-user"></use></svg></span>
+          <span>我的</span>
+        </button>
+      </nav>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+  </main>
+</div>
+
+<script>
+/* ============================================================
+   PRD §8.3–§8.6 演示数据与交互
+   说明：所有节目、统计、评论均为本地示例数据，不请求任何接口。
+   ============================================================ */
+const stories = [
+  {
+    title: "AI 周报：端侧模型与轻量智能体",
+    channel: "科技前沿",
+    date: "今天 07:00",
+    duration: "20:00",
+    seconds: 1200,
+    plays: "12.4k 次收听",
+    glyph: "AI",
+    cover: "art-ai",
+    progress: 0.42,
+    summary: [
+      "当模型从云端走向设备，AI 产品开始拥有更短的响应时间、更低的网络依赖和更细的隐私边界。本期我们从端侧模型、轻量智能体和本地任务三条线索，拆解接下来一年值得关注的变化。",
+      "这不是一次参数规模的竞赛，而是一次“把智能放进日常”的工程选择：更小的模型、更清晰的场景、更克制的交互。"
+    ],
+    points: [
+      "端侧模型的价值在于响应速度与隐私，而不是替代云端大模型。",
+      "轻量智能体的关键是任务闭环，而不是多轮对话的拟人感。",
+      "产品体验的分水岭，会从“能不能做”转向“是否愿意每天用”。"
+    ],
+    transcript: [
+      [0, "早上好，这里是 MorningBrief。今天的第一条，来自科技前沿。"],
+      [42, "过去一年，端侧模型从概念走向量产，手机、电脑和车机都开始拥有本地推理能力。"],
+      [96, "第二个变化，是智能体开始学会在本地完成任务，而不是把每一步都送回云端。"],
+      [150, "当然，端侧并不意味着云端退场。它更像是一次分工：即时任务留在本地，复杂任务交给云端。"],
+      [204, "对普通用户来说，最直接的变化是更快的响应、更少的等待，以及更清楚的数据边界。"],
+      [264, "以上是今天的科技前沿，接下来是城市观察。"]
+    ]
+  },
+  {
+    title: "城市更新：把旧厂房变成周末目的地",
+    channel: "城市观察",
+    date: "今天 06:45",
+    duration: "18:00",
+    seconds: 1080,
+    plays: "3.8k 次收听",
+    glyph: "城",
+    cover: "art-city",
+    progress: 0.62,
+    summary: [
+      "一片建于上世纪七十年代的旧厂房，如何在保留工业记忆的同时，变成城市周末的新目的地？本期我们走访改造现场，聊聊空间、商业与社区之间那条不太好走的平衡线。",
+      "城市更新不是把旧东西刷成新颜色，而是重新回答“谁来这里、为什么留下”。"
+    ],
+    points: [
+      "保留结构记忆，比复制网红外立面更重要。",
+      "周末目的地的关键不是拍照点，而是可持续的日常客流。",
+      "社区参与决定更新项目的长期温度。"
+    ],
+    transcript: [
+      [0, "早上好，今天我们去看看城市里被重新点亮的旧厂房。"],
+      [50, "这片厂房建于上世纪七十年代，最早是纺织厂的仓库，后来一度闲置。"],
+      [118, "改造团队没有拆掉全部结构，而是保留了红砖、钢梁和一部分旧机器。"],
+      [186, "他们先把动线做清楚：从街边进入，经过市集，再到河边的小剧场。"],
+      [252, "城市更新不是把旧东西刷成新颜色，而是重新回答谁来这里、为什么留下。"],
+      [320, "以上是城市观察，接下来是商业慢慢说。"]
+    ]
+  },
+  {
+    title: "一周商业：小团队如何做出大产品",
+    channel: "商业慢慢说",
+    date: "昨天 18:30",
+    duration: "24:00",
+    seconds: 1440,
+    plays: "2.1k 次收听",
+    glyph: "商",
+    cover: "art-business",
+    progress: 0.08,
+    summary: [
+      "小团队做出大产品，靠的不是“人少拼命”，而是更短决策链、更清楚的问题定义和更克制的功能边界。本期用三个真实产品阶段，拆解小团队的优势与陷阱。",
+      "当资源有限时，最重要的能力不是做更多，而是敢于不做。"
+    ],
+    points: [
+      "小团队的最大优势是决策链短，而不是人力便宜。",
+      "功能边界清楚，比功能数量更能建立产品识别度。",
+      "把反馈循环缩短，比一次性做对更重要。"
+    ],
+    transcript: [
+      [0, "欢迎来到商业慢慢说。今天聊小团队，也聊小团队容易踩的坑。"],
+      [58, "第一个阶段是找问题。小团队常常因为离用户近，反而更容易看见真问题。"],
+      [132, "第二个阶段是做减法。资源有限时，最重要的能力不是做更多，而是敢于不做。"],
+      [210, "第三个阶段是建立反馈循环。每周一次真实用户反馈，比季度复盘更有用。"],
+      [288, "最后提醒一句：小不是目的，清楚才是。"],
+      [360, "以上是本周的商业观察。"]
+    ]
+  },
+  {
+    title: "深海里的新物种，如何改写生命地图",
+    channel: "科学现场",
+    date: "昨天 07:00",
+    duration: "16:00",
+    seconds: 960,
+    plays: "5.6k 次收听",
+    glyph: "科",
+    cover: "art-science",
+    progress: 0.04,
+    summary: [
+      "在阳光到不了的深海，科学家发现了一类新的微生物。它们不靠光合作用，而是用化学能维持生命。这个发现为什么会让生命地图重新绘制？",
+      "深海不是生命的边缘，而可能是理解生命起源的另一扇门。"
+    ],
+    points: [
+      "深海生态系统的能量来源与地表完全不同。",
+      "新物种的代谢方式为生命起源研究提供了新样本。",
+      "深海探索的技术成本，决定了发现的速度。"
+    ],
+    transcript: [
+      [0, "这里是科学现场。今天我们把视线放到阳光到不了的深海。"],
+      [46, "科学家在一处热液喷口附近，发现了一类新的微生物。"],
+      [112, "它们不靠光合作用，而是用化学能维持生命，这让生命地图多了一种可能。"],
+      [178, "深海不是生命的边缘，而可能是理解生命起源的另一扇门。"],
+      [246, "以上是今天的科学现场。"]
+    ]
+  }
+];
+
+let activePage = "home";
+let currentStory = 0;
+let playing = true;
+let followPlayback = true;
+let downloaded = false;
+let bookmarked = false;
+let themeMode = "light";
+let dynamicColor = false;
+let tickTimer = null;
+
+const phone = document.getElementById("phone");
+const toast = document.getElementById("toast");
+const themeMedia = window.matchMedia("(prefers-color-scheme: dark)");
+
+function showToast(message) {
+  toast.textContent = message;
+  toast.classList.add("show");
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => toast.classList.remove("show"), 1800);
+}
+
+function formatTime(seconds) {
+  const s = Math.max(0, Math.round(seconds));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0");
+}
+
+function storySeconds() {
+  return stories[currentStory].seconds;
+}
+
+function updatePlayIcons() {
+  const detailIcon = document.getElementById("detailPlayIcon");
+  const miniIcon = document.getElementById("miniPlayIcon");
+  const detailBtn = document.getElementById("detailPlay");
+  const miniBtn = document.getElementById("miniPlay");
+  const icon = playing ? "#i-pause" : "#i-play";
+  detailIcon.setAttribute("href", icon);
+  miniIcon.setAttribute("href", icon);
+  detailBtn.setAttribute("aria-label", playing ? "暂停" : "播放");
+  miniBtn.setAttribute("aria-label", playing ? "暂停" : "播放");
+  document.getElementById("miniState").textContent = playing ? "正在播放" : "已暂停";
+}
+
+function updateProgressUI() {
+  const percent = Math.max(0, Math.min(100, Math.round(stories[currentStory].progress * 100)));
+  document.getElementById("detailFill").style.width = percent + "%";
+  document.getElementById("miniFill").style.width = percent + "%";
+  document.getElementById("detailProgress").setAttribute("aria-valuenow", String(percent));
+  const current = formatTime(stories[currentStory].progress * storySeconds());
+  document.getElementById("detailCurrent").textContent = current;
+  document.getElementById("miniTime").textContent = current + " / " + stories[currentStory].duration;
+  document.getElementById("continueFill").style.width = percent + "%";
+  document.getElementById("continueRemain").textContent = "还剩 " + formatTime(storySeconds() * (1 - stories[currentStory].progress));
+  highlightTranscript();
+}
+
+function highlightTranscript() {
+  const lines = Array.from(document.querySelectorAll(".transcript-line"));
+  if (!lines.length) return;
+  if (!followPlayback) {
+    lines.forEach((line) => line.classList.remove("active"));
+    return;
+  }
+  const current = stories[currentStory].progress * storySeconds();
+  let activeIndex = 0;
+  lines.forEach((line, index) => {
+    const start = Number(line.dataset.start || 0);
+    if (start <= current) activeIndex = index;
+  });
+  lines.forEach((line, index) => line.classList.toggle("active", index === activeIndex));
+}
+
+function renderDetail(index, preservePlaying = false) {
+  currentStory = index;
+  const story = stories[index];
+  document.getElementById("detailChannel").textContent = story.channel;
+  document.getElementById("articleCover").className = "article-cover " + story.cover;
+  document.getElementById("detailGlyph").textContent = story.glyph;
+  document.getElementById("detailTitle").textContent = story.title;
+  document.getElementById("detailSource").textContent = story.channel;
+  document.getElementById("detailDate").textContent = story.date;
+  document.getElementById("detailDuration").textContent = story.duration;
+  document.getElementById("detailPlays").textContent = story.plays;
+  document.getElementById("detailTotal").textContent = story.duration;
+  document.getElementById("detailSummary").innerHTML = story.summary.map((p) => "<p>" + p + "</p>").join("");
+  document.getElementById("detailPoints").innerHTML = story.points.map((p) => "<li>" + p + "</li>").join("");
+  document.getElementById("transcriptList").innerHTML = story.transcript.map(([start, text], i) => {
+    return '<button class="transcript-line" type="button" data-start="' + start + '"><span class="t">' + formatTime(start) + '</span><span>' + text + '</span></button>';
+  }).join("");
+  document.querySelectorAll(".transcript-line").forEach((line) => {
+    line.addEventListener("click", () => {
+      const start = Number(line.dataset.start || 0);
+      stories[currentStory].progress = start / storySeconds();
+      playing = true;
+      updatePlayIcons();
+      updateProgressUI();
+      showToast("已跳转到 " + formatTime(start));
+    });
+  });
+  document.getElementById("miniTitle").textContent = story.title;
+  document.getElementById("miniCover").className = "mini-cover " + story.cover;
+  document.getElementById("miniCover").innerHTML = '<span style="position:relative;z-index:1">' + story.glyph + "</span>";
+  if (!preservePlaying) {
+    bookmarked = false;
+    downloaded = false;
+    const bookmarkBtn = document.querySelector('[data-action="bookmark"]');
+    const downloadBtn = document.querySelector('[data-action="download"]');
+    bookmarkBtn.classList.remove("active");
+    bookmarkBtn.querySelector(".action-label").textContent = "收藏";
+    downloadBtn.classList.remove("active");
+    downloadBtn.querySelector(".action-label").textContent = "下载";
+  }
+  updateProgressUI();
+  updatePlayIcons();
+}
+
+function showPage(name, options = {}) {
+  if (name === "detail") {
+    if (typeof options.story === "number") {
+      renderDetail(options.story);
+      stories[currentStory].progress = Math.max(stories[currentStory].progress, 0);
+      playing = false;
+    }
+  }
+  activePage = name;
+  document.querySelectorAll(".page").forEach((page) => page.classList.toggle("active", page.dataset.page === name));
+  document.querySelectorAll("[data-go]").forEach((button) => button.classList.toggle("active", button.dataset.go === name && button.closest(".page-switcher")));
+  document.querySelectorAll(".nav-btn").forEach((button) => button.classList.toggle("active", button.dataset.nav === name));
+  const noChrome = name === "detail" || name === "settings";
+  phone.classList.toggle("no-chrome", noChrome);
+  if (name === "detail") {
+    const page = document.querySelector('.page-detail');
+    page.scrollTop = 0;
+    playing = false;
+    updatePlayIcons();
+  }
+  if (name === "settings" && options.focus) {
+    setTimeout(() => {
+      const target = document.getElementById(options.focus);
+      if (target) target.scrollIntoView({ block: "start", behavior: "smooth" });
+    }, 80);
+  }
+}
+
+/* -------- 播放模拟：每秒推进，驱动进度条与文稿高亮 -------- */
+function tick() {
+  if (!playing) return;
+  stories[currentStory].progress = Math.min(1, stories[currentStory].progress + 1 / storySeconds());
+  if (stories[currentStory].progress >= 1) {
+    playing = false;
+    showToast("本期已播完");
+  }
+  updateProgressUI();
+  updatePlayIcons();
+}
+tickTimer = setInterval(tick, 1000);
+
+/* -------- 详情播放 / 迷你播放器 -------- */
+document.getElementById("detailPlay").addEventListener("click", () => {
+  playing = !playing;
+  updatePlayIcons();
+  showToast(playing ? "继续播放" : "已暂停");
+});
+document.getElementById("miniPlay").addEventListener("click", (event) => {
+  event.stopPropagation();
+  playing = !playing;
+  updatePlayIcons();
+  showToast(playing ? "继续播放" : "已暂停");
+});
+
+/* 点击迷你播放器主体展开详情（按钮区域不触发） */
+document.getElementById("miniPlayer").addEventListener("click", (event) => {
+  if (event.target.closest("button")) return;
+  showPage("detail", { story: currentStory });
+  showToast("已展开详情");
+});
+document.getElementById("miniPlayer").addEventListener("keydown", (event) => {
+  if (event.key === "Enter" || event.key === " ") {
+    event.preventDefault();
+    showPage("detail", { story: currentStory });
+    showToast("已展开详情");
+  }
+});
+
+/* -------- 进度条点击 seek（演示） -------- */
+document.getElementById("detailProgress").addEventListener("click", (event) => {
+  const rect = event.currentTarget.getBoundingClientRect();
+  const ratio = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+  stories[currentStory].progress = ratio;
+  updateProgressUI();
+  showToast("已跳转到 " + formatTime(ratio * storySeconds()));
+});
+
+/* -------- 详情左右滑动 / 下滑返回 / 迷你播放器上滑 -------- */
+(function attachGestures() {
+  const detailPage = document.querySelector(".page-detail");
+  let startX = 0, startY = 0, startScroll = 0, tracking = false;
+
+  detailPage.addEventListener("pointerdown", (event) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    startX = event.clientX;
+    startY = event.clientY;
+    startScroll = detailPage.scrollTop;
+    tracking = true;
+  });
+  detailPage.addEventListener("pointerup", (event) => {
+    if (!tracking) return;
+    tracking = false;
+    const dx = event.clientX - startX;
+    const dy = event.clientY - startY;
+    if (Math.abs(dx) > 64 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      const next = dx < 0 ? (currentStory + 1) % stories.length : (currentStory - 1 + stories.length) % stories.length;
+      renderDetail(next);
+      playing = false;
+      showToast(dx < 0 ? "已切换到下一条 →" : "← 已切换到上一条");
+      return;
+    }
+    if (dy > 82 && startScroll <= 0 && Math.abs(dy) > Math.abs(dx) * 1.4) {
+      showPage("home");
+      showToast("已返回首页");
+    }
+  });
+
+  const mini = document.getElementById("miniPlayer");
+  let miniStartY = 0, miniStartX = 0, miniTracking = false;
+  mini.addEventListener("pointerdown", (event) => {
+    miniStartY = event.clientY;
+    miniStartX = event.clientX;
+    miniTracking = true;
+  });
+  mini.addEventListener("pointerup", (event) => {
+    if (!miniTracking) return;
+    miniTracking = false;
+    const dy = event.clientY - miniStartY;
+    const dx = event.clientX - miniStartX;
+    if (dy < -28 && Math.abs(dy) > Math.abs(dx) * 1.4) {
+      showPage("detail", { story: currentStory });
+      showToast("迷你播放器已展开");
+    }
+  });
+})();
+
+/* -------- 页面导航 -------- */
+document.querySelectorAll("[data-go]").forEach((button) => {
+  button.addEventListener("click", (event) => {
+    event.stopPropagation();
+    showPage(button.dataset.go, { focus: button.dataset.focus });
+  });
+});
+document.querySelectorAll("[data-nav]").forEach((button) => {
+  button.addEventListener("click", () => showPage(button.dataset.nav));
+});
+
+/* -------- 卡片 / 焦点 / 继续收听 -------- */
+document.querySelectorAll("[data-story]").forEach((card) => {
+  const open = () => showPage("detail", { story: Number(card.dataset.story) });
+  card.addEventListener("click", (event) => {
+    if (event.target.closest("[data-action]")) return;
+    open();
+  });
+  card.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      open();
+    }
+  });
+});
+
+/* -------- 详情操作 -------- */
+document.querySelectorAll("[data-action]").forEach((button) => {
+  button.addEventListener("click", (event) => {
+    const action = button.dataset.action;
+    if (action === "hero-bookmark") {
+      event.stopPropagation();
+      button.classList.toggle("active");
+      showToast(button.classList.contains("active") ? "已收藏今日焦点" : "已取消收藏");
+      return;
+    }
+    if (action === "play-focus") {
+      event.stopPropagation();
+      showPage("detail", { story: 0 });
+      playing = true;
+      updatePlayIcons();
+      showToast("正在播放今日焦点");
+      return;
+    }
+    if (action === "continue-play") {
+      event.stopPropagation();
+      showPage("detail", { story: 0 });
+      playing = true;
+      updatePlayIcons();
+      showToast("已回到上次收听位置");
+      return;
+    }
+    if (action === "bookmark") {
+      bookmarked = !bookmarked;
+      button.classList.toggle("active", bookmarked);
+      button.querySelector(".action-label").textContent = bookmarked ? "已收藏" : "收藏";
+      showToast(bookmarked ? "已加入收藏" : "已取消收藏");
+      return;
+    }
+    if (action === "queue") {
+      event.stopPropagation();
+      showToast("已加入晨听队列（示例）");
+      return;
+    }
+    if (action === "download") {
+      downloaded = !downloaded;
+      button.classList.toggle("active", downloaded);
+      button.querySelector(".action-label").textContent = downloaded ? "已下载" : "下载";
+      showToast(downloaded ? "已下载，可离线收听" : "已删除离线文件");
+      return;
+    }
+    if (action === "comments") {
+      activateTab("comments");
+      showToast("已切换到评论");
+      return;
+    }
+    if (action === "speed") {
+      const rates = ["1.0×", "1.25×", "1.5×", "2.0×"];
+      const current = rates.indexOf(button.textContent.trim());
+      const next = rates[(current + 1) % rates.length];
+      button.textContent = next;
+      button.setAttribute("aria-label", "播放速度 " + next);
+      showToast("播放速度 " + next);
+      return;
+    }
+    if (action === "share") { showToast("分享链接已复制（示例）"); return; }
+    if (action === "more") { showToast("更多操作：举报 / 不感兴趣（示例）"); return; }
+    if (action === "source") { showToast("节目来源：MorningBrief 科技前沿"); return; }
+    if (action === "search") { showToast("搜索入口：可搜节目、频道、文稿"); return; }
+    if (action === "privacy" || action === "terms") { showToast("法律页面沿用现有合规文案"); return; }
+    if (action === "update") { showToast("当前已是最新版本 1.0.0"); return; }
+    if (action === "feedback") { showToast("意见反馈入口（示例）"); return; }
+    if (action === "clearCache") { showToast("已清除临时缓存（示例）"); return; }
+    if (action === "library") { showToast("全部内容库入口（示例）"); return; }
+    if (action.startsWith("stat-") || ["recent", "favorites", "downloads", "course"].includes(action)) {
+      showToast("已打开对应列表（示例）");
+      return;
+    }
+    showToast("演示操作：" + action);
+  });
+});
+
+/* -------- 详情 Tabs -------- */
+function activateTab(name) {
+  document.querySelectorAll(".tab-btn").forEach((button) => {
+    const active = button.dataset.tab === name;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-selected", String(active));
+  });
+  document.querySelectorAll(".tab-panel").forEach((panel) => {
+    panel.classList.toggle("active", panel.dataset.panel === name);
+  });
+}
+document.querySelectorAll(".tab-btn").forEach((button) => {
+  button.addEventListener("click", () => activateTab(button.dataset.tab));
+});
+
+/* -------- 跟随播放开关 -------- */
+document.getElementById("followToggle").addEventListener("click", () => {
+  followPlayback = !followPlayback;
+  document.getElementById("followToggle").setAttribute("aria-checked", String(followPlayback));
+  highlightTranscript();
+  showToast(followPlayback ? "文稿跟随播放已开启" : "文稿跟随播放已关闭");
+});
+
+/* -------- 设置开关 -------- */
+document.querySelectorAll('[role="switch"][data-setting]').forEach((row) => {
+  row.addEventListener("click", () => {
+    const checked = row.getAttribute("aria-checked") === "true";
+    row.setAttribute("aria-checked", String(!checked));
+    const setting = row.dataset.setting;
+    if (setting === "dynamicColor") {
+      dynamicColor = !checked;
+      document.body.classList.toggle("dynamic", dynamicColor);
+      showToast(dynamicColor ? "动态取色已模拟；品牌 Hero 保持不变" : "已回退品牌色");
+      return;
+    }
+    const labels = {
+      autoNext: "自动连播",
+      wifiOnly: "仅 Wi-Fi 自动播放",
+      skipSilence: "跳过静音",
+      volumeBoost: "音量增强",
+      wifiDownload: "仅 Wi-Fi 下载",
+      autoDownload: "自动下载新节目",
+      offlinePack: "晨间离线包",
+      notifications: "播放通知",
+      crashLog: "崩溃记录"
+    };
+    showToast((labels[setting] || "设置") + (checked ? "已关闭" : "已开启"));
+  });
+});
+
+/* -------- 主题：亮色 / 深色 / 跟随系统 -------- */
+function applyTheme(mode) {
+  themeMode = mode;
+  const resolved = mode === "system" ? (themeMedia.matches ? "dark" : "light") : mode;
+  document.documentElement.dataset.theme = resolved;
+  document.querySelectorAll("[data-theme-choice]").forEach((button) => {
+    button.classList.toggle("active", button.dataset.themeChoice === mode);
+    button.setAttribute("aria-pressed", String(button.dataset.themeChoice === mode));
+  });
+  try { localStorage.setItem("mb-demo-theme", mode); } catch (error) { /* 本地文件环境忽略 */ }
+}
+document.querySelectorAll("[data-theme-choice]").forEach((button) => {
+  button.addEventListener("click", () => {
+    applyTheme(button.dataset.themeChoice);
+    showToast(button.dataset.themeChoice === "system" ? "已跟随系统主题" : button.dataset.themeChoice === "dark" ? "已切换深色模式" : "已切换浅色模式");
+  });
+});
+themeMedia.addEventListener("change", () => {
+  if (themeMode === "system") applyTheme("system");
+});
+
+/* 初始化 */
+(function init() {
+  let saved = "light";
+  try { saved = localStorage.getItem("mb-demo-theme") || "light"; } catch (error) { saved = "light"; }
+  if (!["light", "dark", "system"].includes(saved)) saved = "light";
+  applyTheme(saved);
+  renderDetail(0);
+  playing = true;
+  document.getElementById("detailPlayIcon").setAttribute("href", "#i-pause");
+  updatePlayIcons();
+  updateProgressUI();
+  showPage("home");
+  setTimeout(() => showToast("演示数据 · 点击卡片进入详情"), 700);
+})();
+</script>
+</body>
+</html>
