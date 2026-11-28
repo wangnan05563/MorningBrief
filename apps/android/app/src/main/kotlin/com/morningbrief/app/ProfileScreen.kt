@@ -37,6 +37,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -256,10 +257,34 @@ private fun ProfileTabPanel(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         when (tab) {
-            ProfileTab.Listen -> ProfilePanelNote(
-                text = "尚未订阅听书类频道，去首页发现喜欢的书吧",
-                muted = true,
-            )
+            ProfileTab.Listen -> {
+                val context = LocalContext.current
+                ProfilePanelNote(
+                    text = "前往收听记录，找找听过的节目",
+                    onClick = { onLibrary("recent") },
+                    showChevron = true,
+                    modifier = Modifier.testTag("profile-action-recent"),
+                )
+                ProfilePanelNote(
+                    text = "尚未订阅听书类频道，去首页发现喜欢的书吧",
+                    muted = true,
+                    modifier = Modifier.testTag("profile-note-unsubscribed"),
+                )
+                ProfileActionRow(
+                    text = "退出登录",
+                    modifier = Modifier.testTag("profile-action-logout"),
+                    onClick = {
+                        android.widget.Toast.makeText(context, "演示环境：退出登录", android.widget.Toast.LENGTH_SHORT).show()
+                    },
+                )
+                ProfileActionRow(
+                    text = "编辑个人资料",
+                    modifier = Modifier.testTag("profile-action-edit"),
+                    onClick = {
+                        android.widget.Toast.makeText(context, "演示环境：编辑个人资料", android.widget.Toast.LENGTH_SHORT).show()
+                    },
+                )
+            }
             ProfileTab.News -> {
                 ProfilePanelNote(text = "今日 4 条新声音已就绪", onClick = { onLibrary("recent") })
                 ProfilePanelNote(text = "按频道浏览更新，去「更新」页查看全部内容", muted = true)
@@ -278,23 +303,82 @@ private fun ProfilePanelNote(
     text: String,
     muted: Boolean = false,
     onClick: (() -> Unit)? = null,
+    showChevron: Boolean = false,
+    modifier: Modifier = Modifier,
+) {
+    val colors = LocalMorningBriefColors.current
+    val body: @Composable () -> Unit = {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 14.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = text,
+                color = if (muted) colors.textSecondary else colors.brand,
+                fontSize = if (muted) 12.sp else 13.sp,
+                textAlign = TextAlign.Center,
+            )
+            if (showChevron) {
+                MBIconVector(
+                    icon = MBIcon.Chevron,
+                    color = if (muted) colors.textSecondary else colors.brand,
+                    size = 14.dp,
+                    modifier = Modifier.padding(start = 5.dp),
+                )
+            }
+        }
+    }
+    if (onClick != null) {
+        Surface(
+            onClick = onClick,
+            shape = RoundedCornerShape(10.dp),
+            color = if (muted) colors.card.copy(alpha = 0.72f) else colors.card,
+            border = BorderStroke(1.dp, colors.divider),
+            modifier = modifier.fillMaxWidth(),
+        ) { body() }
+    } else {
+        Surface(
+            shape = RoundedCornerShape(10.dp),
+            color = if (muted) colors.card.copy(alpha = 0.72f) else colors.card,
+            border = BorderStroke(1.dp, colors.divider),
+            modifier = modifier.fillMaxWidth(),
+        ) { body() }
+    }
+}
+
+@Composable
+private fun ProfileActionRow(
+    text: String,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
 ) {
     val colors = LocalMorningBriefColors.current
     Surface(
-        onClick = onClick ?: {},
-        enabled = onClick != null,
+        onClick = onClick,
         shape = RoundedCornerShape(10.dp),
-        color = if (muted) colors.card.copy(alpha = 0.72f) else colors.card,
+        color = colors.card,
         border = BorderStroke(1.dp, colors.divider),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .height(52.dp),
     ) {
-        Text(
-            text = text,
-            color = if (muted) colors.textSecondary else colors.brand,
-            fontSize = if (muted) 12.sp else 13.sp,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 14.dp),
-        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(text = text, color = colors.textPrimary, fontSize = 15.sp)
+            MBIconVector(
+                icon = MBIcon.Chevron,
+                color = colors.textSecondary.copy(alpha = 0.55f),
+                size = 15.dp,
+            )
+        }
     }
 }
 

@@ -120,4 +120,34 @@ class ProfileScreenTest {
             rule.onNodeWithTag("profile-quick-$key").assertIsDisplayed()
         }
     }
+
+    @Test
+    fun listenPanelShowsWhiteCardActions() {
+        val container = (ApplicationProvider.getApplicationContext() as MorningBriefApplication).container
+        rule.setContent {
+            MorningBriefTheme {
+                ProfileScreen(
+                    container = container,
+                    guestMode = false,
+                    onAcceptPrivacy = {},
+                    onSettings = {},
+                    onLibrary = {},
+                    onCourse = {},
+                    onChannels = {},
+                    onPreferences = {},
+                    offline = false,
+                )
+            }
+        }
+
+        listOf(
+            "profile-action-recent",
+            "profile-note-unsubscribed",
+            "profile-action-logout",
+            "profile-action-edit",
+        ).forEach { tag ->
+            rule.onNodeWithTag("profile-screen").performScrollToNode(hasTestTag(tag))
+            rule.onNodeWithTag(tag).assertIsDisplayed()
+        }
+    }
 }
