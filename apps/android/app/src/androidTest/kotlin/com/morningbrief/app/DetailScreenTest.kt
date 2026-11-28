@@ -10,6 +10,10 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
+import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeRight
 import com.morningbrief.core.designsystem.MorningBriefTheme
 import com.morningbrief.core.model.Channel
 import com.morningbrief.core.model.ChannelType
@@ -19,6 +23,8 @@ import com.morningbrief.feature.detail.DetailScreen
 import com.morningbrief.feature.detail.DetailUiState
 import org.junit.Rule
 import org.junit.Test
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 
 class DetailScreenTest {
     @get:Rule
@@ -101,5 +107,61 @@ class DetailScreenTest {
         rule.onNodeWithTag("detail-tab-script").performScrollTo().performClick()
         rule.onNodeWithTag("detail-empty-script").performScrollTo().assertIsDisplayed()
         rule.onNodeWithText("节目简介与音频仍可正常查看；文稿上线后会自动出现在这里。").assertExists()
+    }
+
+    @Test
+    fun horizontalSwipeSwitchesSibling() {
+        var opened: String? = null
+        rule.setContent {
+            MorningBriefTheme {
+                DetailScreen(
+                    state = DetailUiState(
+                        loading = false,
+                        episode = episode,
+                        channel = Channel("ch-news", "新闻早报", ChannelType.NEWS, null, "", true),
+                        previousEpisodeId = "ep-prev",
+                        nextEpisodeId = "ep-next",
+                    ),
+                    onBack = {},
+                    onPlay = { _ -> },
+                    onToggleScript = {},
+                    onToggleFavorite = {},
+                    onDownload = {},
+                    onOpenComments = {},
+                    onOpenEpisode = { opened = it },
+                )
+            }
+        }
+
+        rule.onNodeWithTag("detail-root").performTouchInput { swipeLeft() }
+        rule.runOnIdle { assertEquals("ep-next", opened) }
+        opened = null
+        rule.onNodeWithTag("detail-root").performTouchInput { swipeRight() }
+        rule.runOnIdle { assertEquals("ep-prev", opened) }
+    }
+
+    @Test
+    fun verticalSwipeDownAtTopGoesBack() {
+        var back = false
+        rule.setContent {
+            MorningBriefTheme {
+                DetailScreen(
+                    state = DetailUiState(
+                        loading = false,
+                        episode = episode,
+                        channel = Channel("ch-news", "新闻早报", ChannelType.NEWS, null, "", true),
+                    ),
+                    onBack = { back = true },
+                    onPlay = { _ -> },
+                    onToggleScript = {},
+                    onToggleFavorite = {},
+                    onDownload = {},
+                    onOpenComments = {},
+                )
+            }
+        }
+
+        rule.onNodeWithTag("detail-root").performTouchInput { swipeDown() }
+        rule.runOnIdle { assertTrue(back) }
     }
 }

@@ -3,6 +3,7 @@ package com.morningbrief.feature.detail
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,6 +36,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -42,12 +44,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -73,6 +82,7 @@ import com.morningbrief.core.player.PlaybackState
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlin.math.abs
 
 @Composable
 fun DetailRoute(
@@ -178,6 +188,10 @@ fun DetailScreen(
                 onToggleScript = onToggleScript,
                 onToggleFavorite = onToggleFavorite,
                 onDownload = onDownload,
+                previousEpisodeId = state.previousEpisodeId,
+                nextEpisodeId = state.nextEpisodeId,
+                onOpenEpisode = onOpenEpisode,
+                onBack = onBack,
             )
         }
     }
@@ -288,15 +302,72 @@ private fun DetailContent(
     onToggleScript: () -> Unit,
     onToggleFavorite: () -> Unit,
     onDownload: () -> Unit,
+    previousEpisodeId: String?,
+    nextEpisodeId: String?,
+    onOpenEpisode: (String) -> Unit,
+    onBack: () -> Unit,
 ) {
     val live = playback?.takeIf { it.episode?.id == episode.id }
     val colors = LocalMorningBriefColors.current
     var selectedTab by rememberSaveable(episode.id) { mutableStateOf(DetailTab.Overview) }
+    val scrollState = rememberScrollState()
+    val density = LocalDensity.current
+    val switchThresholdPx = with(density) { 64.dp.toPx() }
+    val backThresholdPx = with(density) { 82.dp.toPx() }
+    var downPull by remember { mutableFloatStateOf(0f) }
+    val backNestedScroll = remember(scrollState, backThresholdPx, onBack) {
+        object : NestedScrollConnection {
+            override fun onPostScroll(
+                consumed: Offset,
+                available: Offset,
+                source: NestedScrollSource,
+            ): Offset {
+                if (source == NestedScrollSource.UserInput && scrollState.value == 0 && available.y > 0f) {
+                    downPull += available.y
+                    if (downPull >= backThresholdPx) {
+                        downPull = 0f
+                        onBack()
+                    }
+                    return available
+                }
+                if (available.y < 0f) downPull = 0f
+                return Offset.Zero
+            }
+
+            override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
+                downPull = 0f
+                return Velocity.Zero
+            }
+        }
+    }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
+            .testTag("detail-root")
+            .pointerInput(episode.id, previousEpisodeId, nextEpisodeId) {
+                var total = 0f
+                detectHorizontalDragGestures(
+                    onDragStart = { total = 0f },
+                    onHorizontalDrag = { change, dragAmount ->
+                        total += dragAmount
+                        if (abs(total) > switchThresholdPx / 4f) change.consume()
+                    },
+                    onDragEnd = {
+                        if (abs(total) >= switchThresholdPx) {
+                            if (total > 0f) {
+                                previousEpisodeId?.let(onOpenEpisode)
+                            } else {
+                                nextEpisodeId?.let(onOpenEpisode)
+                            }
+                        }
+                        total = 0f
+                    },
+                    onDragCancel = { total = 0f },
+                )
+            }
+            .nestedScroll(backNestedScroll)
+            .verticalScroll(scrollState)
             .padding(bottom = MorningBriefSpacing.xl),
         verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.md),
     ) {
