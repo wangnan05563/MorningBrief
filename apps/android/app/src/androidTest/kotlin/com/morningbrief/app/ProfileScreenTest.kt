@@ -1,0 +1,53 @@
+package com.morningbrief.app
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.test.core.app.ApplicationProvider
+import com.morningbrief.core.designsystem.MorningBriefTheme
+import org.junit.Rule
+import org.junit.Test
+
+class ProfileScreenTest {
+    @get:Rule
+    val rule = createComposeRule()
+
+    @Test
+    fun heroRendersAvatarStatsAndSkyline() {
+        val container = (ApplicationProvider.getApplicationContext() as MorningBriefApplication).container
+        rule.setContent {
+            MorningBriefTheme {
+                ProfileScreen(
+                    container = container,
+                    guestMode = false,
+                    onAcceptPrivacy = {},
+                    onSettings = {},
+                    onLibrary = {},
+                    onCourse = {},
+                    onDriveMode = {},
+                    offline = false,
+                )
+            }
+        }
+
+        rule.onNodeWithTag("profile-screen").assertIsDisplayed()
+        rule.onNodeWithTag("profile-hero").assertIsDisplayed()
+        rule.onNodeWithTag("profile-avatar").assertIsDisplayed()
+        rule.onNodeWithTag("profile-name").assertIsDisplayed()
+        rule.onNodeWithText("示例数据", substring = true).assertIsDisplayed()
+        listOf(
+            "profile-stat-minutes",
+            "profile-stat-channels",
+            "profile-stat-favorites",
+            "profile-stat-streak",
+        ).forEach { tag ->
+            rule.onNodeWithTag(tag).assertIsDisplayed()
+        }
+        rule.onNodeWithText("1450").assertIsDisplayed()
+        rule.onNodeWithText("42").assertIsDisplayed()
+        rule.onNodeWithText("18").assertIsDisplayed()
+        rule.onNodeWithText("7").assertIsDisplayed()
+        rule.onNodeWithTag("profile-skyline").assertIsDisplayed()
+    }
+}
