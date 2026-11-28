@@ -90,6 +90,7 @@ fun MainScaffold(
     val isTab = tabs.any { it.route == route }
     val context = LocalContext.current
     val networkAvailable = rememberNetworkAvailable()
+    val updatesScreenState = rememberUpdatesScreenState()
 
     LaunchedEffect(playback.episode?.id) {
         if (playback.episode != null) {
@@ -160,9 +161,12 @@ fun MainScaffold(
                 UpdatesScreen(
                     repository = container.contentRepository,
                     settingsRepository = container.settingsRepository,
+                    screenState = updatesScreenState,
                     onOpenEpisode = { id -> navController.navigate("episode/${Uri.encode(id)}") },
                     onPlayEpisode = { episode -> player.play(episode) },
                     onOpenPlayer = { navController.navigate("player") },
+                    onSearch = { navController.navigate("search") },
+                    onProfile = { navController.navigate("profile") },
                 )
             }
             composable("profile") {

@@ -59,3 +59,41 @@
 
 - 演示数据中四个频道均有节目，无法自然触发“频道空”。本次只在模拟器 debug 包内临时移除 `ch-english` 的 2 条节目，采集空态截图后立即恢复原数据库；源码与 `DemoContent` 数据未改动，恢复后首页重新显示 8 条。
 - 恢复后再次选中「每日听书」仍为 2 条，说明筛选链路与数据库恢复均有效。
+
+## T06547 频道更新双视图（AC-06 / AC-07 / AC-08）
+
+### 代码落点
+
+- `apps/android/app/src/main/kotlin/com/morningbrief/app/UpdatesScreen.kt`
+  - 顶部使用 `MBCapsuleNav("频道更新")`；右侧胶囊提供「更多（播放队列/全部更新/搜索）」和「我的」入口。
+  - 二级 Tab 自绘「频道更新 / 收听记录」，使用蓝色下划线选中态；分类栏同样是自绘文字 Tab + 蓝色下划线，不使用 Material FilterChip。
+  - `Feed` 显示继续播放卡、最新/最早排序、队列数和全部重置；`History` 只取 `positionMs > 0` 或 `completed` 的节目，隐藏继续卡，并按 `PlayProgress.updatedAt` 排序。
+  - 列表统一复用 `MBUpdateCard + MBCoverPlaceholder(56dp) + MBProgressRing`；状态文案由真实进度生成「已听 X% · 时长 / 未播放 · 时长 / 已听完」，不展示不存在的播放量。
+  - 分类由真实频道动态生成：我的偏爱 / 全部 / 新闻早报 / 每日听书 / 科技前沿 / 英语晨读；`preferredChannelIds` 为空时默认从「我的偏爱」回退「全部」，避免首屏空白。分类栏会自动滚动到当前选中项。
+  - 筛选、排序、二级 Tab 和列表滚动位置提升到 `UpdatesScreenState` 会话状态；进入节目详情再返回、或切换底部 Tab 后仍保持当前筛选与位置，只有用户改筛选才回到列表顶部。
+  - 空态 `MBEmptyState("这个分类还没有更新")`，动作回「全部」；`testTag` 覆盖 screen/view/category/sort/queue/reset/card。
+- `apps/android/app/src/main/kotlin/com/morningbrief/app/MainScaffold.kt`
+  - `UpdatesScreen` 接入 `onSearch = navController.navigate("search")`、`onProfile = navController.navigate("profile")` 与共享的 `UpdatesScreenState`。
+
+### 验收映射
+
+| AC 检查项 | 实机表现 | 证据 |
+| --- | --- | --- |
+| 双视图切换 | 顶部「频道更新 / 收听记录」可切换；选中项蓝色下划线，数据来源说明保持一致 | `evidence/t06547-updates-feed.png`、`evidence/t06547-updates-history.png` |
+| 频道更新列表 | 继续卡 + 最新排序 + 队列 2 + 全部重置；多条更新卡显示频道、日期、状态和进度环 | `evidence/t06547-updates-feed.png`、`evidence/t06547-updates-list.png` |
+| 最新/最早排序 | 点击后标签变为「最早」，11月25日的「产品观察」排到 11月26日之前 | `evidence/t06547-updates-sort-earliest.png` |
+| 分类筛选 | 选择「科技前沿」后仅显示科技前沿节目，选中项保持蓝色下划线；分类栏自动滚到可视位置 | `evidence/t06547-updates-tech-filter.png` |
+| 分类空态 | 无偏爱频道时「我的偏爱」显示「这个分类还没有更新」，正文提示选择频道或查看全部 | `evidence/t06547-updates-preferred-empty.png` |
+| 收听记录 | 切到收听记录后继续卡消失，只显示有进度/已完成的节目，状态为「已听完 · 18:20」 | `evidence/t06547-updates-history.png` |
+| 卡片进详情并返回 | 点击「产品观察：效率工具的下一站」进入详情，系统返回后仍在频道更新，且科技筛选与列表位置保持 | `evidence/t06547-updates-detail.png`、`evidence/t06547-updates-back-state.png` |
+| 更多菜单 | 展开菜单包含「播放队列 / 全部更新 / 搜索」；队列按钮进入播放页 | `evidence/t06547-updates-more-menu.png`；`uiautomator` 节点已核对 |
+| 头像/搜索入口 | 头像进入「我的」，搜索圆钮进入搜索页 | `uiautomator` 节点已核对；路由由 `MainScaffold` 接线 |
+| 构建/安装 | `:app:assembleDebug` 成功；`adb install -r` 成功；最终包重启后复测 | `E:\t06547-build4.log`；`emulator-5556` 实机 |
+
+### 已知边界
+
+- PRD 示例分类中的「城市观察」在真实演示数据里没有对应频道；本任务不使用伪造频道，而是按真实频道生成分类，因此分类数量为 6 个并支持横向滚动。
+- 当前 demo 的 `preferredChannelIds` 为空，首次进入频道更新会回退「全部」；「我的偏爱」空态因此可被自然验证，而不是伪造偏好数据。
+- 页面筛选状态为会话级保留；进程被系统回收后会回到默认「全部 / 最新」，这与当前 App 其他页面保持一致。
+- 播放页仍是既有 V1 页面（T06548 范围），其频道副标题显示原始 `ch-tech`，不在本任务内修复。
+

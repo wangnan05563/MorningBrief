@@ -1,216 +1,711 @@
 package com.morningbrief.app
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.morningbrief.core.data.ContentRepository
 import com.morningbrief.core.data.SettingsRepository
+import com.morningbrief.core.designsystem.LocalMorningBriefColors
+import com.morningbrief.core.designsystem.MBCapsuleNav
+import com.morningbrief.core.designsystem.MBCoverPlaceholder
+import com.morningbrief.core.designsystem.MBEmptyState
+import com.morningbrief.core.designsystem.MBIcon
+import com.morningbrief.core.designsystem.MBIconVector
+import com.morningbrief.core.designsystem.MBProgressBar
+import com.morningbrief.core.designsystem.MBToast
+import com.morningbrief.core.designsystem.MBUpdateCard
+import com.morningbrief.core.designsystem.MorningBriefDimensions
 import com.morningbrief.core.designsystem.MorningBriefSpacing
-import com.morningbrief.core.model.ChannelType
+import com.morningbrief.core.model.Channel
 import com.morningbrief.core.model.Episode
 import com.morningbrief.core.model.PlayProgress
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
 
-private data class UpdateFilter(val label: String, val type: ChannelType?)
+private const val CATEGORY_PREFERRED = "preferred"
+private const val CATEGORY_ALL = "all"
+private const val CATEGORY_CHANNEL = "channel:"
 
-private val updateFilters = listOf(
-    UpdateFilter("全部", null),
-    UpdateFilter("新闻", ChannelType.NEWS),
-    UpdateFilter("听书", ChannelType.AUDIOBOOK),
-    UpdateFilter("课程", ChannelType.COURSE),
+internal enum class UpdateView { Feed, History }
+
+internal enum class UpdateSort { Latest, Earliest }
+
+/**
+ * 频道更新的筛选、排序和滚动状态挂在外层，避免进入详情再返回时被重置；
+ * 同一 MainScaffold 生命周期内切 Tab 也沿用上次的浏览位置。
+ */
+private object UpdatesScreenSessionState {
+    val listState = LazyListState()
+    val viewState = mutableStateOf(UpdateView.Feed)
+    val sortState = mutableStateOf(UpdateSort.Latest)
+    val categoryKeyState = mutableStateOf(CATEGORY_PREFERRED)
+    val didAdjustDefaultCategoryState = mutableStateOf(false)
+}
+
+@Stable
+internal class UpdatesScreenState internal constructor() {
+    internal val listState: LazyListState get() = UpdatesScreenSessionState.listState
+    internal val viewState get() = UpdatesScreenSessionState.viewState
+    internal val sortState get() = UpdatesScreenSessionState.sortState
+    internal val categoryKeyState get() = UpdatesScreenSessionState.categoryKeyState
+    internal val didAdjustDefaultCategoryState get() = UpdatesScreenSessionState.didAdjustDefaultCategoryState
+}
+
+@Composable
+internal fun rememberUpdatesScreenState(): UpdatesScreenState =
+    remember { UpdatesScreenState() }
+
+private data class UpdateCategory(
+    val key: String,
+    val label: String,
+    val channelId: String? = null,
+)
+
+private data class UpdatesUiState(
+    val episodes: List<Episode>,
+    val channels: List<Channel>,
+    val progress: Map<String, PlayProgress>,
+    val preferredIds: Set<String>,
+    val queueCount: Int,
 )
 
 @Composable
-fun UpdatesScreen(
+internal fun UpdatesScreen(
     repository: ContentRepository,
     settingsRepository: SettingsRepository,
+    screenState: UpdatesScreenState,
     onOpenEpisode: (String) -> Unit,
     onPlayEpisode: (Episode) -> Unit,
     onOpenPlayer: () -> Unit,
+    onSearch: () -> Unit,
+    onProfile: () -> Unit,
 ) {
     val episodes by repository.episodes().collectAsStateWithLifecycle(initialValue = emptyList())
     val channels by repository.channels().collectAsStateWithLifecycle(initialValue = emptyList())
     val progress by repository.progress().collectAsStateWithLifecycle(initialValue = emptyList())
-    val queue by repository.queueIds().collectAsStateWithLifecycle(initialValue = emptyList())
+    val queueIds by repository.queueIds().collectAsStateWithLifecycle(initialValue = emptyList())
     val settings by settingsRepository.settings.collectAsStateWithLifecycle(initialValue = null)
-    var filter by remember { mutableStateOf(updateFilters.first()) }
-    var visible by remember(filter) { mutableIntStateOf(PAGE_SIZE) }
+    val colors = LocalMorningBriefColors.current
+    val listState = screenState.listState
+    val categoryListState = rememberLazyListState()
+
+    var view by screenState.viewState
+    var sort by screenState.sortState
+    var categoryKey by screenState.categoryKeyState
+    var didAdjustDefaultCategory by screenState.didAdjustDefaultCategoryState
+    var filtersInitialized by remember { mutableStateOf(false) }
+    var menuOpen by remember { mutableStateOf(false) }
+    var notice by remember { mutableStateOf<String?>(null) }
+
+    val preferredIds = settings?.preferredChannelIds.orEmpty()
     val progressMap = remember(progress) { progress.associateBy(PlayProgress::episodeId) }
-    val filtered = remember(episodes, filter) {
-        episodes.filter { filter.type == null || it.channelType == filter.type }
+    val state = remember(episodes, channels, progressMap, preferredIds, queueIds) {
+        UpdatesUiState(
+            episodes = episodes,
+            channels = channels,
+            progress = progressMap,
+            preferredIds = preferredIds,
+            queueCount = queueIds.size,
+        )
     }
 
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .testTag("updates-screen"),
-        contentPadding = PaddingValues(bottom = MorningBriefSpacing.xl),
-        verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.md),
-    ) {
-        item {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = MorningBriefSpacing.lg, vertical = MorningBriefSpacing.md),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text("更新", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                    Text(
-                        "全部频道的最近节目 · 队列 ${queue.size} 期",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                if (queue.isNotEmpty()) {
-                    TextButton(onClick = onOpenPlayer) { Text("查看队列") }
-                }
+    // 首次进入时保持 PRD「我的偏爱」默认；若用户尚未选择偏爱频道则回退到全部，避免首屏空白。
+    LaunchedEffect(settings, preferredIds) {
+        if (!didAdjustDefaultCategory && settings != null) {
+            if (preferredIds.isEmpty() && categoryKey == CATEGORY_PREFERRED) {
+                categoryKey = CATEGORY_ALL
             }
+            didAdjustDefaultCategory = true
         }
-        item {
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = MorningBriefSpacing.lg),
-                horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
-            ) {
-                items(updateFilters) { item ->
-                    FilterChip(
-                        selected = filter == item,
-                        onClick = { filter = item },
-                        label = { Text(item.label) },
-                        modifier = Modifier.minimumInteractiveComponentSize(),
-                    )
-                }
-            }
-        }
-        if (filtered.isEmpty()) {
-            item {
-                Text(
-                    "这个频道还没有缓存节目。联网后会自动刷新。",
-                    modifier = Modifier.padding(horizontal = MorningBriefSpacing.lg),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+    }
+
+    LaunchedEffect(view, categoryKey, sort) {
+        // 首次组合不打断已恢复的列表位置；只有用户真正改筛选后才回到顶部。
+        if (filtersInitialized) {
+            listState.scrollToItem(0)
         } else {
-            items(filtered.take(visible), key = Episode::id) { episode ->
-                EpisodeFeedRow(
-                    episode = episode,
-                    channelName = channels.firstOrNull { it.id == episode.channelId }?.name.orEmpty(),
-                    progress = progressMap[episode.id],
-                    onOpen = { onOpenEpisode(episode.id) },
-                    onPlay = { onPlayEpisode(episode) },
+            filtersInitialized = true
+        }
+    }
+
+    LaunchedEffect(notice) {
+        if (notice != null) {
+            delay(1_800)
+            notice = null
+        }
+    }
+
+    val categories = remember(state.channels) {
+        buildList {
+            add(UpdateCategory(CATEGORY_PREFERRED, "我的偏爱"))
+            add(UpdateCategory(CATEGORY_ALL, "全部"))
+            state.channels.forEach { channel ->
+                add(UpdateCategory("$CATEGORY_CHANNEL${channel.id}", channel.name, channel.id))
+            }
+        }
+    }
+    val activeCategory = categories.firstOrNull { it.key == categoryKey } ?: categories[1]
+
+    LaunchedEffect(activeCategory.key, categories.size) {
+        val index = categories.indexOfFirst { it.key == activeCategory.key }
+        if (index >= 0) {
+            categoryListState.animateScrollToItem(index)
+        }
+    }
+
+    fun matchesCategory(episode: Episode): Boolean = when {
+        activeCategory.key == CATEGORY_ALL -> true
+        activeCategory.key == CATEGORY_PREFERRED -> episode.channelId in state.preferredIds
+        activeCategory.channelId != null -> episode.channelId == activeCategory.channelId
+        else -> true
+    }
+
+    val historyEpisodes = state.episodes.filter { episode ->
+        val progressRow = state.progress[episode.id]
+        progressRow != null && (progressRow.positionMs > 0L || progressRow.completed)
+    }
+    val visibleEpisodes = remember(view, sort, activeCategory, historyEpisodes, state) {
+        val source = if (view == UpdateView.History) historyEpisodes else state.episodes
+        val categoryFiltered = source.filter(::matchesCategory)
+        when (view) {
+            UpdateView.Feed -> if (sort == UpdateSort.Latest) {
+                categoryFiltered.sortedWith(
+                    compareByDescending<Episode> { it.date }.thenByDescending { it.updatedAt },
+                )
+            } else {
+                categoryFiltered.sortedWith(
+                    compareBy<Episode> { it.date }.thenBy { it.updatedAt },
                 )
             }
-            if (visible < filtered.size) {
+            UpdateView.History -> if (sort == UpdateSort.Latest) {
+                categoryFiltered.sortedByDescending { state.progress[it.id]?.updatedAt ?: 0L }
+            } else {
+                categoryFiltered.sortedBy { state.progress[it.id]?.updatedAt ?: 0L }
+            }
+        }
+    }
+    val continueEpisode = remember(view, state.episodes, state.progress) {
+        if (view != UpdateView.Feed) {
+            null
+        } else {
+            state.episodes
+                .filter { episode ->
+                    val progressRow = state.progress[episode.id]
+                    progressRow != null && !progressRow.completed && progressRow.positionMs > 0L
+                }
+                .maxByOrNull { state.progress[it.id]?.updatedAt ?: 0L }
+        }
+    }
+
+    fun resetFilters() {
+        categoryKey = CATEGORY_ALL
+        sort = UpdateSort.Latest
+    }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            MBCapsuleNav(
+                title = "频道更新",
+                trailing = {
+                    Box {
+                        Box(
+                            modifier = Modifier
+                                .width(44.dp)
+                                .fillMaxHeight()
+                                .clickable(role = Role.Button) { menuOpen = true }
+                                .testTag("updates-more"),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            MBIconVector(
+                                icon = MBIcon.More,
+                                color = colors.textSecondary,
+                                size = 20.dp,
+                                contentDescription = "更多操作",
+                            )
+                        }
+                        DropdownMenu(
+                            expanded = menuOpen,
+                            onDismissRequest = { menuOpen = false },
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text("播放队列") },
+                                onClick = {
+                                    menuOpen = false
+                                    if (state.queueCount == 0) {
+                                        notice = "播放队列还是空的"
+                                    } else {
+                                        onOpenPlayer()
+                                    }
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text("全部更新") },
+                                onClick = {
+                                    menuOpen = false
+                                    resetFilters()
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text("搜索") },
+                                onClick = {
+                                    menuOpen = false
+                                    onSearch()
+                                },
+                            )
+                        }
+                    }
+                    Box(
+                        modifier = Modifier
+                            .width(MorningBriefDimensions.divider)
+                            .height(20.dp)
+                            .background(colors.dividerStrong),
+                    )
+                    Box(
+                        modifier = Modifier
+                            .width(44.dp)
+                            .fillMaxHeight()
+                            .clickable(role = Role.Button, onClick = onProfile)
+                            .testTag("updates-profile"),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        MBIconVector(
+                            icon = MBIcon.Person,
+                            color = colors.textSecondary,
+                            size = 20.dp,
+                            contentDescription = "打开我的",
+                        )
+                    }
+                },
+            )
+
+            LazyColumn(
+                state = listState,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .testTag("updates-screen"),
+                contentPadding = PaddingValues(bottom = MorningBriefSpacing.xl),
+                verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.md),
+            ) {
                 item {
-                    Button(
-                        onClick = { visible += PAGE_SIZE },
+                    UpdateViewTabs(
+                        selected = view,
+                        onSelect = { view = it },
+                    )
+                }
+                item {
+                    Text(
+                        "数据来源：本地节目库（按频道聚合往期更新）；找刚听过的节目请点「收听记录」。",
+                        modifier = Modifier.padding(horizontal = MorningBriefDimensions.pagePadding),
+                        style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
+                        color = colors.textSecondary,
+                    )
+                }
+                item {
+                    Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = MorningBriefSpacing.lg)
-                            .testTag("updates-load-more"),
+                            .padding(horizontal = MorningBriefDimensions.pagePadding),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text("加载更多（剩余 ${filtered.size - visible}）")
+                        Surface(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clickable(role = Role.Button, onClick = onSearch)
+                                .testTag("updates-search"),
+                            shape = CircleShape,
+                            color = colors.card,
+                            border = BorderStroke(MorningBriefDimensions.divider, colors.dividerStrong),
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                MBIconVector(
+                                    icon = MBIcon.Search,
+                                    color = colors.textSecondary,
+                                    size = 20.dp,
+                                    contentDescription = "搜索频道更新",
+                                )
+                            }
+                        }
+                        Spacer(Modifier.width(MorningBriefSpacing.sm))
+                        LazyRow(
+                            state = categoryListState,
+                            modifier = Modifier.weight(1f),
+                            horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.lg),
+                        ) {
+                            items(categories, key = { it.key }) { category ->
+                                UpdateCategoryTab(
+                                    label = category.label,
+                                    selected = activeCategory.key == category.key,
+                                    onClick = { categoryKey = category.key },
+                                    testTag = "updates-cat-${category.key}",
+                                )
+                            }
+                        }
                     }
+                }
+                if (continueEpisode != null) {
+                    item {
+                        val progressRow = state.progress[continueEpisode.id]
+                        val ratio = progressRatio(continueEpisode, progressRow)
+                        ContinueUpdateCard(
+                            meta = "${formatUpdateDate(continueEpisode.date)} · 继续播放",
+                            title = continueEpisode.title,
+                            progress = ratio,
+                            channel = channelName(state.channels, continueEpisode.channelId),
+                            modifier = Modifier
+                                .padding(horizontal = MorningBriefDimensions.pagePadding)
+                                .testTag("updates-continue"),
+                            onClick = {
+                                onPlayEpisode(continueEpisode)
+                                onOpenEpisode(continueEpisode.id)
+                            },
+                        )
+                    }
+                }
+                item {
+                    UpdatesToolbar(
+                        sort = sort,
+                        queueCount = state.queueCount,
+                        onToggleSort = {
+                            sort = if (sort == UpdateSort.Latest) UpdateSort.Earliest else UpdateSort.Latest
+                        },
+                        onQueue = {
+                            if (state.queueCount == 0) {
+                                notice = "播放队列还是空的"
+                            } else {
+                                onOpenPlayer()
+                            }
+                        },
+                        onReset = ::resetFilters,
+                    )
+                }
+                if (visibleEpisodes.isEmpty()) {
+                    item {
+                        MBEmptyState(
+                            title = "这个分类还没有更新",
+                            body = if (activeCategory.key == CATEGORY_PREFERRED) {
+                                "「我的偏爱」下还没有节目，先去首页选择频道，或查看全部更新。"
+                            } else {
+                                "「${activeCategory.label}」下暂时没有节目，试试其他分类。"
+                            },
+                            action = "查看全部",
+                            onAction = ::resetFilters,
+                            contentPadding = MorningBriefSpacing.md,
+                        )
+                    }
+                } else {
+                    items(visibleEpisodes, key = Episode::id) { episode ->
+                        val progressRow = state.progress[episode.id]
+                        val ratio = progressRatio(episode, progressRow)
+                        val percent = (ratio * 100).roundToInt().coerceIn(1, 100)
+                        MBUpdateCard(
+                            title = episode.title,
+                            meta = "${formatUpdateDate(episode.date)} · ${channelName(state.channels, episode.channelId)}",
+                            progress = ratio,
+                            statusText = when {
+                                progressRow?.completed == true -> "已听完 · ${formatDuration(episode.durationMs)}"
+                                progressRow != null && progressRow.positionMs > 0L -> "已听 $percent% · ${formatDuration(episode.durationMs)}"
+                                else -> "未播放 · ${formatDuration(episode.durationMs)}"
+                            },
+                            modifier = Modifier
+                                .padding(horizontal = MorningBriefDimensions.pagePadding)
+                                .testTag("updates-feed-${episode.id}"),
+                            onClick = { onOpenEpisode(episode.id) },
+                            leading = {
+                                MBCoverPlaceholder(
+                                    label = channelName(state.channels, episode.channelId),
+                                    seed = episode.channelId,
+                                    modifier = Modifier.size(56.dp),
+                                    corner = 12.dp,
+                                )
+                            },
+                        )
+                    }
+                }
+                item {
+                    Text(
+                        "本地节目库 · 按频道聚合 · 共 ${state.episodes.size} 期 · 队列 ${state.queueCount} 期",
+                        modifier = Modifier.padding(horizontal = MorningBriefDimensions.pagePadding),
+                        style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
+                        color = colors.textSecondary,
+                    )
                 }
             }
         }
-        item {
-            Text(
-                text = if (settings?.lastSyncAt?.let { it > 0 } == true) {
-                    "本地缓存 · 下拉刷新由真实网络接入后替换为接口刷新"
-                } else {
-                    "本地缓存 · 首屏 $PAGE_SIZE 条，搜索 1 字符起防抖 300ms"
-                },
-                modifier = Modifier.padding(horizontal = MorningBriefSpacing.lg),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+        notice?.let { message ->
+            MBToast(
+                message = message,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = MorningBriefSpacing.lg),
             )
         }
     }
 }
 
 @Composable
-private fun EpisodeFeedRow(
-    episode: Episode,
-    channelName: String,
-    progress: PlayProgress?,
-    onOpen: () -> Unit,
-    onPlay: () -> Unit,
+private fun UpdateViewTabs(
+    selected: UpdateView,
+    onSelect: (UpdateView) -> Unit,
 ) {
-    Card(
+    val colors = LocalMorningBriefColors.current
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = MorningBriefSpacing.lg)
-            .clickable(onClick = onOpen)
-            .testTag("feed-${episode.id}"),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            .padding(horizontal = MorningBriefDimensions.pagePadding),
     ) {
-        Row(
-            modifier = Modifier.padding(MorningBriefSpacing.md),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    episode.title,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    "${channelName.ifBlank { episode.channelId }} · ${episode.date} · ${formatDuration(episode.durationMs)}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text(
-                    when {
-                        progress?.completed == true -> "✓ 已听完"
-                        (progress?.positionMs ?: 0L) > 0L -> "已听 ${formatDuration(progress?.positionMs ?: 0L)}"
-                        else -> "未播放"
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (progress != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            TextButton(
-                onClick = onPlay,
-                modifier = Modifier.minimumInteractiveComponentSize(),
+        listOf(UpdateView.Feed to "频道更新", UpdateView.History to "收听记录").forEach { (value, label) ->
+            val isSelected = selected == value
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .selectable(
+                        selected = isSelected,
+                        role = Role.Tab,
+                        onClick = { onSelect(value) },
+                    )
+                    .padding(top = MorningBriefSpacing.sm, bottom = MorningBriefSpacing.xs)
+                    .testTag("updates-view-${value.name.lowercase()}"),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.xs),
             ) {
-                Text("播放")
+                Text(
+                    label,
+                    style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
+                    color = if (isSelected) colors.brand else colors.textSecondary,
+                )
+                Box(
+                    modifier = Modifier
+                        .width(32.dp)
+                        .height(3.dp)
+                        .background(
+                            if (isSelected) colors.brand else Color.Transparent,
+                            RoundedCornerShape(2.dp),
+                        ),
+                )
             }
         }
     }
 }
 
-private fun formatDuration(ms: Long): String {
-    val totalSeconds = (ms / 1000).coerceAtLeast(0)
-    return "${totalSeconds / 60}:${(totalSeconds % 60).toString().padStart(2, '0')}"
+@Composable
+private fun UpdateCategoryTab(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    testTag: String,
+) {
+    val colors = LocalMorningBriefColors.current
+    Column(
+        modifier = Modifier
+            .selectable(selected = selected, role = Role.Tab, onClick = onClick)
+            .padding(vertical = MorningBriefSpacing.xs)
+            .testTag(testTag),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(3.dp),
+    ) {
+        Text(
+            label,
+            style = androidx.compose.material3.MaterialTheme.typography.labelLarge,
+            color = if (selected) colors.brand else colors.textSecondary,
+            maxLines = 1,
+        )
+        Box(
+            modifier = Modifier
+                .height(2.dp)
+                .fillMaxWidth()
+                .background(if (selected) colors.brand else Color.Transparent),
+        )
+    }
 }
 
-private const val PAGE_SIZE = 20
+@Composable
+private fun ContinueUpdateCard(
+    meta: String,
+    title: String,
+    progress: Float,
+    channel: String,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    val colors = LocalMorningBriefColors.current
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(MorningBriefDimensions.corner),
+        color = colors.card,
+        border = BorderStroke(MorningBriefDimensions.divider, colors.brandSoft),
+    ) {
+        Row(
+            modifier = Modifier.padding(MorningBriefSpacing.compact),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .background(colors.brandSoft, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                MBIconVector(icon = MBIcon.Play, color = colors.brand, size = 18.dp)
+            }
+            Spacer(Modifier.width(MorningBriefSpacing.compact))
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.xxs),
+            ) {
+                Text(meta, style = androidx.compose.material3.MaterialTheme.typography.bodySmall, color = colors.textSecondary)
+                Text(
+                    title,
+                    style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = colors.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(channel, style = androidx.compose.material3.MaterialTheme.typography.labelMedium, color = colors.textSecondary)
+                MBProgressBar(progress = progress)
+            }
+            Spacer(Modifier.width(MorningBriefSpacing.xs))
+            MBIconVector(icon = MBIcon.Chevron, color = colors.textSecondary, size = 18.dp)
+        }
+    }
+}
+
+@Composable
+private fun UpdatesToolbar(
+    sort: UpdateSort,
+    queueCount: Int,
+    onToggleSort: () -> Unit,
+    onQueue: () -> Unit,
+    onReset: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = MorningBriefDimensions.pagePadding),
+        horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.lg),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        ToolAction(
+            label = if (sort == UpdateSort.Latest) "最新" else "最早",
+            icon = MBIcon.Clock,
+            onClick = onToggleSort,
+            testTag = "updates-sort",
+        )
+        ToolAction(
+            label = "队列",
+            icon = MBIcon.Queue,
+            onClick = onQueue,
+            testTag = "updates-queue",
+            badge = queueCount.takeIf { it > 0 }?.toString(),
+        )
+        ToolAction(
+            label = "全部",
+            icon = MBIcon.Grid,
+            onClick = onReset,
+            testTag = "updates-reset",
+        )
+    }
+}
+
+@Composable
+private fun ToolAction(
+    label: String,
+    icon: com.morningbrief.core.designsystem.MBVector,
+    onClick: () -> Unit,
+    testTag: String,
+    badge: String? = null,
+) {
+    val colors = LocalMorningBriefColors.current
+    Row(
+        modifier = Modifier
+            .heightIn(min = 48.dp)
+            .clickable(role = Role.Button, onClick = onClick)
+            .testTag(testTag),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.xs),
+    ) {
+        MBIconVector(icon = icon, color = colors.textSecondary, size = 18.dp)
+        Text(label, style = androidx.compose.material3.MaterialTheme.typography.labelLarge, color = colors.textSecondary)
+        if (badge != null) {
+            Text(
+                badge,
+                style = androidx.compose.material3.MaterialTheme.typography.labelMedium,
+                color = colors.brand,
+            )
+        }
+    }
+}
+
+private fun progressRatio(episode: Episode, progress: PlayProgress?): Float {
+    if (progress == null) return 0f
+    if (progress.completed) return 1f
+    val duration = progress.durationMs.takeIf { it > 0L } ?: episode.durationMs
+    if (duration <= 0L) return 0f
+    return (progress.positionMs.toFloat() / duration).coerceIn(0f, 1f)
+}
+
+private fun channelName(channels: List<Channel>, channelId: String): String =
+    channels.firstOrNull { it.id == channelId }?.name.orEmpty().ifBlank { channelId }
+
+private fun formatUpdateDate(raw: String): String {
+    return runCatching {
+        val date = LocalDate.parse(raw)
+        when (date) {
+            LocalDate.now() -> "今天"
+            LocalDate.now().minusDays(1) -> "昨天"
+            else -> date.format(DateTimeFormatter.ofPattern("M月d日", Locale.CHINA))
+        }
+    }.getOrDefault(raw)
+}
+
+private fun formatDuration(ms: Long): String {
+    val totalSeconds = (ms / 1000).coerceAtLeast(0)
+    val minutes = totalSeconds / 60
+    return "$minutes:${(totalSeconds % 60).toString().padStart(2, '0')}"
+}
