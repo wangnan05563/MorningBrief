@@ -1,9 +1,13 @@
 package com.morningbrief.app
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
 import com.morningbrief.core.designsystem.MorningBriefTheme
 import org.junit.Rule
@@ -49,5 +53,43 @@ class ProfileScreenTest {
         rule.onNodeWithText("18").assertIsDisplayed()
         rule.onNodeWithText("7").assertIsDisplayed()
         rule.onNodeWithTag("profile-skyline").assertIsDisplayed()
+    }
+
+    @Test
+    fun tabsSwitchPanelsAndListenIsDefault() {
+        val container = (ApplicationProvider.getApplicationContext() as MorningBriefApplication).container
+        rule.setContent {
+            MorningBriefTheme {
+                ProfileScreen(
+                    container = container,
+                    guestMode = false,
+                    onAcceptPrivacy = {},
+                    onSettings = {},
+                    onLibrary = {},
+                    onCourse = {},
+                    onDriveMode = {},
+                    offline = false,
+                )
+            }
+        }
+
+        rule.onNodeWithTag("profile-tab-listen").assertIsSelected()
+        rule.onNodeWithTag("profile-screen").performScrollToNode(hasTestTag("profile-panel-listen"))
+        rule.onNodeWithTag("profile-panel-listen").assertIsDisplayed()
+
+        rule.onNodeWithTag("profile-tab-news").performClick()
+        rule.onNodeWithTag("profile-tab-news").assertIsSelected()
+        rule.onNodeWithTag("profile-screen").performScrollToNode(hasTestTag("profile-panel-news"))
+        rule.onNodeWithTag("profile-panel-news").assertIsDisplayed()
+        rule.onNodeWithTag("profile-panel-listen").assertDoesNotExist()
+
+        rule.onNodeWithTag("profile-screen").performScrollToNode(hasTestTag("profile-tab-stats"))
+        rule.onNodeWithTag("profile-tab-stats").performClick()
+        rule.onNodeWithTag("profile-tab-stats").assertIsSelected()
+        rule.onNodeWithTag("profile-screen").performScrollToNode(hasTestTag("profile-chart-card"))
+        rule.onNodeWithTag("profile-chart-card").assertIsDisplayed()
+        (1..7).forEach { index ->
+            rule.onNodeWithTag("profile-chart-bar-$index").assertExists()
+        }
     }
 }

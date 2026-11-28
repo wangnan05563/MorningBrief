@@ -1,5 +1,6 @@
 package com.morningbrief.app
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -7,20 +8,27 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -29,6 +37,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -38,7 +47,9 @@ import com.morningbrief.core.designsystem.LocalMorningBriefColors
 import com.morningbrief.core.designsystem.MBCapsuleNav
 import com.morningbrief.core.designsystem.MBIcon
 import com.morningbrief.core.designsystem.MBIconButton
+import com.morningbrief.core.designsystem.MBIconVector
 import com.morningbrief.core.designsystem.MBOfflineBanner
+import com.morningbrief.core.designsystem.MBVector
 import com.morningbrief.core.designsystem.MorningBriefDimensions
 import com.morningbrief.core.designsystem.MorningBriefSpacing
 
@@ -53,6 +64,7 @@ fun ProfileScreen(
     onDriveMode: () -> Unit,
     offline: Boolean = false,
 ) {
+    var selectedTab by rememberSaveable { mutableStateOf(ProfileTab.Listen) }
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -75,6 +87,9 @@ fun ProfileScreen(
         }
         item {
             ProfileHero(guestMode = guestMode)
+        }
+        item {
+            ProfileTabs(selected = selectedTab, onSelect = { selectedTab = it })
         }
         if (guestMode) {
             item {
@@ -115,7 +130,193 @@ fun ProfileScreen(
                 }
             }
         }
+        item {
+            ProfileTabPanel(
+                tab = selectedTab,
+                onLibrary = onLibrary,
+                onCourse = onCourse,
+            )
+        }
     }
+}
+
+internal enum class ProfileTab(val key: String, val label: String, val icon: MBVector) {
+    News("news", "资讯", MBIcon.Grid),
+    Listen("listen", "听书", MBIcon.Book),
+    Course("course", "课程", MBIcon.Book),
+    Stats("stats", "统计", MBIcon.Chart),
+}
+
+@Composable
+private fun ProfileTabs(
+    selected: ProfileTab,
+    onSelect: (ProfileTab) -> Unit,
+) {
+    val colors = LocalMorningBriefColors.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(colors.card)
+            .padding(horizontal = 8.dp, vertical = 7.dp)
+            .testTag("profile-tabs"),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        ProfileTab.entries.forEach { tab ->
+            val isSelected = tab == selected
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(40.dp)
+                    .testTag("profile-tab-${tab.key}")
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(if (isSelected) colors.brandSoft else Color.Transparent)
+                    .selectable(
+                        selected = isSelected,
+                        role = Role.Tab,
+                        onClick = { onSelect(tab) },
+                    ),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                MBIconVector(
+                    icon = tab.icon,
+                    color = if (isSelected) colors.brand else colors.textSecondary,
+                    size = 16.dp,
+                )
+                Text(
+                    text = tab.label,
+                    color = if (isSelected) colors.brand else colors.textSecondary,
+                    fontSize = 11.sp,
+                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                    modifier = Modifier.padding(start = 5.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProfileTabPanel(
+    tab: ProfileTab,
+    onLibrary: (String) -> Unit,
+    onCourse: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 14.dp)
+            .padding(top = 4.dp, bottom = 4.dp)
+            .testTag("profile-panel-${tab.key}"),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        when (tab) {
+            ProfileTab.Listen -> ProfilePanelNote(
+                text = "尚未订阅听书类频道，去首页发现喜欢的书吧",
+                muted = true,
+            )
+            ProfileTab.News -> {
+                ProfilePanelNote(text = "今日 4 条新声音已就绪", onClick = { onLibrary("recent") })
+                ProfilePanelNote(text = "按频道浏览更新，去「更新」页查看全部内容", muted = true)
+            }
+            ProfileTab.Course -> {
+                ProfilePanelNote(text = "3 个晨间课程系列 · 继续学习", onClick = onCourse)
+                ProfilePanelNote(text = "课程内容按周更新，完成进度会同步到本机", muted = true)
+            }
+            ProfileTab.Stats -> WeeklyChartPanel()
+        }
+    }
+}
+
+@Composable
+private fun ProfilePanelNote(
+    text: String,
+    muted: Boolean = false,
+    onClick: (() -> Unit)? = null,
+) {
+    val colors = LocalMorningBriefColors.current
+    Surface(
+        onClick = onClick ?: {},
+        enabled = onClick != null,
+        shape = RoundedCornerShape(10.dp),
+        color = if (muted) colors.card.copy(alpha = 0.72f) else colors.card,
+        border = BorderStroke(1.dp, colors.divider),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Text(
+            text = text,
+            color = if (muted) colors.textSecondary else colors.brand,
+            fontSize = if (muted) 12.sp else 13.sp,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 14.dp),
+        )
+    }
+}
+
+@Composable
+private fun WeeklyChartPanel() {
+    val colors = LocalMorningBriefColors.current
+    Surface(
+        shape = RoundedCornerShape(10.dp),
+        color = colors.card,
+        border = BorderStroke(1.dp, colors.divider),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("profile-chart-card"),
+    ) {
+        Column(modifier = Modifier.padding(start = 14.dp, end = 14.dp, top = 13.dp, bottom = 10.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Bottom,
+            ) {
+                Text("3 小时 42 分", color = colors.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Text("较上周 +18 分钟", color = colors.textSecondary, fontSize = 10.sp)
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(92.dp)
+                    .padding(top = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.Bottom,
+            ) {
+                val bars = listOf(0.22f, 0.38f, 0.31f, 0.54f, 0.43f, 0.62f, 0.76f)
+                val labels = listOf("一", "二", "三", "四", "五", "六", "日")
+                bars.forEachIndexed { index, fraction ->
+                    val isToday = index == bars.lastIndex
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .testTag("profile-chart-bar-${index + 1}"),
+                        verticalArrangement = Arrangement.Bottom,
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .width(22.dp)
+                                .height((72f * fraction).dp)
+                                .clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp, bottomStart = 2.dp, bottomEnd = 2.dp))
+                                .then(
+                                    if (isToday) {
+                                        Modifier.background(Brush.verticalGradient(listOf(colors.brand, colors.brandDeep)))
+                                    } else {
+                                        Modifier.background(colors.brandSoft)
+                                    },
+                                ),
+                        )
+                        Text(
+                            text = labels[index],
+                            color = colors.textSecondary,
+                            fontSize = 8.sp,
+                            modifier = Modifier.padding(top = 5.dp),
+                        )
+                    }
+                }
+            }
+        }
+    }
+    ProfilePanelNote(text = "连续晨听 7 天，平均每早 32 分钟", muted = true)
 }
 
 /**
