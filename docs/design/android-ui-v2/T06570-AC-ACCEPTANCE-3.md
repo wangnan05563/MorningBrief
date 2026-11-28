@@ -1,7 +1,7 @@
 # T06570 全量 AC 验收与回归（3/3）
 
 日期：2026-11-28
-范围：`T06570` 任务详情中的 AC-15、AC-16、AC-17、AC-18、AC-19、AC-20（矩阵编号 AC-45、AC-46、AC-47、AC-48、AC-49、AC-50）。
+范围：`T06570` 任务详情中的 AC-15、AC-16、AC-17、AC-18、AC-19、AC-20（矩阵编号 AC-44、AC-45、AC-46、AC-47、AC-48、AC-49）。
 设备：`hud1080_small`，Android 14 / API34，1080×2340，480dpi（3x），debug APK（`com.morningbrief.app.debug`），模拟器 `emulator-5590`。
 
 ## 结论
