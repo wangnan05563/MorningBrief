@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
@@ -28,6 +29,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -67,6 +69,7 @@ fun SettingsScreen(
     onUpdate: () -> Unit,
     onCrashLogs: () -> Unit,
     onDownloadManager: () -> Unit,
+    focus: String? = null,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -85,6 +88,13 @@ fun SettingsScreen(
     }
     var showClearCache by remember { mutableStateOf(false) }
     var showMore by remember { mutableStateOf(false) }
+    val listState = rememberLazyListState()
+
+    LaunchedEffect(focus) {
+        if (focus == "playback") {
+            listState.animateScrollToItem(index = 3)
+        }
+    }
 
     val colors = LocalMorningBriefColors.current
 
@@ -142,6 +152,7 @@ fun SettingsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .testTag("settings-list"),
+            state = listState,
             contentPadding = PaddingValues(top = MorningBriefSpacing.md, bottom = MorningBriefSpacing.xxl),
             verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.md),
         ) {

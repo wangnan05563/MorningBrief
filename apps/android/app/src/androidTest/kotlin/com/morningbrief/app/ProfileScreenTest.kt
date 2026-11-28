@@ -29,7 +29,8 @@ class ProfileScreenTest {
                     onSettings = {},
                     onLibrary = {},
                     onCourse = {},
-                    onDriveMode = {},
+                    onChannels = {},
+                    onPreferences = {},
                     offline = false,
                 )
             }
@@ -67,7 +68,8 @@ class ProfileScreenTest {
                     onSettings = {},
                     onLibrary = {},
                     onCourse = {},
-                    onDriveMode = {},
+                    onChannels = {},
+                    onPreferences = {},
                     offline = false,
                 )
             }
@@ -90,6 +92,32 @@ class ProfileScreenTest {
         rule.onNodeWithTag("profile-chart-card").assertIsDisplayed()
         (1..7).forEach { index ->
             rule.onNodeWithTag("profile-chart-bar-$index").assertExists()
+        }
+    }
+
+    @Test
+    fun quickEntriesShowFiveItemsInOrder() {
+        val container = (ApplicationProvider.getApplicationContext() as MorningBriefApplication).container
+        rule.setContent {
+            MorningBriefTheme {
+                ProfileScreen(
+                    container = container,
+                    guestMode = false,
+                    onAcceptPrivacy = {},
+                    onSettings = {},
+                    onLibrary = {},
+                    onCourse = {},
+                    onChannels = {},
+                    onPreferences = {},
+                    offline = false,
+                )
+            }
+        }
+
+        rule.onNodeWithTag("profile-screen").performScrollToNode(hasTestTag("profile-quick"))
+        rule.onNodeWithTag("profile-quick").assertIsDisplayed()
+        listOf("recent", "favorites", "channels", "downloads", "preferences").forEach { key ->
+            rule.onNodeWithTag("profile-quick-$key").assertIsDisplayed()
         }
     }
 }

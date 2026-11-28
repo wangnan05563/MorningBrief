@@ -3,6 +3,7 @@ package com.morningbrief.app
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -61,7 +62,8 @@ fun ProfileScreen(
     onSettings: () -> Unit,
     onLibrary: (String) -> Unit,
     onCourse: () -> Unit,
-    onDriveMode: () -> Unit,
+    onChannels: () -> Unit,
+    onPreferences: () -> Unit,
     offline: Boolean = false,
 ) {
     var selectedTab by rememberSaveable { mutableStateOf(ProfileTab.Listen) }
@@ -102,33 +104,13 @@ fun ProfileScreen(
             item { MBOfflineBanner() }
         }
         item {
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = MorningBriefSpacing.lg),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            ) {
-                Column(
-                    modifier = Modifier.padding(MorningBriefSpacing.md),
-                    verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
-                ) {
-                    Text("快捷入口", fontWeight = FontWeight.SemiBold)
-                    Row(horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm)) {
-                        OutlinedButton(onClick = { onLibrary("recent") }, modifier = Modifier.weight(1f)) { Text("最近") }
-                        OutlinedButton(onClick = { onLibrary("favorites") }, modifier = Modifier.weight(1f)) { Text("收藏") }
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm)) {
-                        OutlinedButton(onClick = { onLibrary("downloads") }, modifier = Modifier.weight(1f)) { Text("下载") }
-                        OutlinedButton(onClick = onCourse, modifier = Modifier.weight(1f)) { Text("课程") }
-                    }
-                    OutlinedButton(
-                        onClick = onDriveMode,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(MorningBriefDimensions.driveEntry),
-                    ) { Text("驾驶模式（大按钮）", style = MaterialTheme.typography.titleMedium) }
-                }
-            }
+            ProfileQuickEntries(
+                onRecent = { onLibrary("recent") },
+                onFavorites = { onLibrary("favorites") },
+                onChannels = onChannels,
+                onDownloads = { onLibrary("downloads") },
+                onPreferences = onPreferences,
+            )
         }
         item {
             ProfileTabPanel(
@@ -136,6 +118,70 @@ fun ProfileScreen(
                 onLibrary = onLibrary,
                 onCourse = onCourse,
             )
+        }
+    }
+}
+
+private data class ProfileQuickEntry(
+    val key: String,
+    val label: String,
+    val icon: MBVector,
+    val onClick: () -> Unit,
+)
+
+@Composable
+private fun ProfileQuickEntries(
+    onRecent: () -> Unit,
+    onFavorites: () -> Unit,
+    onChannels: () -> Unit,
+    onDownloads: () -> Unit,
+    onPreferences: () -> Unit,
+) {
+    val colors = LocalMorningBriefColors.current
+    val entries = listOf(
+        ProfileQuickEntry("recent", "收听", MBIcon.Clock, onRecent),
+        ProfileQuickEntry("favorites", "收藏", MBIcon.Heart, onFavorites),
+        ProfileQuickEntry("channels", "频道", MBIcon.Refresh, onChannels),
+        ProfileQuickEntry("downloads", "下载", MBIcon.Download, onDownloads),
+        ProfileQuickEntry("preferences", "偏爱", MBIcon.Star, onPreferences),
+    )
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(colors.card)
+            .testTag("profile-quick"),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        entries.forEachIndexed { index, entry ->
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(58.dp)
+                    .testTag("profile-quick-${entry.key}")
+                    .clickable(onClick = entry.onClick),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                MBIconVector(
+                    icon = entry.icon,
+                    color = colors.textSecondary,
+                    size = 19.dp,
+                )
+                Text(
+                    text = entry.label,
+                    color = colors.textPrimary,
+                    fontSize = 10.sp,
+                    modifier = Modifier.padding(top = 5.dp),
+                )
+            }
+            if (index < entries.lastIndex) {
+                Box(
+                    modifier = Modifier
+                        .width(1.dp)
+                        .height(58.dp)
+                        .background(colors.divider),
+                )
+            }
         }
     }
 }

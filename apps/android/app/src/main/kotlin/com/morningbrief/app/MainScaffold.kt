@@ -92,7 +92,7 @@ fun MainScaffold(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             Column {
-                if (route != "player" && route != "drive" && route != "settings" && !route.startsWith("episode/") && playback.episode != null) {
+                if (route != "player" && route != "drive" && !route.startsWith("settings") && !route.startsWith("episode/") && playback.episode != null) {
                     val title = playback.episode?.title.orEmpty()
                     MBMiniPlayer(
                         title = title,
@@ -200,7 +200,8 @@ fun MainScaffold(
                     onSettings = { navController.navigate("settings") },
                     onLibrary = { kind -> navController.navigate("library/$kind") },
                     onCourse = { navController.navigate("course") },
-                    onDriveMode = { navController.navigate("drive") },
+                    onChannels = { navController.navigate("updates") },
+                    onPreferences = { navController.navigate("settings/playback") },
                     offline = !networkAvailable,
                 )
             }
@@ -216,6 +217,21 @@ fun MainScaffold(
                     onUpdate = { navController.navigate("update") },
                     onCrashLogs = { navController.navigate("crashes") },
                     onDownloadManager = { navController.navigate("library/downloads") },
+                )
+            }
+            composable("settings/playback") {
+                SettingsScreen(
+                    container = container,
+                    guestMode = guestMode,
+                    offline = !networkAvailable,
+                    onBack = navController::popBackStack,
+                    onPairing = { navController.navigate("pairing") },
+                    onFeedback = { navController.navigate("feedback") },
+                    onLegal = { kind -> navController.navigate("legal/$kind") },
+                    onUpdate = { navController.navigate("update") },
+                    onCrashLogs = { navController.navigate("crashes") },
+                    onDownloadManager = { navController.navigate("library/downloads") },
+                    focus = "playback",
                 )
             }
             composable("update") {
