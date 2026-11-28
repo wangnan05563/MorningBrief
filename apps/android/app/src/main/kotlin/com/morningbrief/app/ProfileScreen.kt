@@ -35,6 +35,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.morningbrief.core.data.AppDataContainer
+import com.morningbrief.core.designsystem.MBOfflineBanner
 import com.morningbrief.core.designsystem.MorningBriefColors
 import com.morningbrief.core.designsystem.MorningBriefDimensions
 import com.morningbrief.core.designsystem.MorningBriefSpacing
@@ -56,6 +57,7 @@ fun ProfileScreen(
     onUpdate: () -> Unit,
     onCrashLogs: () -> Unit,
     onDriveMode: () -> Unit,
+    offline: Boolean = false,
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val updateManager = remember { UpdateManager(context) }
@@ -98,6 +100,9 @@ fun ProfileScreen(
                     OutlinedButton(onClick = onAcceptPrivacy) { Text("同意隐私政策并启用网络") }
                 }
             }
+        }
+        if (offline) {
+            item { MBOfflineBanner() }
         }
         item {
             Row(
@@ -235,9 +240,18 @@ fun ProfileScreen(
         item { SettingsSectionTitle("账号与合规") }
         item {
             SettingsCard {
-                TextButton(onClick = onPairing, modifier = Modifier.fillMaxWidth()) { Text("配对码登录 / 多端同步") }
-                TextButton(onClick = onFeedback, modifier = Modifier.fillMaxWidth()) { Text("意见反馈") }
-                TextButton(onClick = onUpdate, modifier = Modifier.fillMaxWidth()) { Text("检查更新") }
+                if (!offline) {
+                    TextButton(onClick = onPairing, modifier = Modifier.fillMaxWidth()) { Text("配对码登录 / 多端同步") }
+                    TextButton(onClick = onFeedback, modifier = Modifier.fillMaxWidth()) { Text("意见反馈") }
+                    TextButton(onClick = onUpdate, modifier = Modifier.fillMaxWidth()) { Text("检查更新") }
+                } else {
+                    Text(
+                        "离线模式：配对登录、意见反馈和检查更新暂不可用。",
+                        modifier = Modifier.padding(horizontal = MorningBriefSpacing.md, vertical = MorningBriefSpacing.sm),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 TextButton(onClick = onCrashLogs, modifier = Modifier.fillMaxWidth()) {
                     Text("崩溃记录（${CrashStore(context).recent().size}/3）")
                 }

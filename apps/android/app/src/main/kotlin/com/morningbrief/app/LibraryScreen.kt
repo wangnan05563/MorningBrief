@@ -25,6 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.morningbrief.core.data.ContentRepository
 import com.morningbrief.core.data.DownloadManager
+import com.morningbrief.core.designsystem.MBOfflineBanner
 import com.morningbrief.core.designsystem.MorningBriefSpacing
 import com.morningbrief.core.model.Episode
 import kotlinx.coroutines.launch
@@ -36,6 +37,7 @@ fun LibraryScreen(
     downloadManager: DownloadManager,
     onBack: () -> Unit,
     onOpenEpisode: (String) -> Unit,
+    offline: Boolean = false,
 ) {
     val scope = rememberCoroutineScope()
     val episodes by repository.episodes().collectAsStateWithLifecycle(initialValue = emptyList())
@@ -75,6 +77,9 @@ fun LibraryScreen(
                 Text(title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             }
         }
+        if (offline) {
+            item { MBOfflineBanner() }
+        }
         if (list.isEmpty()) {
             item {
                 Text(
@@ -105,7 +110,7 @@ fun LibraryScreen(
                                 append(channels.firstOrNull { it.id == episode.channelId }?.name ?: episode.channelId)
                                 if (kind == "downloads" && download != null) {
                                     append(" · ")
-                                    append(download.state)
+                                    append(downloadStateLabel(download.state, offline))
                                     append(" · ")
                                     append(formatBytes(download.bytes))
                                 }
@@ -116,6 +121,12 @@ fun LibraryScreen(
                         if (kind == "downloads" && download != null) {
                             Row(horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm)) {
                                 TextButton(onClick = { onOpenEpisode(episode.id) }) { Text("详情") }
+                                if (download.state == "FAILED" && !offline) {
+                                    TextButton(
+                                        onClick = { scope.launch { downloadManager.enqueue(episode.id) } },
+                                        modifier = Modifier.testTag("retry-download-${episode.id}"),
+                                    ) { Text("重试下载") }
+                                }
                                 TextButton(
                                     onClick = { scope.launch { downloadManager.delete(episode.id) } },
                                     modifier = Modifier.testTag("delete-download-${episode.id}"),
@@ -139,4 +150,13 @@ fun LibraryScreen(
             )
         }
     }
+}
+
+private fun downloadStateLabel(state: String, offline: Boolean): String = when (state) {
+    "COMPLETED" -> "已下载 · 离线可听"
+    "DOWNLOADING" -> "下载中"
+    "QUEUED" -> "排队中"
+    "PAUSED" -> "已暂停"
+    "FAILED" -> if (offline) "下载失败 · 联网后可重试" else "下载失败 · 可重试"
+    else -> if (offline) "未下载 · 离线不可用" else "未下载"
 }

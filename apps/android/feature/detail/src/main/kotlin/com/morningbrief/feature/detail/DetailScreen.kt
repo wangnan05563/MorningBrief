@@ -50,6 +50,7 @@ import androidx.lifecycle.ViewModelProvider
 import coil.compose.AsyncImage
 import com.morningbrief.core.data.ContentRepository
 import com.morningbrief.core.data.DownloadManager
+import com.morningbrief.core.designsystem.MBOfflineBanner
 import com.morningbrief.core.designsystem.MorningBriefDimensions
 import com.morningbrief.core.designsystem.MorningBriefFontWeights
 import com.morningbrief.core.designsystem.MorningBriefSpacing
@@ -113,6 +114,12 @@ fun DetailScreen(
             channelName = state.channel?.name ?: episode?.channelType?.label.orEmpty(),
             onBack = onBack,
         )
+        if (offline) {
+            MBOfflineBanner(
+                message = "已下载节目仍可播放；新下载、评论和在线搜索暂不可用。",
+                modifier = Modifier.padding(bottom = MorningBriefSpacing.sm),
+            )
+        }
         if (episode == null) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text("节目不存在或已下线", color = MaterialTheme.colorScheme.onSurfaceVariant)

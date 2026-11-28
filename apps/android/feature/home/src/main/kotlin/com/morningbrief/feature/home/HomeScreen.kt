@@ -52,6 +52,7 @@ import com.morningbrief.core.designsystem.MBHeroCard
 import com.morningbrief.core.designsystem.MBIcon
 import com.morningbrief.core.designsystem.MBIconButton
 import com.morningbrief.core.designsystem.MBIconVector
+import com.morningbrief.core.designsystem.MBOfflineBanner
 import com.morningbrief.core.designsystem.MBSectionHeader
 import com.morningbrief.core.designsystem.MBStoryRow
 import com.morningbrief.core.designsystem.MorningBriefDimensions
@@ -74,6 +75,7 @@ fun HomeRoute(
     currentEpisode: Episode? = null,
     currentPositionMs: Long = 0L,
     currentDurationMs: Long = 0L,
+    offline: Boolean = false,
 ) {
     val viewModel: HomeViewModel = viewModel(
         factory = object : ViewModelProvider.Factory {
@@ -95,6 +97,7 @@ fun HomeRoute(
         currentEpisode = currentEpisode,
         currentPositionMs = currentPositionMs,
         currentDurationMs = currentDurationMs,
+        offline = offline,
     )
 }
 
@@ -111,6 +114,7 @@ fun HomeScreen(
     currentEpisode: Episode? = null,
     currentPositionMs: Long = 0L,
     currentDurationMs: Long = 0L,
+    offline: Boolean = false,
 ) {
     if (state.loading) {
         HomeSkeleton()
@@ -170,6 +174,9 @@ fun HomeScreen(
         }
         if (guestMode) {
             item { GuestBanner(onAcceptPrivacy = onAcceptPrivacy) }
+        }
+        if (offline) {
+            item { MBOfflineBanner() }
         }
         item {
             SearchEntry(onSearch = onSearch)

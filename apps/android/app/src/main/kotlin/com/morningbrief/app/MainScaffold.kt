@@ -172,6 +172,7 @@ fun MainScaffold(
                     currentEpisode = playback.episode,
                     currentPositionMs = playback.positionMs,
                     currentDurationMs = playback.durationMs,
+                    offline = !networkAvailable,
                 )
             }
             composable("updates") {
@@ -188,6 +189,7 @@ fun MainScaffold(
                     currentPositionMs = playback.positionMs,
                     currentDurationMs = playback.durationMs,
                     currentIsPlaying = playback.isPlaying,
+                    offline = !networkAvailable,
                 )
             }
             composable("profile") {
@@ -203,6 +205,7 @@ fun MainScaffold(
                     onUpdate = { navController.navigate("update") },
                     onCrashLogs = { navController.navigate("crashes") },
                     onDriveMode = { navController.navigate("drive") },
+                    offline = !networkAvailable,
                 )
             }
             composable("update") {
@@ -218,6 +221,7 @@ fun MainScaffold(
                     downloadManager = container.downloadManager,
                     onBack = navController::popBackStack,
                     onOpenEpisode = { id -> navController.navigate("episode/${Uri.encode(id)}") },
+                    offline = !networkAvailable,
                 )
             }
             composable("course") {
@@ -226,6 +230,7 @@ fun MainScaffold(
                     downloadManager = container.downloadManager,
                     onBack = navController::popBackStack,
                     onOpenEpisode = { id -> navController.navigate("episode/${Uri.encode(id)}") },
+                    offline = !networkAvailable,
                 )
             }
             composable("feedback") {

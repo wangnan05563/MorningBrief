@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -128,6 +129,54 @@ data class MBBottomTabItem(
     val onClick: () -> Unit,
     val icon: @Composable (Boolean) -> Unit,
 )
+
+/**
+ * 离线状态提示条：所有页面共用同一语义，避免各页重复写黄色提示与文案。
+ * 只提示「哪些内容仍可听」，不在这里承诺重试或下载能力。
+ */
+@Composable
+fun MBOfflineBanner(
+    modifier: Modifier = Modifier,
+    message: String = "已下载节目仍可播放；在线搜索、评论和下载暂不可用。",
+) {
+    val colors = LocalMorningBriefColors.current
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = MorningBriefDimensions.pagePadding)
+            .testTag("offline-banner"),
+        shape = RoundedCornerShape(MorningBriefDimensions.corner),
+        color = colors.sunriseSoft,
+    ) {
+        Row(
+            modifier = Modifier.padding(MorningBriefSpacing.compact),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
+        ) {
+            MBIconVector(
+                icon = MBVector.Download,
+                color = colors.brandDeep,
+                size = 20.dp,
+                contentDescription = "离线模式",
+            )
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.xxs),
+            ) {
+                Text(
+                    text = "离线模式 · 本地内容优先",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = colors.textPrimary,
+                )
+                Text(
+                    text = message,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textSecondary,
+                )
+            }
+        }
+    }
+}
 
 @Composable
 fun MBChip(

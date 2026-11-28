@@ -33,6 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.morningbrief.core.data.ContentRepository
 import com.morningbrief.core.data.DownloadManager
+import com.morningbrief.core.designsystem.MBOfflineBanner
 import com.morningbrief.core.designsystem.MorningBriefSpacing
 import com.morningbrief.core.model.Channel
 import com.morningbrief.core.model.ChannelType
@@ -45,6 +46,7 @@ fun CourseScreen(
     downloadManager: DownloadManager,
     onBack: () -> Unit,
     onOpenEpisode: (String) -> Unit,
+    offline: Boolean = false,
 ) {
     val scope = rememberCoroutineScope()
     val channels by repository.channels().collectAsStateWithLifecycle(initialValue = emptyList())
@@ -81,6 +83,9 @@ fun CourseScreen(
                 Text("课程与有声书", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             }
         }
+        if (offline) {
+            item { MBOfflineBanner(message = "已下载章节仍可播放；批量下载和在线章节暂不可用。") }
+        }
         item {
             LazyRow(
                 contentPadding = PaddingValues(horizontal = MorningBriefSpacing.lg),
@@ -111,6 +116,7 @@ fun CourseScreen(
                     completed = completed,
                     downloaded = downloaded,
                     completion = completion,
+                    offline = offline,
                     onSubscribe = { subscribed ->
                         scope.launch { repository.setChannelSubscribed(selected.id, subscribed) }
                     },
@@ -155,17 +161,19 @@ fun CourseScreen(
                         }
                         Column(horizontalAlignment = Alignment.End) {
                             TextButton(onClick = { onOpenEpisode(chapter.id) }) { Text("章节") }
-                            TextButton(
-                                onClick = {
-                                    if (downloadManager.isActive(chapter.id)) {
-                                        downloadManager.pause(chapter.id)
-                                    } else {
-                                        downloadManager.enqueue(chapter.id)
-                                    }
-                                },
-                                modifier = Modifier.testTag("chapter-download-${chapter.id}"),
-                            ) {
-                                Text(if (downloadManager.isActive(chapter.id)) "暂停" else "下载")
+                            if (!offline) {
+                                TextButton(
+                                    onClick = {
+                                        if (downloadManager.isActive(chapter.id)) {
+                                            downloadManager.pause(chapter.id)
+                                        } else {
+                                            downloadManager.enqueue(chapter.id)
+                                        }
+                                    },
+                                    modifier = Modifier.testTag("chapter-download-${chapter.id}"),
+                                ) {
+                                    Text(if (downloadManager.isActive(chapter.id)) "暂停" else "下载")
+                                }
                             }
                         }
                     }
@@ -190,6 +198,7 @@ private fun CourseHeader(
     completed: Int,
     downloaded: Int,
     completion: Float,
+    offline: Boolean,
     onSubscribe: (Boolean) -> Unit,
     onDownloadAll: () -> Unit,
     onPauseAll: () -> Unit,
@@ -210,20 +219,28 @@ private fun CourseHeader(
             }
             Text("完成度 ${(completion * 100).toInt()}% · $completed/$chapterCount 章 · 已下载 $downloaded 章")
             LinearProgressIndicator(progress = { completion }, modifier = Modifier.fillMaxWidth())
-            Row(horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm)) {
-                Button(onClick = onDownloadAll, modifier = Modifier.weight(1f).testTag("course-download-all")) {
-                    Text("整课批量下载")
+            if (!offline) {
+                Row(horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm)) {
+                    Button(onClick = onDownloadAll, modifier = Modifier.weight(1f).testTag("course-download-all")) {
+                        Text("整课批量下载")
+                    }
+                    OutlinedButton(onClick = onPauseAll, modifier = Modifier.weight(1f).testTag("course-pause-all")) {
+                        Text("暂停全部")
+                    }
                 }
-                OutlinedButton(onClick = onPauseAll, modifier = Modifier.weight(1f).testTag("course-pause-all")) {
-                    Text("暂停全部")
-                }
+            } else {
+                Text(
+                    "离线模式：仅可播放已下载章节。",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }
 }
 
 private fun downloadStatus(state: String?, bytes: Long, error: String? = null): String = when (state) {
-    "COMPLETED" -> "已下载 ${formatBytes(bytes)}"
+    "COMPLETED" -> "已下载 · 离线可听 ${formatBytes(bytes)}"
     "DOWNLOADING" -> "下载中 ${formatBytes(bytes)}"
     "QUEUED" -> "排队中"
     "PAUSED" -> "已暂停 ${formatBytes(bytes)}"

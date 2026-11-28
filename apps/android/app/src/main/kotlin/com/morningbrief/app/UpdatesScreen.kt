@@ -53,6 +53,7 @@ import com.morningbrief.core.designsystem.MBCoverPlaceholder
 import com.morningbrief.core.designsystem.MBEmptyState
 import com.morningbrief.core.designsystem.MBIcon
 import com.morningbrief.core.designsystem.MBIconVector
+import com.morningbrief.core.designsystem.MBOfflineBanner
 import com.morningbrief.core.designsystem.MBProgressBar
 import com.morningbrief.core.designsystem.MBToast
 import com.morningbrief.core.designsystem.MBUpdateCard
@@ -128,12 +129,17 @@ internal fun UpdatesScreen(
     currentPositionMs: Long = 0L,
     currentDurationMs: Long = 0L,
     currentIsPlaying: Boolean = false,
+    offline: Boolean = false,
 ) {
     val episodes by repository.episodes().collectAsStateWithLifecycle(initialValue = emptyList())
     val channels by repository.channels().collectAsStateWithLifecycle(initialValue = emptyList())
     val progress by repository.progress().collectAsStateWithLifecycle(initialValue = emptyList())
     val queueIds by repository.queueIds().collectAsStateWithLifecycle(initialValue = emptyList())
+    val downloads by repository.downloads().collectAsStateWithLifecycle(initialValue = emptyList())
     val settings by settingsRepository.settings.collectAsStateWithLifecycle(initialValue = null)
+    val downloadedIds = remember(downloads) {
+        downloads.filter { it.state == "COMPLETED" }.map { it.episodeId }.toSet()
+    }
     val colors = LocalMorningBriefColors.current
     val listState = screenState.listState
     val categoryListState = rememberLazyListState()
@@ -342,6 +348,9 @@ internal fun UpdatesScreen(
                         onSelect = { view = it },
                     )
                 }
+                if (offline) {
+                    item { MBOfflineBanner() }
+                }
                 item {
                     Text(
                         "数据来源：本地节目库（按频道聚合往期更新）；找刚听过的节目请点「收听记录」。",
@@ -396,13 +405,18 @@ internal fun UpdatesScreen(
                     item {
                         val progressRow = state.progress[continueEpisode.id]
                         val isLive = currentEpisode?.id == continueEpisode.id
+                        val offlinePlayable = !offline || continueEpisode.id in downloadedIds
                         val ratio = if (isLive) {
                             liveProgressRatio(continueEpisode, currentPositionMs, currentDurationMs)
                         } else {
                             progressRatio(continueEpisode, progressRow)
                         }
                         ContinueUpdateCard(
-                            meta = "${formatUpdateDate(continueEpisode.date)} · 继续播放",
+                            meta = when {
+                                offline && offlinePlayable -> "已下载 · 离线可听"
+                                offline -> "未下载 · 联网后可播"
+                                else -> "${formatUpdateDate(continueEpisode.date)} · 继续播放"
+                            },
                             title = continueEpisode.title,
                             progress = ratio,
                             channel = channelName(state.channels, continueEpisode.channelId),
@@ -410,7 +424,9 @@ internal fun UpdatesScreen(
                                 .padding(horizontal = MorningBriefDimensions.pagePadding)
                                 .testTag("updates-continue"),
                             onClick = {
-                                onPlayEpisode(continueEpisode)
+                                if (offlinePlayable) {
+                                    onPlayEpisode(continueEpisode)
+                                }
                                 onOpenEpisode(continueEpisode.id)
                             },
                         )
@@ -457,9 +473,16 @@ internal fun UpdatesScreen(
                             progressRatio(episode, progressRow)
                         }
                         val percent = (ratio * 100).roundToInt().coerceIn(1, 100)
+                        val downloaded = episode.id in downloadedIds
+                        val metaText = buildString {
+                            append(formatUpdateDate(episode.date))
+                            append(" · ")
+                            append(channelName(state.channels, episode.channelId))
+                            if (offline && downloaded) append(" · 离线可听")
+                        }
                         MBUpdateCard(
                             title = episode.title,
-                            meta = "${formatUpdateDate(episode.date)} · ${channelName(state.channels, episode.channelId)}",
+                            meta = metaText,
                             progress = ratio,
                             statusText = when {
                                 isLive -> {
@@ -469,6 +492,8 @@ internal fun UpdatesScreen(
                                 }
                                 progressRow?.completed == true -> "已听完 · ${formatDuration(episode.durationMs)}"
                                 progressRow != null && progressRow.positionMs > 0L -> "已听 $percent% · ${formatDuration(episode.durationMs)}"
+                                offline && downloaded -> "已下载 · 离线可听"
+                                offline -> "未下载 · 联网后可播放"
                                 else -> "未播放 · ${formatDuration(episode.durationMs)}"
                             },
                             modifier = Modifier

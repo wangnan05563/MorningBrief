@@ -131,4 +131,48 @@
 - 当前演示音频文件实际时长约 20 秒，而节目元信息时长写作 25:00；迷你播放器与实时进度按实际媒体时长显示，落库状态仍按既有播放器逻辑保存。这是演示夹具差异，不在本任务修改播放服务。
 - `MBMiniPlayer` 的播放/暂停与下一集按钮已可点击；TalkBack 文案与触控目标将在无障碍收口任务统一补齐。
 
+## T06549 离线降级与入口收敛（EX-01）
+
+### 代码落点
+
+- `core/designsystem/.../MorningBriefComponents.kt`
+  - 新增 `MBOfflineBanner(modifier, message)`，统一 `testTag("offline-banner")`，使用 `sunriseSoft` 底色、下载图标和「离线模式 · 本地内容优先」标题，作为首页、频道更新、我的、下载管理、课程与详情的统一离线提示。
+- `app/.../MainScaffold.kt`
+  - 将现有的 `!networkAvailable` 状态分别传入首页、频道更新、我的、下载管理与课程；详情页沿用原有离线参数。
+- `feature/home/.../HomeScreen.kt`
+  - `HomeRoute` / `HomeScreen` 增加 `offline`，问候语后展示离线横幅，在线内容入口保持原样。
+- `app/.../UpdatesScreen.kt`
+  - 从 `repository.downloads()` 生成仅含 `COMPLETED` 的已下载节目集合。
+  - 离线且已下载：继续卡与更新卡标记「已下载 · 离线可听」；离线且未下载：标记「未下载 · 联网后可播」，点击不再自动起播，只进入详情。
+  - 在线时不展示离线文案，列表状态继续使用播放进度与频道聚合逻辑。
+- `app/.../ProfileScreen.kt`
+  - 离线时隐藏「配对码登录 / 多端同步」「意见反馈」「检查更新」，以提示行说明暂不可用；崩溃记录、协议、删除数据与下载管理保留，便于本地排障和播放。
+- `app/.../LibraryScreen.kt`
+  - 下载状态改为「已下载 · 离线可听」「下载失败 · 联网后可重试」等可读文案；在线失败项提供「重试下载」，离线时隐藏重试入口。
+- `app/.../CourseScreen.kt`
+  - 离线时隐藏整课批量下载、暂停全部与章节下载按钮，提示「离线模式：仅可播放已下载章节。」；已下载章节显示「已下载 · 离线可听」。
+- `feature/detail/.../DetailScreen.kt`
+  - 返回栏下增加全局离线横幅，原有离线下载/评论提示保留。
+
+未修改 `NetworkState.kt`、`MediaPlaybackController`、下载实现、播放服务、通知与队列持久化；本次只收敛离线场景的展示与入口。
+
+### 验收映射
+
+| EX-01 检查项 | 实机表现 | 证据 |
+| --- | --- | --- |
+| 在线首页不出现离线横幅 | 飞行模式关闭时首页、频道更新、详情均无离线提示 | `evidence/t06549-home-online.png` |
+| 离线首页提示 | 飞行模式开启后首页问候语下出现「离线模式 · 本地内容优先」及已下载内容说明 | `evidence/t06549-home-offline.png` |
+| 已下载内容离线可听 | 下载管理显示「AI 周报」与第 12 章均为 `625KB`、`已下载 · 离线可听`；点击迷你播放器在飞行模式下继续播放并推进至 `0:18 / 0:20` | `evidence/t06549-downloads-offline.png`、`evidence/t06549-play-offline.png` |
+| 未下载内容提示联网后可播 | 频道更新继续卡离线且未下载时显示「未下载 · 联网后可播」；已下载当前节目显示「已下载 · 离线可听」 | `evidence/t06549-updates-offline.png` |
+| 我的页网络入口隐藏 | 离线时看不到配对登录/多端同步、意见反馈、检查更新，保留崩溃记录、协议、删除数据与下载管理 | `evidence/t06549-profile-offline.png`、`evidence/t06549-profile-offline-hidden.png` |
+| 课程页下载入口收敛 | 离线时整课批量下载、暂停全部与章节下载按钮消失，仅提示可播放已下载章节；已下载章节显示 `625KB`、`已下载 · 离线可听` | `evidence/t06549-course-offline.png`、`evidence/t06549-course-offline-list.png` |
+| 详情页全局提示 | 详情页返回栏下展示离线横幅，说明已下载节目仍可播放、新下载/评论/在线搜索不可用 | `evidence/t06549-detail-offline.png` |
+| 构建/安装 | `:app:clean :app:assembleDebug --no-daemon` 成功，`BUILD SUCCESSFUL in 10m 42s`；`adb install -r` 成功并冷启动 | `E:\t06549-build3.log`；`emulator-5556` 实机 |
+
+### 已知边界
+
+- 断网实测采用模拟器飞行模式，恢复联网时模拟器自身异常重启；恢复后未重新完成一轮在线回归，代码上仍由同一个 `rememberNetworkAvailable()` 驱动 `offline` 反向恢复，后续 T06550 联调会覆盖在线恢复路径。
+- 尚未将 `NET_CAPABILITY_VALIDATED` 纳入判定；当前沿用既有 `NET_CAPABILITY_INTERNET` 口径，避免扩大 T06549 对网络检测的改动范围。
+- 演示音频实际约 20 秒，课程页与下载管理按下载行显示 `625KB`，不伪造真实媒体时长/体积。
+
 
