@@ -149,8 +149,11 @@ fun MainScaffold(
                     onAcceptPrivacy = onAcceptPrivacy,
                     onSearch = { navController.navigate("search") },
                     onOpenEpisode = { id -> navController.navigate("episode/${Uri.encode(id)}") },
-                    onPlayEpisode = { episode -> player.play(episode) },
-                    onOpenPlayer = { navController.navigate("player") },
+                    onPlayEpisode = { episode ->
+                        player.play(episode)
+                        navController.navigate("episode/${Uri.encode(episode.id)}")
+                    },
+                    onProfile = { navController.navigate("profile") },
                 )
             }
             composable("updates") {
