@@ -1,0 +1,22 @@
+T06569 AC-13 动态取色像素对比
+设备：hud1080_small / API34 / 1080x2340
+截图：t06569-profile-dynamic-on.png、t06569-profile-dynamic-off.png、t06569-settings-dynamic-on.png、t06569-settings-dynamic-off.png
+
+坐标(100,400) 我的页 Hero 深色背景：
+  dynamic=on  #182C3F
+  dynamic=off #182C3F
+坐标(100,900) 我的页 Hero 柱状区：
+  dynamic=on  #214158
+  dynamic=off #214158
+坐标(670,1140) 我的页分类 Tab 选中底色：
+  dynamic=on  #EAF1F5
+  dynamic=off #EAF1F5
+
+坐标(860,1411) 设置“自动连播”开启态轨道（普通控件）：
+  dynamic=on  #495D92
+  dynamic=off #3F6C8F
+坐标(860,1630) 设置“仅 Wi-Fi 自动播放”开启态轨道（普通控件）：
+  dynamic=on  #495D92
+  dynamic=off #3F6C8F
+
+结论：普通开关主色随动态取色切换，Hero 与分类底板保持品牌色不变。
