@@ -167,12 +167,21 @@ fun HomeScreen(
                 )
             }
         } else if (!state.hasContent) {
+            val activeChannel = (state.filter as? HomeFilter.Channel)
+                ?.id
+                ?.let { id -> state.channels.firstOrNull { it.id == id } }
             item {
                 MBEmptyState(
-                    title = "今天还没有更新的节目",
-                    body = "去频道更新看看历史节目，或稍后下拉刷新。",
-                    action = "去频道更新",
+                    title = activeChannel?.let { "「${it.name}」今天还没有更新" }
+                        ?: "今天还没有更新的节目",
+                    body = if (activeChannel != null) {
+                        "这个频道今天还没有更新，试试其他频道或去频道更新看看。"
+                    } else {
+                        "去频道更新看看历史节目，或稍后下拉刷新。"
+                    },
+                    action = "查看全部频道",
                     onAction = { onSelectFilter(HomeFilter.All) },
+                    contentPadding = MorningBriefSpacing.md,
                 )
             }
         } else {

@@ -597,12 +597,13 @@ fun MBEmptyState(
     modifier: Modifier = Modifier,
     action: String? = null,
     onAction: (() -> Unit)? = null,
+    contentPadding: Dp = MorningBriefSpacing.xl,
 ) {
     val colors = LocalMorningBriefColors.current
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(MorningBriefSpacing.xl),
+            .padding(contentPadding),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
     ) {
