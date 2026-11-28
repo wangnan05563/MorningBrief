@@ -5,9 +5,12 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
 import com.morningbrief.core.designsystem.MorningBriefTheme
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 
@@ -49,5 +52,38 @@ class SettingsScreenTest {
             rule.onNodeWithTag(tag).assertIsDisplayed()
         }
         rule.onNodeWithTag("setting-clear-cache").assertIsDisplayed()
+    }
+
+    @Test
+    fun themeModeWritesThroughToDataStore() {
+        val container = (ApplicationProvider.getApplicationContext() as MorningBriefApplication).container
+        rule.setContent {
+            MorningBriefTheme {
+                SettingsScreen(
+                    container = container,
+                    guestMode = false,
+                    offline = false,
+                    onBack = {},
+                    onPairing = {},
+                    onFeedback = {},
+                    onLegal = {},
+                    onUpdate = {},
+                    onCrashLogs = {},
+                    onDownloadManager = {},
+                )
+            }
+        }
+
+        rule.onNodeWithTag("settings-list").performScrollToNode(hasTestTag("setting-theme-dark"))
+        rule.onNodeWithTag("setting-theme-dark").performClick()
+        rule.waitUntil(timeoutMillis = 5_000) {
+            runBlocking { container.settingsRepository.current().themeMode == "dark" }
+        }
+        assertEquals("dark", runBlocking { container.settingsRepository.current().themeMode })
+
+        rule.onNodeWithTag("setting-theme-system").performClick()
+        rule.waitUntil(timeoutMillis = 5_000) {
+            runBlocking { container.settingsRepository.current().themeMode == "system" }
+        }
     }
 }

@@ -70,6 +70,14 @@ fun SettingsScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val persistSetting: (suspend () -> Unit) -> Unit = { block ->
+        scope.launch {
+            runCatching { block() }.onFailure {
+                // 写入失败时 DataStore 不会发出新值，开关自然回到操作前状态；这里只负责提示。
+                android.widget.Toast.makeText(context, "设置保存失败，已恢复原状态", android.widget.Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
     val settings by container.settingsRepository.settings.collectAsStateWithLifecycle(initialValue = null)
     val downloads by container.contentRepository.downloads().collectAsStateWithLifecycle(initialValue = emptyList())
     val completedBytes = remember(downloads) {
@@ -157,7 +165,7 @@ fun SettingsScreen(
                             ThemeModeSelector(
                                 selected = settings?.themeMode ?: "system",
                                 onSelect = { value ->
-                                    scope.launch { container.settingsRepository.setThemeMode(value) }
+                                    persistSetting { container.settingsRepository.setThemeMode(value) }
                                 },
                             )
                         },
@@ -169,7 +177,7 @@ fun SettingsScreen(
                         checked = settings?.dynamicColor == true,
                         modifier = Modifier.testTag("setting-dynamic-color"),
                         onChange = { value ->
-                            scope.launch { container.settingsRepository.setDynamicColor(value) }
+                            persistSetting { container.settingsRepository.setDynamicColor(value) }
                         },
                     )
                 }
@@ -183,7 +191,7 @@ fun SettingsScreen(
                         subtitle = "播完当前节目后继续下一条",
                         checked = settings?.autoPlayNext == true,
                         modifier = Modifier.testTag("setting-auto-next"),
-                        onChange = { value -> scope.launch { container.settingsRepository.setAutoPlayNext(value) } },
+                        onChange = { value -> persistSetting { container.settingsRepository.setAutoPlayNext(value) } },
                     )
                     GroupDivider()
                     SwitchRow(
@@ -191,7 +199,7 @@ fun SettingsScreen(
                         subtitle = "蜂窝网络下只加入队列，不自动消耗流量",
                         checked = settings?.wifiOnlyAutoplay == true,
                         modifier = Modifier.testTag("setting-wifi-autoplay"),
-                        onChange = { value -> scope.launch { container.settingsRepository.setWifiOnlyAutoplay(value) } },
+                        onChange = { value -> persistSetting { container.settingsRepository.setWifiOnlyAutoplay(value) } },
                     )
                     GroupDivider()
                     SwitchRow(
@@ -199,7 +207,7 @@ fun SettingsScreen(
                         subtitle = "自动跳过音频中的空白片段",
                         checked = settings?.skipSilence == true,
                         modifier = Modifier.testTag("setting-skip-silence"),
-                        onChange = { value -> scope.launch { container.settingsRepository.setSkipSilence(value) } },
+                        onChange = { value -> persistSetting { container.settingsRepository.setSkipSilence(value) } },
                     )
                     GroupDivider()
                     SwitchRow(
@@ -207,7 +215,7 @@ fun SettingsScreen(
                         subtitle = "提升人声清晰度，可能增加耗电",
                         checked = settings?.volumeBoost == true,
                         modifier = Modifier.testTag("setting-volume-boost"),
-                        onChange = { value -> scope.launch { container.settingsRepository.setVolumeBoost(value) } },
+                        onChange = { value -> persistSetting { container.settingsRepository.setVolumeBoost(value) } },
                     )
                 }
             }
@@ -220,7 +228,7 @@ fun SettingsScreen(
                         subtitle = "避免移动网络下的大流量下载",
                         checked = settings?.wifiOnlyDownload == true,
                         modifier = Modifier.testTag("setting-wifi-download"),
-                        onChange = { value -> scope.launch { container.settingsRepository.setWifiOnlyDownload(value) } },
+                        onChange = { value -> persistSetting { container.settingsRepository.setWifiOnlyDownload(value) } },
                     )
                     GroupDivider()
                     SwitchRow(
@@ -228,7 +236,7 @@ fun SettingsScreen(
                         subtitle = "订阅频道更新时自动准备离线内容",
                         checked = settings?.autoDownloadNew == true,
                         modifier = Modifier.testTag("setting-auto-download"),
-                        onChange = { value -> scope.launch { container.settingsRepository.setAutoDownloadNew(value) } },
+                        onChange = { value -> persistSetting { container.settingsRepository.setAutoDownloadNew(value) } },
                     )
                     GroupDivider()
                     MBSettingRow(
@@ -253,7 +261,7 @@ fun SettingsScreen(
                         subtitle = "在通知栏显示播放控制与进度",
                         checked = settings?.notificationsAsked == true,
                         modifier = Modifier.testTag("setting-notifications"),
-                        onChange = { value -> scope.launch { container.settingsRepository.setNotificationsAsked(value) } },
+                        onChange = { value -> persistSetting { container.settingsRepository.setNotificationsAsked(value) } },
                     )
                     GroupDivider()
                     MBSettingRow(
@@ -445,6 +453,7 @@ private fun ThemeModeSelector(selected: String, onSelect: (String) -> Unit) {
                     .clip(RoundedCornerShape(MorningBriefDimensions.corner))
                     .background(if (isSelected) colors.brand else androidx.compose.ui.graphics.Color.Transparent)
                     .clickable { onSelect(value) }
+                    .testTag("setting-theme-$value")
                     .padding(horizontal = MorningBriefSpacing.compact, vertical = MorningBriefSpacing.xs),
             ) {
                 Text(
