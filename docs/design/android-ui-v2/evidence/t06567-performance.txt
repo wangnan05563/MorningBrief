@@ -1,0 +1,21 @@
+== device ==
+sdk_gphone64_x86_64
+14
+== cold start (debug APK, emulator, 3 runs) ==
+run 1
+Starting: Intent { cmp=com.morningbrief.app.debug/com.morningbrief.app.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.morningbrief.app.debug/com.morningbrief.app.MainActivity
+TotalTime: 8359
+WaitTime: 8368
+Complete
+run 2
+Starting: Intent { cmp=com.morningbrief.app.debug/com.morningbrief.app.MainActivity }
+Status: timeout
+LaunchState: UNKNOWN (-1)
+Activity: com.morningbrief.app.debug/com.morningbrief.app.MainActivity
+WaitTime: 10770
+Complete
+run 3
+adb.exe: device 'emulator-5590' not found

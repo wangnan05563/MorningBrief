@@ -36,11 +36,12 @@ data class HomeUiState(
     val briefs: List<Episode> = emptyList(),
     val morningCandidates: List<Episode> = emptyList(),
     val todayHasContent: Boolean = false,
+    val todayCount: Int = 0,
     val wifiOnlyAutoplay: Boolean = true,
     val sections: List<ChannelSection> = emptyList(),
     val preferredEmpty: Boolean = false,
 ) {
-    val hasContent: Boolean get() = hero != null || sections.isNotEmpty()
+    val hasContent: Boolean get() = todayCount > 0
 }
 
 class HomeViewModel(
@@ -105,8 +106,9 @@ class HomeViewModel(
         }
         val preferredEmpty = activeFilter == HomeFilter.Preferred && preferredIds.isEmpty()
         val filteredEpisodes = allEpisodes.filter { it.channelId in filteredChannels.map(Channel::id).toSet() }
-        val hero = filteredEpisodes.maxWithOrNull(compareBy<Episode> { it.date }.thenBy { it.updatedAt })
         val today = LocalDate.now().toString()
+        val todayEpisodes = filteredEpisodes.filter { it.date == today }
+        val hero = todayEpisodes.maxWithOrNull(compareBy<Episode> { it.date }.thenBy { it.updatedAt })
         val briefs = filteredEpisodes
             .filter { it.date == today && it.id != hero?.id }
             .sortedWith(compareByDescending<Episode> { it.date }.thenByDescending { it.updatedAt })
@@ -141,7 +143,8 @@ class HomeViewModel(
             continueProgress = continueItem?.let { progressByEpisode[it.id] },
             briefs = briefs,
             morningCandidates = morningCandidates,
-            todayHasContent = allEpisodes.any { it.date == today },
+            todayHasContent = todayEpisodes.isNotEmpty(),
+            todayCount = todayEpisodes.size,
             wifiOnlyAutoplay = wifiOnlyAutoplay,
             sections = sections,
             preferredEmpty = preferredEmpty,

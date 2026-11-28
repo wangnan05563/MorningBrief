@@ -134,7 +134,6 @@ fun HomeScreen(
     val listState = rememberLazyListState()
     val morningAutoPlay = shouldAutoPlayMorningListen(wifiAvailable, state.wifiOnlyAutoplay)
     val channelById = state.channels.associateBy { it.id }
-    val totalCount = state.sections.sumOf { it.total }
     val storyItems = state.sections
         .flatMap { it.episodes }
         .distinctBy { it.id }
@@ -181,7 +180,7 @@ fun HomeScreen(
             )
         }
         item {
-            HomeGreeting(newCount = totalCount)
+            HomeGreeting(newCount = state.todayCount)
         }
         if (guestMode) {
             item { GuestBanner(onAcceptPrivacy = onAcceptPrivacy) }
@@ -567,6 +566,7 @@ private fun SearchEntry(onSearch: () -> Unit) {
 @Composable
 private fun ChannelFilters(state: HomeUiState, onSelectFilter: (HomeFilter) -> Unit) {
     LazyRow(
+        modifier = Modifier.testTag("home-channels"),
         contentPadding = PaddingValues(horizontal = MorningBriefDimensions.pagePadding),
         horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.xs),
     ) {

@@ -421,7 +421,7 @@ internal fun UpdatesScreen(
                         Spacer(Modifier.width(MorningBriefSpacing.sm))
                         LazyRow(
                             state = categoryListState,
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).testTag("updates-categories"),
                             horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.lg),
                         ) {
                             items(categories, key = { it.key }) { category ->

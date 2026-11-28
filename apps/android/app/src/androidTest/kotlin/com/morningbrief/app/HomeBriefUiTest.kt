@@ -61,6 +61,7 @@ class HomeBriefUiTest {
                         ),
                         hero = hero,
                         briefs = briefs,
+                        todayCount = 4,
                     ),
                     guestMode = false,
                     onAcceptPrivacy = {},

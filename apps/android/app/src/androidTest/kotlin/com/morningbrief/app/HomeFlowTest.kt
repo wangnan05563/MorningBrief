@@ -8,6 +8,8 @@ import java.time.LocalDate
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -38,6 +40,8 @@ class HomeFlowTest {
         assertEquals(3, state.briefs.map { it.channelId }.distinct().size)
         assertTrue(state.briefs.all { it.date == LocalDate.now().toString() })
         assertTrue(state.briefs.none { it.id == state.hero?.id })
+        // 问候语只能计“今天”的条数，不能把昨天的频道历史一起算进来。
+        assertEquals(4, state.todayCount)
     }
 
     @Test
@@ -78,5 +82,29 @@ class HomeFlowTest {
         viewModel.selectFilter(HomeFilter.Preferred)
         val preferred = viewModel.uiState.first { it.filter == HomeFilter.Preferred }
         assertTrue(preferred.preferredEmpty)
+    }
+
+    @Test
+    fun channelWithoutTodayContentFallsIntoEmptyStateInsteadOfShowingYesterdayHero() = runBlocking {
+        DemoContent.seedIfEmpty(app.container.contentRepository)
+        val episodeDao = app.container.database.episodeDao()
+        val todayBook = requireNotNull(episodeDao.findById("ep-books-today"))
+        try {
+            episodeDao.deleteById("ep-books-today")
+
+            val viewModel = HomeViewModel(app.container.contentRepository, app.container.settingsRepository)
+            viewModel.selectFilter(HomeFilter.Channel("ch-books"))
+            val state = viewModel.uiState.first {
+                it.filter == HomeFilter.Channel("ch-books") && !it.loading
+            }
+
+            // AC-02：该频道今天没有更新时，Hero 不能退化成昨天的历史节目。
+            assertNull(state.hero)
+            assertEquals(0, state.todayCount)
+            assertFalse(state.todayHasContent)
+            assertFalse(state.hasContent)
+        } finally {
+            episodeDao.upsert(todayBook)
+        }
     }
 }
