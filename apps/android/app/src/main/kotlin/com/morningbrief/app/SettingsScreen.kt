@@ -1,0 +1,565 @@
+package com.morningbrief.app
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.morningbrief.core.data.AppDataContainer
+import com.morningbrief.core.datastore.AppSettings
+import com.morningbrief.core.designsystem.LocalMorningBriefColors
+import com.morningbrief.core.designsystem.MBCapsuleNav
+import com.morningbrief.core.designsystem.MBIcon
+import com.morningbrief.core.designsystem.MBIconButton
+import com.morningbrief.core.designsystem.MBSectionHeader
+import com.morningbrief.core.designsystem.MBSettingRow
+import com.morningbrief.core.designsystem.MBShortArrow
+import com.morningbrief.core.designsystem.MorningBriefDimensions
+import com.morningbrief.core.designsystem.MorningBriefSpacing
+import kotlinx.coroutines.launch
+
+@Composable
+fun SettingsScreen(
+    container: AppDataContainer,
+    guestMode: Boolean,
+    offline: Boolean,
+    onBack: () -> Unit,
+    onPairing: () -> Unit,
+    onFeedback: () -> Unit,
+    onLegal: (String) -> Unit,
+    onUpdate: () -> Unit,
+    onCrashLogs: () -> Unit,
+    onDownloadManager: () -> Unit,
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val settings by container.settingsRepository.settings.collectAsStateWithLifecycle(initialValue = null)
+    val downloads by container.contentRepository.downloads().collectAsStateWithLifecycle(initialValue = emptyList())
+    val completedBytes = remember(downloads) {
+        downloads.filter { it.state == "COMPLETED" }.sumOf { it.bytes }
+    }
+    var showClearCache by remember { mutableStateOf(false) }
+    var showMore by remember { mutableStateOf(false) }
+
+    val colors = LocalMorningBriefColors.current
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(colors.page)
+            .testTag("settings-screen"),
+    ) {
+        MBCapsuleNav(
+            title = "设置",
+            leading = {
+                MBIconButton(
+                    icon = MBIcon.Back,
+                    contentDescription = "返回",
+                    onClick = onBack,
+                )
+            },
+            trailing = {
+                Box {
+                    MBIconButton(
+                        icon = MBIcon.More,
+                        contentDescription = "更多设置操作",
+                        onClick = { showMore = true },
+                    )
+                    DropdownMenu(expanded = showMore, onDismissRequest = { showMore = false }) {
+                        DropdownMenuItem(
+                            text = { Text("下载管理") },
+                            onClick = {
+                                showMore = false
+                                onDownloadManager()
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text("隐私政策") },
+                            onClick = {
+                                showMore = false
+                                onLegal("privacy")
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text("检查更新") },
+                            enabled = !offline,
+                            onClick = {
+                                showMore = false
+                                onUpdate()
+                            },
+                        )
+                    }
+                }
+            },
+        )
+
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .testTag("settings-list"),
+            contentPadding = PaddingValues(top = MorningBriefSpacing.md, bottom = MorningBriefSpacing.xxl),
+            verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.md),
+        ) {
+            item {
+                AccountCard(
+                    settings = settings,
+                    guestMode = guestMode,
+                    offline = offline,
+                    onClick = { if (!offline) onPairing() },
+                )
+            }
+
+            item { SettingsSectionHeader("外观") }
+            item {
+                SettingsGroup(Modifier.testTag("settings-group-appearance")) {
+                    MBSettingRow(
+                        title = "主题模式",
+                        subtitle = "亮色、深色或跟随系统",
+                        modifier = Modifier.testTag("setting-theme-mode"),
+                        trailing = {
+                            ThemeModeSelector(
+                                selected = settings?.themeMode ?: "system",
+                                onSelect = { value ->
+                                    scope.launch { container.settingsRepository.setThemeMode(value) }
+                                },
+                            )
+                        },
+                    )
+                    GroupDivider()
+                    SwitchRow(
+                        title = "动态取色（演示）",
+                        subtitle = "普通控件跟随取色，品牌 Hero 保持不变",
+                        checked = settings?.dynamicColor == true,
+                        modifier = Modifier.testTag("setting-dynamic-color"),
+                        onChange = { value ->
+                            scope.launch { container.settingsRepository.setDynamicColor(value) }
+                        },
+                    )
+                }
+            }
+
+            item { SettingsSectionHeader("播放") }
+            item {
+                SettingsGroup(Modifier.testTag("settings-group-playback")) {
+                    SwitchRow(
+                        title = "自动连播",
+                        subtitle = "播完当前节目后继续下一条",
+                        checked = settings?.autoPlayNext == true,
+                        modifier = Modifier.testTag("setting-auto-next"),
+                        onChange = { value -> scope.launch { container.settingsRepository.setAutoPlayNext(value) } },
+                    )
+                    GroupDivider()
+                    SwitchRow(
+                        title = "仅 Wi-Fi 自动播放",
+                        subtitle = "蜂窝网络下只加入队列，不自动消耗流量",
+                        checked = settings?.wifiOnlyAutoplay == true,
+                        modifier = Modifier.testTag("setting-wifi-autoplay"),
+                        onChange = { value -> scope.launch { container.settingsRepository.setWifiOnlyAutoplay(value) } },
+                    )
+                    GroupDivider()
+                    SwitchRow(
+                        title = "跳过静音",
+                        subtitle = "自动跳过音频中的空白片段",
+                        checked = settings?.skipSilence == true,
+                        modifier = Modifier.testTag("setting-skip-silence"),
+                        onChange = { value -> scope.launch { container.settingsRepository.setSkipSilence(value) } },
+                    )
+                    GroupDivider()
+                    SwitchRow(
+                        title = "音量增强",
+                        subtitle = "提升人声清晰度，可能增加耗电",
+                        checked = settings?.volumeBoost == true,
+                        modifier = Modifier.testTag("setting-volume-boost"),
+                        onChange = { value -> scope.launch { container.settingsRepository.setVolumeBoost(value) } },
+                    )
+                }
+            }
+
+            item { SettingsSectionHeader("下载与存储") }
+            item {
+                SettingsGroup(Modifier.testTag("settings-group-download")) {
+                    SwitchRow(
+                        title = "仅 Wi-Fi 下载",
+                        subtitle = "避免移动网络下的大流量下载",
+                        checked = settings?.wifiOnlyDownload == true,
+                        modifier = Modifier.testTag("setting-wifi-download"),
+                        onChange = { value -> scope.launch { container.settingsRepository.setWifiOnlyDownload(value) } },
+                    )
+                    GroupDivider()
+                    SwitchRow(
+                        title = "自动下载新节目",
+                        subtitle = "订阅频道更新时自动准备离线内容",
+                        checked = settings?.autoDownloadNew == true,
+                        modifier = Modifier.testTag("setting-auto-download"),
+                        onChange = { value -> scope.launch { container.settingsRepository.setAutoDownloadNew(value) } },
+                    )
+                    GroupDivider()
+                    MBSettingRow(
+                        title = "晨间离线包（R2）",
+                        subtitle = "每日 06:30，Wi-Fi + 充电时准备今日节目",
+                        trailing = { Text("待接入", style = MaterialTheme.typography.bodySmall, color = colors.textSecondary) },
+                    )
+                    GroupDivider()
+                    StorageSummary(
+                        usedBytes = completedBytes,
+                        quotaBytes = settings?.downloadLimitBytes ?: 0L,
+                        onClick = onDownloadManager,
+                    )
+                }
+            }
+
+            item { SettingsSectionHeader("通知与隐私") }
+            item {
+                SettingsGroup(Modifier.testTag("settings-group-privacy")) {
+                    SwitchRow(
+                        title = "播放通知",
+                        subtitle = "在通知栏显示播放控制与进度",
+                        checked = settings?.notificationsAsked == true,
+                        modifier = Modifier.testTag("setting-notifications"),
+                        onChange = { value -> scope.launch { container.settingsRepository.setNotificationsAsked(value) } },
+                    )
+                    GroupDivider()
+                    MBSettingRow(
+                        title = "崩溃记录（最多 3 份）",
+                        subtitle = "仅本地脱敏保存，便于问题排查",
+                        modifier = Modifier.testTag("setting-crash-logs"),
+                        onClick = onCrashLogs,
+                        trailing = { MBShortArrow() },
+                    )
+                    GroupDivider()
+                    MBSettingRow(
+                        title = "隐私政策",
+                        subtitle = "查看数据使用与权限说明",
+                        modifier = Modifier.testTag("setting-privacy"),
+                        onClick = { onLegal("privacy") },
+                        trailing = { MBShortArrow() },
+                    )
+                    GroupDivider()
+                    MBSettingRow(
+                        title = "用户协议",
+                        subtitle = "服务条款与内容版权说明",
+                        modifier = Modifier.testTag("setting-terms"),
+                        onClick = { onLegal("terms") },
+                        trailing = { MBShortArrow() },
+                    )
+                }
+            }
+
+            item { SettingsSectionHeader("关于") }
+            item {
+                SettingsGroup(Modifier.testTag("settings-group-about")) {
+                    MBSettingRow(
+                        title = "检查更新",
+                        subtitle = if (offline) "离线不可用" else "当前版本 ${BuildConfig.VERSION_NAME}",
+                        modifier = Modifier.testTag("setting-update"),
+                        onClick = if (offline) null else onUpdate,
+                        trailing = { MBShortArrow() },
+                    )
+                    GroupDivider()
+                    MBSettingRow(
+                        title = "意见反馈",
+                        subtitle = if (offline) "离线不可用，联网后可提交" else "帮助我们把早晨做得更好",
+                        modifier = Modifier.testTag("setting-feedback"),
+                        onClick = if (offline) null else onFeedback,
+                        trailing = { MBShortArrow() },
+                    )
+                }
+            }
+
+            item {
+                SettingsGroup(Modifier.testTag("settings-group-danger")) {
+                    MBSettingRow(
+                        title = "清除缓存",
+                        subtitle = "仅清除临时文件，不影响下载与收藏",
+                        modifier = Modifier.testTag("setting-clear-cache"),
+                        danger = true,
+                        onClick = { showClearCache = true },
+                    )
+                }
+            }
+            item {
+                Text(
+                    "MorningBrief Android ${BuildConfig.VERSION_NAME}\nUI V2 Final · 示例数据",
+                    modifier = Modifier.fillMaxWidth(),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textSecondary,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                )
+            }
+        }
+    }
+
+    if (showClearCache) {
+        AlertDialog(
+            onDismissRequest = { showClearCache = false },
+            title = { Text("清除缓存？") },
+            text = { Text("将删除临时缓存文件，不会删除已下载节目、收藏或收听记录。") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showClearCache = false
+                        context.cacheDir.deleteRecursively()
+                        context.externalCacheDir?.deleteRecursively()
+                        android.widget.Toast.makeText(context, "缓存已清除", android.widget.Toast.LENGTH_SHORT).show()
+                    },
+                ) { Text("清除", color = colors.danger) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showClearCache = false }) { Text("取消") }
+            },
+        )
+    }
+}
+
+@Composable
+private fun AccountCard(
+    settings: AppSettings?,
+    guestMode: Boolean,
+    offline: Boolean,
+    onClick: () -> Unit,
+) {
+    val colors = LocalMorningBriefColors.current
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = MorningBriefDimensions.pagePadding)
+            .testTag("settings-account")
+            .clip(RoundedCornerShape(MorningBriefDimensions.corner))
+            .clickable(enabled = !offline, onClick = onClick),
+        color = colors.card,
+        shape = RoundedCornerShape(MorningBriefDimensions.corner),
+    ) {
+        Row(
+            modifier = Modifier.padding(MorningBriefSpacing.md),
+            horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.compact),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .background(colors.brandSoft),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    "M",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = colors.brand,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    if (guestMode) "游客" else "早安听众",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = colors.textPrimary,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Text(
+                    buildAccountSubtitle(settings, guestMode, offline),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            SyncBadge(settings, guestMode, offline)
+            MBShortArrow()
+        }
+    }
+}
+
+@Composable
+private fun SyncBadge(settings: AppSettings?, guestMode: Boolean, offline: Boolean) {
+    val colors = LocalMorningBriefColors.current
+    val label = when {
+        offline -> "离线"
+        guestMode -> "本地"
+        settings?.lastSyncAt?.let { it > 0L } == true -> "已同步"
+        else -> "未同步"
+    }
+    Surface(
+        shape = RoundedCornerShape(MorningBriefDimensions.cornerPill),
+        color = if (label == "已同步") colors.greenSoft else colors.brandSoft,
+    ) {
+        Text(
+            label,
+            modifier = Modifier.padding(horizontal = MorningBriefSpacing.compact, vertical = MorningBriefSpacing.xxs),
+            style = MaterialTheme.typography.labelSmall,
+            color = if (label == "已同步") colors.greenInk else colors.brand,
+        )
+    }
+}
+
+@Composable
+private fun ThemeModeSelector(selected: String, onSelect: (String) -> Unit) {
+    val colors = LocalMorningBriefColors.current
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(MorningBriefDimensions.corner))
+            .background(colors.page)
+            .padding(MorningBriefSpacing.xxs),
+        horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.xxs),
+    ) {
+        listOf("light" to "亮", "dark" to "暗", "system" to "系统").forEach { (value, label) ->
+            val isSelected = selected == value
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(MorningBriefDimensions.corner))
+                    .background(if (isSelected) colors.brand else androidx.compose.ui.graphics.Color.Transparent)
+                    .clickable { onSelect(value) }
+                    .padding(horizontal = MorningBriefSpacing.compact, vertical = MorningBriefSpacing.xs),
+            ) {
+                Text(
+                    label,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (isSelected) androidx.compose.ui.graphics.Color.White else colors.textSecondary,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SwitchRow(
+    title: String,
+    subtitle: String? = null,
+    checked: Boolean,
+    modifier: Modifier = Modifier,
+    onChange: (Boolean) -> Unit,
+) {
+    MBSettingRow(
+        title = title,
+        subtitle = subtitle,
+        modifier = modifier,
+        trailing = {
+            Switch(
+                checked = checked,
+                onCheckedChange = onChange,
+            )
+        },
+    )
+}
+
+@Composable
+private fun SettingsSectionHeader(title: String) {
+    MBSectionHeader(title = title)
+}
+
+@Composable
+private fun SettingsGroup(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val colors = LocalMorningBriefColors.current
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = MorningBriefDimensions.pagePadding),
+        shape = RoundedCornerShape(MorningBriefDimensions.corner),
+        color = colors.card,
+    ) {
+        Column(modifier = Modifier.fillMaxWidth(), content = content)
+    }
+}
+
+@Composable
+private fun GroupDivider() {
+    HorizontalDivider(
+        modifier = Modifier.padding(start = MorningBriefSpacing.md),
+        color = LocalMorningBriefColors.current.divider,
+    )
+}
+
+@Composable
+private fun StorageSummary(usedBytes: Long, quotaBytes: Long, onClick: () -> Unit) {
+    val colors = LocalMorningBriefColors.current
+    val ratio = if (quotaBytes > 0L) (usedBytes.toFloat() / quotaBytes.toFloat()).coerceIn(0f, 1f) else 0f
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("setting-storage")
+            .clickable(onClick = onClick)
+            .padding(horizontal = MorningBriefSpacing.md, vertical = MorningBriefSpacing.compact),
+        verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "存储配额",
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.bodyLarge,
+                color = colors.textPrimary,
+            )
+            Text(
+                "已用 ${formatBytes(usedBytes)} / ${formatBytes(quotaBytes)}",
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.textSecondary,
+            )
+            Spacer(Modifier.size(MorningBriefSpacing.xs))
+            MBShortArrow()
+        }
+        LinearProgressIndicator(
+            progress = { ratio },
+            modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
+            color = colors.brand,
+            trackColor = colors.divider,
+        )
+        Text(
+            "点击进入下载管理；配额上限可在下载管理调整。",
+            style = MaterialTheme.typography.bodySmall,
+            color = colors.textSecondary,
+        )
+    }
+}
+
+private fun buildAccountSubtitle(settings: AppSettings?, guestMode: Boolean, offline: Boolean): String {
+    val device = settings?.deviceId?.take(8).orEmpty().ifBlank { "本地设备" }
+    val lastSyncAt = settings?.lastSyncAt ?: 0L
+    val sync = when {
+        offline -> "离线模式"
+        lastSyncAt > 0L -> "最近同步 ${formatSettingsDate(lastSyncAt)}"
+        guestMode -> "仅本地内容"
+        else -> "尚未同步"
+    }
+    return "设备 $device · $sync"
+}
+
+private fun formatSettingsDate(millis: Long): String =
+    java.text.SimpleDateFormat("MM-dd HH:mm", java.util.Locale.CHINA).format(java.util.Date(millis))

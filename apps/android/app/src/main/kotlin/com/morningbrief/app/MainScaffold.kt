@@ -92,7 +92,7 @@ fun MainScaffold(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             Column {
-                if (route != "player" && route != "drive" && !route.startsWith("episode/") && playback.episode != null) {
+                if (route != "player" && route != "drive" && route != "settings" && !route.startsWith("episode/") && playback.episode != null) {
                     val title = playback.episode?.title.orEmpty()
                     MBMiniPlayer(
                         title = title,
@@ -197,15 +197,25 @@ fun MainScaffold(
                     container = container,
                     guestMode = guestMode,
                     onAcceptPrivacy = onAcceptPrivacy,
-                    onPairing = { navController.navigate("pairing") },
+                    onSettings = { navController.navigate("settings") },
                     onLibrary = { kind -> navController.navigate("library/$kind") },
                     onCourse = { navController.navigate("course") },
+                    onDriveMode = { navController.navigate("drive") },
+                    offline = !networkAvailable,
+                )
+            }
+            composable("settings") {
+                SettingsScreen(
+                    container = container,
+                    guestMode = guestMode,
+                    offline = !networkAvailable,
+                    onBack = navController::popBackStack,
+                    onPairing = { navController.navigate("pairing") },
                     onFeedback = { navController.navigate("feedback") },
                     onLegal = { kind -> navController.navigate("legal/$kind") },
                     onUpdate = { navController.navigate("update") },
                     onCrashLogs = { navController.navigate("crashes") },
-                    onDriveMode = { navController.navigate("drive") },
-                    offline = !networkAvailable,
+                    onDownloadManager = { navController.navigate("library/downloads") },
                 )
             }
             composable("update") {

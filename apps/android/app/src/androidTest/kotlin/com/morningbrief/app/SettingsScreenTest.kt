@@ -1,0 +1,53 @@
+package com.morningbrief.app
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollToNode
+import androidx.test.core.app.ApplicationProvider
+import com.morningbrief.core.designsystem.MorningBriefTheme
+import org.junit.Rule
+import org.junit.Test
+
+class SettingsScreenTest {
+    @get:Rule
+    val rule = createComposeRule()
+
+    @Test
+    fun allSettingsGroupsRender() {
+        val container = (ApplicationProvider.getApplicationContext() as MorningBriefApplication).container
+        rule.setContent {
+            MorningBriefTheme {
+                SettingsScreen(
+                    container = container,
+                    guestMode = false,
+                    offline = false,
+                    onBack = {},
+                    onPairing = {},
+                    onFeedback = {},
+                    onLegal = {},
+                    onUpdate = {},
+                    onCrashLogs = {},
+                    onDownloadManager = {},
+                )
+            }
+        }
+
+        rule.onNodeWithText("设置").assertIsDisplayed()
+        rule.onNodeWithTag("settings-account").assertIsDisplayed()
+        listOf(
+            "settings-group-appearance",
+            "settings-group-playback",
+            "settings-group-download",
+            "settings-group-privacy",
+            "settings-group-about",
+            "settings-group-danger",
+        ).forEach { tag ->
+            rule.onNodeWithTag("settings-list").performScrollToNode(hasTestTag(tag))
+            rule.onNodeWithTag(tag).assertIsDisplayed()
+        }
+        rule.onNodeWithTag("setting-clear-cache").assertIsDisplayed()
+    }
+}
