@@ -1,0 +1,46 @@
+--------- beginning of main
+11-28 19:53:05.190 12472 12496 D T06568_DIAG: printToLog:
+11-28 19:53:05.190 12472 12496 D T06568_DIAG: Printing with useUnmergedTree = 'true'
+11-28 19:53:05.190 12472 12496 D T06568_DIAG: Node #1 at (l=0.0, t=72.0, r=1080.0, b=2340.0)px
+11-28 19:53:05.190 12472 12496 D T06568_DIAG:  |-Node #6 at (l=264.0, t=1163.0, r=717.0, b=1250.0)px
+11-28 19:53:05.190 12472 12496 D T06568_DIAG:  | Text = '[频道更新]'
+11-28 19:53:05.190 12472 12496 D T06568_DIAG:  | Actions = [SetTextSubstitution, ShowTextSubstitution, ClearTextSubstitution, GetTextLayoutResult]
+11-28 19:53:05.190 12472 12496 D T06568_DIAG:  |-Node #7 at (l=717.0, t=96.0, r=1032.0, b=2316.0)px
+11-28 19:53:05.190 12472 12496 D T06568_DIAG:  | IsTraversalGroup = 'true'
+11-28 19:53:05.190 12472 12496 D T06568_DIAG:  |  |-Node #10 at (l=717.0, t=96.0, r=849.0, b=2316.0)px, Tag: 'updates-more'
+11-28 19:53:05.190 12472 12496 D T06568_DIAG:  |  | Role = 'Button'
+11-28 19:53:05.190 12472 12496 D T06568_DIAG:  |  | Focused = 'false'
+11-28 19:53:05.190 12472 12496 D T06568_DIAG:  |  | Actions = [OnClick, RequestFocus]
+11-28 19:53:05.190 12472 12496 D T06568_DIAG:  |  | MergeDescendants = 'true'
+11-28 19:53:05.190 12472 12496 D T06568_DIAG:  |  |  |-Node #11 at (l=753.0, t=1176.0, r=813.0, b=1236.0)px
+11-28 19:53:05.190 12472 12496 D T06568_DIAG:  |  |    ContentDescription = '[更多操作]'
+11-28 19:53:05.190 12472 12496 D T06568_DIAG:  |  |-Node #13 at (l=900.0, t=96.0, r=1032.0, b=2316.0)px, Tag: 'updates-profile'
+11-28 19:53:05.190 12472 12496 D T06568_DIAG:  |    Role = 'Button'
+11-28 19:53:05.190 12472 12496 D T06568_DIAG:  |    Focused = 'false'
+11-28 19:53:05.190 12472 12496 D T06568_DIAG:  |    Actions = [OnClick, RequestFocus]
+11-28 19:53:05.190 12472 12496 D T06568_DIAG:  |    MergeDescendants = 'true'
+11-28 19:53:05.190 12472 12496 D T06568_DIAG:  |     |-Node #14 at (l=936.0, t=1176.0, r=996.0, b=1236.0)px
+11-28 19:53:05.190 12472 12496 D T06568_DIAG:  |       ContentDescription = '[打开我的]'
+11-28 19:53:05.190 12472 12496 D T06568_DIAG:  |-Node #15 at (l=0.0, t=2340.0, r=1080.0, b=2340.0)px, Tag: 'updates-screen'
+11-28 19:53:05.190 12472 12496 D T06568_DIAG:    IsTraversalGroup = 'true'
+11-28 19:53:05.190 12472 12496 D T06568_DIAG:    VerticalScrollAxisRange = 'ScrollAxisRange(value=0.0, maxValue=100.0, reverseScrolling=false)'
+11-28 19:53:05.190 12472 12496 D T06568_DIAG:    CollectionInfo = 'androidx.compose.ui.semantics.CollectionInfo@ccae120'
+11-28 19:53:05.190 12472 12496 D T06568_DIAG:    Actions = [ScrollBy, ScrollByOffset, IndexForKey, ScrollToIndex, GetScrollViewportLength]
+11-28 19:53:05.190 12472 12496 D T06568_DIAG:     |-Node #18 at (l=48.0, t=2340.0, r=540.0, b=2467.0)px, Tag: 'updates-view-feed'
+11-28 19:53:05.190 12472 12496 D T06568_DIAG:     | Role = 'Tab'
+11-28 19:53:05.190 12472 12496 D T06568_DIAG:     | Focused = 'false'
+11-28 19:53:05.190 12472 12496 D T06568_DIAG:     | Selected = 'true'
+11-28 19:53:05.190 12472 12496 D T06568_DIAG:     | Actions = [OnClick, RequestFocus]
+11-28 19:53:05.190 12472 12496 D T06568_DIAG:     | MergeDescendants = 'true'
+11-28 19:53:05.190 12472 12496 D T06568_DIAG:     |  |-Node #19 at (l=198.0, t=2364.0, r=390.0, b=2434.0)px
+11-28 19:53:05.190 12472 12496 D T06568_DIAG:     |    Text = '[频道更新]'
+11-28 19:53:05.190 12472 12496 D T06568_DIAG:     |    Actions = [SetTextSubstitution, ShowTextSubstitution, ClearTextSubstitution, GetTextLayoutResult]
+11-28 19:53:05.190 12472 12496 D T06568_DIAG:     |-Node #21 at (l=540.0, t=2340.0, r=1032.0, b=2467.0)px, Tag: 'updates-view-history'
+11-28 19:53:05.190 12472 12496 D T06568_DIAG:       Role = 'Tab'
+11-28 19:53:05.190 12472 12496 D T06568_DIAG:       Focused = 'false'
+11-28 19:53:05.190 12472 12496 D T06568_DIAG:       Selected = 'false'
+11-28 19:53:05.190 12472 12496 D T06568_DIAG:       Actions = [OnClick, RequestFocus]
+11-28 19:53:05.190 12472 12496 D T06568_DIAG:       MergeDescendants = 'true'
+11-28 19:53:05.190 12472 12496 D T06568_DIAG:        |-Node #22 at (l=690.0, t=2364.0, r=882.0, b=2434.0)px
+11-28 19:53:05.190 12472 12496 D T06568_DIAG:          Text = '[收听记录]'
+11-28 19:53:05.190 12472 12496 D T06568_DIAG:          Actions = [SetTextSubstitution, ShowTextSubstitution, ClearTextSubstitution, GetTextLayoutResult]

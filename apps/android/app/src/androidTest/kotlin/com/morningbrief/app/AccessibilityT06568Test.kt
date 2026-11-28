@@ -1,0 +1,214 @@
+package com.morningbrief.app
+
+import androidx.compose.material3.Text
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.Density
+import com.morningbrief.core.designsystem.MBBottomTabBar
+import com.morningbrief.core.designsystem.MBBottomTabItem
+import com.morningbrief.core.designsystem.MBMiniPlayer
+import com.morningbrief.core.designsystem.MorningBriefTheme
+import com.morningbrief.core.model.Channel
+import com.morningbrief.core.model.ChannelType
+import com.morningbrief.core.model.Episode
+import com.morningbrief.core.model.PlayProgress
+import com.morningbrief.feature.home.ChannelSection
+import com.morningbrief.feature.home.HomeFilter
+import com.morningbrief.feature.home.HomeScreen
+import com.morningbrief.feature.home.HomeUiState
+import java.time.LocalDate
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+
+/**
+ * T06568：NFR-02 的可执行验收。
+ *
+ * 1. 首页主路径所有可点击节点的触控高度不小于 48dp；
+ * 2. 迷你播放器的播放/下一集按钮具备 TalkBack 可读语义；
+ * 3. 底部 Tab 用 selectable 暴露选中态，而不是只有 clickable。
+ */
+class AccessibilityT06568Test {
+    @get:Rule
+    val rule = createComposeRule()
+
+    private val today = LocalDate.now().toString()
+    private val channels = listOf(
+        Channel("ch-news", "新闻早报", ChannelType.NEWS, null, "", true),
+        Channel("ch-books", "每日听书", ChannelType.AUDIOBOOK, null, "", true),
+        Channel("ch-english", "英语晨读", ChannelType.COURSE, null, "", false),
+    )
+
+    private fun episode(id: String, channelId: String, title: String) = Episode(
+        id = id,
+        channelId = channelId,
+        title = title,
+        date = today,
+        durationMs = 1_800_000L,
+        audioUrl = "asset:///demo_tone.wav",
+        hlsUrl = null,
+        coverUrl = null,
+        description = "",
+        channelType = ChannelType.NEWS,
+        updatedAt = 0L,
+    )
+
+    @Test
+    fun homePrimaryClickTargetsMeet48Dp() {
+        val hero = episode("hero", "ch-news", "AI 周报：端侧模型与轻量智能体")
+        val continuing = episode("continue", "ch-books", "《思考，快与慢》第 12 章")
+        rule.setContent {
+            MorningBriefTheme {
+                HomeScreen(
+                    state = HomeUiState(
+                        loading = false,
+                        channels = channels,
+                        filter = HomeFilter.All,
+                        hero = hero,
+                        continueEpisode = continuing,
+                        continueProgress = PlayProgress("continue", 6_000L, 1_800_000L, false, 0L),
+                        briefs = listOf(episode("brief", "ch-news", "今日要闻")),
+                        sections = listOf(ChannelSection(channels[1], listOf(continuing), 1)),
+                        todayHasContent = true,
+                        todayCount = 2,
+                    ),
+                    guestMode = false,
+                    onAcceptPrivacy = {},
+                    onSelectFilter = {},
+                    onSearch = {},
+                    onOpenEpisode = {},
+                    onPlayEpisode = {},
+                    onProfile = {},
+                )
+            }
+        }
+
+        val density = rule.density.density
+        val minPx = 48 * density
+        val clickNodes = rule.onAllNodes(hasClickAction()).fetchSemanticsNodes()
+        assertTrue("首页应存在可点击节点", clickNodes.isNotEmpty())
+        clickNodes.forEach { node ->
+            val label = node.config.getOrNull(SemanticsProperties.Text)
+                ?.joinToString("/") { it.text }
+                ?: node.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString("/")
+                ?: "无文本"
+            assertTrue(
+                "可点击节点「$label」高度 ${node.size.height / density}dp 小于 48dp，边界 ${node.boundsInRoot}",
+                node.size.height >= minPx,
+            )
+        }
+    }
+
+    @Test
+    fun miniPlayerControlsExposeTalkBackLabels() {
+        var nextCount = 0
+        var toggleCount = 0
+        rule.setContent {
+            CompositionLocalProvider(
+                LocalDensity provides Density(density = 1f, fontScale = 2f),
+            ) {
+                MorningBriefTheme {
+                    MBMiniPlayer(
+                        title = "产品观察：端侧模型如何进入日常",
+                        status = "已暂停 · 12:34 / 30:00",
+                        progress = 0.4f,
+                        cover = {},
+                        onClick = {},
+                        onToggle = { toggleCount++ },
+                        isPlaying = false,
+                        onNext = { nextCount++ },
+                    )
+                }
+            }
+        }
+
+        rule.onNodeWithContentDescription("继续播放").assertIsDisplayed()
+        rule.onNodeWithContentDescription("下一集").assertIsDisplayed()
+        rule.onNodeWithText("已暂停 · 12:34 / 30:00").assertExists()
+        rule.onNodeWithContentDescription("继续播放").performClick()
+        rule.onNodeWithContentDescription("下一集").performClick()
+        assertTrue(toggleCount == 1)
+        assertTrue(nextCount == 1)
+    }
+
+    @Test
+    fun bottomTabsExposeSelectedState() {
+        rule.setContent {
+            MorningBriefTheme {
+                MBBottomTabBar(
+                    items = listOf(
+                        MBBottomTabItem("今日", true, {}, { Text("●") }),
+                        MBBottomTabItem("更新", false, {}, { Text("○") }),
+                    ),
+                )
+            }
+        }
+
+        rule.onNode(hasText("今日") and hasClickAction()).assertIsSelected()
+        rule.onNodeWithText("更新").assertIsDisplayed()
+    }
+
+    @Test
+    fun heroTitleAndBrandMarkSurvive200PercentFontScale() {
+        val longTitle = "AI 周报：端侧模型与轻量智能体如何改变普通人的晨间收听体验与工作方式"
+        rule.setContent {
+            CompositionLocalProvider(
+                LocalDensity provides Density(density = 2f, fontScale = 2f),
+            ) {
+                MorningBriefTheme {
+                    HomeScreen(
+                        state = HomeUiState(
+                            loading = false,
+                            channels = channels,
+                            filter = HomeFilter.All,
+                            hero = episode("hero", "ch-news", longTitle),
+                            todayHasContent = true,
+                            todayCount = 1,
+                        ),
+                        guestMode = false,
+                        onAcceptPrivacy = {},
+                        onSelectFilter = {},
+                        onSearch = {},
+                        onOpenEpisode = {},
+                        onPlayEpisode = {},
+                        onProfile = {},
+                    )
+                }
+            }
+        }
+
+        rule.onNodeWithTag("home-feed").performScrollToIndex(4)
+        val titleLayout = textLayoutFor("hero-title")
+        assertFalse("Hero 标题在 200% 字体下不应截断", titleLayout.hasVisualOverflow)
+        assertTrue("Hero 标题应至少换到两行", titleLayout.lineCount >= 2)
+
+        val brandNode = rule.onNodeWithTag("brand-mark", useUnmergedTree = true).fetchSemanticsNode()
+        assertTrue(
+            "品牌方块应随字体放大，当前宽度 ${brandNode.size.width}px",
+            brandNode.size.width >= 68,
+        )
+    }
+
+    private fun textLayoutFor(tag: String): TextLayoutResult {
+        val node = rule.onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode()
+        val results = mutableListOf<TextLayoutResult>()
+        node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(results)
+        check(results.isNotEmpty()) { "节点 $tag 未提供文本布局结果" }
+        return results.last()
+    }
+}

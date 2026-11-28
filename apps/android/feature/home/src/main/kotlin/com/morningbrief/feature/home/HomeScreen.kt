@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -27,6 +29,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,6 +37,8 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -81,6 +86,7 @@ fun HomeRoute(
     currentDurationMs: Long = 0L,
     offline: Boolean = false,
     wifiAvailable: Boolean = false,
+    onFirstContent: () -> Unit = {},
 ) {
     val viewModel: HomeViewModel = viewModel(
         factory = object : ViewModelProvider.Factory {
@@ -105,6 +111,7 @@ fun HomeRoute(
         currentDurationMs = currentDurationMs,
         offline = offline,
         wifiAvailable = wifiAvailable,
+        onFirstContent = onFirstContent,
     )
 }
 
@@ -124,7 +131,11 @@ fun HomeScreen(
     currentDurationMs: Long = 0L,
     offline: Boolean = false,
     wifiAvailable: Boolean = false,
+    onFirstContent: () -> Unit = {},
 ) {
+    LaunchedEffect(state.loading) {
+        if (!state.loading) onFirstContent()
+    }
     if (state.loading) {
         HomeSkeleton()
         return
@@ -490,9 +501,12 @@ private fun MBBrandMark() {
     val colors = LocalMorningBriefColors.current
     Box(
         modifier = Modifier
-            .size(34.dp)
+            .defaultMinSize(minWidth = 34.dp, minHeight = 34.dp)
             .clip(RoundedCornerShape(10.dp))
-            .background(colors.brand),
+            .background(colors.brand)
+            .padding(horizontal = 4.dp, vertical = 2.dp)
+            .testTag("brand-mark")
+            .clearAndSetSemantics { contentDescription = "MorningBrief" },
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -500,6 +514,8 @@ private fun MBBrandMark() {
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Bold,
             color = colors.heroInk,
+            maxLines = 1,
+            softWrap = false,
         )
     }
 }
@@ -635,8 +651,7 @@ private fun HeroCard(
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.SemiBold,
                     color = colors.heroInk,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.testTag("hero-title"),
                 )
                 Text(
                     text = "${formatDate(episode.date)} · ${formatDuration(episode.durationMs)}",
@@ -646,6 +661,7 @@ private fun HeroCard(
                 Spacer(Modifier.height(2.dp))
                 Row(
                     modifier = Modifier
+                        .heightIn(min = 48.dp)
                         .clip(RoundedCornerShape(MorningBriefDimensions.cornerPill))
                         .background(colors.heroInk)
                         .clickable(onClick = onPlay)

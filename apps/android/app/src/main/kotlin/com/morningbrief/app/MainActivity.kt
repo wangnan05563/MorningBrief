@@ -19,6 +19,7 @@ class MainActivity : ComponentActivity() {
     private var mediaControllerFuture: ListenableFuture<MediaController>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        StartupTiming.markActivityCreate()
         super.onCreate(savedInstanceState)
         val app = application as MorningBriefApplication
         setContent {

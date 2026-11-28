@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -36,6 +37,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -79,7 +82,7 @@ fun MBCapsuleNav(
             border = androidx.compose.foundation.BorderStroke(MorningBriefDimensions.divider, colors.dividerStrong),
         ) {
             Row(
-                modifier = Modifier.height(MorningBriefDimensions.capsuleHeight),
+                modifier = Modifier.height(MorningBriefDimensions.capsuleTouch),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
                 content = trailing,
@@ -107,7 +110,11 @@ fun MBBottomTabBar(
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(min = 48.dp)
-                    .clickable(role = Role.Tab, onClick = item.onClick),
+                    .selectable(
+                        selected = item.selected,
+                        role = Role.Tab,
+                        onClick = item.onClick,
+                    ),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
@@ -187,28 +194,40 @@ fun MBChip(
     enabled: Boolean = true,
 ) {
     val colors = LocalMorningBriefColors.current
-    Surface(
+    Box(
         modifier = modifier
-            .heightIn(min = 32.dp)
-            .clip(RoundedCornerShape(MorningBriefDimensions.cornerPill))
-            .clickable(enabled = enabled, role = Role.Tab, onClick = onClick),
-        color = if (selected) colors.brandSoft else Color.Transparent,
-        shape = RoundedCornerShape(MorningBriefDimensions.cornerPill),
+            .heightIn(min = 48.dp)
+            .selectable(
+                selected = selected,
+                enabled = enabled,
+                role = Role.Tab,
+                onClick = onClick,
+            ),
+        contentAlignment = Alignment.Center,
     ) {
-        Box(
-            modifier = Modifier.padding(horizontal = MorningBriefSpacing.compact, vertical = MorningBriefSpacing.xs),
-            contentAlignment = Alignment.Center,
+        Surface(
+            modifier = Modifier.heightIn(min = 32.dp),
+            color = if (selected) colors.brandSoft else Color.Transparent,
+            shape = RoundedCornerShape(MorningBriefDimensions.cornerPill),
         ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelLarge,
-                color = when {
-                    !enabled -> colors.textSecondary.copy(alpha = 0.45f)
-                    selected -> colors.brand
-                    else -> colors.textSecondary
-                },
-                maxLines = 1,
-            )
+            Box(
+                modifier = Modifier.padding(
+                    horizontal = MorningBriefSpacing.compact,
+                    vertical = MorningBriefSpacing.xs,
+                ),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = when {
+                        !enabled -> colors.textSecondary.copy(alpha = 0.45f)
+                        selected -> colors.brand
+                        else -> colors.textSecondary
+                    },
+                    maxLines = 1,
+                )
+            }
         }
     }
 }
@@ -326,7 +345,7 @@ fun MBContinueCard(
                 shape = RoundedCornerShape(MorningBriefDimensions.cornerPill),
                 color = colors.brand,
                 modifier = Modifier
-                    .heightIn(min = 32.dp)
+                    .heightIn(min = 48.dp)
                     .clickable(onClick = onContinue),
             ) {
                 Box(
@@ -518,17 +537,32 @@ fun MBMiniPlayer(
                                 title,
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = colors.textPrimary,
-                                maxLines = 1,
+                                maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
                             )
-                            Text(status, style = MaterialTheme.typography.bodySmall, color = colors.textSecondary, maxLines = 1)
+                            Text(
+                                status,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colors.textSecondary,
+                                maxLines = 2,
+                                modifier = Modifier.testTag("mini-player-status"),
+                            )
                         }
                     }
                 }
-                MBControlButton(isPlaying = isPlaying, onClick = onToggle)
+                MBControlButton(
+                    isPlaying = isPlaying,
+                    onClick = onToggle,
+                    contentDescription = if (isPlaying) "暂停播放" else "继续播放",
+                )
                 if (onNext != null) {
                     Spacer(Modifier.width(MorningBriefSpacing.xs))
-                    MBControlButton(icon = MBIcon.Next, isPlaying = false, onClick = onNext)
+                    MBControlButton(
+                        icon = MBIcon.Next,
+                        isPlaying = false,
+                        onClick = onNext,
+                        contentDescription = "下一集",
+                    )
                 }
             }
         }
@@ -539,11 +573,13 @@ fun MBMiniPlayer(
 fun MBControlButton(
     isPlaying: Boolean,
     onClick: () -> Unit,
+    contentDescription: String,
     icon: MBVector = if (isPlaying) MBIcon.Pause else MBIcon.Play,
 ) {
     Box(
         modifier = Modifier
             .size(48.dp)
+            .semantics { this.contentDescription = contentDescription }
             .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {

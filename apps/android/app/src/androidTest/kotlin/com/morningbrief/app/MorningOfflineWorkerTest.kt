@@ -24,6 +24,8 @@ class MorningOfflineWorkerTest {
         DemoContent.seedIfEmpty(container.contentRepository)
         container.settingsRepository.setMorningOfflineEnabled(true)
         container.settingsRepository.setMorningOfflineKeepDays(7)
+        // 测试断言关注离线包编排，不依赖模拟器当前网络类型；关闭仅 Wi-Fi 避免蜂窝模拟器误判为环境失败。
+        container.settingsRepository.setWifiOnlyDownload(false)
         container.contentRepository.allDownloadRecords().forEach {
             container.downloadManager.delete(it.episodeId)
         }

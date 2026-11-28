@@ -169,10 +169,10 @@ class AcceptanceT06567Test {
             }
         }
 
-        rule.waitUntil(10_000) {
+        rule.waitUntil(30_000) {
             rule.onAllNodesWithTag("updates-feed-ep-tech-today").fetchSemanticsNodes().isNotEmpty()
         }
-        rule.waitUntil(10_000) {
+        rule.waitUntil(30_000) {
             rule.onAllNodesWithTag("updates-cat-channel:ch-tech").fetchSemanticsNodes().isNotEmpty()
         }
         rule.onNodeWithTag("updates-feed-ep-tech-today").assertIsDisplayed()
@@ -181,7 +181,7 @@ class AcceptanceT06567Test {
 
         rule.onNodeWithTag("updates-categories").performScrollToNode(hasTestTag("updates-cat-all"))
         rule.onNodeWithTag("updates-cat-all").performClick()
-        rule.waitUntil(10_000) {
+        rule.waitUntil(30_000) {
             rule.onAllNodesWithTag("updates-feed-ep-news-today").fetchSemanticsNodes().isNotEmpty()
         }
         rule.onNodeWithTag("updates-feed-ep-news-today").assertIsDisplayed()

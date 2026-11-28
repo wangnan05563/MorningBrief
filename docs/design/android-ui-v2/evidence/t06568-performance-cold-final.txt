@@ -1,0 +1,45 @@
+RUN 1
+Starting: Intent { cmp=com.morningbrief.app/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.morningbrief.app/.MainActivity
+TotalTime: 5881
+WaitTime: 6042
+Complete
+
+RUN 2
+Starting: Intent { cmp=com.morningbrief.app/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.morningbrief.app/.MainActivity
+TotalTime: 3994
+WaitTime: 4067
+Complete
+
+RUN 3
+Starting: Intent { cmp=com.morningbrief.app/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.morningbrief.app/.MainActivity
+TotalTime: 4501
+WaitTime: 4520
+Complete
+
+RUN 4
+Starting: Intent { cmp=com.morningbrief.app/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.morningbrief.app/.MainActivity
+TotalTime: 5218
+WaitTime: 5477
+Complete
+
+RUN 5
+Starting: Intent { cmp=com.morningbrief.app/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.morningbrief.app/.MainActivity
+TotalTime: 6029
+WaitTime: 6061
+Complete
+

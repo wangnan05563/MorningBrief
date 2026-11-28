@@ -1,5 +1,6 @@
 package com.morningbrief.app
 
+import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
@@ -22,6 +23,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -80,6 +83,7 @@ fun MainScaffold(
     val networkAvailable = networkStatus.available
     val wifiAvailable = networkStatus.isWifi
     val updatesScreenState = rememberUpdatesScreenState()
+    val startupReported = remember { mutableStateOf(false) }
 
     LaunchedEffect(playback.episode?.id) {
         if (playback.episode != null) {
@@ -202,6 +206,13 @@ fun MainScaffold(
                     currentDurationMs = playback.durationMs,
                     offline = !networkAvailable,
                     wifiAvailable = wifiAvailable,
+                    onFirstContent = {
+                        if (!startupReported.value) {
+                            startupReported.value = true
+                            (context as? Activity)?.reportFullyDrawn()
+                            StartupTiming.reportHomeContentReady()
+                        }
+                    },
                 )
             }
             composable("updates") {

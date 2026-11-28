@@ -1,0 +1,2 @@
+2026-11-28 20:19:15.828 13873 13873 I MorningBriefStartup: home_content activity_ms=13403 process_ms=14096
+2026-11-28 20:22:00.198 14252 14252 I MorningBriefStartup: home_content activity_ms=9868 process_ms=12323
