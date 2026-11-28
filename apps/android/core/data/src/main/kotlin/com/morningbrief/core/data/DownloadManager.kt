@@ -5,6 +5,7 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
 import com.morningbrief.core.database.DownloadEntity
+import com.morningbrief.core.model.DownloadedEpisode
 import com.morningbrief.core.model.Episode
 import java.io.File
 import java.io.RandomAccessFile
@@ -45,6 +46,27 @@ class DownloadManager(
     fun enqueueAll(episodeIds: List<String>) {
         episodeIds.forEach(::enqueue)
     }
+
+    /**
+     * T06565：WorkManager 晨间离线包使用的前台可等待批量下载。
+     * 串行复用既有 [download] 的仅 Wi-Fi/配额/空间校验，避免并发下载同时读取配额造成超卖。
+     */
+    suspend fun downloadBatch(episodeIds: List<String>): List<DownloadedEpisode> =
+        kotlinx.coroutines.withContext(Dispatchers.IO) {
+            episodeIds.distinct().mapNotNull { episodeId ->
+                download(episodeId)
+                repository.downloadRecord(episodeId)?.let { record ->
+                    DownloadedEpisode(
+                        episodeId = record.episodeId,
+                        state = record.state,
+                        bytes = record.bytes,
+                        totalBytes = record.totalBytes,
+                        localUri = record.localUri,
+                        error = record.error,
+                    )
+                }
+            }
+        }
 
     fun pause(episodeId: String) {
         val job = jobs.remove(episodeId) ?: return

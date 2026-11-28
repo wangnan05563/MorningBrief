@@ -129,6 +129,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.media3.session)
+    implementation(libs.androidx.work.runtime.ktx)
 
     implementation(libs.hilt.android)
     kapt(libs.hilt.compiler)
@@ -141,4 +142,5 @@ dependencies {
     androidTestImplementation(libs.androidx.test.junit)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.core)
+    androidTestImplementation("androidx.work:work-testing:2.10.0")
 }

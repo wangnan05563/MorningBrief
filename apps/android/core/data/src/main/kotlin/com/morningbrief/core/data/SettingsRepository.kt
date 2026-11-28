@@ -63,5 +63,30 @@ class SettingsRepository(private val store: SettingsDataStore) {
 
     suspend fun setNotificationsAsked(value: Boolean) = store.update { it[SettingsKeys.notificationsAsked] = value }
 
+    suspend fun setMorningOfflineEnabled(value: Boolean) = store.update {
+        it[SettingsKeys.morningOfflineEnabled] = value
+    }
+
+    suspend fun setMorningOfflineKeepDays(value: Int) = store.update {
+        it[SettingsKeys.morningOfflineKeepDays] = value.takeIf { days -> days in MORNING_OFFLINE_KEEP_DAY_OPTIONS }
+            ?.toLong()
+            ?: 7L
+    }
+
+    /** 记录一次晨间离线包运行结果；`episodeIds` 只保留仍在保留期内的离线包文件索引，用于后续清理。 */
+    suspend fun recordMorningOfflineRun(
+        success: Boolean,
+        message: String,
+        at: Long,
+        episodeIds: Set<String>,
+    ) = store.update {
+        it[SettingsKeys.morningOfflineLastRunAt] = at
+        it[SettingsKeys.morningOfflineLastSuccess] = success
+        it[SettingsKeys.morningOfflineLastResult] = message
+        it[SettingsKeys.morningOfflineEpisodeIds] = episodeIds
+    }
+
     fun preferredChannelIds(): Flow<Set<String>> = settings.map { it.preferredChannelIds }
 }
+
+val MORNING_OFFLINE_KEEP_DAY_OPTIONS = listOf(3, 7, 14)

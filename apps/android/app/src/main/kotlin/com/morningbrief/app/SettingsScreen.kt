@@ -44,7 +44,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import com.morningbrief.core.data.AppDataContainer
+import com.morningbrief.core.data.MORNING_OFFLINE_KEEP_DAY_OPTIONS
 import com.morningbrief.core.datastore.AppSettings
 import com.morningbrief.core.designsystem.LocalMorningBriefColors
 import com.morningbrief.core.designsystem.MBCapsuleNav
@@ -250,11 +254,48 @@ fun SettingsScreen(
                         onChange = { value -> persistSetting { container.settingsRepository.setAutoDownloadNew(value) } },
                     )
                     GroupDivider()
-                    MBSettingRow(
+                    SwitchRow(
                         title = "晨间离线包（R2）",
-                        subtitle = "每日 06:30，Wi-Fi + 充电时准备今日节目",
-                        trailing = { Text("待接入", style = MaterialTheme.typography.bodySmall, color = colors.textSecondary) },
+                        subtitle = "每日 06:30 · Wi-Fi + 充电 · 可用空间 >500MB",
+                        checked = settings?.morningOfflineEnabled == true,
+                        modifier = Modifier.testTag("setting-morning-offline"),
+                        switchTag = "setting-morning-offline-toggle",
+                        onChange = { value ->
+                            persistSetting { container.settingsRepository.setMorningOfflineEnabled(value) }
+                            MorningOfflineScheduler.sync(context, value)
+                        },
                     )
+                    settings?.takeIf { it.morningOfflineEnabled }?.let { current ->
+                        GroupDivider()
+                        MBSettingRow(
+                            title = "保留天数",
+                            subtitle = "超过保留期的离线包会在每日检查时清理",
+                            modifier = Modifier.testTag("setting-morning-offline-keep"),
+                            trailing = {
+                                MorningOfflineKeepDaysSelector(
+                                    selected = current.morningOfflineKeepDays,
+                                    onSelect = { days ->
+                                        persistSetting { container.settingsRepository.setMorningOfflineKeepDays(days) }
+                                    },
+                                )
+                            },
+                        )
+                    }
+                    settings?.takeIf { it.morningOfflineLastResult.isNotBlank() }?.let { current ->
+                        GroupDivider()
+                        MBSettingRow(
+                            title = "最近一次",
+                            subtitle = "${formatMorningOfflineRun(current.morningOfflineLastRunAt)} · ${current.morningOfflineLastResult}",
+                            modifier = Modifier.testTag("setting-morning-offline-result"),
+                            trailing = {
+                                Text(
+                                    if (current.morningOfflineLastSuccess) "成功" else "失败",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = if (current.morningOfflineLastSuccess) colors.greenInk else colors.danger,
+                                )
+                            },
+                        )
+                    }
                     GroupDivider()
                     StorageSummary(
                         usedBytes = completedBytes,
@@ -483,6 +524,7 @@ private fun SwitchRow(
     subtitle: String? = null,
     checked: Boolean,
     modifier: Modifier = Modifier,
+    switchTag: String? = null,
     onChange: (Boolean) -> Unit,
 ) {
     MBSettingRow(
@@ -492,11 +534,46 @@ private fun SwitchRow(
         trailing = {
             Switch(
                 checked = checked,
+                modifier = if (switchTag != null) Modifier.testTag(switchTag) else Modifier,
                 onCheckedChange = onChange,
             )
         },
     )
 }
+
+@Composable
+private fun MorningOfflineKeepDaysSelector(selected: Int, onSelect: (Int) -> Unit) {
+    val colors = LocalMorningBriefColors.current
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(MorningBriefDimensions.corner))
+            .background(colors.page)
+            .padding(MorningBriefSpacing.xxs),
+        horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.xxs),
+    ) {
+        MORNING_OFFLINE_KEEP_DAY_OPTIONS.forEach { days ->
+            val isSelected = selected == days
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(MorningBriefDimensions.corner))
+                    .background(if (isSelected) colors.brand else androidx.compose.ui.graphics.Color.Transparent)
+                    .clickable { onSelect(days) }
+                    .testTag("setting-morning-offline-days-$days")
+                    .padding(horizontal = MorningBriefSpacing.compact, vertical = MorningBriefSpacing.xs),
+            ) {
+                Text(
+                    "${days}天",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (isSelected) androidx.compose.ui.graphics.Color.White else colors.textSecondary,
+                )
+            }
+        }
+    }
+}
+
+private fun formatMorningOfflineRun(at: Long): String =
+    if (at <= 0L) "尚未运行"
+    else SimpleDateFormat("MM-dd HH:mm", Locale.getDefault()).format(Date(at))
 
 @Composable
 private fun SettingsSectionHeader(title: String) {

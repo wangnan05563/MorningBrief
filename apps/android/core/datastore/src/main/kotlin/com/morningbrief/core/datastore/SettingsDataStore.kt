@@ -44,6 +44,12 @@ data class AppSettings(
     val introSeen: Boolean = false,
     val bindingOnboarded: Boolean = false,
     val notificationsAsked: Boolean = false,
+    val morningOfflineEnabled: Boolean = false,
+    val morningOfflineKeepDays: Int = 7,
+    val morningOfflineLastRunAt: Long = 0L,
+    val morningOfflineLastSuccess: Boolean = true,
+    val morningOfflineLastResult: String = "",
+    val morningOfflineEpisodeIds: Set<String> = emptySet(),
 )
 
 object SettingsKeys {
@@ -70,6 +76,12 @@ object SettingsKeys {
     val introSeen = booleanPreferencesKey("intro_seen")
     val bindingOnboarded = booleanPreferencesKey("binding_onboarded")
     val notificationsAsked = booleanPreferencesKey("notifications_asked")
+    val morningOfflineEnabled = booleanPreferencesKey("morning_offline_enabled")
+    val morningOfflineKeepDays = longPreferencesKey("morning_offline_keep_days")
+    val morningOfflineLastRunAt = longPreferencesKey("morning_offline_last_run_at")
+    val morningOfflineLastSuccess = booleanPreferencesKey("morning_offline_last_success")
+    val morningOfflineLastResult = stringPreferencesKey("morning_offline_last_result")
+    val morningOfflineEpisodeIds = stringSetPreferencesKey("morning_offline_episode_ids")
 }
 
 class SettingsDataStore(private val context: Context) {
@@ -132,5 +144,11 @@ class SettingsDataStore(private val context: Context) {
         introSeen = preferences[SettingsKeys.introSeen] ?: false,
         bindingOnboarded = preferences[SettingsKeys.bindingOnboarded] ?: false,
         notificationsAsked = preferences[SettingsKeys.notificationsAsked] ?: false,
+        morningOfflineEnabled = preferences[SettingsKeys.morningOfflineEnabled] ?: false,
+        morningOfflineKeepDays = (preferences[SettingsKeys.morningOfflineKeepDays] ?: 7L).toInt(),
+        morningOfflineLastRunAt = preferences[SettingsKeys.morningOfflineLastRunAt] ?: 0L,
+        morningOfflineLastSuccess = preferences[SettingsKeys.morningOfflineLastSuccess] ?: true,
+        morningOfflineLastResult = preferences[SettingsKeys.morningOfflineLastResult].orEmpty(),
+        morningOfflineEpisodeIds = preferences[SettingsKeys.morningOfflineEpisodeIds].orEmpty(),
     )
 }

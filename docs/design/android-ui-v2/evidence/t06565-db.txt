@@ -1,0 +1,36 @@
+T06565 晨间离线包 · 设备数据证据
+设备：emulator-5554 / Android 14 / com.morningbrief.app.debug
+采集时间：2026-11-28 14:10 GMT（设备本地）
+应用状态：force-stop 后复制 DB + WAL + SHM，再用 sqlite3 只读查询
+
+$ adb shell 'ls -l /data/data/com.morningbrief.app.debug/files/downloads'
+total 3792
+-rw------- 1 u0_a255 u0_a255 640044 2026-11-28 14:09 ep-books-today.bin
+-rw------- 1 u0_a255 u0_a255 640044 2026-11-28 14:09 ep-books-yesterday.bin
+-rw------- 1 u0_a255 u0_a255 640044 2026-11-28 14:09 ep-english-today.bin
+-rw------- 1 u0_a255 u0_a255 640044 2026-11-28 14:09 ep-news-today.bin
+-rw------- 1 u0_a255 u0_a255 640044 2026-11-28 14:09 ep-news-yesterday.bin
+-rw------- 1 u0_a255 u0_a255 640044 2026-11-28 14:09 ep-tech-today.bin
+
+SQLite 查询（同一份 DB/WAL）
+downloads:
+('ep-books-today', 'COMPLETED', 640044, None)
+('ep-books-yesterday', 'COMPLETED', 640044, None)
+('ep-english-today', 'COMPLETED', 640044, None)
+('ep-news-today', 'COMPLETED', 640044, None)
+('ep-news-yesterday', 'COMPLETED', 640044, None)
+('ep-tech-today', 'COMPLETED', 640044, None)
+
+play_progress（3 条续听来源）:
+('ep-tech-today', 6000, 20000, 0)
+('ep-news-yesterday', 6000, 20000, 0)
+('ep-books-yesterday', 6000, 20000, 0)
+
+queue:
+[]（晨间包选择不依赖当前播放队列清空后的残留状态）
+
+结论：
+- 今日速览 3 条 + 继续收听 3 条 = 6 条，全部 COMPLETED；
+- 每条 640044 字节，与演示音频文件大小一致；
+- 3 条有真实进度（6s/20s），未完成，满足继续收听条件；
+- 无失败记录，error 均为 NULL。

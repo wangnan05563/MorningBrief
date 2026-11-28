@@ -1,0 +1,23 @@
+
+>   JOB androidx.work.systemjobscheduler:u0a255/5: 89f72af @androidx.work.systemjobscheduler@com.morningbrief.app.debug/androidx.work.impl.background.systemjob.SystemJobService
+      u0a255 tag=*job*/@androidx.work.systemjobscheduler@com.morningbrief.app.debug/androidx.work.impl.background.systemjob.SystemJobService#5
+      Source: uid=u0a255 user=0 pkg=com.morningbrief.app.debug
+      JobInfo:
+        Service: com.morningbrief.app.debug/androidx.work.impl.background.systemjob.SystemJobService
+        Priority: 300 [DEFAULT]
+        Requires: charging=true batteryNotLow=false deviceIdle=false
+        Extras: mParcelledData.dataSize=248
+        Network type: NetworkRequest [ NONE id=0, [ Capabilities: NOT_METERED&INTERNET&TRUSTED&VALIDATED&NOT_VCN_MANAGED Uid: 10255 UnderlyingNetworks: Null] ]
+        Minimum latency: +16h14m34s608ms
+        Backoff: policy=1 initial=+15m0s0ms
+        Has early constraint
+      Required constraints: CHARGING TIMING_DELAY CONNECTIVITY [0x90000001]
+      Preferred constraints:
+      Dynamic constraints:
+      Satisfied constraints: CHARGING BATTERY_NOT_LOW DEVICE_NOT_DOZING BACKGROUND_NOT_RESTRICTED TARE_WEALTH WITHIN_QUOTA [0xb400003]
+      Unsatisfied constraints: TIMING_DELAY CONNECTIVITY [0x90000000]
+      Constraint history:
+        -19s434ms = CHARGING [0x1]
+        -19s434ms = CHARGING BATTERY_NOT_LOW [0x3]
+        -19s434ms = CHARGING BATTERY_NOT_LOW BACKGROUND_NOT_RESTRICTED [0x400003]
+
