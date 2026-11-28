@@ -315,6 +315,7 @@ private fun DetailContent(
     val switchThresholdPx = with(density) { 64.dp.toPx() }
     val backThresholdPx = with(density) { 82.dp.toPx() }
     var downPull by remember { mutableFloatStateOf(0f) }
+    var backTriggered by remember { mutableStateOf(false) }
     val backNestedScroll = remember(scrollState, backThresholdPx, onBack) {
         object : NestedScrollConnection {
             override fun onPostScroll(
@@ -324,7 +325,8 @@ private fun DetailContent(
             ): Offset {
                 if (source == NestedScrollSource.UserInput && scrollState.value == 0 && available.y > 0f) {
                     downPull += available.y
-                    if (downPull >= backThresholdPx) {
+                    if (!backTriggered && downPull >= backThresholdPx) {
+                        backTriggered = true
                         downPull = 0f
                         onBack()
                     }
@@ -336,6 +338,7 @@ private fun DetailContent(
 
             override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
                 downPull = 0f
+                backTriggered = false
                 return Velocity.Zero
             }
         }

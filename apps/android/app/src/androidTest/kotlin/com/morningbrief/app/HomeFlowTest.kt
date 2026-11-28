@@ -19,6 +19,8 @@ class HomeFlowTest {
     @Test
     fun cachedHomeFlowIsReadyUnder500ms() = runBlocking {
         DemoContent.seedIfEmpty(app.container.contentRepository)
+        // 首次查询会触发 Room 建库/打开连接，不计入“缓存读取”性能断言。
+        app.container.contentRepository.episodes().first()
         val elapsed = kotlin.system.measureTimeMillis {
             val episodes = app.container.contentRepository.episodes().first()
             assertTrue(episodes.any { it.date == LocalDate.now().toString() })

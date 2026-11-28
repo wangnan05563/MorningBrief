@@ -24,7 +24,6 @@ import com.morningbrief.feature.detail.DetailUiState
 import org.junit.Rule
 import org.junit.Test
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 
 class DetailScreenTest {
     @get:Rule
@@ -142,7 +141,7 @@ class DetailScreenTest {
 
     @Test
     fun verticalSwipeDownAtTopGoesBack() {
-        var back = false
+        var backCount = 0
         rule.setContent {
             MorningBriefTheme {
                 DetailScreen(
@@ -151,7 +150,7 @@ class DetailScreenTest {
                         episode = episode,
                         channel = Channel("ch-news", "新闻早报", ChannelType.NEWS, null, "", true),
                     ),
-                    onBack = { back = true },
+                    onBack = { backCount++ },
                     onPlay = { _ -> },
                     onToggleScript = {},
                     onToggleFavorite = {},
@@ -162,6 +161,6 @@ class DetailScreenTest {
         }
 
         rule.onNodeWithTag("detail-root").performTouchInput { swipeDown() }
-        rule.runOnIdle { assertTrue(back) }
+        rule.runOnIdle { assertEquals(1, backCount) }
     }
 }
