@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -147,7 +149,8 @@ fun HomeScreen(
         state = listState,
         modifier = Modifier
             .fillMaxSize()
-            .background(colors.page),
+            .background(colors.page)
+            .testTag("home-feed"),
         contentPadding = PaddingValues(bottom = MorningBriefSpacing.lg),
         verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
     ) {
@@ -223,6 +226,48 @@ fun HomeScreen(
                     )
                 }
             }
+            if (state.briefs.isNotEmpty()) {
+                item {
+                    MBSectionHeader(
+                        title = "今日速览",
+                        subtitle = "今日内容 · 频道不重复",
+                        modifier = Modifier.padding(top = MorningBriefSpacing.xs),
+                    )
+                }
+                item {
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = MorningBriefDimensions.pagePadding)
+                            .testTag("home-briefs"),
+                        shape = RoundedCornerShape(MorningBriefDimensions.corner),
+                        colors = CardDefaults.cardColors(containerColor = colors.card),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                    ) {
+                        Column {
+                            state.briefs.forEachIndexed { index, episode ->
+                                BriefRow(
+                                    number = index + 1,
+                                    title = episode.title,
+                                    meta = listOf(
+                                        channelById[episode.channelId]?.name ?: "MorningBrief",
+                                        formatDuration(episode.durationMs),
+                                    ).joinToString(" · "),
+                                    onClick = { onOpenEpisode(episode.id) },
+                                    modifier = Modifier.testTag("home-brief-row-${episode.id}"),
+                                )
+                                if (index < state.briefs.lastIndex) {
+                                    HorizontalDivider(
+                                        color = colors.divider,
+                                        thickness = 1.dp,
+                                        modifier = Modifier.padding(start = 56.dp),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
             continueEpisode?.let { episode ->
                 item {
                     MBContinueCard(
@@ -288,6 +333,61 @@ fun HomeScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun BriefRow(
+    number: Int,
+    title: String,
+    meta: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = LocalMorningBriefColors.current
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = MorningBriefSpacing.md, vertical = MorningBriefSpacing.compact),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.compact),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(28.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(colors.brandSoft),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = number.toString().padStart(2, '0'),
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = colors.brand,
+            )
+        }
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium,
+                color = colors.textPrimary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = meta,
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.textSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        MBIconVector(icon = MBIcon.Chevron, color = colors.dividerStrong, size = 16.dp)
     }
 }
 

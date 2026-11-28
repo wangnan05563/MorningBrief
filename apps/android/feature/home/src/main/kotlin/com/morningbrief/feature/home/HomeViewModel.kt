@@ -7,6 +7,7 @@ import com.morningbrief.core.data.SettingsRepository
 import com.morningbrief.core.model.Channel
 import com.morningbrief.core.model.Episode
 import com.morningbrief.core.model.PlayProgress
+import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -32,6 +33,7 @@ data class HomeUiState(
     val hero: Episode? = null,
     val continueEpisode: Episode? = null,
     val continueProgress: PlayProgress? = null,
+    val briefs: List<Episode> = emptyList(),
     val sections: List<ChannelSection> = emptyList(),
     val preferredEmpty: Boolean = false,
 ) {
@@ -77,6 +79,12 @@ class HomeViewModel(
         val preferredEmpty = activeFilter == HomeFilter.Preferred && preferredIds.isEmpty()
         val filteredEpisodes = allEpisodes.filter { it.channelId in filteredChannels.map(Channel::id).toSet() }
         val hero = filteredEpisodes.maxWithOrNull(compareBy<Episode> { it.date }.thenBy { it.updatedAt })
+        val today = LocalDate.now().toString()
+        val briefs = filteredEpisodes
+            .filter { it.date == today && it.id != hero?.id }
+            .sortedWith(compareByDescending<Episode> { it.date }.thenByDescending { it.updatedAt })
+            .distinctBy { it.channelId }
+            .take(3)
         val sections = filteredChannels.mapNotNull { channel ->
             val rows = filteredEpisodes.filter { it.channelId == channel.id }
             if (rows.isEmpty()) null else ChannelSection(channel, rows.take(3), rows.size)
@@ -95,6 +103,7 @@ class HomeViewModel(
             hero = hero,
             continueEpisode = continueItem,
             continueProgress = continueItem?.let { progressByEpisode[it.id] },
+            briefs = briefs,
             sections = sections,
             preferredEmpty = preferredEmpty,
         )

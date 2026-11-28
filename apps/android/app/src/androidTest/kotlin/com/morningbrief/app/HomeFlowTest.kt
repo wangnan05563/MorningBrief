@@ -29,6 +29,18 @@ class HomeFlowTest {
     }
 
     @Test
+    fun briefsShowThreeUniqueChannelsWithoutHeroDuplicate() = runBlocking {
+        DemoContent.seedIfEmpty(app.container.contentRepository)
+        val viewModel = HomeViewModel(app.container.contentRepository, app.container.settingsRepository)
+        val state = viewModel.uiState.first { !it.loading }
+
+        assertEquals(3, state.briefs.size)
+        assertEquals(3, state.briefs.map { it.channelId }.distinct().size)
+        assertTrue(state.briefs.all { it.date == LocalDate.now().toString() })
+        assertTrue(state.briefs.none { it.id == state.hero?.id })
+    }
+
+    @Test
     fun switchingChannelKeepsOnlyItsEpisodes() = runBlocking {
         DemoContent.seedIfEmpty(app.container.contentRepository)
         val viewModel = HomeViewModel(app.container.contentRepository, app.container.settingsRepository)
