@@ -1,0 +1,10 @@
+T06564 实机 Room 证据（清数据重装、完成引导、播放并开启跟随后拉取）
+工具：Python sqlite3，数据库：morningbrief.db（含 WAL）
+
+user_version= 4
+ep-tech-today
+0 | 6666 | 本周最明显的变化是端侧模型开始进入日常工具。手机与笔记本可以在本地完成摘要、翻译和简单编排，延迟更低，隐私成本也更可控。
+6666 | 13332 | 轻量智能体则把多个单点能力串成工作流。它不再只回答一个问题，而是根据目标拆解步骤、调用工具，并在失败时回退。
+13332 | 20000 | 对产品团队来说，关键不再是模型参数，而是如何设计可观测的任务状态和清晰的失败提示。
+
+说明：实际存储字段分隔符为 U+001F、行分隔符为 U+001E，上表用 | 代替；三段区间分别为 0–6666ms、6666–13332ms、13332–20000ms。schema 文件：apps/android/core/database/schemas/com.morningbrief.core.database.MorningBriefDatabase/4.json。

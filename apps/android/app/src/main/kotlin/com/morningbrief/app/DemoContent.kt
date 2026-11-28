@@ -5,6 +5,7 @@ import com.morningbrief.core.model.Channel
 import com.morningbrief.core.model.ChannelType
 import com.morningbrief.core.model.Episode
 import com.morningbrief.core.model.EpisodeSource
+import com.morningbrief.core.model.ScriptCue
 import java.time.LocalDate
 import kotlinx.coroutines.flow.first
 
@@ -19,6 +20,16 @@ object DemoContent {
         if (repository.channels().first().isNotEmpty()) return
         val todayDate = LocalDate.now()
         val today = todayDate.toString()
+        val newsScript = listOf(
+            "今天最值得关注的是城市更新专项资金的落地节奏。多地开始把老旧小区改造与社区服务补短板合并推进，重点不再是单一工程，而是后续运营。",
+            "第二条与 AI 治理有关。监管部门强调生成内容标识与平台责任，企业需要在产品上线前补齐内容审核和投诉通道。",
+            "最后是一条与通勤相关的公共服务调整。地铁接驳与公交时刻正在做联动优化，早高峰换乘时间预计缩短。",
+        )
+        val techScript = listOf(
+            "本周最明显的变化是端侧模型开始进入日常工具。手机与笔记本可以在本地完成摘要、翻译和简单编排，延迟更低，隐私成本也更可控。",
+            "轻量智能体则把多个单点能力串成工作流。它不再只回答一个问题，而是根据目标拆解步骤、调用工具，并在失败时回退。",
+            "对产品团队来说，关键不再是模型参数，而是如何设计可观测的任务状态和清晰的失败提示。",
+        )
         val channels = listOf(
             Channel("ch-news", "新闻早报", ChannelType.NEWS, null, "每天 18:00 更新，3 分钟听完今日要闻", true),
             Channel("ch-books", "每日听书", ChannelType.AUDIOBOOK, null, "每天一章，把书读薄", true),
@@ -30,11 +41,8 @@ object DemoContent {
             Episode(
                 "ep-news-today", "ch-news", "今日要闻：城市更新与 AI 治理新进展", today, 1_800_000L,
                 AUDIO, null, null, "本期梳理今天最重要的三条新闻，并给出背景解读。", ChannelType.NEWS, 0L,
-                script = listOf(
-                    "今天最值得关注的是城市更新专项资金的落地节奏。多地开始把老旧小区改造与社区服务补短板合并推进，重点不再是单一工程，而是后续运营。",
-                    "第二条与 AI 治理有关。监管部门强调生成内容标识与平台责任，企业需要在产品上线前补齐内容审核和投诉通道。",
-                    "最后是一条与通勤相关的公共服务调整。地铁接驳与公交时刻正在做联动优化，早高峰换乘时间预计缩短。",
-                ),
+                script = newsScript,
+                scriptCues = demoScriptCues(newsScript),
                 sources = listOf(
                     EpisodeSource("城市更新专项资金进入实施阶段", "https://example.com/city-update", "城市观察"),
                     EpisodeSource("生成式内容标识要求发布", "https://example.com/ai-label", "政策简报"),
@@ -54,11 +62,8 @@ object DemoContent {
             Episode(
                 "ep-tech-today", "ch-tech", "AI 周报：端侧模型与轻量智能体", today, 1_200_000L,
                 AUDIO, null, null, "端侧推理、智能体编排与本周产品更新。", ChannelType.NEWS, 0L,
-                script = listOf(
-                    "本周最明显的变化是端侧模型开始进入日常工具。手机与笔记本可以在本地完成摘要、翻译和简单编排，延迟更低，隐私成本也更可控。",
-                    "轻量智能体则把多个单点能力串成工作流。它不再只回答一个问题，而是根据目标拆解步骤、调用工具，并在失败时回退。",
-                    "对产品团队来说，关键不再是模型参数，而是如何设计可观测的任务状态和清晰的失败提示。",
-                ),
+                script = techScript,
+                scriptCues = demoScriptCues(techScript),
                 sources = listOf(
                     EpisodeSource("端侧推理的工程进展", "https://example.com/on-device", "技术周刊"),
                     EpisodeSource("智能体编排的产品实践", "https://example.com/agents", "产品观察"),
@@ -85,4 +90,22 @@ object DemoContent {
         )
         repository.replaceEpisodes(episodes)
     }
+
+    /**
+     * T06564 调试包专用模拟时间轴：demo_tone.wav 实际约 20 秒，按段落数量均分。
+     * 生产文稿必须由内容侧下发逐句时间，禁止客户端按字数估算。
+     */
+    private fun demoScriptCues(script: List<String>): List<ScriptCue> {
+        if (script.isEmpty()) return emptyList()
+        val span = DEMO_AUDIO_MS / script.size
+        return script.mapIndexed { index, text ->
+            ScriptCue(
+                text = text,
+                startMs = index * span,
+                endMs = if (index == script.lastIndex) DEMO_AUDIO_MS else (index + 1) * span,
+            )
+        }
+    }
+
+    private const val DEMO_AUDIO_MS = 20_000L
 }

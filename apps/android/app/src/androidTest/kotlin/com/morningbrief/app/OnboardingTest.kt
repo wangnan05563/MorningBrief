@@ -45,6 +45,10 @@ class OnboardingTest {
     @Test
     fun firstLaunchPrivacyDeclineEntersGuestAndDoesNotRepeatAfterRecreate() {
         ActivityScenario.launch(MainActivity::class.java).use {
+            // ActivityScenario.launch 返回时首帧不一定已经 attach；先等语义树出现，避免整包回归偶发空树。
+            composeRule.waitUntil(5_000) {
+                composeRule.onAllNodesWithText("隐私政策与数据说明").fetchSemanticsNodes().isNotEmpty()
+            }
             composeRule.onNodeWithText("隐私政策与数据说明").assertIsDisplayed()
             composeRule.onNodeWithText("暂不同意，仅使用本地功能").performScrollTo().performClick()
             composeRule.waitUntil(5_000) {

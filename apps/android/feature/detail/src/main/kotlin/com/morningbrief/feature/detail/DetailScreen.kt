@@ -32,9 +32,11 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -45,6 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -412,6 +415,9 @@ private fun DetailContent(
                 expanded = scriptExpanded,
                 onToggle = onToggleScript,
                 live = live,
+                onPlay = onPlay,
+                onTogglePlay = onTogglePlay,
+                onSeekTo = onSeekTo,
             )
             DetailTab.Comments -> CommentSection(
                 count = episode.commentCount,
@@ -828,8 +834,28 @@ private fun ScriptCard(
     expanded: Boolean,
     onToggle: () -> Unit,
     live: PlaybackState?,
+    onPlay: () -> Unit,
+    onTogglePlay: () -> Unit,
+    onSeekTo: (Long) -> Unit,
 ) {
     val colors = LocalMorningBriefColors.current
+    val cues = episode.scriptCues
+    var followEnabled by rememberSaveable(episode.id) { mutableStateOf(false) }
+    var pendingSeekMs by remember(episode.id) { mutableStateOf<Long?>(null) }
+    val activeIndex = if (followEnabled && live?.episode?.id == episode.id) {
+        activeScriptCueIndex(cues, live?.positionMs ?: 0L)
+    } else {
+        null
+    }
+
+    LaunchedEffect(live?.episode?.id, pendingSeekMs) {
+        val target = pendingSeekMs ?: return@LaunchedEffect
+        if (live?.episode?.id == episode.id) {
+            onSeekTo(target)
+            pendingSeekMs = null
+        }
+    }
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -844,7 +870,19 @@ private fun ScriptCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("节目文稿", style = MaterialTheme.typography.titleMedium, fontWeight = MorningBriefFontWeights.semiBold)
                 Spacer(Modifier.weight(1f))
-                if (episode.script.isNotEmpty()) {
+                if (cues.isNotEmpty()) {
+                    Text(
+                        text = "跟随播放",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.textSecondary,
+                    )
+                    Spacer(Modifier.width(MorningBriefSpacing.xs))
+                    Switch(
+                        checked = followEnabled,
+                        onCheckedChange = { followEnabled = it },
+                        modifier = Modifier.testTag("detail-script-follow"),
+                    )
+                } else if (episode.script.isNotEmpty()) {
                     TextButton(
                         onClick = onToggle,
                         modifier = Modifier.testTag("detail-script-toggle"),
@@ -862,6 +900,70 @@ private fun ScriptCard(
                 )
                 Text(
                     text = "节目简介与音频仍可正常查看；文稿上线后会自动出现在这里。",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textSecondary,
+                )
+            } else if (cues.isNotEmpty()) {
+                cues.forEachIndexed { index, cue ->
+                    val active = index == activeIndex
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .then(
+                                if (active) {
+                                    Modifier.testTag("detail-cue-active-$index")
+                                } else {
+                                    Modifier.testTag("detail-cue-$index")
+                                },
+                            )
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable {
+                                if (live?.episode?.id == episode.id) {
+                                    onSeekTo(cue.startMs)
+                                    if (live?.isPlaying == false) onTogglePlay()
+                                } else {
+                                    pendingSeekMs = cue.startMs
+                                    onPlay()
+                                }
+                            },
+                        color = if (active) colors.brandSoft else Color.Transparent,
+                        shape = RoundedCornerShape(12.dp),
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(
+                                horizontal = MorningBriefSpacing.sm,
+                                vertical = MorningBriefSpacing.xs,
+                            ),
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                if (active) {
+                                    Text(
+                                        text = "正在播放",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = colors.brand,
+                                    )
+                                    Spacer(Modifier.width(MorningBriefSpacing.xs))
+                                }
+                                Text(
+                                    text = formatCueTime(cue.startMs),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = if (active) colors.brand else colors.textSecondary,
+                                )
+                            }
+                            Text(
+                                text = cue.text,
+                                style = MaterialTheme.typography.bodyMedium,
+                                lineHeight = MaterialTheme.typography.bodyLarge.lineHeight,
+                            )
+                        }
+                    }
+                }
+                Text(
+                    text = if (followEnabled) {
+                        "跟随中：播放到哪句就高亮哪句，点句子可跳转。"
+                    } else {
+                        "已提供逐句时间轴；打开跟随播放后可高亮当前句。"
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.textSecondary,
                 )
@@ -891,6 +993,11 @@ private fun ScriptCard(
             }
         }
     }
+}
+
+private fun formatCueTime(positionMs: Long): String {
+    val totalSeconds = (positionMs / 1_000L).coerceAtLeast(0L)
+    return "%d:%02d".format(Locale.ROOT, totalSeconds / 60, totalSeconds % 60)
 }
 
 @Composable

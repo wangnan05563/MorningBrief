@@ -355,7 +355,7 @@ class MediaPlaybackController(
                         persist()
                     }
                 }
-                delay(if (player.isPlaying) 500L else 1_500L)
+                delay(if (player.isPlaying) 250L else 1_500L)
             }
         }
     }

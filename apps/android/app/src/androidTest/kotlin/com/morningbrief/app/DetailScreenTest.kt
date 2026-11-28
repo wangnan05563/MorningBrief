@@ -19,6 +19,8 @@ import com.morningbrief.core.model.Channel
 import com.morningbrief.core.model.ChannelType
 import com.morningbrief.core.model.Episode
 import com.morningbrief.core.model.EpisodeSource
+import com.morningbrief.core.model.ScriptCue
+import com.morningbrief.core.player.PlaybackState
 import com.morningbrief.feature.detail.DetailScreen
 import com.morningbrief.feature.detail.DetailUiState
 import org.junit.Rule
@@ -105,7 +107,76 @@ class DetailScreenTest {
 
         rule.onNodeWithTag("detail-tab-script").performScrollTo().performClick()
         rule.onNodeWithTag("detail-empty-script").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithTag("detail-script-follow").assertDoesNotExist()
         rule.onNodeWithText("节目简介与音频仍可正常查看；文稿上线后会自动出现在这里。").assertExists()
+    }
+
+    @Test
+    fun scriptWithoutCuesKeepsStaticReaderAndHidesFollow() {
+        rule.setContent {
+            MorningBriefTheme {
+                DetailScreen(
+                    state = DetailUiState(
+                        loading = false,
+                        episode = episode,
+                        channel = Channel("ch-news", "新闻早报", ChannelType.NEWS, null, "", true),
+                    ),
+                    onBack = {},
+                    onPlay = { _ -> },
+                    onToggleScript = {},
+                    onToggleFavorite = {},
+                    onDownload = {},
+                    onOpenComments = {},
+                )
+            }
+        }
+
+        rule.onNodeWithTag("detail-tab-script").performScrollTo().performClick()
+        rule.onNodeWithTag("detail-script-follow").assertDoesNotExist()
+        rule.onNodeWithTag("detail-script-toggle").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText(episode.script.first()).assertExists()
+    }
+
+    @Test
+    fun timelineFollowHighlightsCurrentCueAndTapSeeks() {
+        val timedEpisode = episode.copy(
+            scriptCues = listOf(
+                ScriptCue("第一句文稿", 0L, 6_200L),
+                ScriptCue("第二句文稿", 6_200L, 13_200L),
+                ScriptCue("第三句文稿", 13_200L, 20_000L),
+            ),
+        )
+        var seekedTo: Long? = null
+        rule.setContent {
+            MorningBriefTheme {
+                DetailScreen(
+                    state = DetailUiState(
+                        loading = false,
+                        episode = timedEpisode,
+                        channel = Channel("ch-news", "新闻早报", ChannelType.NEWS, null, "", true),
+                    ),
+                    onBack = {},
+                    onPlay = { _ -> },
+                    onToggleScript = {},
+                    onToggleFavorite = {},
+                    onDownload = {},
+                    onOpenComments = {},
+                    playback = PlaybackState(
+                        episode = timedEpisode,
+                        isPlaying = true,
+                        positionMs = 7_000L,
+                        durationMs = 20_000L,
+                    ),
+                    onSeekTo = { seekedTo = it },
+                )
+            }
+        }
+
+        rule.onNodeWithTag("detail-tab-script").performScrollTo().performClick()
+        rule.onNodeWithTag("detail-script-follow").performScrollTo().performClick()
+        rule.onNodeWithTag("detail-cue-active-1").assertExists()
+        rule.onNodeWithText("第三句文稿").performScrollTo().performClick()
+        rule.runOnIdle { assertEquals(13_200L, seekedTo) }
     }
 
     @Test

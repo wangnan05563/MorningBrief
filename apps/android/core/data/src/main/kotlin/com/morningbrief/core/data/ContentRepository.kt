@@ -8,6 +8,7 @@ import com.morningbrief.core.model.DownloadedEpisode
 import com.morningbrief.core.model.Episode
 import com.morningbrief.core.model.EpisodeSource
 import com.morningbrief.core.model.PlayProgress
+import com.morningbrief.core.model.ScriptCue
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -191,6 +192,7 @@ class ContentRepository(private val local: LocalContentRepository) {
         channelType = ChannelType.from(entity.channelType),
         updatedAt = entity.updatedAt,
         script = decodeScript(entity.script),
+        scriptCues = decodeScriptCues(entity.scriptCues),
         sources = decodeSources(entity.sources),
         aiGenerated = entity.aiGenerated,
         aiDisclaimer = entity.aiDisclaimer,
@@ -211,6 +213,7 @@ class ContentRepository(private val local: LocalContentRepository) {
         scriptUpdatedAt = 0L,
         updatedAt = episode.updatedAt,
         script = encodeScript(episode.script),
+        scriptCues = encodeScriptCues(episode.scriptCues),
         sources = encodeSources(episode.sources),
         aiGenerated = episode.aiGenerated,
         aiDisclaimer = episode.aiDisclaimer,
@@ -222,6 +225,28 @@ class ContentRepository(private val local: LocalContentRepository) {
 
     private fun decodeScript(raw: String): List<String> =
         raw.split(PARAGRAPH_SEPARATOR).map { it.trim() }.filter { it.isNotEmpty() }
+
+    private fun encodeScriptCues(cues: List<ScriptCue>): String =
+        cues.filter { it.text.isNotBlank() && it.endMs > it.startMs && it.startMs >= 0L }
+            .joinToString(CUE_ROW_SEPARATOR) { cue ->
+                listOf(cue.startMs.toString(), cue.endMs.toString(), cue.text.trim())
+                    .joinToString(CUE_FIELD_SEPARATOR)
+            }
+
+    private fun decodeScriptCues(raw: String): List<ScriptCue> {
+        if (raw.isBlank()) return emptyList()
+        return raw.split(CUE_ROW_SEPARATOR).mapNotNull { row ->
+            val fields = row.split(CUE_FIELD_SEPARATOR, limit = 3)
+            val start = fields.getOrNull(0)?.toLongOrNull() ?: return@mapNotNull null
+            val end = fields.getOrNull(1)?.toLongOrNull() ?: return@mapNotNull null
+            val text = fields.getOrNull(2)?.trim().orEmpty()
+            if (text.isEmpty() || start < 0L || end <= start) {
+                null
+            } else {
+                ScriptCue(text = text, startMs = start, endMs = end)
+            }
+        }
+    }
 
     private fun encodeSources(sources: List<EpisodeSource>): String = sources.joinToString(SOURCE_ROW_SEPARATOR) { source ->
         listOf(source.title, source.url.orEmpty(), source.publisher).joinToString(SOURCE_FIELD_SEPARATOR)
@@ -248,6 +273,8 @@ class ContentRepository(private val local: LocalContentRepository) {
         const val PARAGRAPH_SEPARATOR = "\n\n"
         const val SOURCE_FIELD_SEPARATOR = "\u001F"
         const val SOURCE_ROW_SEPARATOR = "\u001E"
+        const val CUE_FIELD_SEPARATOR = "\u001F"
+        const val CUE_ROW_SEPARATOR = "\u001E"
     }
 }
 

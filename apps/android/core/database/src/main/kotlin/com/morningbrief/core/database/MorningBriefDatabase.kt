@@ -19,7 +19,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         BookmarkEntity::class,
         SyncOpEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = true,
 )
 abstract class MorningBriefDatabase : RoomDatabase() {
@@ -37,7 +37,7 @@ abstract class MorningBriefDatabase : RoomDatabase() {
 
         fun build(context: Context): MorningBriefDatabase =
             Room.databaseBuilder(context, MorningBriefDatabase::class.java, NAME)
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                 .fallbackToDestructiveMigrationOnDowngrade()
                 .build()
     }
@@ -65,5 +65,15 @@ val MIGRATION_2_3: Migration = object : Migration(2, 3) {
         db.execSQL("ALTER TABLE episodes ADD COLUMN aiGenerated INTEGER NOT NULL DEFAULT 1")
         db.execSQL("ALTER TABLE episodes ADD COLUMN aiDisclaimer TEXT")
         db.execSQL("ALTER TABLE episodes ADD COLUMN commentCount INTEGER NOT NULL DEFAULT 0")
+    }
+}
+
+/**
+ * T06564：听读同步需要逐句时间轴。新列默认空串，老缓存升级后仍走「无时间轴」
+ * 降级：只展示静态文稿，不显示跟随开关。
+ */
+val MIGRATION_3_4: Migration = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE episodes ADD COLUMN scriptCues TEXT NOT NULL DEFAULT ''")
     }
 }

@@ -35,6 +35,11 @@ data class Episode(
     val updatedAt: Long,
     /** 完整文稿按段落存储；空列表代表「本期无文稿」，详情页必须给出说明而非留白。 */
     val script: List<String> = emptyList(),
+    /**
+     * T06564 听读同步的逐句时间轴。空列表代表「无时间轴」：
+     * 详情页只展示静态文稿并隐藏跟随开关，不能按字数臆造时间。
+     */
+    val scriptCues: List<ScriptCue> = emptyList(),
     val sources: List<EpisodeSource> = emptyList(),
     val aiGenerated: Boolean = true,
     val aiDisclaimer: String? = null,
@@ -45,6 +50,13 @@ data class EpisodeSource(
     val title: String,
     val url: String? = null,
     val publisher: String = "",
+)
+
+/** 逐句文稿时间轴；startMs 含、endMs 不含，全部来自内容生产侧，不由客户端估算。 */
+data class ScriptCue(
+    val text: String,
+    val startMs: Long,
+    val endMs: Long,
 )
 
 data class PlayProgress(

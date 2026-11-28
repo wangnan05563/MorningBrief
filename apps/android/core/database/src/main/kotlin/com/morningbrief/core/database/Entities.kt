@@ -27,6 +27,8 @@ data class EpisodeEntity(
     val updatedAt: Long = 0L,
     /** 段落以空行分隔，详情页展开时按段落渲染。 */
     val script: String = "",
+    /** T06564 逐句时间轴：start/end/text 以控制字符分隔；空串代表无时间轴。 */
+    val scriptCues: String = "",
     /** 来源以 U+001F 分隔字段、U+001E 分隔条目，避免额外建表。 */
     val sources: String = "",
     val aiGenerated: Boolean = true,
