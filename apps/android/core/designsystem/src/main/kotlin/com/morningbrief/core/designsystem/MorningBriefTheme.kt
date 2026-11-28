@@ -10,6 +10,7 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -249,7 +250,7 @@ val DarkMorningBriefColors = MorningBriefSemanticColors(
 
 val LocalMorningBriefColors = staticCompositionLocalOf { LightMorningBriefColors }
 
-private val LightColors = lightColorScheme(
+internal val LightColors = lightColorScheme(
     primary = MorningBriefColors.BrandBlue,
     onPrimary = Color.White,
     primaryContainer = MorningBriefColors.BrandSoft,
@@ -267,7 +268,7 @@ private val LightColors = lightColorScheme(
     onError = Color.White,
 )
 
-private val DarkColors = darkColorScheme(
+internal val DarkColors = darkColorScheme(
     primary = Color(0xFF9CC7E8),
     onPrimary = Color(0xFF102A3A),
     primaryContainer = Color(0xFF1C2A33),
@@ -294,21 +295,16 @@ fun MorningBriefTheme(
     val context = LocalContext.current
     // 动态色只替换普通控件的主色；页面底、卡片、Hero 与 Sunrise 保持品牌语义，
     // 避免 Android 12+ 壁纸取色把 V2 的晨光层打散（T06555）。
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val dynamic = if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-            val base = if (darkTheme) DarkColors else LightColors
-            base.copy(
-                primary = dynamic.primary,
-                onPrimary = dynamic.onPrimary,
-                primaryContainer = dynamic.primaryContainer,
-                onPrimaryContainer = dynamic.onPrimaryContainer,
-                secondary = dynamic.secondary,
-                onSecondary = dynamic.onSecondary,
-            )
-        }
-        darkTheme -> DarkColors
-        else -> LightColors
+    val colorScheme = remember(context, darkTheme, dynamicColor) {
+        resolveDynamicColorScheme(
+            darkTheme = darkTheme,
+            dynamicColor = dynamicColor,
+            sdkInt = Build.VERSION.SDK_INT,
+            dynamicScheme = {
+                if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+            },
+            onFailure = ThemeDiagnostics::recordDynamicColorFallback,
+        )
     }
     val semanticColors = if (darkTheme) DarkMorningBriefColors else LightMorningBriefColors
     CompositionLocalProvider(LocalMorningBriefColors provides semanticColors) {
