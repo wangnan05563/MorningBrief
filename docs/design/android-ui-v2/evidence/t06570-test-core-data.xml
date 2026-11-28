@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuite name="com.morningbrief.core.data.security.EncryptedTokenStoreTest" tests="1" failures="0" errors="0" skipped="0" time="2.409" timestamp="2026-11-28T22:01:38" hostname="localhost">
+  <properties>
+    <property name="device" value="hud1080_small(AVD) - 14" />
+    <property name="flavor" value="" />
+    <property name="project" value=":core:data" />
+  </properties>
+  <testcase name="tokenRoundTripAndRawFileHasNoPlaintext" classname="com.morningbrief.core.data.security.EncryptedTokenStoreTest" time="0.957" />
+</testsuite>

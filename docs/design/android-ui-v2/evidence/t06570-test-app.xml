@@ -1,0 +1,45 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuite name="com.morningbrief.app.AcceptanceT06567Test" tests="37" failures="0" errors="0" skipped="0" time="271.054" timestamp="2026-11-28T22:00:58" hostname="localhost">
+  <properties>
+    <property name="device" value="hud1080_small(AVD) - 14" />
+    <property name="flavor" value="" />
+    <property name="project" value=":app" />
+  </properties>
+  <testcase name="homeFirstScreenShowsDateSearchTabsHeroContinueBriefsAndSections" classname="com.morningbrief.app.AcceptanceT06567Test" time="30.543" />
+  <testcase name="channelWithNoTodayContentShowsPromptAndNoSyntheticCard" classname="com.morningbrief.app.AcceptanceT06567Test" time="14.736" />
+  <testcase name="updatesCategoryFiltersCardsAndKeepsSelectedTab" classname="com.morningbrief.app.AcceptanceT06567Test" time="19.002" />
+  <testcase name="bottomTabsExposeSelectedState" classname="com.morningbrief.app.AccessibilityT06568Test" time="6.579" />
+  <testcase name="heroTitleAndBrandMarkSurvive200PercentFontScale" classname="com.morningbrief.app.AccessibilityT06568Test" time="7.099" />
+  <testcase name="miniPlayerControlsExposeTalkBackLabels" classname="com.morningbrief.app.AccessibilityT06568Test" time="6.647" />
+  <testcase name="homePrimaryClickTargetsMeet48Dp" classname="com.morningbrief.app.AccessibilityT06568Test" time="6.541" />
+  <testcase name="browserContractAndPlaybackControlsRemainStable" classname="com.morningbrief.app.AndroidAutoRegressionTest" time="3.308" />
+  <testcase name="mediaNotificationExposesTransportActions" classname="com.morningbrief.app.AndroidAutoRegressionTest" time="1.659" />
+  <testcase name="browseQueueRoot" classname="com.morningbrief.app.AutoLibraryTest" time="1.341" />
+  <testcase name="verticalSwipeDownAtTopGoesBack" classname="com.morningbrief.app.DetailScreenTest" time="8.851" />
+  <testcase name="timelineFollowHighlightsCurrentCueAndTapSeeks" classname="com.morningbrief.app.DetailScreenTest" time="14.692" />
+  <testcase name="aiTipIsCompleteAndScriptExpands" classname="com.morningbrief.app.DetailScreenTest" time="8.62" />
+  <testcase name="horizontalSwipeSwitchesSibling" classname="com.morningbrief.app.DetailScreenTest" time="6.497" />
+  <testcase name="scriptWithoutCuesKeepsStaticReaderAndHidesFollow" classname="com.morningbrief.app.DetailScreenTest" time="7.538" />
+  <testcase name="emptyScriptShowsNonBlankFallback" classname="com.morningbrief.app.DetailScreenTest" time="6.617" />
+  <testcase name="briefsRenderThreeRowsAndOpenDetail" classname="com.morningbrief.app.HomeBriefUiTest" time="6.678" />
+  <testcase name="briefsShowThreeUniqueChannelsWithoutHeroDuplicate" classname="com.morningbrief.app.HomeFlowTest" time="0.957" />
+  <testcase name="morningQueueExcludesHeardDownloadedAndQueuedEpisodes" classname="com.morningbrief.app.HomeFlowTest" time="0.122" />
+  <testcase name="cachedHomeFlowIsReadyUnder500ms" classname="com.morningbrief.app.HomeFlowTest" time="0.068" />
+  <testcase name="channelWithoutTodayContentFallsIntoEmptyStateInsteadOfShowingYesterdayHero" classname="com.morningbrief.app.HomeFlowTest" time="0.081" />
+  <testcase name="switchingChannelKeepsOnlyItsEpisodes" classname="com.morningbrief.app.HomeFlowTest" time="0.086" />
+  <testcase name="wifiAllowsAutoPlayAndShowsCandidateCount" classname="com.morningbrief.app.HomeMorningListenUiTest" time="5.434" />
+  <testcase name="cellularWifiOnlyClickPassesQueueWithoutAutoplay" classname="com.morningbrief.app.HomeMorningListenUiTest" time="6.21" />
+  <testcase name="allQueuedDisablesMorningListenCard" classname="com.morningbrief.app.HomeMorningListenUiTest" time="5.144" />
+  <testcase name="toggleKeepDaysAndFailureReasonWriteThrough" classname="com.morningbrief.app.MorningOfflineSettingsTest" time="8.741" />
+  <testcase name="workerPreparesThreeBriefsAndThreeContinueItems" classname="com.morningbrief.app.MorningOfflineWorkerTest" time="1.78" />
+  <testcase name="firstLaunchPrivacyDeclineEntersGuestAndDoesNotRepeatAfterRecreate" classname="com.morningbrief.app.OnboardingTest" time="15.689" />
+  <testcase name="offlineErrorShowsRetryAndDownloadsActions" classname="com.morningbrief.app.PlaybackErrorUiTest" time="8.152" />
+  <testcase name="profileRoutesSelectExpectedUpdateViewAndCategory" classname="com.morningbrief.app.ProfileRoutingTest" time="0.153" />
+  <testcase name="listenPanelShowsWhiteCardActions" classname="com.morningbrief.app.ProfileScreenTest" time="8.021" />
+  <testcase name="quickEntriesShowFiveItemsInOrder" classname="com.morningbrief.app.ProfileScreenTest" time="8.309" />
+  <testcase name="tabsSwitchPanelsAndListenIsDefault" classname="com.morningbrief.app.ProfileScreenTest" time="11.401" />
+  <testcase name="heroRendersAvatarStatsAndSkyline" classname="com.morningbrief.app.ProfileScreenTest" time="5.873" />
+  <testcase name="themeModeWritesThroughToDataStore" classname="com.morningbrief.app.SettingsScreenTest" time="7.098" />
+  <testcase name="allSettingsGroupsRender" classname="com.morningbrief.app.SettingsScreenTest" time="10.373" />
+  <testcase name="fallbackEventsAreRecordedAndBounded" classname="com.morningbrief.app.ThemeDiagnosticsTest" time="0.449" />
+</testsuite>

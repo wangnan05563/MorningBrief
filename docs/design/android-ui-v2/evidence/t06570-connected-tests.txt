@@ -1,0 +1,1049 @@
+> Task :core:common:preBuild UP-TO-DATE
+> Task :core:model:preBuild UP-TO-DATE
+> Task :core:network:preBuild UP-TO-DATE
+> Task :core:common:preDebugBuild UP-TO-DATE
+> Task :core:model:preDebugBuild UP-TO-DATE
+> Task :core:designsystem:preBuild UP-TO-DATE
+> Task :core:designsystem:preDebugBuild UP-TO-DATE
+> Task :core:network:preDebugBuild UP-TO-DATE
+> Task :core:datastore:preBuild UP-TO-DATE
+> Task :core:datastore:preDebugBuild UP-TO-DATE
+> Task :core:database:preBuild UP-TO-DATE
+> Task :core:database:preDebugBuild UP-TO-DATE
+> Task :core:data:preBuild UP-TO-DATE
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:data:preDebugBuild UP-TO-DATE
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :core:common:writeDebugAarMetadata UP-TO-DATE
+> Task :core:player:preBuild UP-TO-DATE
+> Task :core:player:preDebugBuild UP-TO-DATE
+> Task :core:database:writeDebugAarMetadata UP-TO-DATE
+> Task :feature:course:preBuild UP-TO-DATE
+> Task :feature:course:preDebugBuild UP-TO-DATE
+> Task :core:designsystem:writeDebugAarMetadata UP-TO-DATE
+> Task :feature:detail:preBuild UP-TO-DATE
+> Task :feature:detail:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugBuildConfig UP-TO-DATE
+> Task :core:datastore:writeDebugAarMetadata UP-TO-DATE
+> Task :core:network:writeDebugAarMetadata UP-TO-DATE
+> Task :feature:library:preBuild UP-TO-DATE
+> Task :feature:library:preDebugBuild UP-TO-DATE
+> Task :feature:player:preBuild UP-TO-DATE
+> Task :core:model:writeDebugAarMetadata UP-TO-DATE
+> Task :feature:player:preDebugBuild UP-TO-DATE
+> Task :feature:profile:preBuild UP-TO-DATE
+> Task :core:data:writeDebugAarMetadata UP-TO-DATE
+> Task :feature:profile:preDebugBuild UP-TO-DATE
+> Task :feature:search:preBuild UP-TO-DATE
+> Task :feature:search:preDebugBuild UP-TO-DATE
+> Task :feature:home:preBuild UP-TO-DATE
+> Task :feature:home:preDebugBuild UP-TO-DATE
+> Task :feature:detail:writeDebugAarMetadata UP-TO-DATE
+> Task :feature:course:writeDebugAarMetadata UP-TO-DATE
+> Task :feature:home:writeDebugAarMetadata UP-TO-DATE
+> Task :core:player:writeDebugAarMetadata UP-TO-DATE
+> Task :feature:profile:writeDebugAarMetadata UP-TO-DATE
+> Task :feature:library:writeDebugAarMetadata UP-TO-DATE
+> Task :core:database:generateDebugResValues UP-TO-DATE
+> Task :app:generateDebugResValues UP-TO-DATE
+> Task :core:data:generateDebugResValues UP-TO-DATE
+> Task :core:common:generateDebugResValues UP-TO-DATE
+> Task :core:datastore:generateDebugResValues UP-TO-DATE
+> Task :core:designsystem:generateDebugResValues UP-TO-DATE
+> Task :core:model:generateDebugResValues UP-TO-DATE
+> Task :core:data:generateDebugResources UP-TO-DATE
+> Task :core:common:generateDebugResources UP-TO-DATE
+> Task :core:database:generateDebugResources UP-TO-DATE
+> Task :core:datastore:generateDebugResources UP-TO-DATE
+> Task :core:designsystem:generateDebugResources UP-TO-DATE
+> Task :core:model:generateDebugResources UP-TO-DATE
+> Task :core:designsystem:packageDebugResources UP-TO-DATE
+> Task :core:database:packageDebugResources UP-TO-DATE
+> Task :core:data:packageDebugResources UP-TO-DATE
+> Task :core:player:generateDebugResValues UP-TO-DATE
+> Task :feature:course:generateDebugResValues UP-TO-DATE
+> Task :core:player:generateDebugResources UP-TO-DATE
+> Task :feature:course:generateDebugResources UP-TO-DATE
+> Task :core:common:packageDebugResources UP-TO-DATE
+> Task :core:datastore:packageDebugResources UP-TO-DATE
+> Task :feature:detail:generateDebugResValues UP-TO-DATE
+> Task :feature:home:generateDebugResValues UP-TO-DATE
+> Task :core:network:generateDebugResValues UP-TO-DATE
+> Task :feature:detail:generateDebugResources UP-TO-DATE
+> Task :feature:home:generateDebugResources UP-TO-DATE
+> Task :feature:course:packageDebugResources UP-TO-DATE
+> Task :core:player:packageDebugResources UP-TO-DATE
+> Task :feature:profile:generateDebugResValues UP-TO-DATE
+> Task :feature:library:generateDebugResValues UP-TO-DATE
+> Task :feature:profile:generateDebugResources UP-TO-DATE
+> Task :feature:library:generateDebugResources UP-TO-DATE
+> Task :feature:search:writeDebugAarMetadata UP-TO-DATE
+> Task :feature:detail:packageDebugResources UP-TO-DATE
+> Task :feature:search:generateDebugResValues UP-TO-DATE
+> Task :feature:home:packageDebugResources UP-TO-DATE
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :core:network:generateDebugResources UP-TO-DATE
+> Task :feature:profile:packageDebugResources UP-TO-DATE
+> Task :feature:library:packageDebugResources UP-TO-DATE
+> Task :core:common:extractDeepLinksDebug UP-TO-DATE
+> Task :core:database:extractDeepLinksDebug UP-TO-DATE
+> Task :core:data:extractDeepLinksDebug UP-TO-DATE
+> Task :app:packageDebugResources UP-TO-DATE
+> Task :feature:search:generateDebugResources UP-TO-DATE
+> Task :core:model:packageDebugResources UP-TO-DATE
+> Task :core:network:packageDebugResources UP-TO-DATE
+> Task :core:common:processDebugManifest UP-TO-DATE
+> Task :core:data:processDebugManifest UP-TO-DATE
+> Task :core:database:processDebugManifest UP-TO-DATE
+> Task :core:network:extractDeepLinksDebug UP-TO-DATE
+> Task :core:designsystem:extractDeepLinksDebug UP-TO-DATE
+> Task :core:model:extractDeepLinksDebug UP-TO-DATE
+> Task :core:player:extractDeepLinksDebug UP-TO-DATE
+> Task :feature:player:writeDebugAarMetadata UP-TO-DATE
+> Task :feature:player:generateDebugResValues UP-TO-DATE
+> Task :core:network:processDebugManifest UP-TO-DATE
+> Task :core:player:processDebugManifest UP-TO-DATE
+> Task :feature:search:packageDebugResources UP-TO-DATE
+> Task :core:designsystem:processDebugManifest UP-TO-DATE
+> Task :core:model:processDebugManifest UP-TO-DATE
+> Task :feature:detail:extractDeepLinksDebug UP-TO-DATE
+> Task :feature:player:generateDebugResources UP-TO-DATE
+> Task :feature:home:extractDeepLinksDebug UP-TO-DATE
+> Task :feature:library:extractDeepLinksDebug UP-TO-DATE
+> Task :feature:detail:processDebugManifest UP-TO-DATE
+> Task :feature:library:processDebugManifest UP-TO-DATE
+> Task :feature:home:processDebugManifest UP-TO-DATE
+> Task :feature:search:extractDeepLinksDebug UP-TO-DATE
+> Task :core:data:compileDebugLibraryResources UP-TO-DATE
+> Task :core:common:compileDebugLibraryResources UP-TO-DATE
+> Task :feature:course:extractDeepLinksDebug UP-TO-DATE
+> Task :feature:player:packageDebugResources UP-TO-DATE
+> Task :app:parseDebugLocalResources UP-TO-DATE
+> Task :feature:player:extractDeepLinksDebug UP-TO-DATE
+> Task :feature:search:processDebugManifest UP-TO-DATE
+> Task :feature:course:processDebugManifest UP-TO-DATE
+> Task :core:designsystem:compileDebugLibraryResources UP-TO-DATE
+> Task :core:database:compileDebugLibraryResources UP-TO-DATE
+> Task :feature:player:processDebugManifest UP-TO-DATE
+> Task :feature:profile:extractDeepLinksDebug UP-TO-DATE
+> Task :core:model:compileDebugLibraryResources UP-TO-DATE
+> Task :core:datastore:extractDeepLinksDebug UP-TO-DATE
+> Task :core:data:parseDebugLocalResources UP-TO-DATE
+> Task :core:data:generateDebugRFile UP-TO-DATE
+> Task :core:network:compileDebugLibraryResources UP-TO-DATE
+> Task :core:common:parseDebugLocalResources UP-TO-DATE
+> Task :feature:profile:processDebugManifest UP-TO-DATE
+> Task :core:player:compileDebugLibraryResources UP-TO-DATE
+> Task :core:common:generateDebugRFile UP-TO-DATE
+> Task :core:datastore:processDebugManifest UP-TO-DATE
+> Task :feature:course:compileDebugLibraryResources UP-TO-DATE
+> Task :core:datastore:compileDebugLibraryResources UP-TO-DATE
+> Task :core:model:parseDebugLocalResources UP-TO-DATE
+> Task :core:model:generateDebugRFile UP-TO-DATE
+> Task :feature:detail:compileDebugLibraryResources UP-TO-DATE
+> Task :core:database:parseDebugLocalResources UP-TO-DATE
+> Task :core:database:generateDebugRFile UP-TO-DATE
+> Task :feature:home:compileDebugLibraryResources UP-TO-DATE
+> Task :feature:detail:parseDebugLocalResources UP-TO-DATE
+> Task :core:designsystem:parseDebugLocalResources UP-TO-DATE
+> Task :feature:detail:generateDebugRFile UP-TO-DATE
+> Task :feature:library:compileDebugLibraryResources UP-TO-DATE
+> Task :core:designsystem:generateDebugRFile UP-TO-DATE
+> Task :feature:player:compileDebugLibraryResources UP-TO-DATE
+> Task :feature:course:parseDebugLocalResources UP-TO-DATE
+> Task :feature:course:generateDebugRFile UP-TO-DATE
+> Task :core:datastore:parseDebugLocalResources UP-TO-DATE
+> Task :feature:profile:compileDebugLibraryResources UP-TO-DATE
+> Task :core:datastore:generateDebugRFile UP-TO-DATE
+> Task :feature:search:compileDebugLibraryResources UP-TO-DATE
+> Task :core:network:parseDebugLocalResources UP-TO-DATE
+> Task :feature:search:parseDebugLocalResources UP-TO-DATE
+> Task :feature:profile:parseDebugLocalResources UP-TO-DATE
+> Task :feature:player:parseDebugLocalResources UP-TO-DATE
+> Task :core:player:parseDebugLocalResources UP-TO-DATE
+> Task :feature:home:parseDebugLocalResources UP-TO-DATE
+> Task :feature:library:parseDebugLocalResources UP-TO-DATE
+> Task :feature:profile:generateDebugRFile UP-TO-DATE
+> Task :core:network:generateDebugRFile UP-TO-DATE
+> Task :core:common:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:data:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:database:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:player:generateDebugRFile UP-TO-DATE
+> Task :core:datastore:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:player:generateDebugRFile UP-TO-DATE
+> Task :core:model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:home:generateDebugRFile UP-TO-DATE
+> Task :core:network:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:library:generateDebugRFile UP-TO-DATE
+> Task :core:data:javaPreCompileDebug UP-TO-DATE
+> Task :core:designsystem:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:search:generateDebugRFile UP-TO-DATE
+> Task :core:player:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:player:javaPreCompileDebug UP-TO-DATE
+> Task :feature:course:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:course:javaPreCompileDebug UP-TO-DATE
+> Task :feature:detail:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:detail:javaPreCompileDebug UP-TO-DATE
+> Task :feature:home:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:home:javaPreCompileDebug UP-TO-DATE
+> Task :feature:library:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:library:javaPreCompileDebug UP-TO-DATE
+> Task :feature:player:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:player:javaPreCompileDebug UP-TO-DATE
+> Task :feature:profile:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:profile:javaPreCompileDebug UP-TO-DATE
+> Task :feature:search:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:search:javaPreCompileDebug UP-TO-DATE
+> Task :core:data:mergeDebugShaders UP-TO-DATE
+> Task :core:data:compileDebugShaders NO-SOURCE
+> Task :core:data:generateDebugAssets UP-TO-DATE
+> Task :core:data:packageDebugAssets UP-TO-DATE
+> Task :core:player:mergeDebugShaders UP-TO-DATE
+> Task :core:player:compileDebugShaders NO-SOURCE
+> Task :core:player:generateDebugAssets UP-TO-DATE
+> Task :core:player:packageDebugAssets UP-TO-DATE
+> Task :feature:course:mergeDebugShaders UP-TO-DATE
+> Task :feature:course:compileDebugShaders NO-SOURCE
+> Task :feature:course:generateDebugAssets UP-TO-DATE
+> Task :feature:course:packageDebugAssets UP-TO-DATE
+> Task :feature:detail:mergeDebugShaders UP-TO-DATE
+> Task :feature:detail:compileDebugShaders NO-SOURCE
+> Task :feature:detail:generateDebugAssets UP-TO-DATE
+> Task :feature:detail:packageDebugAssets UP-TO-DATE
+> Task :feature:home:mergeDebugShaders UP-TO-DATE
+> Task :feature:home:compileDebugShaders NO-SOURCE
+> Task :feature:home:generateDebugAssets UP-TO-DATE
+> Task :feature:home:packageDebugAssets UP-TO-DATE
+> Task :feature:library:mergeDebugShaders UP-TO-DATE
+> Task :feature:library:compileDebugShaders NO-SOURCE
+> Task :feature:library:generateDebugAssets UP-TO-DATE
+> Task :feature:library:packageDebugAssets UP-TO-DATE
+> Task :feature:player:mergeDebugShaders UP-TO-DATE
+> Task :feature:player:compileDebugShaders NO-SOURCE
+> Task :feature:player:generateDebugAssets UP-TO-DATE
+> Task :feature:player:packageDebugAssets UP-TO-DATE
+> Task :feature:profile:mergeDebugShaders UP-TO-DATE
+> Task :feature:profile:compileDebugShaders NO-SOURCE
+> Task :feature:profile:generateDebugAssets UP-TO-DATE
+> Task :feature:profile:packageDebugAssets UP-TO-DATE
+> Task :feature:search:mergeDebugShaders UP-TO-DATE
+> Task :feature:search:compileDebugShaders NO-SOURCE
+> Task :feature:search:generateDebugAssets UP-TO-DATE
+> Task :feature:search:packageDebugAssets UP-TO-DATE
+> Task :core:data:mergeDebugJniLibFolders UP-TO-DATE
+> Task :core:data:mergeDebugNativeLibs NO-SOURCE
+> Task :core:data:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :core:player:mergeDebugJniLibFolders UP-TO-DATE
+> Task :core:player:mergeDebugNativeLibs NO-SOURCE
+> Task :core:player:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :feature:course:mergeDebugJniLibFolders UP-TO-DATE
+> Task :feature:course:mergeDebugNativeLibs NO-SOURCE
+> Task :feature:course:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :feature:detail:mergeDebugJniLibFolders UP-TO-DATE
+> Task :feature:detail:mergeDebugNativeLibs NO-SOURCE
+> Task :feature:detail:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :feature:home:mergeDebugJniLibFolders UP-TO-DATE
+> Task :feature:home:mergeDebugNativeLibs NO-SOURCE
+> Task :feature:home:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :feature:library:mergeDebugJniLibFolders UP-TO-DATE
+> Task :feature:library:mergeDebugNativeLibs NO-SOURCE
+> Task :feature:library:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :feature:player:mergeDebugJniLibFolders UP-TO-DATE
+> Task :feature:player:mergeDebugNativeLibs NO-SOURCE
+> Task :feature:player:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :feature:profile:mergeDebugJniLibFolders UP-TO-DATE
+> Task :feature:profile:mergeDebugNativeLibs NO-SOURCE
+> Task :feature:profile:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :feature:search:mergeDebugJniLibFolders UP-TO-DATE
+> Task :feature:search:mergeDebugNativeLibs NO-SOURCE
+> Task :feature:search:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :core:data:preDebugAndroidTestBuild UP-TO-DATE
+> Task :core:common:compileDebugKotlin UP-TO-DATE
+> Task :core:common:javaPreCompileDebug UP-TO-DATE
+> Task :core:common:compileDebugJavaWithJavac NO-SOURCE
+> Task :core:common:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :core:common:mergeDebugShaders UP-TO-DATE
+> Task :core:model:compileDebugKotlin UP-TO-DATE
+> Task :core:common:compileDebugShaders NO-SOURCE
+> Task :core:common:generateDebugAssets UP-TO-DATE
+> Task :core:model:javaPreCompileDebug UP-TO-DATE
+> Task :core:common:packageDebugAssets UP-TO-DATE
+> Task :core:model:compileDebugJavaWithJavac NO-SOURCE
+> Task :core:common:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :core:model:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :core:model:mergeDebugShaders UP-TO-DATE
+> Task :core:model:compileDebugShaders NO-SOURCE
+> Task :core:model:generateDebugAssets UP-TO-DATE
+> Task :core:model:packageDebugAssets UP-TO-DATE
+> Task :core:common:processDebugJavaRes UP-TO-DATE
+> Task :core:model:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :core:common:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :core:model:processDebugJavaRes UP-TO-DATE
+> Task :core:model:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :core:common:mergeDebugJniLibFolders UP-TO-DATE
+> Task :core:network:compileDebugKotlin UP-TO-DATE
+> Task :core:model:mergeDebugJniLibFolders UP-TO-DATE
+> Task :core:common:mergeDebugNativeLibs NO-SOURCE
+> Task :core:network:javaPreCompileDebug UP-TO-DATE
+> Task :core:common:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :core:common:preDebugAndroidTestBuild UP-TO-DATE
+> Task :core:model:mergeDebugNativeLibs NO-SOURCE
+> Task :core:network:compileDebugJavaWithJavac NO-SOURCE
+> Task :core:model:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :core:network:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :core:network:mergeDebugShaders UP-TO-DATE
+> Task :core:model:preDebugAndroidTestBuild UP-TO-DATE
+> Task :core:network:compileDebugShaders NO-SOURCE
+> Task :core:network:generateDebugAssets UP-TO-DATE
+> Task :core:network:packageDebugAssets UP-TO-DATE
+> Task :core:network:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :core:network:processDebugJavaRes UP-TO-DATE
+> Task :core:network:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :core:network:mergeDebugJniLibFolders UP-TO-DATE
+> Task :core:network:mergeDebugNativeLibs NO-SOURCE
+> Task :core:network:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :core:model:generateDebugAndroidTestResValues UP-TO-DATE
+> Task :core:model:checkDebugAndroidTestAarMetadata
+> Task :core:common:checkDebugAndroidTestAarMetadata
+> Task :core:network:preDebugAndroidTestBuild UP-TO-DATE
+> Task :core:common:generateDebugAndroidTestResValues UP-TO-DATE
+> Task :core:datastore:compileDebugKotlin UP-TO-DATE
+> Task :core:datastore:javaPreCompileDebug UP-TO-DATE
+> Task :core:datastore:compileDebugJavaWithJavac NO-SOURCE
+> Task :core:datastore:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :core:common:mapDebugAndroidTestSourceSetPaths
+> Task :core:datastore:mergeDebugShaders UP-TO-DATE
+> Task :core:datastore:compileDebugShaders NO-SOURCE
+> Task :core:datastore:generateDebugAssets UP-TO-DATE
+> Task :core:model:mapDebugAndroidTestSourceSetPaths
+> Task :core:datastore:packageDebugAssets UP-TO-DATE
+> Task :core:datastore:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :core:datastore:processDebugJavaRes UP-TO-DATE
+> Task :core:datastore:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :core:network:checkDebugAndroidTestAarMetadata
+> Task :core:datastore:mergeDebugJniLibFolders UP-TO-DATE
+> Task :core:datastore:mergeDebugNativeLibs NO-SOURCE
+> Task :core:datastore:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :core:datastore:preDebugAndroidTestBuild UP-TO-DATE
+> Task :core:network:generateDebugAndroidTestResValues UP-TO-DATE
+> Task :core:datastore:checkDebugAndroidTestAarMetadata
+> Task :core:network:mapDebugAndroidTestSourceSetPaths
+> Task :core:datastore:generateDebugAndroidTestResValues UP-TO-DATE
+> Task :core:model:generateDebugAndroidTestResources FROM-CACHE
+> Task :core:common:generateDebugAndroidTestResources FROM-CACHE
+> Task :core:datastore:mapDebugAndroidTestSourceSetPaths
+> Task :core:database:kaptGenerateStubsDebugKotlin UP-TO-DATE
+> Task :core:network:generateDebugAndroidTestResources FROM-CACHE
+> Task :core:datastore:generateDebugAndroidTestResources FROM-CACHE
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app:mergeDebugResources UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :app:processDebugMainManifest UP-TO-DATE
+> Task :app:processDebugManifest UP-TO-DATE
+> Task :app:processDebugManifestForPackage UP-TO-DATE
+> Task :core:designsystem:compileDebugKotlin UP-TO-DATE
+> Task :core:designsystem:javaPreCompileDebug UP-TO-DATE
+> Task :core:designsystem:compileDebugJavaWithJavac NO-SOURCE
+> Task :core:designsystem:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :app:processDebugResources UP-TO-DATE
+> Task :core:common:mergeDebugAndroidTestResources
+> Task :core:model:mergeDebugAndroidTestResources
+> Task :core:datastore:mergeDebugAndroidTestResources
+> Task :feature:course:compileDebugKotlin UP-TO-DATE
+> Task :feature:profile:compileDebugKotlin UP-TO-DATE
+> Task :feature:course:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature:profile:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature:course:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :feature:profile:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :feature:course:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :core:designsystem:mergeDebugShaders UP-TO-DATE
+> Task :core:network:mergeDebugAndroidTestResources
+> Task :core:designsystem:compileDebugShaders NO-SOURCE
+> Task :core:designsystem:generateDebugAssets UP-TO-DATE
+> Task :feature:profile:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :core:designsystem:packageDebugAssets UP-TO-DATE
+> Task :feature:course:processDebugJavaRes UP-TO-DATE
+> Task :core:designsystem:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :feature:profile:processDebugJavaRes UP-TO-DATE
+> Task :feature:profile:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :feature:course:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :core:designsystem:processDebugJavaRes UP-TO-DATE
+> Task :core:designsystem:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :app:mergeDebugShaders UP-TO-DATE
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :core:designsystem:mergeDebugJniLibFolders UP-TO-DATE
+> Task :app:desugarDebugFileDependencies UP-TO-DATE
+> Task :feature:library:compileDebugKotlin UP-TO-DATE
+> Task :core:designsystem:mergeDebugNativeLibs NO-SOURCE
+> Task :core:designsystem:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :core:designsystem:preDebugAndroidTestBuild UP-TO-DATE
+> Task :feature:library:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature:library:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :feature:library:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :app:checkDebugDuplicateClasses UP-TO-DATE
+> Task :feature:library:processDebugJavaRes UP-TO-DATE
+> Task :feature:library:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :app:mergeExtDexDebug UP-TO-DATE
+> Task :app:mergeDebugJniLibFolders UP-TO-DATE
+> Task :app:validateSigningDebug UP-TO-DATE
+> Task :app:writeDebugAppMetadata UP-TO-DATE
+> Task :app:writeDebugSigningConfigVersions UP-TO-DATE
+> Task :app:preDebugAndroidTestBuild SKIPPED
+> Task :core:datastore:processDebugAndroidTestManifest
+> Task :core:database:kaptDebugKotlin UP-TO-DATE
+> Task :feature:search:compileDebugKotlin UP-TO-DATE
+> Task :feature:search:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature:search:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :feature:search:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :feature:search:processDebugJavaRes UP-TO-DATE
+> Task :feature:search:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :core:common:processDebugAndroidTestManifest
+> Task :core:database:compileDebugKotlin UP-TO-DATE
+> Task :core:database:javaPreCompileDebug UP-TO-DATE
+> Task :core:database:compileDebugJavaWithJavac UP-TO-DATE
+> Task :core:database:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :core:database:mergeDebugShaders UP-TO-DATE
+> Task :core:database:compileDebugShaders NO-SOURCE
+> Task :core:database:generateDebugAssets UP-TO-DATE
+> Task :core:database:packageDebugAssets UP-TO-DATE
+> Task :core:database:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :core:database:processDebugJavaRes UP-TO-DATE
+> Task :core:database:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :core:database:mergeDebugJniLibFolders UP-TO-DATE
+> Task :core:database:mergeDebugNativeLibs NO-SOURCE
+> Task :core:database:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :core:database:preDebugAndroidTestBuild UP-TO-DATE
+> Task :app:processDebugAndroidTestManifest UP-TO-DATE
+> Task :app:mergeDebugAssets UP-TO-DATE
+> Task :app:compressDebugAssets UP-TO-DATE
+> Task :core:database:checkDebugAndroidTestAarMetadata
+> Task :core:model:processDebugAndroidTestManifest
+> Task :core:data:checkDebugAndroidTestAarMetadata
+> Task :core:database:generateDebugAndroidTestResValues UP-TO-DATE
+> Task :app:mergeDebugNativeLibs UP-TO-DATE
+> Task :app:stripDebugDebugSymbols UP-TO-DATE
+> Task :app:generateDebugAndroidTestBuildConfig UP-TO-DATE
+> Task :app:checkDebugAndroidTestAarMetadata UP-TO-DATE
+> Task :app:generateDebugAndroidTestResValues UP-TO-DATE
+> Task :app:mapDebugAndroidTestSourceSetPaths UP-TO-DATE
+> Task :app:generateDebugAndroidTestResources UP-TO-DATE
+> Task :app:mergeDebugAndroidTestResources UP-TO-DATE
+> Task :core:database:mapDebugAndroidTestSourceSetPaths
+> Task :app:processDebugAndroidTestResources UP-TO-DATE
+> Task :app:javaPreCompileDebugAndroidTest UP-TO-DATE
+> Task :app:mergeDebugAndroidTestShaders UP-TO-DATE
+> Task :app:compileDebugAndroidTestShaders NO-SOURCE
+> Task :app:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :app:mergeDebugAndroidTestAssets UP-TO-DATE
+> Task :app:compressDebugAndroidTestAssets UP-TO-DATE
+> Task :app:desugarDebugAndroidTestFileDependencies UP-TO-DATE
+> Task :app:checkDebugAndroidTestDuplicateClasses UP-TO-DATE
+> Task :core:data:compileDebugKotlin UP-TO-DATE
+> Task :core:data:compileDebugJavaWithJavac NO-SOURCE
+> Task :core:data:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :app:mergeExtDexDebugAndroidTest UP-TO-DATE
+> Task :core:data:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :core:common:javaPreCompileDebugAndroidTest FROM-CACHE
+> Task :app:mergeDebugAndroidTestJniLibFolders UP-TO-DATE
+> Task :core:data:processDebugJavaRes UP-TO-DATE
+> Task :core:data:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :app:mergeDebugAndroidTestNativeLibs NO-SOURCE
+> Task :app:stripDebugAndroidTestDebugSymbols NO-SOURCE
+> Task :app:validateSigningDebugAndroidTest UP-TO-DATE
+> Task :app:writeDebugAndroidTestSigningConfigVersions UP-TO-DATE
+> Task :core:data:generateDebugAndroidTestResValues UP-TO-DATE
+> Task :core:database:generateDebugAndroidTestResources FROM-CACHE
+> Task :core:data:mapDebugAndroidTestSourceSetPaths
+> Task :core:network:processDebugAndroidTestManifest
+> Task :core:common:mergeDebugAndroidTestShaders
+> Task :core:common:compileDebugAndroidTestShaders NO-SOURCE
+> Task :core:common:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :core:player:compileDebugKotlin UP-TO-DATE
+> Task :core:player:compileDebugJavaWithJavac NO-SOURCE
+> Task :core:player:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :core:data:generateDebugAndroidTestResources FROM-CACHE
+> Task :core:common:mergeDebugAndroidTestAssets
+> Task :core:designsystem:checkDebugAndroidTestAarMetadata
+> Task :core:player:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :core:player:processDebugJavaRes UP-TO-DATE
+> Task :core:player:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :feature:detail:compileDebugKotlin UP-TO-DATE
+> Task :feature:detail:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature:detail:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :feature:detail:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :core:datastore:javaPreCompileDebugAndroidTest FROM-CACHE
+> Task :feature:detail:processDebugJavaRes UP-TO-DATE
+> Task :feature:detail:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :feature:home:compileDebugKotlin UP-TO-DATE
+> Task :feature:home:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature:home:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :feature:home:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :feature:player:compileDebugKotlin UP-TO-DATE
+> Task :core:common:compressDebugAndroidTestAssets FROM-CACHE
+> Task :feature:player:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature:home:processDebugJavaRes UP-TO-DATE
+> Task :feature:player:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :feature:home:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :feature:player:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :core:datastore:mergeDebugAndroidTestShaders
+> Task :feature:player:processDebugJavaRes UP-TO-DATE
+> Task :feature:player:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :core:datastore:compileDebugAndroidTestShaders NO-SOURCE
+> Task :core:datastore:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :core:designsystem:generateDebugAndroidTestResValues UP-TO-DATE
+> Task :core:datastore:mergeDebugAndroidTestAssets
+> Task :core:common:desugarDebugAndroidTestFileDependencies FROM-CACHE
+> Task :app:kaptGenerateStubsDebugKotlin UP-TO-DATE
+> Task :core:common:checkDebugAndroidTestDuplicateClasses
+> Task :core:designsystem:mapDebugAndroidTestSourceSetPaths
+> Task :core:database:mergeDebugAndroidTestResources
+> Task :core:database:processDebugAndroidTestManifest
+> Task :core:datastore:compressDebugAndroidTestAssets FROM-CACHE
+> Task :core:data:processDebugAndroidTestManifest
+> Task :core:datastore:desugarDebugAndroidTestFileDependencies FROM-CACHE
+> Task :core:data:javaPreCompileDebugAndroidTest FROM-CACHE
+> Task :core:data:mergeDebugAndroidTestShaders
+> Task :core:data:compileDebugAndroidTestShaders NO-SOURCE
+> Task :core:data:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :core:data:mergeDebugAndroidTestResources
+> Task :core:data:mergeDebugAndroidTestAssets
+> Task :core:designsystem:generateDebugAndroidTestResources FROM-CACHE
+> Task :core:database:javaPreCompileDebugAndroidTest FROM-CACHE
+> Task :core:data:compressDebugAndroidTestAssets FROM-CACHE
+> Task :core:datastore:checkDebugAndroidTestDuplicateClasses
+> Task :core:database:mergeDebugAndroidTestShaders
+> Task :core:database:compileDebugAndroidTestShaders NO-SOURCE
+> Task :core:database:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :app:kaptDebugKotlin UP-TO-DATE
+> Task :core:database:mergeDebugAndroidTestAssets
+> Task :core:data:desugarDebugAndroidTestFileDependencies FROM-CACHE
+> Task :core:database:compressDebugAndroidTestAssets FROM-CACHE
+> Task :app:compileDebugKotlin UP-TO-DATE
+> Task :app:compileDebugJavaWithJavac UP-TO-DATE
+> Task :app:transformDebugClassesWithAsm UP-TO-DATE
+> Task :app:dexBuilderDebug UP-TO-DATE
+> Task :core:database:desugarDebugAndroidTestFileDependencies FROM-CACHE
+> Task :app:mergeDebugGlobalSynthetics UP-TO-DATE
+> Task :app:processDebugJavaRes UP-TO-DATE
+> Task :app:mergeDebugJavaResource UP-TO-DATE
+> Task :app:mergeLibDexDebug UP-TO-DATE
+> Task :app:mergeProjectDexDebug UP-TO-DATE
+> Task :app:packageDebug UP-TO-DATE
+> Task :app:createDebugApkListingFileRedirect UP-TO-DATE
+> Task :app:bundleDebugClassesToCompileJar UP-TO-DATE
+> Task :app:kaptGenerateStubsDebugAndroidTestKotlin UP-TO-DATE
+> Task :app:kaptDebugAndroidTestKotlin UP-TO-DATE
+> Task :app:compileDebugAndroidTestKotlin UP-TO-DATE
+> Task :app:compileDebugAndroidTestJavaWithJavac UP-TO-DATE
+> Task :app:transformDebugAndroidTestClassesWithAsm UP-TO-DATE
+> Task :app:dexBuilderDebugAndroidTest UP-TO-DATE
+> Task :app:mergeDebugAndroidTestGlobalSynthetics UP-TO-DATE
+> Task :app:processDebugAndroidTestJavaRes UP-TO-DATE
+> Task :app:mergeDebugAndroidTestJavaResource UP-TO-DATE
+> Task :app:mergeLibDexDebugAndroidTest UP-TO-DATE
+> Task :app:mergeProjectDexDebugAndroidTest UP-TO-DATE
+> Task :app:packageDebugAndroidTest UP-TO-DATE
+> Task :app:createDebugAndroidTestApkListingFileRedirect UP-TO-DATE
+> Task :core:database:checkDebugAndroidTestDuplicateClasses
+> Task :core:data:mergeDebugAndroidTestJniLibFolders
+> Task :core:data:checkDebugAndroidTestDuplicateClasses
+> Task :core:datastore:processDebugAndroidTestResources
+> Task :core:datastore:compileDebugAndroidTestKotlin NO-SOURCE
+> Task :core:datastore:compileDebugAndroidTestJavaWithJavac NO-SOURCE
+> Task :core:datastore:dexBuilderDebugAndroidTest
+> Task :core:data:mergeDebugAndroidTestNativeLibs
+> Task :core:common:mergeLibDexDebugAndroidTest
+> Task :core:common:mergeDebugAndroidTestJniLibFolders
+> Task :core:common:mergeDebugAndroidTestNativeLibs NO-SOURCE
+> Task :core:common:stripDebugAndroidTestDebugSymbols NO-SOURCE
+> Task :core:common:validateSigningDebugAndroidTest
+> Task :core:common:writeDebugAndroidTestSigningConfigVersions
+> Task :core:common:mergeExtDexDebugAndroidTest
+> Task :core:datastore:mergeDebugAndroidTestGlobalSynthetics FROM-CACHE
+> Task :core:database:mergeDebugAndroidTestJniLibFolders
+> Task :core:data:processDebugAndroidTestResources
+> Task :core:datastore:processDebugAndroidTestJavaRes NO-SOURCE
+> Task :core:database:mergeDebugAndroidTestNativeLibs NO-SOURCE
+> Task :core:database:stripDebugAndroidTestDebugSymbols NO-SOURCE
+> Task :core:database:validateSigningDebugAndroidTest
+> Task :core:database:writeDebugAndroidTestSigningConfigVersions
+> Task :core:database:mergeExtDexDebugAndroidTest
+> Task :core:database:mergeLibDexDebugAndroidTest
+> Task :core:datastore:mergeLibDexDebugAndroidTest
+> Task :core:datastore:mergeDebugAndroidTestJavaResource
+> Task :core:datastore:mergeProjectDexDebugAndroidTest
+> Task :core:datastore:mergeDebugAndroidTestJniLibFolders
+> Task :core:datastore:mergeDebugAndroidTestNativeLibs
+
+> Task :core:datastore:stripDebugAndroidTestDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libdatastore_shared_counter.so.
+
+> Task :core:datastore:validateSigningDebugAndroidTest
+> Task :core:datastore:writeDebugAndroidTestSigningConfigVersions
+> Task :core:datastore:mergeExtDexDebugAndroidTest
+> Task :core:model:processDebugAndroidTestResources
+> Task :core:common:processDebugAndroidTestResources
+
+> Task :core:data:stripDebugAndroidTestDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libdatastore_shared_counter.so.
+
+> Task :core:data:validateSigningDebugAndroidTest
+> Task :core:data:writeDebugAndroidTestSigningConfigVersions
+> Task :core:data:mergeLibDexDebugAndroidTest
+> Task :core:model:compileDebugAndroidTestKotlin NO-SOURCE
+> Task :core:model:javaPreCompileDebugAndroidTest FROM-CACHE
+> Task :core:model:compileDebugAndroidTestJavaWithJavac NO-SOURCE
+> Task :core:model:mergeDebugAndroidTestShaders
+> Task :core:model:compileDebugAndroidTestShaders NO-SOURCE
+> Task :core:model:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :core:model:mergeDebugAndroidTestAssets
+> Task :core:datastore:packageDebugAndroidTest
+> Task :core:datastore:createDebugAndroidTestApkListingFileRedirect
+> Task :core:model:compressDebugAndroidTestAssets FROM-CACHE
+> Task :core:database:processDebugAndroidTestResources
+> Task :core:data:compileDebugAndroidTestKotlin
+> Task :core:data:compileDebugAndroidTestJavaWithJavac NO-SOURCE
+> Task :core:model:desugarDebugAndroidTestFileDependencies FROM-CACHE
+> Task :core:datastore:connectedDebugAndroidTest
+> Task :core:data:mergeExtDexDebugAndroidTest
+> Task :core:network:javaPreCompileDebugAndroidTest FROM-CACHE
+> Task :core:model:dexBuilderDebugAndroidTest
+> Task :core:network:processDebugAndroidTestResources
+> Task :core:player:preDebugAndroidTestBuild UP-TO-DATE
+> Task :core:data:dexBuilderDebugAndroidTest
+> Task :core:network:mergeDebugAndroidTestShaders
+> Task :core:network:compileDebugAndroidTestKotlin NO-SOURCE
+> Task :core:network:compileDebugAndroidTestJavaWithJavac NO-SOURCE
+> Task :core:network:compileDebugAndroidTestShaders NO-SOURCE
+> Task :core:network:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :core:network:mergeDebugAndroidTestAssets
+> Task :core:model:mergeDebugAndroidTestGlobalSynthetics FROM-CACHE
+> Task :core:model:processDebugAndroidTestJavaRes NO-SOURCE
+> Task :core:network:compressDebugAndroidTestAssets FROM-CACHE
+> Task :core:data:mergeDebugAndroidTestGlobalSynthetics FROM-CACHE
+> Task :core:network:desugarDebugAndroidTestFileDependencies FROM-CACHE
+> Task :core:player:checkDebugAndroidTestAarMetadata
+> Task :core:model:mergeDebugAndroidTestJavaResource
+> Task :core:player:generateDebugAndroidTestResValues UP-TO-DATE
+> Task :core:model:checkDebugAndroidTestDuplicateClasses
+> Task :core:player:mapDebugAndroidTestSourceSetPaths
+> Task :core:data:processDebugAndroidTestJavaRes
+> Task :core:model:mergeLibDexDebugAndroidTest
+> Task :core:network:dexBuilderDebugAndroidTest
+> Task :core:model:mergeExtDexDebugAndroidTest
+> Task :core:model:mergeDebugAndroidTestJniLibFolders
+> Task :app:connectedDebugAndroidTest
+> Task :core:model:mergeDebugAndroidTestNativeLibs NO-SOURCE
+> Task :core:model:stripDebugAndroidTestDebugSymbols NO-SOURCE
+> Task :core:model:validateSigningDebugAndroidTest
+> Task :core:data:mergeProjectDexDebugAndroidTest
+> Task :core:model:writeDebugAndroidTestSigningConfigVersions
+> Task :core:model:mergeProjectDexDebugAndroidTest
+> Task :core:player:generateDebugAndroidTestResources FROM-CACHE
+> Task :core:network:mergeDebugAndroidTestGlobalSynthetics FROM-CACHE
+> Task :core:network:processDebugAndroidTestJavaRes NO-SOURCE
+> Task :core:model:packageDebugAndroidTest
+> Task :core:model:createDebugAndroidTestApkListingFileRedirect
+> Task :core:network:mergeDebugAndroidTestJavaResource
+> Task :core:network:checkDebugAndroidTestDuplicateClasses
+> Task :core:model:connectedDebugAndroidTest
+> Task :core:network:mergeLibDexDebugAndroidTest
+> Task :core:data:mergeDebugAndroidTestJavaResource
+> Task :core:network:mergeProjectDexDebugAndroidTest
+> Task :core:network:mergeDebugAndroidTestJniLibFolders
+> Task :core:network:mergeDebugAndroidTestNativeLibs NO-SOURCE
+> Task :core:network:stripDebugAndroidTestDebugSymbols NO-SOURCE
+> Task :core:network:validateSigningDebugAndroidTest
+> Task :core:network:writeDebugAndroidTestSigningConfigVersions
+> Task :feature:course:preDebugAndroidTestBuild UP-TO-DATE
+> Task :feature:course:checkDebugAndroidTestAarMetadata
+> Task :feature:course:generateDebugAndroidTestResValues UP-TO-DATE
+> Task :feature:course:mapDebugAndroidTestSourceSetPaths
+> Task :feature:course:generateDebugAndroidTestResources FROM-CACHE
+> Task :core:data:packageDebugAndroidTest
+> Task :core:data:createDebugAndroidTestApkListingFileRedirect
+> Task :core:network:mergeExtDexDebugAndroidTest
+> Task :core:common:compileDebugAndroidTestKotlin NO-SOURCE
+> Task :core:network:packageDebugAndroidTest
+> Task :core:common:compileDebugAndroidTestJavaWithJavac NO-SOURCE
+> Task :core:network:createDebugAndroidTestApkListingFileRedirect
+> Task :core:network:connectedDebugAndroidTest
+> Task :feature:detail:preDebugAndroidTestBuild UP-TO-DATE
+> Task :feature:detail:checkDebugAndroidTestAarMetadata
+> Task :feature:detail:generateDebugAndroidTestResValues UP-TO-DATE
+> Task :feature:detail:mapDebugAndroidTestSourceSetPaths
+> Task :feature:detail:generateDebugAndroidTestResources FROM-CACHE
+> Task :core:common:dexBuilderDebugAndroidTest
+> Task :core:common:mergeDebugAndroidTestGlobalSynthetics FROM-CACHE
+> Task :core:common:processDebugAndroidTestJavaRes NO-SOURCE
+> Task :core:common:mergeDebugAndroidTestJavaResource
+> Task :core:common:mergeProjectDexDebugAndroidTest
+
+> Task :core:database:kaptGenerateStubsDebugAndroidTestKotlin
+w: Kapt currently doesn't support language version 2.0+. Falling back to 1.9.
+
+> Task :core:common:packageDebugAndroidTest
+> Task :core:common:createDebugAndroidTestApkListingFileRedirect
+> Task :core:common:connectedDebugAndroidTest
+> Task :core:designsystem:mergeDebugAndroidTestResources
+> Task :core:player:mergeDebugAndroidTestResources
+> Task :feature:course:mergeDebugAndroidTestResources
+> Task :core:designsystem:processDebugAndroidTestManifest
+> Task :feature:course:processDebugAndroidTestManifest
+> Task :core:player:processDebugAndroidTestManifest
+> Task :feature:detail:processDebugAndroidTestManifest
+> Task :feature:detail:javaPreCompileDebugAndroidTest FROM-CACHE
+> Task :feature:detail:mergeDebugAndroidTestShaders
+> Task :feature:detail:compileDebugAndroidTestShaders NO-SOURCE
+> Task :feature:detail:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :feature:detail:mergeDebugAndroidTestResources
+> Task :feature:home:preDebugAndroidTestBuild UP-TO-DATE
+> Task :feature:home:checkDebugAndroidTestAarMetadata
+> Task :feature:home:generateDebugAndroidTestResValues UP-TO-DATE
+> Task :feature:home:mapDebugAndroidTestSourceSetPaths
+> Task :feature:home:generateDebugAndroidTestResources FROM-CACHE
+
+> Task :core:database:kaptDebugAndroidTestKotlin
+����: ����ѡ��δ���κδ�������ʶ��: '[room.schemaLocation, kapt.kotlin.generated]'
+
+> Task :feature:detail:mergeDebugAndroidTestAssets
+> Task :core:designsystem:javaPreCompileDebugAndroidTest FROM-CACHE
+> Task :core:designsystem:mergeDebugAndroidTestShaders
+> Task :core:designsystem:compileDebugAndroidTestShaders NO-SOURCE
+> Task :core:designsystem:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :core:designsystem:mergeDebugAndroidTestAssets
+> Task :core:designsystem:compressDebugAndroidTestAssets FROM-CACHE
+> Task :core:designsystem:desugarDebugAndroidTestFileDependencies FROM-CACHE
+> Task :feature:course:processDebugAndroidTestResources
+> Task :core:player:javaPreCompileDebugAndroidTest FROM-CACHE
+> Task :core:player:mergeDebugAndroidTestShaders
+> Task :core:player:compileDebugAndroidTestShaders NO-SOURCE
+> Task :core:player:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :core:data:connectedDebugAndroidTest
+> Task :core:player:mergeDebugAndroidTestAssets
+> Task :core:player:compressDebugAndroidTestAssets FROM-CACHE
+> Task :core:designsystem:processDebugAndroidTestResources
+> Task :core:designsystem:mergeDebugAndroidTestJniLibFolders
+> Task :core:designsystem:compileDebugAndroidTestKotlin NO-SOURCE
+> Task :core:designsystem:compileDebugAndroidTestJavaWithJavac NO-SOURCE
+> Task :core:player:desugarDebugAndroidTestFileDependencies FROM-CACHE
+> Task :core:player:processDebugAndroidTestResources
+> Task :feature:course:compileDebugAndroidTestKotlin NO-SOURCE
+> Task :feature:course:javaPreCompileDebugAndroidTest FROM-CACHE
+> Task :feature:course:compileDebugAndroidTestJavaWithJavac NO-SOURCE
+> Task :feature:course:mergeDebugAndroidTestShaders
+> Task :feature:course:compileDebugAndroidTestShaders NO-SOURCE
+> Task :feature:course:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :core:designsystem:checkDebugAndroidTestDuplicateClasses
+> Task :feature:course:mergeDebugAndroidTestAssets
+> Task :feature:course:compressDebugAndroidTestAssets FROM-CACHE
+> Task :core:designsystem:dexBuilderDebugAndroidTest
+> Task :feature:course:desugarDebugAndroidTestFileDependencies FROM-CACHE
+> Task :core:database:compileDebugAndroidTestKotlin
+> Task :core:database:compileDebugAndroidTestJavaWithJavac NO-SOURCE
+> Task :core:player:compileDebugAndroidTestKotlin NO-SOURCE
+> Task :core:player:compileDebugAndroidTestJavaWithJavac NO-SOURCE
+> Task :feature:home:mergeDebugAndroidTestResources
+> Task :feature:detail:processDebugAndroidTestResources
+> Task :feature:detail:compileDebugAndroidTestKotlin NO-SOURCE
+> Task :feature:detail:compileDebugAndroidTestJavaWithJavac NO-SOURCE
+> Task :feature:detail:compressDebugAndroidTestAssets FROM-CACHE
+> Task :core:database:dexBuilderDebugAndroidTest
+> Task :core:player:checkDebugAndroidTestDuplicateClasses
+> Task :feature:detail:desugarDebugAndroidTestFileDependencies FROM-CACHE
+> Task :feature:course:dexBuilderDebugAndroidTest
+> Task :feature:home:processDebugAndroidTestManifest
+> Task :feature:detail:dexBuilderDebugAndroidTest
+> Task :feature:home:processDebugAndroidTestResources
+> Task :feature:home:compileDebugAndroidTestKotlin NO-SOURCE
+> Task :feature:home:javaPreCompileDebugAndroidTest FROM-CACHE
+> Task :feature:home:compileDebugAndroidTestJavaWithJavac NO-SOURCE
+> Task :feature:home:mergeDebugAndroidTestShaders
+> Task :feature:home:compileDebugAndroidTestShaders NO-SOURCE
+> Task :feature:home:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :feature:course:mergeDebugAndroidTestGlobalSynthetics FROM-CACHE
+> Task :feature:detail:mergeDebugAndroidTestGlobalSynthetics FROM-CACHE
+> Task :feature:detail:processDebugAndroidTestJavaRes NO-SOURCE
+> Task :feature:course:processDebugAndroidTestJavaRes NO-SOURCE
+> Task :core:database:mergeDebugAndroidTestGlobalSynthetics FROM-CACHE
+> Task :feature:home:mergeDebugAndroidTestAssets
+> Task :core:designsystem:mergeDebugAndroidTestGlobalSynthetics FROM-CACHE
+> Task :core:player:dexBuilderDebugAndroidTest
+> Task :core:designsystem:processDebugAndroidTestJavaRes NO-SOURCE
+> Task :feature:course:checkDebugAndroidTestDuplicateClasses
+> Task :core:database:processDebugAndroidTestJavaRes
+
+> Task :app:connectedDebugAndroidTest
+Starting 37 tests on hud1080_small(AVD) - 14
+
+> Task :core:designsystem:mergeDebugAndroidTestJavaResource
+> Task :core:database:mergeDebugAndroidTestJavaResource
+> Task :core:database:mergeProjectDexDebugAndroidTest
+> Task :feature:course:mergeDebugAndroidTestJavaResource
+> Task :feature:detail:mergeDebugAndroidTestJavaResource
+> Task :core:database:packageDebugAndroidTest
+> Task :core:database:createDebugAndroidTestApkListingFileRedirect
+> Task :core:designsystem:mergeProjectDexDebugAndroidTest
+> Task :core:designsystem:mergeLibDexDebugAndroidTest
+> Task :feature:course:mergeLibDexDebugAndroidTest
+> Task :core:designsystem:mergeDebugAndroidTestNativeLibs
+> Task :core:designsystem:validateSigningDebugAndroidTest
+> Task :feature:course:mergeProjectDexDebugAndroidTest
+
+> Task :core:designsystem:stripDebugAndroidTestDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
+
+> Task :core:designsystem:writeDebugAndroidTestSigningConfigVersions
+> Task :feature:course:mergeDebugAndroidTestJniLibFolders
+> Task :feature:course:mergeDebugAndroidTestNativeLibs
+
+> Task :feature:course:stripDebugAndroidTestDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
+
+> Task :feature:course:validateSigningDebugAndroidTest
+> Task :feature:course:writeDebugAndroidTestSigningConfigVersions
+> Task :feature:detail:mergeDebugAndroidTestJniLibFolders
+> Task :feature:detail:checkDebugAndroidTestDuplicateClasses
+> Task :feature:detail:mergeDebugAndroidTestNativeLibs
+> Task :feature:home:compressDebugAndroidTestAssets FROM-CACHE
+> Task :core:player:mergeDebugAndroidTestGlobalSynthetics FROM-CACHE
+> Task :core:player:processDebugAndroidTestJavaRes NO-SOURCE
+hud1080_small(AVD) - 14 Tests 0/37 completed. (0 skipped) (0 failed)
+> Task :feature:detail:mergeLibDexDebugAndroidTest
+> Task :core:player:mergeDebugAndroidTestJavaResource
+> Task :core:player:mergeLibDexDebugAndroidTest
+> Task :core:player:mergeProjectDexDebugAndroidTest
+> Task :core:player:mergeDebugAndroidTestJniLibFolders
+> Task :core:player:mergeDebugAndroidTestNativeLibs
+
+> Task :core:player:stripDebugAndroidTestDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libdatastore_shared_counter.so.
+
+> Task :core:player:validateSigningDebugAndroidTest
+> Task :core:player:writeDebugAndroidTestSigningConfigVersions
+> Task :feature:detail:mergeProjectDexDebugAndroidTest
+
+> Task :feature:detail:stripDebugAndroidTestDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so.
+
+> Task :feature:detail:validateSigningDebugAndroidTest
+> Task :feature:detail:writeDebugAndroidTestSigningConfigVersions
+> Task :feature:home:desugarDebugAndroidTestFileDependencies FROM-CACHE
+> Task :feature:home:dexBuilderDebugAndroidTest
+> Task :feature:home:mergeDebugAndroidTestGlobalSynthetics FROM-CACHE
+> Task :feature:home:processDebugAndroidTestJavaRes NO-SOURCE
+> Task :core:designsystem:mergeExtDexDebugAndroidTest
+> Task :core:player:mergeExtDexDebugAndroidTest
+> Task :core:player:packageDebugAndroidTest
+> Task :feature:course:mergeExtDexDebugAndroidTest
+> Task :core:player:createDebugAndroidTestApkListingFileRedirect
+> Task :core:player:connectedDebugAndroidTest
+> Task :feature:home:checkDebugAndroidTestDuplicateClasses
+> Task :feature:home:mergeDebugAndroidTestJavaResource
+> Task :feature:course:packageDebugAndroidTest
+> Task :feature:course:createDebugAndroidTestApkListingFileRedirect
+> Task :core:database:connectedDebugAndroidTest
+> Task :feature:course:connectedDebugAndroidTest
+> Task :feature:home:mergeProjectDexDebugAndroidTest
+> Task :feature:home:mergeDebugAndroidTestJniLibFolders
+> Task :core:designsystem:packageDebugAndroidTest
+> Task :core:designsystem:createDebugAndroidTestApkListingFileRedirect
+> Task :feature:home:mergeDebugAndroidTestNativeLibs
+> Task :feature:home:mergeLibDexDebugAndroidTest
+> Task :feature:home:validateSigningDebugAndroidTest
+> Task :feature:home:writeDebugAndroidTestSigningConfigVersions
+> Task :feature:library:preDebugAndroidTestBuild UP-TO-DATE
+> Task :core:designsystem:connectedDebugAndroidTest
+> Task :feature:library:generateDebugAndroidTestResValues UP-TO-DATE
+> Task :feature:library:mapDebugAndroidTestSourceSetPaths
+> Task :feature:library:checkDebugAndroidTestAarMetadata
+> Task :feature:player:preDebugAndroidTestBuild UP-TO-DATE
+
+> Task :feature:home:stripDebugAndroidTestDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so.
+
+> Task :feature:player:checkDebugAndroidTestAarMetadata
+> Task :feature:profile:preDebugAndroidTestBuild UP-TO-DATE
+> Task :feature:player:generateDebugAndroidTestResValues UP-TO-DATE
+> Task :feature:library:generateDebugAndroidTestResources FROM-CACHE
+> Task :feature:player:mapDebugAndroidTestSourceSetPaths
+> Task :feature:profile:checkDebugAndroidTestAarMetadata
+> Task :feature:profile:generateDebugAndroidTestResValues UP-TO-DATE
+> Task :feature:player:generateDebugAndroidTestResources FROM-CACHE
+> Task :feature:profile:mapDebugAndroidTestSourceSetPaths
+> Task :feature:profile:generateDebugAndroidTestResources FROM-CACHE
+> Task :feature:detail:mergeExtDexDebugAndroidTest
+hud1080_small(AVD) - 14 Tests 1/37 completed. (0 skipped) (0 failed)
+> Task :feature:detail:packageDebugAndroidTest
+> Task :feature:detail:createDebugAndroidTestApkListingFileRedirect
+> Task :feature:detail:connectedDebugAndroidTest
+> Task :feature:profile:processDebugAndroidTestManifest
+> Task :feature:profile:javaPreCompileDebugAndroidTest FROM-CACHE
+> Task :feature:profile:mergeDebugAndroidTestShaders
+> Task :feature:profile:compileDebugAndroidTestShaders NO-SOURCE
+> Task :feature:profile:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :feature:profile:mergeDebugAndroidTestAssets
+> Task :feature:profile:compressDebugAndroidTestAssets FROM-CACHE
+> Task :feature:profile:desugarDebugAndroidTestFileDependencies FROM-CACHE
+> Task :feature:profile:checkDebugAndroidTestDuplicateClasses
+> Task :feature:profile:mergeExtDexDebugAndroidTest FROM-CACHE
+> Task :feature:profile:mergeLibDexDebugAndroidTest
+> Task :feature:profile:mergeDebugAndroidTestJniLibFolders
+> Task :feature:library:processDebugAndroidTestManifest
+> Task :feature:library:javaPreCompileDebugAndroidTest FROM-CACHE
+> Task :feature:library:mergeDebugAndroidTestShaders
+> Task :feature:library:compileDebugAndroidTestShaders NO-SOURCE
+> Task :feature:library:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :feature:library:mergeDebugAndroidTestAssets
+> Task :feature:library:compressDebugAndroidTestAssets FROM-CACHE
+> Task :feature:library:desugarDebugAndroidTestFileDependencies FROM-CACHE
+> Task :feature:library:checkDebugAndroidTestDuplicateClasses
+> Task :feature:library:mergeExtDexDebugAndroidTest FROM-CACHE
+> Task :feature:profile:mergeDebugAndroidTestResources
+> Task :feature:player:processDebugAndroidTestManifest
+> Task :feature:library:mergeDebugAndroidTestJniLibFolders
+hud1080_small(AVD) - 14 Tests 2/37 completed. (0 skipped) (0 failed)
+> Task :feature:library:mergeLibDexDebugAndroidTest
+> Task :feature:library:validateSigningDebugAndroidTest
+> Task :feature:library:writeDebugAndroidTestSigningConfigVersions
+> Task :feature:library:mergeDebugAndroidTestNativeLibs
+> Task :feature:player:javaPreCompileDebugAndroidTest FROM-CACHE
+> Task :feature:player:mergeDebugAndroidTestShaders
+> Task :feature:player:compileDebugAndroidTestShaders NO-SOURCE
+> Task :feature:player:generateDebugAndroidTestAssets UP-TO-DATE
+
+> Task :feature:library:stripDebugAndroidTestDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
+
+> Task :feature:player:mergeDebugAndroidTestAssets
+> Task :feature:player:compressDebugAndroidTestAssets FROM-CACHE
+> Task :feature:player:desugarDebugAndroidTestFileDependencies FROM-CACHE
+> Task :feature:player:checkDebugAndroidTestDuplicateClasses
+> Task :feature:profile:processDebugAndroidTestResources
+> Task :feature:player:mergeDebugAndroidTestResources
+> Task :feature:library:mergeDebugAndroidTestResources
+> Task :feature:home:mergeExtDexDebugAndroidTest
+> Task :feature:player:mergeLibDexDebugAndroidTest
+> Task :feature:player:mergeDebugAndroidTestJniLibFolders
+> Task :feature:player:mergeDebugAndroidTestNativeLibs
+
+> Task :feature:player:stripDebugAndroidTestDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so.
+
+> Task :feature:player:validateSigningDebugAndroidTest
+> Task :feature:player:writeDebugAndroidTestSigningConfigVersions
+> Task :feature:profile:compileDebugAndroidTestKotlin NO-SOURCE
+> Task :feature:profile:compileDebugAndroidTestJavaWithJavac NO-SOURCE
+> Task :feature:home:packageDebugAndroidTest
+> Task :feature:home:createDebugAndroidTestApkListingFileRedirect
+> Task :feature:home:connectedDebugAndroidTest
+> Task :feature:search:preDebugAndroidTestBuild UP-TO-DATE
+> Task :feature:profile:dexBuilderDebugAndroidTest
+> Task :feature:search:checkDebugAndroidTestAarMetadata
+> Task :feature:search:generateDebugAndroidTestResValues UP-TO-DATE
+> Task :feature:profile:mergeDebugAndroidTestGlobalSynthetics FROM-CACHE
+> Task :feature:search:mapDebugAndroidTestSourceSetPaths
+> Task :feature:profile:processDebugAndroidTestJavaRes NO-SOURCE
+> Task :feature:search:generateDebugAndroidTestResources FROM-CACHE
+> Task :feature:profile:mergeProjectDexDebugAndroidTest
+> Task :feature:profile:mergeDebugAndroidTestNativeLibs
+
+> Task :feature:profile:stripDebugAndroidTestDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
+
+> Task :feature:profile:validateSigningDebugAndroidTest
+> Task :feature:library:processDebugAndroidTestResources
+> Task :feature:profile:writeDebugAndroidTestSigningConfigVersions
+> Task :feature:library:compileDebugAndroidTestKotlin NO-SOURCE
+> Task :feature:library:compileDebugAndroidTestJavaWithJavac NO-SOURCE
+> Task :feature:player:processDebugAndroidTestResources
+> Task :feature:player:compileDebugAndroidTestKotlin NO-SOURCE
+> Task :feature:player:compileDebugAndroidTestJavaWithJavac NO-SOURCE
+> Task :feature:library:dexBuilderDebugAndroidTest
+> Task :feature:library:mergeDebugAndroidTestGlobalSynthetics FROM-CACHE
+> Task :feature:library:processDebugAndroidTestJavaRes NO-SOURCE
+> Task :feature:player:dexBuilderDebugAndroidTest
+> Task :feature:library:mergeProjectDexDebugAndroidTest
+> Task :feature:player:mergeDebugAndroidTestGlobalSynthetics FROM-CACHE
+> Task :feature:player:processDebugAndroidTestJavaRes NO-SOURCE
+hud1080_small(AVD) - 14 Tests 3/37 completed. (0 skipped) (0 failed)
+> Task :feature:profile:mergeDebugAndroidTestJavaResource
+> Task :feature:library:mergeDebugAndroidTestJavaResource
+> Task :feature:player:mergeProjectDexDebugAndroidTest
+> Task :feature:player:mergeExtDexDebugAndroidTest
+> Task :feature:search:processDebugAndroidTestManifest
+> Task :feature:search:javaPreCompileDebugAndroidTest FROM-CACHE
+> Task :feature:search:mergeDebugAndroidTestShaders
+> Task :feature:search:compileDebugAndroidTestShaders NO-SOURCE
+> Task :feature:search:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :feature:search:mergeDebugAndroidTestAssets
+> Task :feature:search:compressDebugAndroidTestAssets FROM-CACHE
+> Task :feature:profile:packageDebugAndroidTest
+> Task :feature:profile:createDebugAndroidTestApkListingFileRedirect
+> Task :feature:search:desugarDebugAndroidTestFileDependencies FROM-CACHE
+> Task :feature:profile:connectedDebugAndroidTest
+> Task :feature:search:checkDebugAndroidTestDuplicateClasses
+> Task :feature:library:packageDebugAndroidTest
+> Task :feature:search:mergeDebugAndroidTestJniLibFolders
+> Task :feature:library:createDebugAndroidTestApkListingFileRedirect
+> Task :feature:library:connectedDebugAndroidTest
+> Task :feature:search:mergeExtDexDebugAndroidTest FROM-CACHE
+> Task :feature:search:validateSigningDebugAndroidTest
+> Task :feature:search:writeDebugAndroidTestSigningConfigVersions
+> Task :feature:search:mergeDebugAndroidTestNativeLibs
+> Task :feature:search:mergeDebugAndroidTestResources
+
+> Task :feature:search:stripDebugAndroidTestDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
+
+> Task :feature:search:mergeLibDexDebugAndroidTest
+hud1080_small(AVD) - 14 Tests 5/37 completed. (0 skipped) (0 failed)
+> Task :feature:player:mergeDebugAndroidTestJavaResource
+> Task :feature:search:processDebugAndroidTestResources
+> Task :feature:search:compileDebugAndroidTestKotlin NO-SOURCE
+> Task :feature:search:compileDebugAndroidTestJavaWithJavac NO-SOURCE
+> Task :feature:search:dexBuilderDebugAndroidTest
+> Task :feature:search:mergeDebugAndroidTestGlobalSynthetics FROM-CACHE
+> Task :feature:search:processDebugAndroidTestJavaRes NO-SOURCE
+> Task :feature:search:mergeProjectDexDebugAndroidTest
+> Task :feature:player:packageDebugAndroidTest
+> Task :feature:player:createDebugAndroidTestApkListingFileRedirect
+> Task :feature:player:connectedDebugAndroidTest
+hud1080_small(AVD) - 14 Tests 6/37 completed. (0 skipped) (0 failed)
+> Task :feature:search:mergeDebugAndroidTestJavaResource
+> Task :feature:search:packageDebugAndroidTest
+> Task :feature:search:createDebugAndroidTestApkListingFileRedirect
+> Task :feature:search:connectedDebugAndroidTest
+hud1080_small(AVD) - 14 Tests 10/37 completed. (0 skipped) (0 failed)
+hud1080_small(AVD) - 14 Tests 11/37 completed. (0 skipped) (0 failed)
+hud1080_small(AVD) - 14 Tests 12/37 completed. (0 skipped) (0 failed)
+hud1080_small(AVD) - 14 Tests 14/37 completed. (0 skipped) (0 failed)
+hud1080_small(AVD) - 14 Tests 15/37 completed. (0 skipped) (0 failed)
+hud1080_small(AVD) - 14 Tests 17/37 completed. (0 skipped) (0 failed)
+hud1080_small(AVD) - 14 Tests 23/37 completed. (0 skipped) (0 failed)
+hud1080_small(AVD) - 14 Tests 25/37 completed. (0 skipped) (0 failed)
+hud1080_small(AVD) - 14 Tests 27/37 completed. (0 skipped) (0 failed)
+hud1080_small(AVD) - 14 Tests 28/37 completed. (0 skipped) (0 failed)
+hud1080_small(AVD) - 14 Tests 30/37 completed. (0 skipped) (0 failed)
+hud1080_small(AVD) - 14 Tests 32/37 completed. (0 skipped) (0 failed)
+hud1080_small(AVD) - 14 Tests 34/37 completed. (0 skipped) (0 failed)
+hud1080_small(AVD) - 14 Tests 35/37 completed. (0 skipped) (0 failed)
+Finished 37 tests on hud1080_small(AVD) - 14
+
+> Task :core:data:connectedDebugAndroidTest
+Starting 1 tests on hud1080_small(AVD) - 14
+
+Finished 1 tests on hud1080_small(AVD) - 14
+
+> Task :core:database:connectedDebugAndroidTest
+Starting 2 tests on hud1080_small(AVD) - 14
+
+Finished 2 tests on hud1080_small(AVD) - 14
+
+BUILD SUCCESSFUL in 7m 46s
+764 actionable tasks: 311 executed, 78 from cache, 375 up-to-date

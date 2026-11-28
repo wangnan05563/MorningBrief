@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuite name="com.morningbrief.core.database.RoomMigrationInstrumentedTest" tests="2" failures="0" errors="0" skipped="0" time="4.719" timestamp="2026-11-28T22:02:12" hostname="localhost">
+  <properties>
+    <property name="device" value="hud1080_small(AVD) - 14" />
+    <property name="flavor" value="" />
+    <property name="project" value=":core:database" />
+  </properties>
+  <testcase name="v1ToV2KeepsUpdatedAtAndDoesNotAddUnknownColumn" classname="com.morningbrief.core.database.RoomMigrationInstrumentedTest" time="1.889" />
+  <testcase name="v1ToV4AddsDetailAndTimelineColumnsWithDefaults" classname="com.morningbrief.core.database.RoomMigrationInstrumentedTest" time="0.984" />
+</testsuite>
