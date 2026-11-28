@@ -41,6 +41,24 @@ class HomeFlowTest {
     }
 
     @Test
+    fun morningQueueExcludesHeardDownloadedAndQueuedEpisodes() = runBlocking {
+        DemoContent.seedIfEmpty(app.container.contentRepository)
+        val viewModel = HomeViewModel(app.container.contentRepository, app.container.settingsRepository)
+        val state = viewModel.uiState.first { !it.loading }
+        val queueIds = app.container.contentRepository.queueIds().first()
+        val progress = app.container.contentRepository.progress().first()
+        val downloads = app.container.contentRepository.downloads().first()
+        val ids = state.morningCandidates.map { it.id }
+
+        assertTrue(ids.size <= 5)
+        assertEquals(ids.size, ids.distinct().size)
+        assertTrue(state.morningCandidates.all { it.date == LocalDate.now().toString() })
+        assertTrue(ids.none { it in queueIds })
+        assertTrue(progress.none { it.episodeId in ids && (it.completed || it.positionMs > 0L) })
+        assertTrue(downloads.none { it.episodeId in ids && it.state == "COMPLETED" })
+    }
+
+    @Test
     fun switchingChannelKeepsOnlyItsEpisodes() = runBlocking {
         DemoContent.seedIfEmpty(app.container.contentRepository)
         val viewModel = HomeViewModel(app.container.contentRepository, app.container.settingsRepository)

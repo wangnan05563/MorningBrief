@@ -30,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
@@ -74,10 +75,12 @@ fun HomeRoute(
     onOpenEpisode: (String) -> Unit,
     onPlayEpisode: (Episode) -> Unit,
     onProfile: () -> Unit,
+    onMorningListen: (List<Episode>, Boolean) -> Unit = { _, _ -> },
     currentEpisode: Episode? = null,
     currentPositionMs: Long = 0L,
     currentDurationMs: Long = 0L,
     offline: Boolean = false,
+    wifiAvailable: Boolean = false,
 ) {
     val viewModel: HomeViewModel = viewModel(
         factory = object : ViewModelProvider.Factory {
@@ -96,10 +99,12 @@ fun HomeRoute(
         onOpenEpisode = onOpenEpisode,
         onPlayEpisode = onPlayEpisode,
         onProfile = onProfile,
+        onMorningListen = onMorningListen,
         currentEpisode = currentEpisode,
         currentPositionMs = currentPositionMs,
         currentDurationMs = currentDurationMs,
         offline = offline,
+        wifiAvailable = wifiAvailable,
     )
 }
 
@@ -113,10 +118,12 @@ fun HomeScreen(
     onOpenEpisode: (String) -> Unit,
     onPlayEpisode: (Episode) -> Unit,
     onProfile: () -> Unit,
+    onMorningListen: (List<Episode>, Boolean) -> Unit = { _, _ -> },
     currentEpisode: Episode? = null,
     currentPositionMs: Long = 0L,
     currentDurationMs: Long = 0L,
     offline: Boolean = false,
+    wifiAvailable: Boolean = false,
 ) {
     if (state.loading) {
         HomeSkeleton()
@@ -125,6 +132,7 @@ fun HomeScreen(
 
     val colors = LocalMorningBriefColors.current
     val listState = rememberLazyListState()
+    val morningAutoPlay = shouldAutoPlayMorningListen(wifiAvailable, state.wifiOnlyAutoplay)
     val channelById = state.channels.associateBy { it.id }
     val totalCount = state.sections.sumOf { it.total }
     val storyItems = state.sections
@@ -268,6 +276,16 @@ fun HomeScreen(
                     }
                 }
             }
+            if (state.todayHasContent) {
+                item {
+                    MorningListenCard(
+                        count = state.morningCandidates.size,
+                        autoPlay = morningAutoPlay,
+                        offline = offline,
+                        onClick = { onMorningListen(state.morningCandidates, morningAutoPlay) },
+                    )
+                }
+            }
             continueEpisode?.let { episode ->
                 item {
                     MBContinueCard(
@@ -331,6 +349,83 @@ fun HomeScreen(
                         )
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MorningListenCard(
+    count: Int,
+    autoPlay: Boolean,
+    offline: Boolean,
+    onClick: () -> Unit,
+) {
+    val colors = LocalMorningBriefColors.current
+    val enabled = count > 0 && !offline
+    val subtitle = when {
+        offline -> "离线状态不可生成队列"
+        count == 0 -> "今日节目已全部在队列或听过了"
+        !autoPlay -> "蜂窝网络 · 仅加入队列，不自动播放"
+        else -> "今日未听 $count 条 · 最多加入 5 条"
+    }
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = MorningBriefDimensions.pagePadding)
+            .alpha(if (enabled) 1f else 0.55f),
+        shape = RoundedCornerShape(MorningBriefDimensions.corner),
+        colors = CardDefaults.cardColors(containerColor = colors.card),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("home-morning-listen")
+                .clickable(enabled = enabled, onClick = onClick)
+                .padding(horizontal = MorningBriefSpacing.md, vertical = MorningBriefSpacing.compact),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.compact),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(colors.brandSoft),
+                contentAlignment = Alignment.Center,
+            ) {
+                MBIconVector(icon = MBIcon.Sun, color = colors.brand, size = 20.dp)
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = "一键晨听",
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = colors.textPrimary,
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(if (enabled) colors.brandSoft else colors.divider)
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+            ) {
+                Text(
+                    text = if (enabled) "生成队列" else "暂无节目",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (enabled) colors.brand else colors.textSecondary,
+                )
             }
         }
     }

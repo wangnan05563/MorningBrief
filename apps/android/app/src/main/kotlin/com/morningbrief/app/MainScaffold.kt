@@ -2,6 +2,7 @@ package com.morningbrief.app
 
 import android.content.Intent
 import android.net.Uri
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -75,7 +76,9 @@ fun MainScaffold(
     val isTab = tabs.any { it.route == route }
     val context = LocalContext.current
     val colors = LocalMorningBriefColors.current
-    val networkAvailable = rememberNetworkAvailable()
+    val networkStatus = rememberNetworkStatus()
+    val networkAvailable = networkStatus.available
+    val wifiAvailable = networkStatus.isWifi
     val updatesScreenState = rememberUpdatesScreenState()
 
     LaunchedEffect(playback.episode?.id) {
@@ -169,10 +172,36 @@ fun MainScaffold(
                         navController.navigate("episode/${Uri.encode(episode.id)}")
                     },
                     onProfile = { navController.navigate("profile") },
+                    onMorningListen = { candidates, autoPlay ->
+                        val alreadyQueued = player.state.value.queue.map { it.id }.toSet()
+                        val fresh = candidates.filter { it.id !in alreadyQueued }
+                        if (fresh.isEmpty()) {
+                            Toast.makeText(context, "今日节目已在队列中", Toast.LENGTH_SHORT).show()
+                        } else {
+                            fresh.forEach(player::enqueue)
+                            if (autoPlay) {
+                                val targetIndex = player.state.value.queue
+                                    .indexOfFirst { it.id == fresh.first().id }
+                                if (targetIndex >= 0) player.playAt(targetIndex)
+                                Toast.makeText(
+                                    context,
+                                    "已开始晨听 · 加入 ${fresh.size} 条",
+                                    Toast.LENGTH_SHORT,
+                                ).show()
+                            } else {
+                                Toast.makeText(
+                                    context,
+                                    "已加入队列 ${fresh.size} 条 · 蜂窝网络下未自动播放",
+                                    Toast.LENGTH_SHORT,
+                                ).show()
+                            }
+                        }
+                    },
                     currentEpisode = playback.episode,
                     currentPositionMs = playback.positionMs,
                     currentDurationMs = playback.durationMs,
                     offline = !networkAvailable,
+                    wifiAvailable = wifiAvailable,
                 )
             }
             composable("updates") {

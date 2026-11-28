@@ -34,6 +34,9 @@ data class HomeUiState(
     val continueEpisode: Episode? = null,
     val continueProgress: PlayProgress? = null,
     val briefs: List<Episode> = emptyList(),
+    val morningCandidates: List<Episode> = emptyList(),
+    val todayHasContent: Boolean = false,
+    val wifiOnlyAutoplay: Boolean = true,
     val sections: List<ChannelSection> = emptyList(),
     val preferredEmpty: Boolean = false,
 ) {
@@ -46,14 +49,35 @@ class HomeViewModel(
 ) : ViewModel() {
     private val filter = MutableStateFlow<HomeFilter>(HomeFilter.All)
 
+    private val sourceContext = combine(
+        repository.downloads(),
+        repository.queueIds(),
+        filter,
+    ) { downloads, queueIds, activeFilter ->
+        Triple(
+            downloads.filter { it.state == "COMPLETED" }.map { it.episodeId }.toSet(),
+            queueIds.toSet(),
+            activeFilter,
+        )
+    }
+
     val uiState: StateFlow<HomeUiState> = combine(
         repository.episodes(),
         repository.channels(),
         repository.progress(),
         settingsRepository.settings,
-        filter,
-    ) { episodes, channels, progress, settings, activeFilter ->
-        buildState(episodes, channels, progress, settings.preferredChannelIds, activeFilter)
+        sourceContext,
+    ) { episodes, channels, progress, settings, source ->
+        buildState(
+            allEpisodes = episodes,
+            allChannels = channels,
+            progress = progress,
+            preferredIds = settings.preferredChannelIds,
+            activeFilter = source.third,
+            downloadedIds = source.first,
+            queueIds = source.second,
+            wifiOnlyAutoplay = settings.wifiOnlyAutoplay,
+        )
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
@@ -70,6 +94,9 @@ class HomeViewModel(
         progress: List<PlayProgress>,
         preferredIds: Set<String>,
         activeFilter: HomeFilter,
+        downloadedIds: Set<String>,
+        queueIds: Set<String>,
+        wifiOnlyAutoplay: Boolean,
     ): HomeUiState {
         val filteredChannels = when (activeFilter) {
             HomeFilter.All -> allChannels
@@ -85,6 +112,15 @@ class HomeViewModel(
             .sortedWith(compareByDescending<Episode> { it.date }.thenByDescending { it.updatedAt })
             .distinctBy { it.channelId }
             .take(3)
+        val morningCandidates = buildMorningQueue(
+            episodes = allEpisodes,
+            channels = allChannels,
+            progress = progress,
+            completedDownloadIds = downloadedIds,
+            queueIds = queueIds,
+            preferredChannelIds = preferredIds,
+            today = today,
+        )
         val sections = filteredChannels.mapNotNull { channel ->
             val rows = filteredEpisodes.filter { it.channelId == channel.id }
             if (rows.isEmpty()) null else ChannelSection(channel, rows.take(3), rows.size)
@@ -104,6 +140,9 @@ class HomeViewModel(
             continueEpisode = continueItem,
             continueProgress = continueItem?.let { progressByEpisode[it.id] },
             briefs = briefs,
+            morningCandidates = morningCandidates,
+            todayHasContent = allEpisodes.any { it.date == today },
+            wifiOnlyAutoplay = wifiOnlyAutoplay,
             sections = sections,
             preferredEmpty = preferredEmpty,
         )
