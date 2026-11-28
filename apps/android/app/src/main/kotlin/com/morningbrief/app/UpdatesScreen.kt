@@ -124,6 +124,10 @@ internal fun UpdatesScreen(
     onOpenPlayer: () -> Unit,
     onSearch: () -> Unit,
     onProfile: () -> Unit,
+    currentEpisode: Episode? = null,
+    currentPositionMs: Long = 0L,
+    currentDurationMs: Long = 0L,
+    currentIsPlaying: Boolean = false,
 ) {
     val episodes by repository.episodes().collectAsStateWithLifecycle(initialValue = emptyList())
     val channels by repository.channels().collectAsStateWithLifecycle(initialValue = emptyList())
@@ -229,17 +233,18 @@ internal fun UpdatesScreen(
             }
         }
     }
-    val continueEpisode = remember(view, state.episodes, state.progress) {
-        if (view != UpdateView.Feed) {
-            null
-        } else {
-            state.episodes
-                .filter { episode ->
-                    val progressRow = state.progress[episode.id]
-                    progressRow != null && !progressRow.completed && progressRow.positionMs > 0L
-                }
-                .maxByOrNull { state.progress[it.id]?.updatedAt ?: 0L }
-        }
+    val progressContinueEpisode = remember(state.episodes, state.progress) {
+        state.episodes
+            .filter { episode ->
+                val progressRow = state.progress[episode.id]
+                progressRow != null && !progressRow.completed && progressRow.positionMs > 0L
+            }
+            .maxByOrNull { state.progress[it.id]?.updatedAt ?: 0L }
+    }
+    val continueEpisode = if (view == UpdateView.Feed) {
+        currentEpisode ?: progressContinueEpisode
+    } else {
+        null
     }
 
     fun resetFilters() {
@@ -390,7 +395,12 @@ internal fun UpdatesScreen(
                 if (continueEpisode != null) {
                     item {
                         val progressRow = state.progress[continueEpisode.id]
-                        val ratio = progressRatio(continueEpisode, progressRow)
+                        val isLive = currentEpisode?.id == continueEpisode.id
+                        val ratio = if (isLive) {
+                            liveProgressRatio(continueEpisode, currentPositionMs, currentDurationMs)
+                        } else {
+                            progressRatio(continueEpisode, progressRow)
+                        }
                         ContinueUpdateCard(
                             meta = "${formatUpdateDate(continueEpisode.date)} · 继续播放",
                             title = continueEpisode.title,
@@ -440,13 +450,23 @@ internal fun UpdatesScreen(
                 } else {
                     items(visibleEpisodes, key = Episode::id) { episode ->
                         val progressRow = state.progress[episode.id]
-                        val ratio = progressRatio(episode, progressRow)
+                        val isLive = currentEpisode?.id == episode.id
+                        val ratio = if (isLive) {
+                            liveProgressRatio(episode, currentPositionMs, currentDurationMs)
+                        } else {
+                            progressRatio(episode, progressRow)
+                        }
                         val percent = (ratio * 100).roundToInt().coerceIn(1, 100)
                         MBUpdateCard(
                             title = episode.title,
                             meta = "${formatUpdateDate(episode.date)} · ${channelName(state.channels, episode.channelId)}",
                             progress = ratio,
                             statusText = when {
+                                isLive -> {
+                                    val stateLabel = if (currentIsPlaying) "正在播放" else "已暂停"
+                                    val total = currentDurationMs.takeIf { it > 0L } ?: episode.durationMs
+                                    "$stateLabel $percent% · ${formatDuration(total)}"
+                                }
                                 progressRow?.completed == true -> "已听完 · ${formatDuration(episode.durationMs)}"
                                 progressRow != null && progressRow.positionMs > 0L -> "已听 $percent% · ${formatDuration(episode.durationMs)}"
                                 else -> "未播放 · ${formatDuration(episode.durationMs)}"
@@ -680,6 +700,12 @@ private fun ToolAction(
             )
         }
     }
+}
+
+private fun liveProgressRatio(episode: Episode, positionMs: Long, durationMs: Long): Float {
+    val duration = durationMs.takeIf { it > 0L } ?: episode.durationMs
+    if (duration <= 0L) return 0f
+    return (positionMs.toFloat() / duration.toFloat()).coerceIn(0f, 1f)
 }
 
 private fun progressRatio(episode: Episode, progress: PlayProgress?): Float {

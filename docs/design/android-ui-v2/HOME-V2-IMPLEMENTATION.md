@@ -97,3 +97,38 @@
 - 页面筛选状态为会话级保留；进程被系统回收后会回到默认「全部 / 最新」，这与当前 App 其他页面保持一致。
 - 播放页仍是既有 V1 页面（T06548 范围），其频道副标题显示原始 `ch-tech`，不在本任务内修复。
 
+## T06548 全局迷你播放器与底栏（AC-15）
+
+### 代码落点
+
+- `apps/android/app/src/main/kotlin/com/morningbrief/app/MainScaffold.kt`
+  - 删除私有 `MiniPlayerBar` / `MiniPlayerControl`，统一改用设计系统 `MBMiniPlayer`：频道封面占位、节目标题、`正在播放 / 已暂停 / 播放失败` 状态、进度条、播放/暂停、下一集。
+  - 点击迷你播放器主体进入播放页，播放按钮直接调用同一个 `PlayerController`，不新建播放器实例。
+  - Material3 `NavigationBar` 替换为 `MBBottomTabBar` + `MBBottomTabItem`，三个 Tab 使用 `MBVector` 的 Sun / Refresh / Person 图标，选中态走品牌色，未选中态走次级文字色。
+  - `PlayerController.state` 作为唯一播放状态源：同一份 `PlaybackState` 传给全局迷你播放器、首页与频道更新。
+- `apps/android/feature/home/src/main/kotlin/com/morningbrief/feature/home/HomeScreen.kt`
+  - `HomeRoute` / `HomeScreen` 增加当前播放节目、位置与时长入参；当前节目不是 Hero 时，继续收听卡优先展示实时播放节目和实时进度，没有实时节目时回退仓库进度。
+  - 进度比例与剩余时间支持实际播放器时长，避免「播放条 0:16/0:20，继续卡却按 25:00 计算」的错位。
+- `apps/android/app/src/main/kotlin/com/morningbrief/app/UpdatesScreen.kt`
+  - 继续播放卡优先使用当前播放节目；列表当前节目的进度环与状态文案使用实时 `PlaybackState`，其余节目继续使用落库 `PlayProgress`。
+  - 实时状态文案为「正在播放 X% · 时长 / 已暂停 X% · 时长」，不伪造播放量。
+  - 没有改动 `MediaPlaybackController`、播放服务、通知或队列持久化逻辑，只改 UI 读取路径。
+
+### 验收映射
+
+| AC-15 检查项 | 实机表现 | 证据 |
+| --- | --- | --- |
+| 当前节目变化后迷你播放器同步 | 从「AI 周报」自动连播到「产品观察」时，标题、封面首字、状态和 0:01/0:20 进度同时变化；暂停/播放图标随 `isPlaying` 切换 | `evidence/t06548-home-miniplayer.png` |
+| 首页继续收听同步 | 首页继续卡与迷你播放器同时显示「《思考，快与慢》第 12 章」；两边均为 `0:16 / 0:20`，继续卡剩余 `0:03`、进度 82% | `evidence/t06548-home-sync.png` |
+| 频道更新进度环同步 | 第 12 章更新卡显示「已暂停 82% · 0:20」，右侧进度环同为 82%；迷你播放器同为 `0:16 / 0:20` | `evidence/t06548-updates-sync.png` |
+| 详情页播放条同步 | 从频道更新进入第 12 章详情，详情页底部全局播放条显示同一节目与 `0:16 / 0:20`；点击播放后切到第 11 章并显示「正在播放 · 0:00 / 0:20」 | `evidence/t06548-detail-playerbar.png`、`evidence/t06548-detail-playing.png` |
+| 底栏替换 | 今日/更新/我的使用 Sun/Refresh/Person 矢量图标，选中项品牌色，切换页面保持选中态 | `evidence/t06548-home-miniplayer.png` |
+| 构建/安装 | `:app:assembleDebug` 成功；`adb install -r` 成功；最终包冷启动后复测 | `E:\t06548-build2.log`；`emulator-5556` 实机 |
+
+### 已知边界
+
+- 详情页主体仍是 V1 页面，Hero 内的大按钮不会随播放状态切换文案；本任务交付的是详情页底部全局播放条。详情页主体重构由 T06551～T06556 负责。
+- 当前演示音频文件实际时长约 20 秒，而节目元信息时长写作 25:00；迷你播放器与实时进度按实际媒体时长显示，落库状态仍按既有播放器逻辑保存。这是演示夹具差异，不在本任务修改播放服务。
+- `MBMiniPlayer` 的播放/暂停与下一集按钮已可点击；TalkBack 文案与触控目标将在无障碍收口任务统一补齐。
+
+

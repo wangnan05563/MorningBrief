@@ -2,30 +2,17 @@ package com.morningbrief.app
 
 import android.content.Intent
 import android.net.Uri
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusable
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -34,22 +21,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.onClick
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
@@ -57,8 +32,14 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.morningbrief.core.data.AppDataContainer
+import com.morningbrief.core.designsystem.LocalMorningBriefColors
+import com.morningbrief.core.designsystem.MBBottomTabBar
+import com.morningbrief.core.designsystem.MBBottomTabItem
+import com.morningbrief.core.designsystem.MBCoverPlaceholder
+import com.morningbrief.core.designsystem.MBIconVector
+import com.morningbrief.core.designsystem.MBMiniPlayer
+import com.morningbrief.core.designsystem.MBVector
 import com.morningbrief.core.designsystem.MorningBriefColors
-import com.morningbrief.core.designsystem.MorningBriefDimensions
 import com.morningbrief.core.designsystem.MorningBriefSpacing
 import com.morningbrief.core.model.Episode
 import com.morningbrief.core.player.PlaybackState
@@ -68,12 +49,16 @@ import com.morningbrief.feature.home.HomeRoute
 import com.morningbrief.feature.player.PlayerRoute
 import kotlinx.coroutines.flow.StateFlow
 
-private data class MainTab(val route: String, val label: String, val glyph: String)
+private data class MainTab(
+    val route: String,
+    val label: String,
+    val icon: MBVector,
+)
 
 private val tabs = listOf(
-    MainTab("home", "今日", "☀"),
-    MainTab("updates", "更新", "↻"),
-    MainTab("profile", "我的", "◎"),
+    MainTab("home", "今日", MBVector.Sun),
+    MainTab("updates", "更新", MBVector.Refresh),
+    MainTab("profile", "我的", MBVector.Person),
 )
 
 @Composable
@@ -89,6 +74,7 @@ fun MainScaffold(
     val playback by player.state.collectAsStateWithLifecycle()
     val isTab = tabs.any { it.route == route }
     val context = LocalContext.current
+    val colors = LocalMorningBriefColors.current
     val networkAvailable = rememberNetworkAvailable()
     val updatesScreenState = rememberUpdatesScreenState()
 
@@ -107,17 +93,40 @@ fun MainScaffold(
         bottomBar = {
             Column {
                 if (route != "player" && route != "drive" && playback.episode != null) {
-                    MiniPlayerBar(
-                        state = playback,
-                        onToggle = player::toggle,
-                        onNext = player::next,
+                    val title = playback.episode?.title.orEmpty()
+                    MBMiniPlayer(
+                        title = title,
+                        status = when {
+                            playback.error != null -> "播放失败，点按重试"
+                            playback.isPlaying ->
+                                "正在播放 · ${formatTime(playback.positionMs)} / ${formatTime(playback.durationMs)}"
+                            else ->
+                                "已暂停 · ${formatTime(playback.positionMs)} / ${formatTime(playback.durationMs)}"
+                        },
+                        progress = if (playback.durationMs > 0L) {
+                            (playback.positionMs.toFloat() / playback.durationMs.toFloat()).coerceIn(0f, 1f)
+                        } else {
+                            0f
+                        },
+                        cover = {
+                            MBCoverPlaceholder(
+                                label = title.take(1),
+                                seed = playback.episode?.channelId.orEmpty(),
+                                modifier = Modifier.size(44.dp),
+                                corner = 12.dp,
+                            )
+                        },
                         onClick = { navController.navigate("player") },
+                        onToggle = player::toggle,
+                        isPlaying = playback.isPlaying,
+                        onNext = player::next,
                     )
                 }
                 if (isTab) {
-                    NavigationBar {
-                        tabs.forEach { tab ->
-                            NavigationBarItem(
+                    MBBottomTabBar(
+                        items = tabs.map { tab ->
+                            MBBottomTabItem(
+                                label = tab.label,
                                 selected = route == tab.route,
                                 onClick = {
                                     navController.navigate(tab.route) {
@@ -128,11 +137,16 @@ fun MainScaffold(
                                         restoreState = true
                                     }
                                 },
-                                icon = { Text(tab.glyph) },
-                                label = { Text(tab.label) },
+                                icon = { selected ->
+                                    MBIconVector(
+                                        icon = tab.icon,
+                                        color = if (selected) colors.brand else colors.textSecondary,
+                                        size = 22.dp,
+                                    )
+                                },
                             )
-                        }
-                    }
+                        },
+                    )
                 }
             }
         },
@@ -155,6 +169,9 @@ fun MainScaffold(
                         navController.navigate("episode/${Uri.encode(episode.id)}")
                     },
                     onProfile = { navController.navigate("profile") },
+                    currentEpisode = playback.episode,
+                    currentPositionMs = playback.positionMs,
+                    currentDurationMs = playback.durationMs,
                 )
             }
             composable("updates") {
@@ -167,6 +184,10 @@ fun MainScaffold(
                     onOpenPlayer = { navController.navigate("player") },
                     onSearch = { navController.navigate("search") },
                     onProfile = { navController.navigate("profile") },
+                    currentEpisode = playback.episode,
+                    currentPositionMs = playback.positionMs,
+                    currentDurationMs = playback.durationMs,
+                    currentIsPlaying = playback.isPlaying,
                 )
             }
             composable("profile") {
@@ -266,120 +287,6 @@ fun MainScaffold(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun MiniPlayerBar(
-    state: PlaybackState,
-    onToggle: () -> Unit,
-    onNext: () -> Unit,
-    onClick: () -> Unit,
-) {
-    val ratio = if (state.durationMs > 0) (state.positionMs.toFloat() / state.durationMs).coerceIn(0f, 1f) else 0f
-    var dragTotal by remember(state.episode?.id) { mutableFloatStateOf(0f) }
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surface,
-    ) {
-        Column {
-            LinearProgressIndicator(
-                progress = { ratio },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(MorningBriefDimensions.progressHeight),
-            )
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = MorningBriefDimensions.miniPlayerHeight)
-                    .pointerInput(state.episode?.id) {
-                        detectVerticalDragGestures(
-                            onDragStart = { dragTotal = 0f },
-                            onDragCancel = { dragTotal = 0f },
-                            onVerticalDrag = { change, amount ->
-                                change.consume()
-                                dragTotal += amount
-                            },
-                            onDragEnd = {
-                                if (dragTotal < -40f) onClick()
-                                dragTotal = 0f
-                            },
-                        )
-                    }
-                    .padding(horizontal = MorningBriefSpacing.md),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Row(
-                    modifier = Modifier
-                        .weight(1f)
-                        .semantics(mergeDescendants = true) {
-                            contentDescription = "打开播放器：" + state.episode?.title.orEmpty().ifBlank { "正在播放" }
-                        }
-                        .clickable(onClick = onClick),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(MorningBriefDimensions.avatar)
-                            .clip(RoundedCornerShape(MorningBriefDimensions.corner))
-                            .background(MaterialTheme.colorScheme.primaryContainer),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text("♪", color = MaterialTheme.colorScheme.onPrimaryContainer)
-                    }
-                    Spacer(Modifier.width(MorningBriefSpacing.md))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            state.episode?.title.orEmpty().ifBlank { "正在播放" },
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                        Text(
-                            if (state.error != null) "播放失败，点按重试" else "正在播放 · ${formatTime(state.positionMs)} / ${formatTime(state.durationMs)}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = if (state.error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-                MiniPlayerControl(
-                    label = if (state.isPlaying) "暂停" else "播放",
-                    glyph = if (state.isPlaying) "⏸" else "▶",
-                    onPress = onToggle,
-                )
-                MiniPlayerControl(
-                    label = "下一集",
-                    glyph = "⏭",
-                    onPress = onNext,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun MiniPlayerControl(
-    label: String,
-    glyph: String,
-    onPress: () -> Unit,
-) {
-    Box(
-        modifier = Modifier
-            .size(MorningBriefDimensions.miniControl)
-            .focusable()
-            .clearAndSetSemantics {
-                contentDescription = label
-                role = Role.Button
-                onClick {
-                    onPress()
-                    true
-                }
-            }
-            .clickable(onClick = onPress),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(glyph, style = MaterialTheme.typography.titleLarge)
     }
 }
 

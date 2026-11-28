@@ -71,6 +71,9 @@ fun HomeRoute(
     onOpenEpisode: (String) -> Unit,
     onPlayEpisode: (Episode) -> Unit,
     onProfile: () -> Unit,
+    currentEpisode: Episode? = null,
+    currentPositionMs: Long = 0L,
+    currentDurationMs: Long = 0L,
 ) {
     val viewModel: HomeViewModel = viewModel(
         factory = object : ViewModelProvider.Factory {
@@ -89,6 +92,9 @@ fun HomeRoute(
         onOpenEpisode = onOpenEpisode,
         onPlayEpisode = onPlayEpisode,
         onProfile = onProfile,
+        currentEpisode = currentEpisode,
+        currentPositionMs = currentPositionMs,
+        currentDurationMs = currentDurationMs,
     )
 }
 
@@ -102,6 +108,9 @@ fun HomeScreen(
     onOpenEpisode: (String) -> Unit,
     onPlayEpisode: (Episode) -> Unit,
     onProfile: () -> Unit,
+    currentEpisode: Episode? = null,
+    currentPositionMs: Long = 0L,
+    currentDurationMs: Long = 0L,
 ) {
     if (state.loading) {
         HomeSkeleton()
@@ -117,6 +126,18 @@ fun HomeScreen(
         .distinctBy { it.id }
         .filter { it.id != state.hero?.id }
         .take(4)
+    val liveContinueEpisode = currentEpisode?.takeIf { it.id != state.hero?.id }
+    val continueEpisode = liveContinueEpisode ?: state.continueEpisode
+    val continuePosition = if (liveContinueEpisode != null) {
+        currentPositionMs.coerceAtLeast(0L)
+    } else {
+        state.continueProgress?.positionMs ?: 0L
+    }
+    val continueDuration = if (liveContinueEpisode != null) {
+        currentDurationMs.takeIf { it > 0L } ?: liveContinueEpisode.durationMs
+    } else {
+        continueEpisode?.durationMs ?: 0L
+    }
 
     LazyColumn(
         state = listState,
@@ -195,13 +216,13 @@ fun HomeScreen(
                     )
                 }
             }
-            state.continueEpisode?.let { episode ->
+            continueEpisode?.let { episode ->
                 item {
                     MBContinueCard(
                         title = episode.title,
                         subtitle = channelLabel(episode, channelById),
-                        progress = progressRatio(state, episode),
-                        remaining = remainingText(state, episode),
+                        progress = progressRatio(episode, continuePosition, continueDuration),
+                        remaining = remainingText(continuePosition, continueDuration),
                         modifier = Modifier.padding(horizontal = MorningBriefDimensions.pagePadding),
                         onClick = { onOpenEpisode(episode.id) },
                         onContinue = { onPlayEpisode(episode) },
@@ -551,14 +572,14 @@ private fun storyMeta(episode: Episode, channelName: String): String =
         formatDate(episode.date),
     ).joinToString(" · ")
 
-private fun progressRatio(state: HomeUiState, episode: Episode): Float {
-    val position = state.continueProgress?.positionMs ?: 0L
-    return if (episode.durationMs > 0) (position.toFloat() / episode.durationMs).coerceIn(0f, 1f) else 0f
+private fun progressRatio(episode: Episode, positionMs: Long, durationMs: Long): Float {
+    val total = durationMs.takeIf { it > 0L } ?: episode.durationMs
+    return if (total > 0L) (positionMs.toFloat() / total.toFloat()).coerceIn(0f, 1f) else 0f
 }
 
-private fun remainingText(state: HomeUiState, episode: Episode): String? {
-    val position = state.continueProgress?.positionMs ?: return null
-    val remaining = (episode.durationMs - position).coerceAtLeast(0L)
+private fun remainingText(positionMs: Long, durationMs: Long): String? {
+    if (positionMs <= 0L || durationMs <= 0L) return null
+    val remaining = (durationMs - positionMs).coerceAtLeast(0L)
     return formatDuration(remaining)
 }
 
