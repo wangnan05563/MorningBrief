@@ -1,6 +1,8 @@
 package com.morningbrief.feature.detail
 
+import android.content.Intent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,27 +20,31 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
@@ -50,12 +56,20 @@ import androidx.lifecycle.ViewModelProvider
 import coil.compose.AsyncImage
 import com.morningbrief.core.data.ContentRepository
 import com.morningbrief.core.data.DownloadManager
+import com.morningbrief.core.designsystem.LocalMorningBriefColors
+import com.morningbrief.core.designsystem.MBCapsuleNav
+import com.morningbrief.core.designsystem.MBChip
+import com.morningbrief.core.designsystem.MBCoverPlaceholder
+import com.morningbrief.core.designsystem.MBIcon
+import com.morningbrief.core.designsystem.MBIconButton
+import com.morningbrief.core.designsystem.MBIconVector
 import com.morningbrief.core.designsystem.MBOfflineBanner
 import com.morningbrief.core.designsystem.MorningBriefDimensions
 import com.morningbrief.core.designsystem.MorningBriefFontWeights
 import com.morningbrief.core.designsystem.MorningBriefSpacing
 import com.morningbrief.core.model.Episode
 import com.morningbrief.core.model.EpisodeSource
+import com.morningbrief.core.player.PlaybackState
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -68,6 +82,12 @@ fun DetailRoute(
     onBack: () -> Unit,
     onPlay: (Episode) -> Unit,
     onOpenComments: () -> Unit,
+    onOpenEpisode: (String) -> Unit = {},
+    playback: PlaybackState? = null,
+    onTogglePlay: () -> Unit = {},
+    onSeekTo: (Long) -> Unit = {},
+    onCycleSpeed: () -> Unit = {},
+    onAddToQueue: (Episode) -> Unit = {},
     offline: Boolean = false,
 ) {
     val viewModel: DetailViewModel = viewModel(
@@ -85,9 +105,15 @@ fun DetailRoute(
         onPlay = { episode -> onPlay(episode) },
         onOpenComments = onOpenComments,
         offline = offline,
+        playback = playback,
+        onTogglePlay = onTogglePlay,
+        onSeekTo = onSeekTo,
+        onCycleSpeed = onCycleSpeed,
+        onOpenEpisode = onOpenEpisode,
         onToggleScript = viewModel::toggleScript,
         onToggleFavorite = viewModel::toggleFavorite,
         onDownload = { downloadManager.enqueue(episodeId) },
+        onAddToQueue = onAddToQueue,
     )
 }
 
@@ -101,6 +127,12 @@ fun DetailScreen(
     onToggleFavorite: () -> Unit,
     onDownload: () -> Unit,
     offline: Boolean = false,
+    playback: PlaybackState? = null,
+    onTogglePlay: () -> Unit = {},
+    onSeekTo: (Long) -> Unit = {},
+    onCycleSpeed: () -> Unit = {},
+    onOpenEpisode: (String) -> Unit = {},
+    onAddToQueue: (Episode) -> Unit = {},
 ) {
     if (state.loading) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -109,10 +141,13 @@ fun DetailScreen(
         return
     }
     val episode = state.episode
-    Column(modifier = Modifier.fillMaxSize()) {
+    val colors = LocalMorningBriefColors.current
+    Column(modifier = Modifier.fillMaxSize().background(colors.page)) {
         DetailTopBar(
             channelName = state.channel?.name ?: episode?.channelType?.label.orEmpty(),
             onBack = onBack,
+            shareTitle = episode?.title,
+            shareText = episode?.let { "${it.title} · ${it.description.take(80)}" },
         )
         if (offline) {
             MBOfflineBanner(
@@ -133,8 +168,13 @@ fun DetailScreen(
                 downloadError = state.downloadError,
                 scriptExpanded = state.scriptExpanded,
                 offline = offline,
+                playback = playback,
                 onPlay = { onPlay(episode) },
+                onTogglePlay = onTogglePlay,
+                onSeekTo = onSeekTo,
+                onCycleSpeed = onCycleSpeed,
                 onOpenComments = onOpenComments,
+                onAddToQueue = onAddToQueue,
                 onToggleScript = onToggleScript,
                 onToggleFavorite = onToggleFavorite,
                 onDownload = onDownload,
@@ -144,23 +184,88 @@ fun DetailScreen(
 }
 
 @Composable
-private fun DetailTopBar(channelName: String, onBack: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = MorningBriefSpacing.sm, vertical = MorningBriefSpacing.xs),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        TextButton(onClick = onBack) { Text("← 返回") }
-        Spacer(Modifier.weight(1f))
+private fun DetailTopBar(
+    channelName: String,
+    onBack: () -> Unit,
+    shareTitle: String?,
+    shareText: String?,
+) {
+    val context = LocalContext.current
+    MBCapsuleNav(
+        title = "详情",
+        leading = {
+            MBIconButton(
+                icon = MBIcon.Back,
+                contentDescription = "返回",
+                onClick = onBack,
+            )
+        },
+        trailing = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = "分享",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = LocalMorningBriefColors.current.brand,
+                    modifier = Modifier
+                        .heightIn(min = 32.dp)
+                        .clickable(enabled = shareTitle != null) {
+                            val send = Intent(Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(Intent.EXTRA_SUBJECT, shareTitle.orEmpty())
+                                putExtra(Intent.EXTRA_TEXT, shareText.orEmpty())
+                            }
+                            context.startActivity(Intent.createChooser(send, "分享节目"))
+                        }
+                        .padding(horizontal = MorningBriefSpacing.md, vertical = MorningBriefSpacing.xs),
+                )
+                Box {
+                    var moreExpanded by remember { mutableStateOf(false) }
+                    MBIconButton(
+                        icon = MBIcon.More,
+                        contentDescription = "更多",
+                        onClick = { moreExpanded = true },
+                    )
+                    DropdownMenu(expanded = moreExpanded, onDismissRequest = { moreExpanded = false }) {
+                        DropdownMenuItem(
+                            text = { Text("复制节目标题") },
+                            enabled = shareTitle != null,
+                            onClick = {
+                                moreExpanded = false
+                                shareTitle?.let {
+                                    val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE)
+                                        as android.content.ClipboardManager
+                                    clipboard.setPrimaryClip(android.content.ClipData.newPlainText("节目标题", it))
+                                    android.widget.Toast.makeText(context, "标题已复制", android.widget.Toast.LENGTH_SHORT).show()
+                                }
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text("复制节目简介") },
+                            enabled = !shareText.isNullOrBlank(),
+                            onClick = {
+                                moreExpanded = false
+                                shareText?.let {
+                                    val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE)
+                                        as android.content.ClipboardManager
+                                    clipboard.setPrimaryClip(android.content.ClipData.newPlainText("节目简介", it))
+                                    android.widget.Toast.makeText(context, "简介已复制", android.widget.Toast.LENGTH_SHORT).show()
+                                }
+                            },
+                        )
+                    }
+                }
+            }
+        },
+    )
+    if (channelName.isNotBlank()) {
         Text(
             text = channelName,
             style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = LocalMorningBriefColors.current.textSecondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(horizontal = MorningBriefDimensions.pagePadding, vertical = MorningBriefSpacing.xs),
         )
-        Spacer(Modifier.width(MorningBriefSpacing.md))
     }
 }
 
@@ -173,12 +278,21 @@ private fun DetailContent(
     downloadError: String?,
     scriptExpanded: Boolean,
     offline: Boolean,
+    playback: PlaybackState?,
     onPlay: () -> Unit,
+    onTogglePlay: () -> Unit,
+    onSeekTo: (Long) -> Unit,
+    onCycleSpeed: () -> Unit,
     onOpenComments: () -> Unit,
+    onAddToQueue: (Episode) -> Unit,
     onToggleScript: () -> Unit,
     onToggleFavorite: () -> Unit,
     onDownload: () -> Unit,
 ) {
+    val live = playback?.takeIf { it.episode?.id == episode.id }
+    val colors = LocalMorningBriefColors.current
+    var selectedTab by rememberSaveable(episode.id) { mutableStateOf(DetailTab.Overview) }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -186,133 +300,240 @@ private fun DetailContent(
             .padding(bottom = MorningBriefSpacing.xl),
         verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.md),
     ) {
-        DetailHero(episode = episode, channelName = channelName)
+        DetailHeader(episode = episode, channelName = channelName)
+        DetailCover(episode = episode, channelName = channelName)
+        DetailPlaybackCard(
+            episode = episode,
+            live = live,
+            onPlay = onPlay,
+            onTogglePlay = onTogglePlay,
+            onSeekTo = onSeekTo,
+            onCycleSpeed = onCycleSpeed,
+        )
         DetailActions(
             favorite = favorite,
             downloadState = downloadState,
             downloadError = downloadError,
             offline = offline,
-            onPlay = onPlay,
             onToggleFavorite = onToggleFavorite,
             onDownload = onDownload,
+            onOpenComments = onOpenComments,
+            onAddToQueue = { onAddToQueue(episode) },
         )
-        AiNotice(episode = episode)
-        DescriptionCard(description = episode.description)
-        ScriptCard(episode = episode, expanded = scriptExpanded, onToggle = onToggleScript)
-        if (episode.sources.isNotEmpty()) {
-            SourceSection(sources = episode.sources)
+        DetailSegments(
+            selected = selectedTab,
+            onSelect = { selectedTab = it },
+        )
+        when (selectedTab) {
+            DetailTab.Overview -> {
+                AiNotice(episode = episode)
+                DescriptionCard(description = episode.description)
+                KeyPointsCard(script = episode.script)
+                if (episode.sources.isNotEmpty()) {
+                    SourceSection(sources = episode.sources)
+                }
+            }
+            DetailTab.Script -> ScriptCard(
+                episode = episode,
+                expanded = scriptExpanded,
+                onToggle = onToggleScript,
+                live = live,
+            )
+            DetailTab.Comments -> CommentSection(
+                count = episode.commentCount,
+                offline = offline,
+                onOpen = onOpenComments,
+            )
         }
-        CommentSection(count = episode.commentCount, offline = offline, onOpen = onOpenComments)
     }
 }
 
+private enum class DetailTab(val label: String) {
+    Overview("概览"),
+    Script("文稿"),
+    Comments("评论"),
+}
+
 @Composable
-private fun DetailHero(episode: Episode, channelName: String) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(MorningBriefDimensions.detailHeroHeight)
-            .padding(horizontal = MorningBriefSpacing.lg)
-            .clip(RoundedCornerShape(MorningBriefDimensions.cornerLarge)),
+private fun DetailHeader(episode: Episode, channelName: String) {
+    val colors = LocalMorningBriefColors.current
+    Column(
+        modifier = Modifier.padding(horizontal = MorningBriefDimensions.pagePadding),
+        verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.xs),
     ) {
-        if (!episode.coverUrl.isNullOrBlank()) {
-            AsyncImage(
-                model = episode.coverUrl,
-                contentDescription = null,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .blur(MorningBriefDimensions.detailBlur),
-                contentScale = ContentScale.Crop,
-            )
-        } else {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
+        ) {
             Box(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.verticalGradient(
-                            listOf(
-                                MaterialTheme.colorScheme.primaryContainer,
-                                MaterialTheme.colorScheme.primary,
-                            ),
-                        ),
-                    )
-                    .blur(MorningBriefDimensions.detailBlur),
-            )
-        }
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        listOf(
-                            MaterialTheme.colorScheme.background.copy(alpha = 0.18f),
-                            MaterialTheme.colorScheme.background.copy(alpha = 0.92f),
-                        ),
-                    ),
-                ),
-        )
-        Row(
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .fillMaxWidth()
-                .padding(MorningBriefSpacing.lg),
-            verticalAlignment = Alignment.Bottom,
-        ) {
-            EpisodeCover(episode = episode, channelName = channelName)
-            Spacer(Modifier.width(MorningBriefSpacing.md))
-            Column(modifier = Modifier.weight(1f)) {
+                    .clip(RoundedCornerShape(MorningBriefDimensions.cornerPill))
+                    .background(colors.brandSoft)
+                    .padding(horizontal = MorningBriefSpacing.sm, vertical = 3.dp),
+            ) {
                 Text(
-                    text = episode.title,
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = MorningBriefFontWeights.bold,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Spacer(Modifier.height(MorningBriefSpacing.xs))
-                Text(
-                    text = "${formatDate(episode.date)} · ${formatDuration(episode.durationMs)}",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.height(MorningBriefSpacing.xs))
-                Text(
-                    text = buildString {
-                        if (episode.aiGenerated) append("AI 生成")
-                        if (episode.sources.isNotEmpty()) {
-                            if (isNotEmpty()) append(" · ")
-                            append("来源 ${episode.sources.size}")
-                        }
-                    }.ifBlank { channelName },
+                    text = channelName.ifBlank { episode.channelType.label },
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = colors.brand,
                 )
             }
+            Text(
+                text = formatDate(episode.date),
+                style = MaterialTheme.typography.labelMedium,
+                color = colors.textSecondary,
+            )
         }
+        Text(
+            text = episode.title,
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = MorningBriefFontWeights.semiBold,
+            color = colors.textPrimary,
+        )
+        Text(
+            text = buildString {
+                append(formatDuration(episode.durationMs))
+                append(" · 评论 ${episode.commentCount}")
+                if (episode.aiGenerated) append(" · AI 生成")
+                if (episode.sources.isNotEmpty()) append(" · 来源 ${episode.sources.size}")
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = colors.textSecondary,
+        )
     }
 }
 
 @Composable
-private fun EpisodeCover(episode: Episode, channelName: String) {
-    Box(
+private fun DetailCover(episode: Episode, channelName: String) {
+    if (!episode.coverUrl.isNullOrBlank()) {
+        AsyncImage(
+            model = episode.coverUrl,
+            contentDescription = null,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(200.dp)
+                .padding(horizontal = MorningBriefDimensions.pagePadding)
+                .clip(RoundedCornerShape(MorningBriefDimensions.cornerLarge)),
+            contentScale = ContentScale.Crop,
+        )
+    } else {
+        MBCoverPlaceholder(
+            label = channelName.ifBlank { episode.title },
+            seed = channelName.ifBlank { episode.channelId },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(200.dp)
+                .padding(horizontal = MorningBriefDimensions.pagePadding),
+            corner = MorningBriefDimensions.cornerLarge,
+            textSize = 56,
+        )
+    }
+}
+
+@Composable
+private fun DetailPlaybackCard(
+    episode: Episode,
+    live: PlaybackState?,
+    onPlay: () -> Unit,
+    onTogglePlay: () -> Unit,
+    onSeekTo: (Long) -> Unit,
+    onCycleSpeed: () -> Unit,
+) {
+    val colors = LocalMorningBriefColors.current
+    val isCurrent = live != null
+    val durationMs = live?.durationMs?.takeIf { it > 0L } ?: episode.durationMs
+    val positionMs = live?.positionMs?.coerceAtLeast(0L) ?: 0L
+    val ratio = if (durationMs > 0L) (positionMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f) else 0f
+    var dragging by remember(episode.id) { mutableStateOf<Float?>(null) }
+    val shownRatio = dragging ?: ratio
+
+    Card(
         modifier = Modifier
-            .size(MorningBriefDimensions.detailCover)
-            .clip(RoundedCornerShape(MorningBriefDimensions.corner))
-            .background(MaterialTheme.colorScheme.primaryContainer),
-        contentAlignment = Alignment.Center,
+            .fillMaxWidth()
+            .padding(horizontal = MorningBriefDimensions.pagePadding)
+            .testTag("detail-playback-card"),
+        shape = RoundedCornerShape(MorningBriefDimensions.corner),
+        colors = CardDefaults.cardColors(containerColor = colors.card),
     ) {
-        if (!episode.coverUrl.isNullOrBlank()) {
-            AsyncImage(
-                model = episode.coverUrl,
-                contentDescription = null,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop,
+        Column(
+            modifier = Modifier.padding(MorningBriefSpacing.compact),
+            verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = when {
+                        !isCurrent -> "本期节目"
+                        live?.isPlaying == true -> "正在播放"
+                        else -> "已暂停"
+                    },
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (isCurrent) colors.brand else colors.textSecondary,
+                    modifier = Modifier.weight(1f),
+                )
+                Surface(
+                    shape = RoundedCornerShape(MorningBriefDimensions.cornerPill),
+                    color = colors.brandSoft,
+                    modifier = Modifier
+                        .heightIn(min = 32.dp)
+                        .clickable(enabled = isCurrent, onClick = onCycleSpeed)
+                        .testTag("detail-speed"),
+                ) {
+                    Text(
+                        text = "${formatSpeed(live?.speed ?: 1f)}×",
+                        modifier = Modifier.padding(horizontal = MorningBriefSpacing.sm, vertical = MorningBriefSpacing.xs),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = colors.brand,
+                    )
+                }
+            }
+            Slider(
+                value = shownRatio,
+                onValueChange = { if (isCurrent) dragging = it },
+                onValueChangeFinished = {
+                    dragging?.let { value -> onSeekTo((value * durationMs).toLong()) }
+                    dragging = null
+                },
+                enabled = isCurrent && durationMs > 0L,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(28.dp)
+                    .testTag("detail-progress"),
             )
-        } else {
-            Text(
-                text = channelName.take(1).ifBlank { "M" },
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = formatTime(positionMs),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = colors.textSecondary,
+                )
+                Spacer(Modifier.weight(1f))
+                Text(
+                    text = formatTime(durationMs),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = colors.textSecondary,
+                )
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .clip(RoundedCornerShape(MorningBriefDimensions.cornerPill))
+                    .background(colors.brand)
+                    .clickable { if (isCurrent) onTogglePlay() else onPlay() }
+                    .testTag("detail-play-button"),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center,
+            ) {
+                MBIconVector(
+                    icon = if (isCurrent && live?.isPlaying == true) MBIcon.Pause else MBIcon.Play,
+                    color = colors.heroInk,
+                    size = 20.dp,
+                )
+                Spacer(Modifier.width(MorningBriefSpacing.xs))
+                Text(
+                    text = if (isCurrent && live?.isPlaying == true) "暂停" else "播放",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = colors.heroInk,
+                )
+            }
         }
     }
 }
@@ -323,38 +544,52 @@ private fun DetailActions(
     downloadState: String?,
     downloadError: String?,
     offline: Boolean,
-    onPlay: () -> Unit,
     onToggleFavorite: () -> Unit,
     onDownload: () -> Unit,
+    onOpenComments: () -> Unit,
+    onAddToQueue: (() -> Unit)?,
 ) {
+    val colors = LocalMorningBriefColors.current
     Column(
-        modifier = Modifier.padding(horizontal = MorningBriefSpacing.lg),
-        verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
+        modifier = Modifier.padding(horizontal = MorningBriefDimensions.pagePadding),
+        verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.xs),
     ) {
-        Button(onClick = onPlay, modifier = Modifier.fillMaxWidth()) {
-            Text("▶ 播放")
-        }
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
+            horizontalArrangement = Arrangement.SpaceEvenly,
         ) {
-            OutlinedButton(onClick = onToggleFavorite, modifier = Modifier.weight(1f)) {
-                Text(if (favorite) "★ 已收藏" else "☆ 收藏")
-            }
-            if (!offline || downloadState != null) {
-                OutlinedButton(
-                    onClick = onDownload,
-                    enabled = !offline && (downloadState == null || downloadState == "FAILED"),
-                    modifier = Modifier.weight(1f),
-                ) {
-                    Text(downloadLabel(downloadState, offline))
-                }
-            }
+            DetailAction(
+                icon = MBIcon.Heart,
+                label = if (favorite) "已收藏" else "收藏",
+                selected = favorite,
+                onClick = onToggleFavorite,
+                tag = "detail-favorite",
+            )
+            DetailAction(
+                icon = MBIcon.Queue,
+                label = "加入队列",
+                onClick = onAddToQueue ?: {},
+                tag = "detail-queue",
+            )
+            DetailAction(
+                icon = MBIcon.Download,
+                label = downloadLabel(downloadState, offline),
+                enabled = !offline && downloadState != "COMPLETED" && downloadState != "DOWNLOADING" && downloadState != "QUEUED",
+                onClick = onDownload,
+                tag = "detail-download",
+            )
+            DetailAction(
+                icon = MBIcon.Comment,
+                label = "评论",
+                enabled = !offline,
+                onClick = onOpenComments,
+                tag = "open-comments",
+            )
         }
         if (offline && downloadState == null) {
             Text(
                 text = "离线状态，无法发起新下载；已下载节目仍可播放。",
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = colors.textSecondary,
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.testTag("detail-offline-hint"),
             )
@@ -371,30 +606,92 @@ private fun DetailActions(
 }
 
 @Composable
+private fun DetailAction(
+    icon: com.morningbrief.core.designsystem.MBVector,
+    label: String,
+    onClick: () -> Unit,
+    tag: String,
+    selected: Boolean = false,
+    enabled: Boolean = true,
+) {
+    val colors = LocalMorningBriefColors.current
+    Column(
+        modifier = Modifier
+            .widthIn(min = 72.dp)
+            .clip(RoundedCornerShape(MorningBriefDimensions.corner))
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(vertical = MorningBriefSpacing.sm)
+            .testTag(tag),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.xxs),
+    ) {
+        MBIconVector(
+            icon = icon,
+            color = when {
+                !enabled -> colors.textSecondary.copy(alpha = 0.4f)
+                selected -> colors.brand
+                else -> colors.textPrimary
+            },
+            size = 22.dp,
+            contentDescription = label,
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = when {
+                !enabled -> colors.textSecondary.copy(alpha = 0.4f)
+                selected -> colors.brand
+                else -> colors.textSecondary
+            },
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun DetailSegments(selected: DetailTab, onSelect: (DetailTab) -> Unit) {
+    Row(
+        modifier = Modifier.padding(horizontal = MorningBriefDimensions.pagePadding),
+        horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.xs),
+    ) {
+        DetailTab.entries.forEach { tab ->
+            MBChip(
+                label = tab.label,
+                selected = selected == tab,
+                onClick = { onSelect(tab) },
+                modifier = Modifier.testTag("detail-tab-${tab.name.lowercase()}"),
+            )
+        }
+    }
+}
+
+@Composable
 private fun AiNotice(episode: Episode) {
     if (!episode.aiGenerated) return
+    val colors = LocalMorningBriefColors.current
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = MorningBriefSpacing.lg)
+            .padding(horizontal = MorningBriefDimensions.pagePadding)
             .testTag("detail-ai-tip"),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+        colors = CardDefaults.cardColors(containerColor = colors.brandSoft),
         shape = RoundedCornerShape(MorningBriefDimensions.corner),
     ) {
         Column(
-            modifier = Modifier.padding(MorningBriefSpacing.md),
+            modifier = Modifier.padding(MorningBriefSpacing.compact),
             verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.xs),
         ) {
             Text(
                 text = "AI 提示",
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = MorningBriefFontWeights.semiBold,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                color = colors.brand,
             )
             Text(
                 text = episode.aiDisclaimer ?: "本节目由 AI 生成，仅供参考；重要信息请核对原始来源。",
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                color = colors.textSecondary,
             )
         }
     }
@@ -402,38 +699,72 @@ private fun AiNotice(episode: Episode) {
 
 @Composable
 private fun DescriptionCard(description: String) {
+    val colors = LocalMorningBriefColors.current
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = MorningBriefSpacing.lg),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            .padding(horizontal = MorningBriefDimensions.pagePadding),
+        colors = CardDefaults.cardColors(containerColor = colors.card),
         shape = RoundedCornerShape(MorningBriefDimensions.corner),
     ) {
         Column(
-            modifier = Modifier.padding(MorningBriefSpacing.md),
+            modifier = Modifier.padding(MorningBriefSpacing.compact),
             verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.xs),
         ) {
             Text("节目简介", style = MaterialTheme.typography.titleMedium, fontWeight = MorningBriefFontWeights.semiBold)
             Text(
                 text = description.ifBlank { "本期暂无节目简介。" },
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = colors.textSecondary,
             )
         }
     }
 }
 
 @Composable
-private fun ScriptCard(episode: Episode, expanded: Boolean, onToggle: () -> Unit) {
+private fun KeyPointsCard(script: List<String>) {
+    if (script.isEmpty()) return
+    val colors = LocalMorningBriefColors.current
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = MorningBriefSpacing.lg),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            .padding(horizontal = MorningBriefDimensions.pagePadding),
+        colors = CardDefaults.cardColors(containerColor = colors.card),
         shape = RoundedCornerShape(MorningBriefDimensions.corner),
     ) {
         Column(
-            modifier = Modifier.padding(MorningBriefSpacing.md),
+            modifier = Modifier.padding(MorningBriefSpacing.compact),
+            verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.xs),
+        ) {
+            Text("本期要点", style = MaterialTheme.typography.titleMedium, fontWeight = MorningBriefFontWeights.semiBold)
+            script.take(3).forEach { line ->
+                Row(verticalAlignment = Alignment.Top) {
+                    Text("•", color = colors.brand, style = MaterialTheme.typography.bodyMedium)
+                    Spacer(Modifier.width(MorningBriefSpacing.xs))
+                    Text(line, style = MaterialTheme.typography.bodyMedium, color = colors.textSecondary)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ScriptCard(
+    episode: Episode,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    live: PlaybackState?,
+) {
+    val colors = LocalMorningBriefColors.current
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = MorningBriefDimensions.pagePadding),
+        colors = CardDefaults.cardColors(containerColor = colors.card),
+        shape = RoundedCornerShape(MorningBriefDimensions.corner),
+    ) {
+        Column(
+            modifier = Modifier.padding(MorningBriefSpacing.compact),
             verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -458,7 +789,7 @@ private fun ScriptCard(episode: Episode, expanded: Boolean, onToggle: () -> Unit
                 Text(
                     text = "节目简介与音频仍可正常查看；文稿上线后会自动出现在这里。",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = colors.textSecondary,
                 )
             } else if (expanded) {
                 episode.script.forEach { paragraph ->
@@ -472,9 +803,16 @@ private fun ScriptCard(episode: Episode, expanded: Boolean, onToggle: () -> Unit
                 Text(
                     text = episode.script.first(),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = colors.textSecondary,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (live == null) {
+                Text(
+                    text = "播放本节目后可查看实时进度。",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textSecondary,
                 )
             }
         }
@@ -484,6 +822,7 @@ private fun ScriptCard(episode: Episode, expanded: Boolean, onToggle: () -> Unit
 @Composable
 private fun SourceSection(sources: List<EpisodeSource>) {
     val clipboard = LocalClipboardManager.current
+    val colors = LocalMorningBriefColors.current
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
@@ -492,10 +831,10 @@ private fun SourceSection(sources: List<EpisodeSource>) {
             text = "来源",
             style = MaterialTheme.typography.titleMedium,
             fontWeight = MorningBriefFontWeights.semiBold,
-            modifier = Modifier.padding(horizontal = MorningBriefSpacing.lg),
+            modifier = Modifier.padding(horizontal = MorningBriefDimensions.pagePadding),
         )
         LazyRow(
-            contentPadding = PaddingValues(horizontal = MorningBriefSpacing.lg),
+            contentPadding = PaddingValues(horizontal = MorningBriefDimensions.pagePadding),
             horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
         ) {
             items(items = sources, key = { it.title }) { source ->
@@ -519,41 +858,42 @@ private fun SourceSection(sources: List<EpisodeSource>) {
         Text(
             text = "点击来源可复制原文链接",
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = MorningBriefSpacing.lg),
+            color = colors.textSecondary,
+            modifier = Modifier.padding(horizontal = MorningBriefDimensions.pagePadding),
         )
     }
 }
 
 @Composable
 private fun CommentSection(count: Int, offline: Boolean, onOpen: () -> Unit) {
+    val colors = LocalMorningBriefColors.current
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = MorningBriefSpacing.lg)
+            .padding(horizontal = MorningBriefDimensions.pagePadding)
             .heightIn(min = MorningBriefDimensions.coverSm),
-        color = MaterialTheme.colorScheme.surface,
+        color = colors.card,
         shape = RoundedCornerShape(MorningBriefDimensions.corner),
     ) {
         Column(
-            modifier = Modifier.padding(MorningBriefSpacing.md),
+            modifier = Modifier.padding(MorningBriefSpacing.compact),
             verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.xs),
         ) {
             Text("评论 ($count)", style = MaterialTheme.typography.titleMedium, fontWeight = MorningBriefFontWeights.semiBold)
             Text(
                 text = if (offline) "离线状态，评论暂不可用。" else if (count > 0) "查看全部 $count 条评论，可点赞或发布。" else "还没有评论，来听听第一期。",
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = colors.textSecondary,
             )
             if (!offline) {
-                TextButton(onClick = onOpen, modifier = Modifier.testTag("open-comments")) { Text("进入评论") }
+                TextButton(onClick = onOpen, modifier = Modifier.testTag("comment-entry")) { Text("进入评论") }
             }
         }
     }
 }
 
 private fun downloadLabel(state: String?, offline: Boolean): String = when (state) {
-    null -> if (offline) "离线不可下载" else "⬇ 下载"
+    null -> if (offline) "离线不可下载" else "下载"
     "QUEUED" -> "已加入下载"
     "DOWNLOADING" -> "下载中"
     "COMPLETED" -> "已下载"
@@ -574,3 +914,12 @@ private fun formatDuration(ms: Long): String {
         "$minutes:${(seconds % 60).toString().padStart(2, '0')}"
     }
 }
+
+private fun formatTime(ms: Long): String {
+    val seconds = (ms / 1000).coerceAtLeast(0)
+    val minutes = seconds / 60
+    return "$minutes:${(seconds % 60).toString().padStart(2, '0')}"
+}
+
+private fun formatSpeed(value: Float): String =
+    if (value == value.toInt().toFloat()) "${value.toInt()}.0" else "%.2f".format(value)

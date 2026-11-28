@@ -165,6 +165,22 @@ class MediaPlaybackController(
         refreshLocalUris()
     }
 
+    override fun enqueue(episode: Episode) {
+        resetFailure()
+        if (queue.any { it.id == episode.id }) return
+        val wasEmpty = queue.isEmpty()
+        queue = queue + episode
+        player.addMediaItem(toMediaItem(episode))
+        if (wasEmpty) {
+            index = 0
+            player.prepare()
+            player.playWhenReady = false
+        }
+        publish()
+        persist()
+        refreshLocalUris()
+    }
+
     override fun playAt(index: Int) {
         if (queue.isEmpty()) return
         resetFailure()

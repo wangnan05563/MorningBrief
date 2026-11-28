@@ -92,7 +92,7 @@ fun MainScaffold(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             Column {
-                if (route != "player" && route != "drive" && playback.episode != null) {
+                if (route != "player" && route != "drive" && !route.startsWith("episode/") && playback.episode != null) {
                     val title = playback.episode?.title.orEmpty()
                     MBMiniPlayer(
                         title = title,
@@ -266,6 +266,27 @@ fun MainScaffold(
                     onBack = navController::popBackStack,
                     onPlay = player::play,
                     onOpenComments = { navController.navigate("comments/${Uri.encode(id)}") },
+                    onOpenEpisode = { targetId ->
+                        if (targetId != id) {
+                            navController.navigate("episode/${Uri.encode(targetId)}") {
+                                popUpTo("episode/${Uri.encode(id)}") { inclusive = true }
+                            }
+                        }
+                    },
+                    playback = playback,
+                    onTogglePlay = player::toggle,
+                    onSeekTo = player::seekTo,
+                    onCycleSpeed = {
+                        player.setSpeed(
+                            when (playback.speed) {
+                                1.0f -> 1.25f
+                                1.25f -> 1.5f
+                                1.5f -> 2.0f
+                                else -> 1.0f
+                            },
+                        )
+                    },
+                    onAddToQueue = player::enqueue,
                     offline = !networkAvailable,
                 )
             }

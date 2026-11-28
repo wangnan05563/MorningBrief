@@ -20,6 +20,8 @@ data class DetailUiState(
     val downloadState: String? = null,
     val downloadError: String? = null,
     val scriptExpanded: Boolean = false,
+    val previousEpisodeId: String? = null,
+    val nextEpisodeId: String? = null,
 )
 
 class DetailViewModel(
@@ -36,6 +38,12 @@ class DetailViewModel(
         scriptExpanded,
     ) { episodes, channels, favorites, downloads, expanded ->
         val episode = episodes.firstOrNull { it.id == episodeId }
+        val siblings = episode?.let { current ->
+            episodes
+                .filter { it.channelId == current.channelId }
+                .sortedWith(compareByDescending<Episode> { it.date }.thenBy { it.title })
+        }.orEmpty()
+        val siblingIndex = siblings.indexOfFirst { it.id == episodeId }
         DetailUiState(
             loading = false,
             episode = episode,
@@ -44,6 +52,8 @@ class DetailViewModel(
             downloadState = downloads.firstOrNull { it.episodeId == episodeId }?.state,
             downloadError = downloads.firstOrNull { it.episodeId == episodeId }?.error,
             scriptExpanded = expanded,
+            previousEpisodeId = siblings.getOrNull(siblingIndex - 1)?.id,
+            nextEpisodeId = siblings.getOrNull(siblingIndex + 1)?.id,
         )
     }.stateIn(
         scope = viewModelScope,

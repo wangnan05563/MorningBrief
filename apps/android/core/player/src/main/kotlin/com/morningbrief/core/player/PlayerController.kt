@@ -25,6 +25,9 @@ interface PlayerController {
 
     fun playQueue(episodes: List<Episode>, startIndex: Int = 0)
 
+    /** 只追加到队列，不打断当前播放；队列为空时建立可播放队列但保持暂停。 */
+    fun enqueue(episode: Episode)
+
     fun playAt(index: Int)
 
     fun toggle()

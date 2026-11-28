@@ -72,6 +72,7 @@ class DetailScreenTest {
 
         rule.onNodeWithTag("detail-ai-tip").performScrollTo().assertIsDisplayed()
         rule.onNodeWithText(episode.aiDisclaimer!!).assertExists()
+        rule.onNodeWithTag("detail-tab-script").performScrollTo().performClick()
         rule.onNodeWithTag("detail-script-toggle").performScrollTo().performClick()
         rule.onNodeWithText("第二段文稿：生成式内容标识要求发布，平台需要补齐审核与投诉通道。").assertExists()
         rule.onNodeWithText("收起文稿").assertExists()
@@ -97,6 +98,7 @@ class DetailScreenTest {
             }
         }
 
+        rule.onNodeWithTag("detail-tab-script").performScrollTo().performClick()
         rule.onNodeWithTag("detail-empty-script").performScrollTo().assertIsDisplayed()
         rule.onNodeWithText("节目简介与音频仍可正常查看；文稿上线后会自动出现在这里。").assertExists()
     }

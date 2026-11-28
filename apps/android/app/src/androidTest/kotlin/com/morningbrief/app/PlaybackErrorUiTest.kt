@@ -81,6 +81,7 @@ private class FakePlayerController(initial: PlaybackState) : PlayerController {
 
     override fun play(episode: Episode) = Unit
     override fun playQueue(episodes: List<Episode>, startIndex: Int) = Unit
+    override fun enqueue(episode: Episode) = Unit
     override fun playAt(index: Int) = Unit
     override fun toggle() = Unit
     override fun pause() = Unit
