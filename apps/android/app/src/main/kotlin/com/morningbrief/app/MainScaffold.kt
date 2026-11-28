@@ -92,7 +92,7 @@ fun MainScaffold(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             Column {
-                if (route != "player" && route != "drive" && !route.startsWith("settings") && !route.startsWith("episode/") && playback.episode != null) {
+                if (route != "player" && route != "drive" && route != "profile" && !route.startsWith("settings") && !route.startsWith("episode/") && playback.episode != null) {
                     val title = playback.episode?.title.orEmpty()
                     MBMiniPlayer(
                         title = title,
@@ -198,9 +198,24 @@ fun MainScaffold(
                     guestMode = guestMode,
                     onAcceptPrivacy = onAcceptPrivacy,
                     onSettings = { navController.navigate("settings") },
-                    onLibrary = { kind -> navController.navigate("library/$kind") },
+                    onLibrary = { kind ->
+                        when (kind) {
+                            "recent" -> {
+                                updatesScreenState.showHistory()
+                                navController.navigate("updates")
+                            }
+                            "favorites" -> {
+                                updatesScreenState.showPreferredFeed()
+                                navController.navigate("updates")
+                            }
+                            else -> navController.navigate("library/$kind")
+                        }
+                    },
                     onCourse = { navController.navigate("course") },
-                    onChannels = { navController.navigate("updates") },
+                    onChannels = {
+                        updatesScreenState.showAllFeed()
+                        navController.navigate("updates")
+                    },
                     onPreferences = { navController.navigate("settings/playback") },
                     offline = !networkAvailable,
                 )

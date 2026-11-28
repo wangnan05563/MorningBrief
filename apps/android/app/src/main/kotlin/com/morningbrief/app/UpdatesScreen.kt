@@ -86,6 +86,7 @@ private object UpdatesScreenSessionState {
     val sortState = mutableStateOf(UpdateSort.Latest)
     val categoryKeyState = mutableStateOf(CATEGORY_PREFERRED)
     val didAdjustDefaultCategoryState = mutableStateOf(false)
+    val scrollToTopRequest = mutableStateOf(false)
 }
 
 @Stable
@@ -95,6 +96,33 @@ internal class UpdatesScreenState internal constructor() {
     internal val sortState get() = UpdatesScreenSessionState.sortState
     internal val categoryKeyState get() = UpdatesScreenSessionState.categoryKeyState
     internal val didAdjustDefaultCategoryState get() = UpdatesScreenSessionState.didAdjustDefaultCategoryState
+    internal val scrollToTopRequest get() = UpdatesScreenSessionState.scrollToTopRequest
+
+    /** 我的页「收听」：进入频道更新的收听记录。 */
+    internal fun showHistory() {
+        viewState.value = UpdateView.History
+        categoryKeyState.value = CATEGORY_ALL
+        didAdjustDefaultCategoryState.value = true
+        scrollToTopRequest.value = true
+    }
+
+    /** 我的页「收藏」：进入频道更新的我的偏爱。 */
+    internal fun showPreferredFeed() {
+        viewState.value = UpdateView.Feed
+        categoryKeyState.value = CATEGORY_PREFERRED
+        // 用户是从我的页显式进入「我的偏爱」，即使偏爱为空也应保留空态，
+        // 不能被首次进入频道更新的默认分类回退逻辑改成「全部」。
+        didAdjustDefaultCategoryState.value = true
+        scrollToTopRequest.value = true
+    }
+
+    /** 我的页「频道」：进入频道更新的全部。 */
+    internal fun showAllFeed() {
+        viewState.value = UpdateView.Feed
+        categoryKeyState.value = CATEGORY_ALL
+        didAdjustDefaultCategoryState.value = true
+        scrollToTopRequest.value = true
+    }
 }
 
 @Composable
@@ -183,6 +211,12 @@ internal fun UpdatesScreen(
         }
     }
 
+    LaunchedEffect(screenState.scrollToTopRequest.value) {
+        if (screenState.scrollToTopRequest.value) {
+            listState.scrollToItem(0)
+            screenState.scrollToTopRequest.value = false
+        }
+    }
     LaunchedEffect(notice) {
         if (notice != null) {
             delay(1_800)
