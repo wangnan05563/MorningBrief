@@ -1,0 +1,681 @@
+package com.morningbrief.core.designsystem
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+/**
+ * V2 核心组件库：只消费语义令牌，不依赖具体数据模型。
+ * 页面通过 slot 注入内容，保证首页/频道更新/详情/设置/我的可以共用同一套密度与状态。
+ */
+
+@Composable
+fun MBCapsuleNav(
+    title: String,
+    modifier: Modifier = Modifier,
+    leading: (@Composable () -> Unit)? = null,
+    trailing: @Composable RowScope.() -> Unit = {},
+) {
+    val colors = LocalMorningBriefColors.current
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .background(colors.page)
+            .padding(horizontal = MorningBriefDimensions.pagePadding, vertical = MorningBriefSpacing.sm),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(modifier = Modifier.width(72.dp), contentAlignment = Alignment.CenterStart) {
+            leading?.invoke()
+        }
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleLarge,
+            color = colors.textPrimary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        Surface(
+            shape = RoundedCornerShape(MorningBriefDimensions.cornerPill),
+            color = colors.card,
+            border = androidx.compose.foundation.BorderStroke(MorningBriefDimensions.divider, colors.dividerStrong),
+        ) {
+            Row(
+                modifier = Modifier.height(MorningBriefDimensions.capsuleHeight),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
+                content = trailing,
+            )
+        }
+    }
+}
+
+@Composable
+fun MBBottomTabBar(
+    items: List<MBBottomTabItem>,
+    modifier: Modifier = Modifier,
+) {
+    val colors = LocalMorningBriefColors.current
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(MorningBriefDimensions.navHeight)
+            .background(colors.card)
+            .padding(horizontal = MorningBriefSpacing.md),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        items.forEach { item ->
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 48.dp)
+                    .clickable(role = Role.Tab, onClick = item.onClick),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                item.icon(item.selected)
+                Spacer(Modifier.height(MorningBriefSpacing.xxs))
+                Text(
+                    text = item.label,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (item.selected) colors.brand else colors.textSecondary,
+                )
+            }
+        }
+    }
+}
+
+data class MBBottomTabItem(
+    val label: String,
+    val selected: Boolean,
+    val onClick: () -> Unit,
+    val icon: @Composable (Boolean) -> Unit,
+)
+
+@Composable
+fun MBChip(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    val colors = LocalMorningBriefColors.current
+    Surface(
+        modifier = modifier
+            .heightIn(min = 32.dp)
+            .clip(RoundedCornerShape(MorningBriefDimensions.cornerPill))
+            .clickable(enabled = enabled, role = Role.Tab, onClick = onClick),
+        color = if (selected) colors.brandSoft else Color.Transparent,
+        shape = RoundedCornerShape(MorningBriefDimensions.cornerPill),
+    ) {
+        Box(
+            modifier = Modifier.padding(horizontal = MorningBriefSpacing.compact, vertical = MorningBriefSpacing.xs),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                color = when {
+                    !enabled -> colors.textSecondary.copy(alpha = 0.45f)
+                    selected -> colors.brand
+                    else -> colors.textSecondary
+                },
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+@Composable
+fun MBSectionHeader(
+    title: String,
+    modifier: Modifier = Modifier,
+    action: String? = null,
+    onAction: (() -> Unit)? = null,
+    subtitle: String? = null,
+) {
+    val colors = LocalMorningBriefColors.current
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = MorningBriefDimensions.pagePadding),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleMedium, color = colors.textPrimary)
+            if (!subtitle.isNullOrBlank()) {
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = colors.textSecondary)
+            }
+        }
+        if (action != null && onAction != null) {
+            Text(
+                text = action,
+                style = MaterialTheme.typography.labelLarge,
+                color = colors.textSecondary,
+                modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .clickable(onClick = onAction)
+                    .padding(horizontal = MorningBriefSpacing.sm, vertical = MorningBriefSpacing.compact),
+            )
+        }
+    }
+}
+
+@Composable
+fun MBHeroCard(
+    modifier: Modifier = Modifier,
+    cover: (@Composable BoxScope.() -> Unit)? = null,
+    content: @Composable () -> Unit,
+) {
+    val colors = LocalMorningBriefColors.current
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(MorningBriefDimensions.corner),
+        colors = CardDefaults.cardColors(containerColor = colors.card),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    Brush.linearGradient(
+                        listOf(colors.heroStart, colors.heroEnd, colors.brand),
+                    ),
+                )
+                .heightIn(min = 200.dp),
+        ) {
+            cover?.invoke(this)
+            Box(modifier = Modifier.fillMaxWidth().padding(MorningBriefSpacing.md)) {
+                content()
+            }
+        }
+    }
+}
+
+@Composable
+fun MBContinueCard(
+    title: String,
+    subtitle: String,
+    progress: Float,
+    remaining: String?,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+    onContinue: () -> Unit,
+    leading: (@Composable () -> Unit)? = null,
+) {
+    val colors = LocalMorningBriefColors.current
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(MorningBriefDimensions.corner),
+        colors = CardDefaults.cardColors(containerColor = colors.card),
+    ) {
+        Row(
+            modifier = Modifier.padding(MorningBriefSpacing.compact),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            leading?.invoke()
+            Spacer(Modifier.width(MorningBriefSpacing.compact))
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.xs)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        title,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.textPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (remaining != null) {
+                        Text("剩 $remaining", style = MaterialTheme.typography.labelMedium, color = colors.textSecondary)
+                    }
+                }
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = colors.textSecondary, maxLines = 1)
+                MBProgressBar(progress = progress)
+            }
+            Spacer(Modifier.width(MorningBriefSpacing.sm))
+            Surface(
+                shape = RoundedCornerShape(MorningBriefDimensions.cornerPill),
+                color = colors.brand,
+                modifier = Modifier
+                    .heightIn(min = 32.dp)
+                    .clickable(onClick = onContinue),
+            ) {
+                Box(
+                    modifier = Modifier.padding(horizontal = MorningBriefSpacing.compact, vertical = MorningBriefSpacing.xs),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text("继续", style = MaterialTheme.typography.labelLarge, color = Color.White)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun MBStoryRow(
+    title: String,
+    meta: String,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+    leading: @Composable () -> Unit,
+    trailing: @Composable () -> Unit = { MBShortArrow() },
+) {
+    val colors = LocalMorningBriefColors.current
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .background(colors.card)
+            .padding(horizontal = MorningBriefDimensions.pagePadding, vertical = MorningBriefSpacing.compact),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        leading()
+        Spacer(Modifier.width(MorningBriefSpacing.compact))
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.xxs)) {
+            Text(
+                title,
+                style = MaterialTheme.typography.bodyLarge,
+                color = colors.textPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(meta, style = MaterialTheme.typography.bodySmall, color = colors.textSecondary, maxLines = 1)
+        }
+        trailing()
+    }
+}
+
+@Composable
+fun MBUpdateCard(
+    title: String,
+    meta: String,
+    progress: Float,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+    leading: @Composable () -> Unit,
+    statusText: String? = null,
+) {
+    val colors = LocalMorningBriefColors.current
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(MorningBriefDimensions.corner),
+        colors = CardDefaults.cardColors(containerColor = colors.card),
+    ) {
+        Row(
+            modifier = Modifier.padding(MorningBriefSpacing.compact),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            leading()
+            Spacer(Modifier.width(MorningBriefSpacing.compact))
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.xs)) {
+                Text(
+                    title,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = colors.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(meta, style = MaterialTheme.typography.bodySmall, color = colors.textSecondary, maxLines = 1)
+                if (!statusText.isNullOrBlank()) {
+                    Text(statusText, style = MaterialTheme.typography.labelMedium, color = colors.brand)
+                }
+            }
+            MBProgressRing(progress = progress)
+        }
+    }
+}
+
+@Composable
+fun MBProgressRing(
+    progress: Float,
+    modifier: Modifier = Modifier,
+    size: Dp = MorningBriefDimensions.progressRing,
+) {
+    val colors = LocalMorningBriefColors.current
+    val value = progress.coerceIn(0f, 1f)
+    Box(modifier = modifier.size(size), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(size)) {
+            val stroke = MorningBriefDimensions.progressRingStroke.toPx()
+            drawArc(
+                color = colors.divider,
+                startAngle = -90f,
+                sweepAngle = 360f,
+                useCenter = false,
+                topLeft = Offset(stroke / 2f, stroke / 2f),
+                size = Size(this.size.width - stroke, this.size.height - stroke),
+                style = Stroke(stroke),
+            )
+            drawArc(
+                color = colors.brand,
+                startAngle = -90f,
+                sweepAngle = 360f * value,
+                useCenter = false,
+                topLeft = Offset(stroke / 2f, stroke / 2f),
+                size = Size(this.size.width - stroke, this.size.height - stroke),
+                style = Stroke(stroke, cap = StrokeCap.Round),
+            )
+        }
+        Box(
+            modifier = Modifier
+                .size(7.dp)
+                .background(if (value > 0f) colors.brand else colors.dividerStrong, RoundedCornerShape(999.dp)),
+        )
+    }
+}
+
+@Composable
+fun MBProgressBar(
+    progress: Float,
+    modifier: Modifier = Modifier,
+    color: Color? = null,
+) {
+    val resolvedColor = color ?: LocalMorningBriefColors.current.sunrise
+    LinearProgressIndicator(
+        progress = { progress.coerceIn(0f, 1f) },
+        modifier = modifier
+            .fillMaxWidth()
+            .height(MorningBriefDimensions.progressHeight),
+        color = resolvedColor,
+        trackColor = LocalMorningBriefColors.current.divider,
+        strokeCap = StrokeCap.Round,
+    )
+}
+
+@Composable
+fun MBMiniPlayer(
+    title: String,
+    status: String,
+    progress: Float,
+    modifier: Modifier = Modifier,
+    cover: @Composable () -> Unit,
+    onClick: () -> Unit,
+    onToggle: () -> Unit,
+    isPlaying: Boolean,
+    onNext: (() -> Unit)? = null,
+) {
+    val colors = LocalMorningBriefColors.current
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        color = colors.card,
+    ) {
+        Column {
+            LinearProgressIndicator(
+                progress = { progress.coerceIn(0f, 1f) },
+                modifier = Modifier.fillMaxWidth().height(MorningBriefDimensions.progressHeight),
+                color = colors.sunrise,
+                trackColor = colors.divider,
+                strokeCap = StrokeCap.Round,
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = MorningBriefDimensions.miniPlayerHeight)
+                    .padding(horizontal = MorningBriefSpacing.md),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp)
+                        .clickable(onClick = onClick),
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        cover()
+                        Spacer(Modifier.width(MorningBriefSpacing.compact))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                title,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = colors.textPrimary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(status, style = MaterialTheme.typography.bodySmall, color = colors.textSecondary, maxLines = 1)
+                        }
+                    }
+                }
+                MBControlButton(isPlaying = isPlaying, onClick = onToggle)
+                if (onNext != null) {
+                    Spacer(Modifier.width(MorningBriefSpacing.xs))
+                    MBControlButton(icon = MBIcon.Next, isPlaying = false, onClick = onNext)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun MBControlButton(
+    isPlaying: Boolean,
+    onClick: () -> Unit,
+    icon: MBVector = if (isPlaying) MBIcon.Pause else MBIcon.Play,
+) {
+    Box(
+        modifier = Modifier
+            .size(48.dp)
+            .clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        MBIconVector(icon = icon, color = LocalMorningBriefColors.current.textPrimary, size = 22.dp)
+    }
+}
+
+@Composable
+fun MBShortArrow(modifier: Modifier = Modifier) {
+    val arrowColor = LocalMorningBriefColors.current.dividerStrong
+    Canvas(modifier.size(16.dp)) {
+        val stroke = 1.6.dp.toPx()
+        drawLine(
+            color = arrowColor,
+            start = Offset(size.width * 0.2f, size.height * 0.1f),
+            end = Offset(size.width * 0.8f, size.height * 0.5f),
+            strokeWidth = stroke,
+        )
+        drawLine(
+            color = arrowColor,
+            start = Offset(size.width * 0.8f, size.height * 0.5f),
+            end = Offset(size.width * 0.2f, size.height * 0.9f),
+            strokeWidth = stroke,
+        )
+    }
+}
+
+@Composable
+fun MBSettingRow(
+    title: String,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    onClick: (() -> Unit)? = null,
+    danger: Boolean = false,
+    trailing: @Composable (() -> Unit)? = null,
+) {
+    val colors = LocalMorningBriefColors.current
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .padding(horizontal = MorningBriefSpacing.md, vertical = MorningBriefSpacing.compact),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.xxs)) {
+            Text(
+                title,
+                style = MaterialTheme.typography.bodyLarge,
+                color = if (danger) colors.danger else colors.textPrimary,
+            )
+            if (!subtitle.isNullOrBlank()) {
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = colors.textSecondary)
+            }
+        }
+        trailing?.invoke()
+    }
+}
+
+@Composable
+fun MBStatCard(
+    value: String,
+    label: String,
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+) {
+    val colors = LocalMorningBriefColors.current
+    Column(
+        modifier = modifier
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .padding(vertical = MorningBriefSpacing.sm),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(value, style = MaterialTheme.typography.titleLarge, color = colors.textPrimary)
+        Text(label, style = MaterialTheme.typography.bodySmall, color = colors.textSecondary)
+    }
+}
+
+@Composable
+fun MBToast(message: String, modifier: Modifier = Modifier) {
+    val colors = LocalMorningBriefColors.current
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(MorningBriefDimensions.cornerPill),
+        color = colors.textPrimary.copy(alpha = 0.92f),
+    ) {
+        Text(
+            message,
+            modifier = Modifier.padding(horizontal = MorningBriefSpacing.md, vertical = MorningBriefSpacing.sm),
+            style = MaterialTheme.typography.labelLarge,
+            color = colors.card,
+        )
+    }
+}
+
+@Composable
+fun MBEmptyState(
+    title: String,
+    body: String,
+    modifier: Modifier = Modifier,
+    action: String? = null,
+    onAction: (() -> Unit)? = null,
+) {
+    val colors = LocalMorningBriefColors.current
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(MorningBriefSpacing.xl),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
+    ) {
+        Text(title, style = MaterialTheme.typography.titleMedium, color = colors.textPrimary)
+        Text(body, style = MaterialTheme.typography.bodyMedium, color = colors.textSecondary)
+        if (action != null && onAction != null) {
+            Surface(
+                shape = RoundedCornerShape(MorningBriefDimensions.cornerPill),
+                color = colors.brandSoft,
+                modifier = Modifier.clickable(onClick = onAction),
+            ) {
+                Text(
+                    action,
+                    modifier = Modifier.padding(horizontal = MorningBriefSpacing.md, vertical = MorningBriefSpacing.sm),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = colors.brand,
+                )
+            }
+        }
+    }
+}
+
+/** 无封面时的品牌占位：频道渐变 + 首字 + 同心圆纹理，首页/详情/更新共用。 */
+@Composable
+fun MBCoverPlaceholder(
+    label: String,
+    seed: String,
+    modifier: Modifier = Modifier,
+    corner: Dp = MorningBriefDimensions.corner,
+    textSize: Int = 20,
+) {
+    val colors = LocalMorningBriefColors.current
+    val palette = morningBriefCoverPalette(seed, colors)
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(corner))
+            .background(Brush.linearGradient(palette)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(Modifier.matchParentSize()) {
+            val radius = size.minDimension * 0.32f
+            drawCircle(
+                color = colors.heroInk.copy(alpha = 0.16f),
+                radius = radius,
+                center = Offset(size.width * 0.78f, size.height * 0.2f),
+                style = Stroke(1.dp.toPx()),
+            )
+            drawCircle(
+                color = colors.heroInk.copy(alpha = 0.10f),
+                radius = radius * 1.55f,
+                center = Offset(size.width * 0.78f, size.height * 0.2f),
+                style = Stroke(1.dp.toPx()),
+            )
+        }
+        Text(
+            text = coverLabel(label),
+            style = MaterialTheme.typography.headlineMedium.copy(fontSize = textSize.sp),
+            color = colors.heroInk,
+        )
+    }
+}
+
+private fun coverLabel(label: String): String {
+    val trimmed = label.trim()
+    if (trimmed.isEmpty()) return "M"
+    return if (trimmed.all { it.code < 128 }) trimmed.take(2) else trimmed.take(1)
+}
+
+private fun morningBriefCoverPalette(seed: String, colors: MorningBriefSemanticColors): List<Color> =
+    when (seed.lowercase()) {
+        "tech", "科技", "ai", "科技前沿" -> listOf(colors.brandDeep, colors.brand, colors.brand.copy(alpha = 0.72f))
+        "city", "城市", "城市观察" -> listOf(Color(0xFF6B4C36), Color(0xFFA8734A), Color(0xFFD9A56F))
+        "business", "商业", "商业慢慢说" -> listOf(Color(0xFF3B4C3A), Color(0xFF5D7658), Color(0xFFA4B384))
+        "science", "科学", "科学现场" -> listOf(Color(0xFF1F4A55), Color(0xFF2D7280), Color(0xFF6FB3B2))
+        else -> listOf(colors.brandDeep, colors.brand, colors.brand.copy(alpha = 0.7f))
+    }
