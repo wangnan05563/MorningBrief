@@ -15,6 +15,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -31,6 +32,25 @@ sealed interface HomeFilter {
 }
 
 private val todayLabelFormatter = DateTimeFormatter.ofPattern("M月d日 · EEEE", Locale.CHINA)
+
+/**
+ * 首页日期流：只在新日期发射一次，然后挂起到下一个午夜后 1 秒再检查。
+ * 抽成顶层函数便于用假 Clock + 虚拟时间做跨午夜回归。
+ */
+internal fun homeTodayFlow(clock: Clock): Flow<LocalDate> = flow {
+    var last: LocalDate? = null
+    while (currentCoroutineContext().isActive) {
+        val now = ZonedDateTime.now(clock)
+        val today = now.toLocalDate()
+        if (last != today) {
+            last = today
+            emit(today)
+        }
+        val nextMidnight = today.plusDays(1).atStartOfDay(now.zone)
+        val waitMs = Duration.between(now, nextMidnight).toMillis().coerceAtLeast(0L)
+        delay(waitMs + 1_000L)
+    }
+}.distinctUntilChanged()
 
 data class ChannelSection(
     val channel: Channel,
@@ -64,21 +84,7 @@ class HomeViewModel(
 ) : ViewModel() {
     private val filter = MutableStateFlow<HomeFilter>(HomeFilter.All)
 
-    /** 只在新日期发射，跨午夜后重新计算 todayCount/hero/briefs。 */
-    private val todayFlow = flow {
-        var last: LocalDate? = null
-        while (currentCoroutineContext().isActive) {
-            val now = ZonedDateTime.now(clock)
-            val today = now.toLocalDate()
-            if (last != today) {
-                last = today
-                emit(today)
-            }
-            val nextMidnight = today.plusDays(1).atStartOfDay(now.zone)
-            val waitMs = Duration.between(now, nextMidnight).toMillis().coerceAtLeast(0L)
-            delay(waitMs + 1_000L)
-        }
-    }.distinctUntilChanged()
+    private val todayFlow = homeTodayFlow(clock)
 
     private val sourceContext = combine(
         repository.downloads(),
