@@ -1,0 +1,155 @@
+{
+  "generatedAt": "2026-11-29T08:46:33+08:00",
+  "projectId": "3c5b7f96-7ac3-46ec-b4db-9a5908bde9d3",
+  "requirement": {
+    "id": "484c79d1-655f-48b4-ad4d-9ae01fe2df80",
+    "reqNo": "AC-38",
+    "title": "验收标准：我的页结构完整",
+    "status": "doing",
+    "linkedPlanCount": 7,
+    "linkedTaskCount": 7,
+    "linkedTasks": "T06557,T06558,T06559,T06560,T06561,T06569,T06573"
+  },
+  "audit": {
+    "before": "AC-38 仅挂 5 个计划/5 个待办，缺少 T06558/T06559 的直链",
+    "missingLinks": [
+      "plan:16a10dd4 (T06558 分类Tab)",
+      "plan:a7c2d205 (T06559 五快捷入口)",
+      "task:T06558",
+      "task:T06559"
+    ],
+    "action": "通过 mtask_update_matrix 补 4 条关联",
+    "after": "7 个计划 / 7 个待办直链，五条 AC-09 结构要素均有实现与验收证据",
+    "gaps": "无实现缺口；无需补计划"
+  },
+  "coverage": [
+    {
+      "item": "Hero",
+      "planId": "d1104d67-bf9a-40e5-8f41-3dffa5bb00f0",
+      "planTitle": "重构我的页Hero区",
+      "taskNo": "T06557",
+      "evidence": "evidence/t06569-profile-listen.png",
+      "result": "头像、游客听众、本地同步时间可见"
+    },
+    {
+      "item": "四项统计",
+      "planId": "16a10dd4-94b4-45fc-b43d-fefc66faa6a8",
+      "planTitle": "实现我的页分类Tab",
+      "taskNo": "T06558",
+      "evidence": "evidence/t06569-profile-stats.png",
+      "result": "1450/42/18/7 四项统计可见"
+    },
+    {
+      "item": "四分类Tab",
+      "planId": "16a10dd4-94b4-45fc-b43d-fefc66faa6a8",
+      "planTitle": "实现我的页分类Tab",
+      "taskNo": "T06558",
+      "evidence": "evidence/t06569-profile-news.png / t06569-profile-stats.png / t06569-profile-course.png",
+      "result": "资讯/听书/课程/统计四 Tab 可切换，默认听书"
+    },
+    {
+      "item": "五快捷入口",
+      "planId": "a7c2d205-475d-47cb-9d74-eadf99c649c5",
+      "planTitle": "实现五快捷入口",
+      "taskNo": "T06559",
+      "evidence": "evidence/t06569-profile-listen.png",
+      "result": "收听/收藏/频道/下载/偏爱五入口可见"
+    },
+    {
+      "item": "内容白卡",
+      "planId": "97935be3-41a2-4dba-925e-947906c6dde1",
+      "planTitle": "实现内容白卡操作行",
+      "taskNo": "T06560",
+      "evidence": "evidence/t06569-profile-listen.png / t06569-profile-news.png / t06569-profile-course.png",
+      "result": "听书/资讯/课程面板均为白卡"
+    }
+  ],
+  "linkedPlans": [
+    {
+      "id": "d1104d67-bf9a-40e5-8f41-3dffa5bb00f0",
+      "title": "重构我的页Hero区",
+      "status": "done"
+    },
+    {
+      "id": "16a10dd4-94b4-45fc-b43d-fefc66faa6a8",
+      "title": "实现我的页分类Tab",
+      "status": "done"
+    },
+    {
+      "id": "a7c2d205-475d-47cb-9d74-eadf99c649c5",
+      "title": "实现五快捷入口",
+      "status": "done"
+    },
+    {
+      "id": "97935be3-41a2-4dba-925e-947906c6dde1",
+      "title": "实现内容白卡操作行",
+      "status": "done"
+    },
+    {
+      "id": "fc675d3e-2619-4a89-88e6-62073c776dea",
+      "title": "联调我的页与路由",
+      "status": "done"
+    },
+    {
+      "id": "1815aa24-32ad-432d-8979-b3f492748cc1",
+      "title": "全量AC验收与回归（2/3）",
+      "status": "done"
+    },
+    {
+      "id": "a425ed3e-48c6-4010-ab9d-ba58ea371d71",
+      "title": "需求追溯与覆盖核对",
+      "status": "todo"
+    }
+  ],
+  "linkedTasks": [
+    {
+      "id": "0112ebb9-481f-4b61-8e3f-4a9ccdbd0a63",
+      "taskNo": "T06557",
+      "title": "[PRD] 重构我的页Hero区",
+      "status": "done",
+      "verified": true
+    },
+    {
+      "id": "b39cd238-1387-4c44-9327-34aee90fb241",
+      "taskNo": "T06558",
+      "title": "[PRD] 实现我的页分类Tab",
+      "status": "done",
+      "verified": true
+    },
+    {
+      "id": "04d8dedb-f5a7-49b4-b979-c4a2e85d3734",
+      "taskNo": "T06559",
+      "title": "[PRD] 实现五快捷入口",
+      "status": "done",
+      "verified": true
+    },
+    {
+      "id": "cf740f21-162d-4a5b-b205-49f3d86ec454",
+      "taskNo": "T06560",
+      "title": "[PRD] 实现内容白卡操作行",
+      "status": "done",
+      "verified": true
+    },
+    {
+      "id": "ebbb626e-215a-438a-b4bc-01f2ea81c63c",
+      "taskNo": "T06561",
+      "title": "[PRD] 联调我的页与路由",
+      "status": "done",
+      "verified": true
+    },
+    {
+      "id": "535f7625-fbff-4012-aa22-45e382ef5e68",
+      "taskNo": "T06569",
+      "title": "[PRD] 全量AC验收与回归（2/3）",
+      "status": "done",
+      "verified": false
+    },
+    {
+      "id": "b4b729fe-1a84-4218-888f-ce413fecbdac",
+      "taskNo": "T06573",
+      "title": "[PRD] 需求追溯与覆盖核对",
+      "status": "todo",
+      "verified": false
+    }
+  ]
+}
