@@ -300,6 +300,7 @@ fun MainScaffold(
                     kind = entry.arguments?.getString("kind").orEmpty(),
                     repository = container.contentRepository,
                     downloadManager = container.downloadManager,
+                    settingsRepository = container.settingsRepository,
                     onBack = navController::popBackStack,
                     onOpenEpisode = { id -> navController.navigate("episode/${Uri.encode(id)}") },
                     offline = !networkAvailable,

@@ -674,6 +674,14 @@ private fun DetailActions(
                 modifier = Modifier.testTag("detail-offline-hint"),
             )
         }
+        if (offline && downloadState == "COMPLETED") {
+            Text(
+                text = "已下载，可离线播放。",
+                color = colors.textSecondary,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.testTag("detail-offline-playable"),
+            )
+        }
         if (downloadState == "FAILED" && !downloadError.isNullOrBlank()) {
             Text(
                 text = downloadError.substringAfter('|'),
@@ -1078,6 +1086,7 @@ private fun downloadLabel(state: String?, offline: Boolean): String = when (stat
     "QUEUED" -> "已加入下载"
     "DOWNLOADING" -> "下载中"
     "COMPLETED" -> "已下载"
+    "PAUSED" -> if (offline) "离线不可继续" else "继续下载"
     "FAILED" -> if (offline) "离线不可重试" else "重试下载"
     else -> if (offline) "离线不可下载" else "下载"
 }
