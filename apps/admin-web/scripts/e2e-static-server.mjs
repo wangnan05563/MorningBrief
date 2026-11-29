@@ -21,14 +21,13 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
+import { BUILD_INPUTS, isStaticMethodAllowed, safeStaticPath } from './e2e-static-lib.mjs'
 
 const APP_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const DIST_DIR = path.join(APP_DIR, 'dist')
 const INDEX_FILE = path.join(DIST_DIR, 'index.html')
 const PORT = Number(process.env.E2E_PORT || 5190)
 const BACKEND = new URL(process.env.E2E_BACKEND_URL || 'http://127.0.0.1:8000')
-
-const BUILD_INPUTS = ['src', 'public', 'index.html', 'vite.config.js', 'package.json']
 
 /** 与 vite.config.js 的 server.proxy 保持同一组前缀；顺序要求长前缀在前 */
 const PROXY_PREFIXES = [
@@ -113,23 +112,15 @@ async function buildIfStale() {
   await runBuild()
 }
 
-function safeStaticPath(pathname) {
-  let decoded
-  try {
-    decoded = decodeURIComponent(pathname)
-  } catch {
-    return null
-  }
-  let rel = decoded
-  if (rel === '/news') rel = '/'
-  else if (rel.startsWith('/news/')) rel = rel.slice('/news'.length)
-  const full = path.resolve(DIST_DIR, `.${rel}`)
-  if (path.relative(DIST_DIR, full).startsWith('..')) return null
-  return full
-}
-
 function sendFile(res, file, method) {
-  const stat = fs.statSync(file)
+  let stat
+  try {
+    stat = fs.statSync(file)
+  } catch {
+    res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' })
+    res.end('not found')
+    return
+  }
   const ext = path.extname(file).toLowerCase()
   res.writeHead(200, {
     'content-type': MIME[ext] || 'application/octet-stream',
@@ -140,7 +131,14 @@ function sendFile(res, file, method) {
     res.end()
     return
   }
-  fs.createReadStream(file).pipe(res)
+  const stream = fs.createReadStream(file)
+  // stat 之后文件被删/无权限：流会异步 error。已发出的 200 头收不回来，只能断开连接，
+  // 不能让未处理的 'error' 事件把整个测试服务带崩。
+  stream.on('error', (error) => {
+    console.error(`[e2e-server] 读取静态文件失败 ${file}: ${error.message}`)
+    res.destroy(error)
+  })
+  stream.pipe(res)
 }
 
 function sendIndex(res, method) {
@@ -191,7 +189,14 @@ function handle(req, res) {
     return
   }
 
-  const file = safeStaticPath(pathname)
+  // 静态资源/SPA 回落只服务 GET/HEAD；POST 到页面路径不能拿到 index.html。
+  if (!isStaticMethodAllowed(req.method)) {
+    res.writeHead(405, { allow: 'GET, HEAD', 'content-type': 'text/plain; charset=utf-8' })
+    res.end('method not allowed')
+    return
+  }
+
+  const file = safeStaticPath(pathname, DIST_DIR)
   if (!file) {
     res.writeHead(400).end('bad path')
     return

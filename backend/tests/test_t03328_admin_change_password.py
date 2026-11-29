@@ -17,7 +17,11 @@ from sqlalchemy import select
 from app.core.exceptions import BizError
 from app.core.security import MIN_ADMIN_PASSWORD_LEN, hash_password, verify_password
 from app.models import AdminUser, AuditLog
-from app.services.admin_service import AdminService
+from app.services.admin_service import (
+    MAX_ADMIN_PASSWORD_BYTES,
+    MAX_ADMIN_PASSWORD_LEN,
+    AdminService,
+)
 
 BASE = "/admin/api/v1/auth"
 OLD = "Old-Pass-123"
@@ -191,6 +195,88 @@ async def test_service_rejects_short_password_even_if_schema_bypassed(db_session
         )
     assert exc.value.code == 400
     assert "至少" in exc.value.message
+
+
+@pytest.mark.asyncio
+async def test_change_password_too_long_rejected_by_schema(
+    client, db_session, admin_token, blacklist
+):
+    """新口令超过字符上限：请求校验直接 400，且不落库。"""
+    admin = _add_admin(db_session)
+    await db_session.commit()
+    before = admin.password_hash
+    long_pwd = "x" * (MAX_ADMIN_PASSWORD_LEN + 1)
+
+    resp = client.post(
+        f"{BASE}/change-password",
+        json={"old_password": OLD, "new_password": long_pwd},
+        headers=_headers(admin_token),
+    )
+    assert resp.status_code == 400
+    body = resp.json()
+    assert body["code"] == 400
+    assert "new_password" in body["message"]
+
+    await db_session.refresh(admin)
+    assert admin.password_hash == before
+    assert blacklist == set()
+
+
+@pytest.mark.asyncio
+async def test_change_password_rejects_bcrypt_truncation_by_schema(
+    client, db_session, admin_token, blacklist
+):
+    """25 个汉字只有 25 个字符，但 UTF-8 是 75 字节：bcrypt 会截断，必须拒绝。"""
+    admin = _add_admin(db_session)
+    await db_session.commit()
+    before = admin.password_hash
+    pwd = "汉" * 25
+    assert len(pwd) < MAX_ADMIN_PASSWORD_LEN
+    assert len(pwd.encode("utf-8")) > MAX_ADMIN_PASSWORD_BYTES
+
+    resp = client.post(
+        f"{BASE}/change-password",
+        json={"old_password": OLD, "new_password": pwd},
+        headers=_headers(admin_token),
+    )
+    assert resp.status_code == 400
+    body = resp.json()
+    assert body["code"] == 400
+    assert "new_password" in body["message"]
+    assert "72" in body["message"]
+
+    await db_session.refresh(admin)
+    assert admin.password_hash == before
+    assert blacklist == set()
+
+
+@pytest.mark.asyncio
+async def test_service_rejects_bcrypt_truncation_even_if_schema_bypassed(db_session):
+    """绕过 pydantic 直接调服务：25 个汉字（75 字节）必须拒绝，哈希不变。"""
+    admin = _add_admin(db_session)
+    await db_session.commit()
+    before = admin.password_hash
+
+    with pytest.raises(BizError) as exc:
+        await AdminService(db_session).change_password(1, OLD, "汉" * 25)
+    assert exc.value.code == 400
+    assert "72" in exc.value.message
+
+    await db_session.refresh(admin)
+    assert admin.password_hash == before
+
+
+@pytest.mark.asyncio
+async def test_service_accepts_exact_72_byte_password(db_session):
+    """边界值 24 个汉字 = 72 字节，允许并可按原口令验证。"""
+    admin = _add_admin(db_session)
+    await db_session.commit()
+    pwd = "汉" * 24
+
+    await AdminService(db_session).change_password(1, OLD, pwd)
+
+    await db_session.refresh(admin)
+    assert verify_password(pwd, admin.password_hash)
 
 
 @pytest.mark.asyncio

@@ -68,6 +68,17 @@ test.describe('RSS 源状态页面', () => {
     await expect.poll(() => lastUrl).toContain('refresh=true')
   })
 
+  test('最近巡检降序时未巡检源仍排在最后', async ({ page }) => {
+    await page.goto('/stats/rss-health')
+    await expect(page.getByText('人民网-国内').first()).toBeVisible({ timeout: 30000 })
+
+    const header = page.locator('.el-table__header-wrapper th').filter({ hasText: '最近巡检' })
+    // 第一次点击升序、第二次点击降序；两次都要求 null 值在最后。
+    await header.click()
+    await header.click()
+    await expect(page.locator('.el-table__row').last()).toContainText('未巡检源')
+  })
+
   test('状态筛选', async ({ page }) => {
     await page.goto('/stats/rss-health')
     await expect(page.getByText('人民网-国内').first()).toBeVisible({ timeout: 30000 })

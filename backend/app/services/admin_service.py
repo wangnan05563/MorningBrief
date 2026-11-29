@@ -19,8 +19,10 @@ from app.services.blacklist_service import add_to_blacklist
 
 # 账号名口径与参考实现一致：3-32 位字母/数字/下划线
 ADMIN_USERNAME_PATTERN = re.compile(r"^\w{3,32}$", re.ASCII)
-# bcrypt 只取前 72 字节，超长口令会静默截断；上限按参考实现定在 64
+# bcrypt 只取前 72 字节，超长口令会静默截断；字符上限仍按参考实现 64。
 MAX_ADMIN_PASSWORD_LEN = 64
+# 64 个汉字是 192 字节，只限字符数仍会触发 bcrypt 截断，必须按 UTF-8 字节再拦一道。
+MAX_ADMIN_PASSWORD_BYTES = 72
 _ADMIN_ROLES = {r.value for r in AdminRole}
 _MSG_KEEP_ONE_ACTIVE_ADMIN = "至少保留一个启用状态的管理员"
 
@@ -93,12 +95,9 @@ class AdminService:
         if not verify_password(old_pwd, admin.password_hash):
             raise BizError(code=400, message="原密码错误")
 
-        # 长度口径与路由层 schema 同源：直接调服务方法的调用方也不会绕过
-        if len(new_pwd or "") < MIN_ADMIN_PASSWORD_LEN:
-            raise BizError(
-                code=400,
-                message=f"新密码至少 {MIN_ADMIN_PASSWORD_LEN} 位",
-            )
+        # 长度口径与路由层 schema 同源：直接调服务方法的调用方也不会绕过。
+        # 字符数与 UTF-8 字节数一起校验，避免 bcrypt 静默截断。
+        self._validate_password(new_pwd)
 
         admin.password_hash = hash_password(new_pwd)
         await self.db.commit()
@@ -291,13 +290,22 @@ class AdminService:
 
     @staticmethod
     def _validate_password(password: str | None) -> None:
-        length = len(password or "")
+        plain = password or ""
+        length = len(plain)
         if length < MIN_ADMIN_PASSWORD_LEN or length > MAX_ADMIN_PASSWORD_LEN:
             raise BizError(
                 code=400,
                 message=(
-                    f"密码长度需为 {MIN_ADMIN_PASSWORD_LEN}-"
-                    f"{MAX_ADMIN_PASSWORD_LEN} 位"
+                    f"密码至少 {MIN_ADMIN_PASSWORD_LEN} 个字符，"
+                    f"最多 {MAX_ADMIN_PASSWORD_LEN} 个字符"
+                ),
+            )
+        if len(plain.encode("utf-8")) > MAX_ADMIN_PASSWORD_BYTES:
+            raise BizError(
+                code=400,
+                message=(
+                    f"密码不能超过 {MAX_ADMIN_PASSWORD_BYTES} 字节"
+                    "（约 72 个英文字符或 24 个汉字）"
                 ),
             )
 

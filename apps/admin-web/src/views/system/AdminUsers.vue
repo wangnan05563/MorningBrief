@@ -191,7 +191,7 @@
             show-password
             autocomplete="new-password"
             :maxlength="MAX_ADMIN_PASSWORD_LEN"
-            :placeholder="`${MIN_ADMIN_PASSWORD_LEN}-${MAX_ADMIN_PASSWORD_LEN} 位`"
+            :placeholder="`${MIN_ADMIN_PASSWORD_LEN}-${MAX_ADMIN_PASSWORD_LEN} 个字符（≤${MAX_ADMIN_PASSWORD_BYTES} 字节）`"
           />
         </el-form-item>
         <el-form-item label="备注 / 原因（可选，会写入审计）" prop="reason">
@@ -265,7 +265,7 @@
             show-password
             autocomplete="new-password"
             :maxlength="MAX_ADMIN_PASSWORD_LEN"
-            :placeholder="`${MIN_ADMIN_PASSWORD_LEN}-${MAX_ADMIN_PASSWORD_LEN} 位`"
+            :placeholder="`${MIN_ADMIN_PASSWORD_LEN}-${MAX_ADMIN_PASSWORD_LEN} 个字符（≤${MAX_ADMIN_PASSWORD_BYTES} 字节）`"
           />
         </el-form-item>
         <el-form-item label="确认新口令" prop="confirm">
@@ -304,10 +304,17 @@
 import { computed, nextTick, onMounted, reactive, ref } from 'vue'
 import { Plus } from '@element-plus/icons-vue'
 import { ElMessage } from '../../utils/message'
+import { errorText } from '../../utils/errorText'
 import { dangerConfirmWithReason } from '../../utils/dangerConfirm'
 import { useUserStore } from '../../stores/user'
 import { ADMIN_ROLE, enumLabel, enumOptions, enumTagType } from '../../constants/enums'
-import { MIN_ADMIN_PASSWORD_LEN, MAX_ADMIN_PASSWORD_LEN } from '../../constants/password'
+import {
+  MIN_ADMIN_PASSWORD_LEN,
+  MAX_ADMIN_PASSWORD_LEN,
+  MAX_ADMIN_PASSWORD_BYTES,
+  exceedsPasswordByteLimit,
+  passwordByteLimitMessage,
+} from '../../constants/password'
 import {
   createAdminUser,
   deleteAdminUser,
@@ -390,7 +397,14 @@ const createRules = {
     },
     {
       max: MAX_ADMIN_PASSWORD_LEN,
-      message: `口令最多 ${MAX_ADMIN_PASSWORD_LEN} 位`,
+      message: `口令最多 ${MAX_ADMIN_PASSWORD_LEN} 个字符`,
+      trigger: 'blur',
+    },
+    {
+      validator: (_rule, value, callback) =>
+        exceedsPasswordByteLimit(value)
+          ? callback(new Error(passwordByteLimitMessage('口令')))
+          : callback(),
       trigger: 'blur',
     },
   ],
@@ -410,7 +424,14 @@ const resetRules = {
     },
     {
       max: MAX_ADMIN_PASSWORD_LEN,
-      message: `口令最多 ${MAX_ADMIN_PASSWORD_LEN} 位`,
+      message: `口令最多 ${MAX_ADMIN_PASSWORD_LEN} 个字符`,
+      trigger: 'blur',
+    },
+    {
+      validator: (_rule, value, callback) =>
+        exceedsPasswordByteLimit(value)
+          ? callback(new Error(passwordByteLimitMessage('口令')))
+          : callback(),
       trigger: 'blur',
     },
   ],
@@ -469,7 +490,7 @@ async function load() {
     }
   } catch (e) {
     if (seq !== loadSeq) return
-    error.value = e?.message || '账号列表读取失败'
+    error.value = errorText(e, '账号列表读取失败')
   } finally {
     if (seq === loadSeq) loading.value = false
   }

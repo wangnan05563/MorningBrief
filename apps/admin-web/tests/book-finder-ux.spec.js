@@ -161,6 +161,54 @@ test.describe('找书工具 UI 评审', () => {
     )
   })
 
+  test('两行可并发加入书单：单行完成不清另一行 loading，切频道撤掉旧提示', async ({ page }) => {
+    const channels = [
+      ...CHANNELS,
+      { id: 4, name: '评书频道', channel_type: 'audiobook' },
+    ]
+    await mockFinder(page, { channels })
+    const pending = []
+    await page.route(`${API}/ebooks/draft-material`, (route) => {
+      pending.push(route)
+    })
+    await openFinder(page)
+
+    await page.getByRole('textbox', { name: '关键词' }).fill('余华')
+    await page.getByRole('button', { name: '检索' }).click()
+    const rowA = page.locator('.el-table__row').filter({ hasText: '《活着》' })
+    const rowB = page.locator('.el-table__row').filter({ hasText: '《许三观卖血记》' })
+    const btnA = rowA.getByRole('button', { name: '加入书单' })
+    const btnB = rowB.getByRole('button', { name: '加入书单' })
+
+    await page.getByRole('combobox', { name: '选择待讲书单归属频道' }).click()
+    await page.locator('.el-select-dropdown__item').filter({ hasText: '有声读物·豆瓣书评' }).click()
+
+    await btnA.click()
+    await expect.poll(() => pending.length).toBe(1)
+    await expect(btnA).toHaveClass(/is-loading/)
+
+    await btnB.click()
+    await expect.poll(() => pending.length).toBe(2)
+    await expect(btnB).toHaveClass(/is-loading/)
+
+    await pending[0].fulfill({
+      json: ok({ created: true, material_id: 88, channel_id: 2, message: '《活着》已加入' }),
+    })
+    await expect(btnA).not.toHaveClass(/is-loading/)
+    await expect(btnB).toHaveClass(/is-loading/)
+
+    await pending[1].fulfill({
+      json: ok({ created: true, material_id: 89, channel_id: 2, message: '《许三观卖血记》已加入' }),
+    })
+    await expect(btnB).not.toHaveClass(/is-loading/)
+    await expect(page.locator('.last-added')).toContainText('《许三观卖血记》')
+    await expect(page.locator('.last-added')).toContainText('有声读物·豆瓣书评')
+
+    await page.getByRole('combobox', { name: '选择待讲书单归属频道' }).click()
+    await page.locator('.el-select-dropdown__item').filter({ hasText: '评书频道' }).click()
+    await expect(page.locator('.last-added')).toHaveCount(0)
+  })
+
   test('分类失败：持久提示与重试，不再谎称可直接全量检索', async ({ page }) => {
     let fail = true
     await mockFinder(page)

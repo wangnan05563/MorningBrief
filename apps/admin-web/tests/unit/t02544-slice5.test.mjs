@@ -35,8 +35,12 @@ test('G9 复核：webhook 的 access_token 在 GET 侧脱敏，脱敏值回传�
 })
 
 test('M30 复核：删除确认认手输表名，令牌只在服务端且不下发前端', () => {
-  // 前端：必须逐字输入表名，按钮才可点
-  assert.match(dbAdminVue, /deleteConfirmInput !== selectedTable/)
+  // 前端：必须逐字输入冻结的目标表名，按钮才可点；
+  // 不能回读 selectedTable，否则预览期间切表会把 A 的确认词套到 B 上（H1）。
+  assert.match(dbAdminVue, /const target = deleteTarget\.value/)
+  assert.match(dbAdminVue, /deleteConfirmInput\.value\.trim\(\) === target/)
+  assert.match(dbAdminVue, /:disabled="!canConfirmDelete \|\| deleting"/)
+  assert.doesNotMatch(dbAdminVue, /deleteConfirmInput !== selectedTable/)
   assert.match(dbAdminVue, /请输入表名/)
   // 前端产物里不许再出现令牌/一次性 nonce 之类的「自动取用」凭据
   assert.doesNotMatch(dbAdminVue, /nonce/i)

@@ -128,6 +128,7 @@ import dayjs from 'dayjs'
 import { getOverview, getTrend } from '../../api/stats'
 import ListLoadError from '../../components/ListLoadError.vue'
 import { metricLabel, metricNumber, metricText, metricValue } from '../../utils/format'
+import { errorText } from '../../utils/errorText'
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend, Filler)
 
@@ -304,16 +305,7 @@ const retryingOverview = ref(false)
 const retryingTrend = ref(false)
 // D42：HTTP 500 的 Axios message 是英文「Request failed with status code 500」，
 // 后端其实回了中文 message（toast 也用它）。页内错误必须优先用后端文案，
-// 拿不到时才退回中文兜底，不能把英文异常名甩给运维
-function loadErrorText(e, fallback) {
-  const backend = e?.response?.data?.message
-  if (backend) return String(backend)
-  const raw = String(e?.message || '').trim()
-  if (!raw || /^(Request failed with status code|Network Error|timeout of)/i.test(raw)) {
-    return fallback
-  }
-  return raw
-}
+// 拿不到时才退回中文兜底，不能把英文异常名甩给运维；口径统一在 utils/errorText.js。
 // D40：二次加载失败时保留上一次成功数据，但必须让错误组件说明「这是旧数据」，
 // 不能把旧日期的卡片挂在错误提示下面冒充新日期的结果
 const overviewStale = ref(false)
@@ -333,7 +325,7 @@ async function loadOverview() {
   } catch (e) {
     if (seq !== overviewSeq) return
     // 拦截器已弹 toast，这里补页内错误态：5 张卡片全是「-」不叫失败告知
-    overviewError.value = loadErrorText(e, '统计概览加载失败')
+    overviewError.value = errorText(e, '统计概览加载失败')
     overviewStale.value =
       Object.keys(overview.value).filter((key) => key !== 'meta').length > 0
   } finally {
@@ -347,12 +339,15 @@ async function loadTrend() {
   try {
     const data = await getTrend(metric.value, range.value)
     if (seq !== trendSeq) return
-    // 失败时保留上一份数据（图上仍是旧曲线），但错误态必须显示出来
-    trend.value = data
+    // 空响应按「无趋势」落库，后面的 meta/values/dates 取值不会打在 null 上。
+    trend.value = data || { dates: [], values: [], meta: {}, metric: metric.value }
     trendError.value = ''
   } catch (e) {
     if (seq !== trendSeq) return
-    trendError.value = loadErrorText(e, '趋势数据加载失败')
+    // 设计选择：失败时不保留旧曲线，错误组件整体替换图表。
+    // 用户刚切过指标/区间时，旧曲线属于上一口径，留在新参数下面会被读成新结果；
+    // 宁可明确显示失败 + 重试，也不拿旧图画一个「看起来有数据」的假象。
+    trendError.value = errorText(e, '趋势数据加载失败')
   } finally {
     if (seq === trendSeq) trendLoading.value = false
   }

@@ -118,7 +118,10 @@ test.describe('破坏性操作确认', () => {
     const tablesResponse = {
       code: 0,
       message: 'success',
-      data: [{ name: 'workflow', label: '工作流主表', rows: 1 }],
+      data: [
+        { name: 'workflow', label: '工作流主表', rows: 1 },
+        { name: 'channel', label: '频道表', rows: 1 },
+      ],
     }
     const schemaResponse = {
       code: 0,
@@ -167,6 +170,13 @@ test.describe('破坏性操作确认', () => {
       })
       await page.route('**/admin/api/v1/db-admin/tables/workflow/schema', (route) =>
         route.fulfill({ json: schemaResponse }),
+      )
+      // H1 竞态用例需要第二张表：预览未返回时尝试切表，必须仍停在 workflow。
+      await page.route('**/admin/api/v1/db-admin/tables/channel/schema', (route) =>
+        route.fulfill({ json: schemaResponse }),
+      )
+      await page.route('**/admin/api/v1/db-admin/tables/channel/rows*', (route) =>
+        route.fulfill({ json: rowsResponse }),
       )
       await page.route('**/admin/api/v1/db-admin/tables', (route) =>
         route.fulfill({ json: tablesResponse }),
@@ -230,6 +240,110 @@ test.describe('破坏性操作确认', () => {
       const toasts = (await page.locator('.el-message').allTextContents()).map((t) => t.trim())
       expect(toasts).not.toContain('预览失败')
       await expect(page.locator('.el-dialog').filter({ hasText: '确认删除' })).toHaveCount(0)
+    })
+
+    test('H1：级联预览在途不能切表，确认框始终指向点击时的表', async ({ page }) => {
+      let releasePreview
+      let markStarted
+      const previewStarted = new Promise((resolve) => { markStarted = resolve })
+      await page.route('**/admin/api/v1/db-admin/tables/workflow/cascade-preview', async (route) => {
+        await new Promise((resolve) => {
+          releasePreview = resolve
+          markStarted()
+        })
+        return route.fulfill({ json: cascadeResponse })
+      })
+
+      await setLoginState(page, 'admin')
+      await page.goto('/db-admin')
+      const workflowItem = page.locator('.table-item').filter({ hasText: '工作流主表' })
+      const channelItem = page.locator('.table-item').filter({ hasText: '频道表' })
+      await workflowItem.click({ timeout: NAV_TIMEOUT })
+      await expect(rowDeleteButton(page)).toBeVisible({ timeout: NAV_TIMEOUT })
+
+      await rowDeleteButton(page).click()
+      await previewStarted
+
+      // 预览未返回：左栏必须冻结，不能出现「A 表预览、B 表确认」。
+      await expect(channelItem).toBeDisabled()
+      await expect(workflowItem).toBeDisabled()
+      await expect(page.locator('.current-table')).toHaveText('工作流主表')
+
+      releasePreview()
+      const dlg = page.locator('.el-dialog').filter({ hasText: '确认删除' })
+      await expect(dlg).toBeVisible({ timeout: NAV_TIMEOUT })
+      await expect(dlg.getByText('删除「工作流主表」（workflow）')).toBeVisible()
+      await expect(dlg.getByPlaceholder('workflow')).toBeVisible()
+      await dlg.getByRole('button', { name: '取消' }).click()
+      await expect(dlg).toBeHidden()
+    })
+
+    test('H4：导入预览在途改内容，旧 dry-run 不得恢复确认资格', async ({ page }) => {
+      const contentA = 'id,status\nwf-001,ok\n'
+      const contentB = 'id,status\nwf-002,bad\n'
+      let releaseFirstPreview
+      let markFirstPreview
+      const firstPreviewStarted = new Promise((resolve) => { markFirstPreview = resolve })
+      let previewCalls = 0
+      const previewOk = {
+        code: 0,
+        message: 'success',
+        data: {
+          total: 1, to_insert: 1, to_update: 0, error_rows: 0, conflicts: 0,
+          errors: [], notices: [], mode: 'insert',
+        },
+      }
+      await page.route('**/admin/api/v1/db-admin/tables/workflow/import/preview', async (route) => {
+        previewCalls += 1
+        if (previewCalls === 1) {
+          await new Promise((resolve) => {
+            releaseFirstPreview = resolve
+            markFirstPreview()
+          })
+        }
+        return route.fulfill({ json: previewOk })
+      })
+      await page.route('**/admin/api/v1/db-admin/tables/workflow/import', (route) =>
+        route.fulfill({
+          json: { code: 0, message: 'success', data: { inserted: 1, updated: 0, skipped: 0, errors: [] } },
+        }),
+      )
+
+      await setLoginState(page, 'admin')
+      await page.goto('/db-admin')
+      await page.locator('.table-item').filter({ hasText: '工作流主表' }).click({ timeout: NAV_TIMEOUT })
+      await expect(rowDeleteButton(page)).toBeVisible({ timeout: NAV_TIMEOUT })
+
+      await page.getByRole('button', { name: '导入' }).click()
+      const dlg = page.locator('.el-dialog').filter({ hasText: '导入数据' })
+      await expect(dlg).toBeVisible({ timeout: NAV_TIMEOUT })
+      const input = dlg.getByLabel('CSV 导入内容')
+      await input.fill(contentA)
+      await dlg.getByRole('button', { name: '预览' }).click()
+      await firstPreviewStarted
+
+      // A 的 dry-run 还在路上，输入已切成 B；A 返回后不能把确认按钮点亮。
+      await input.fill(contentB)
+      releaseFirstPreview()
+      const confirmBtn = dlg.getByRole('button', { name: '确认导入' })
+      await expect(confirmBtn).toBeDisabled()
+      await expect(dlg.locator('.import-preview')).toHaveCount(0)
+
+      // 对 B 重新 dry-run 后才能确认，且实际提交的必须是 B。
+      await dlg.getByRole('button', { name: '预览' }).click()
+      await expect(confirmBtn).toBeEnabled()
+      const importRequest = page.waitForRequest(
+        (r) => r.method() === 'POST' && r.url().endsWith('/db-admin/tables/workflow/import'),
+        { timeout: NAV_TIMEOUT },
+      )
+      await confirmBtn.click()
+      const req = await importRequest
+      expect(req.postDataJSON()).toMatchObject({
+        content: contentB,
+        format: 'csv',
+        mode: 'insert',
+        confirm_text: 'IMPORT',
+      })
     })
   })
 

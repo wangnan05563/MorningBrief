@@ -545,23 +545,23 @@ export const METRIC_UNIT_ALLOW = [
   },
   {
     file: 'views/ai/AIConfig.vue',
-    lines: [118, 187, 197, 430],
+    lines: [118, 188, 198, 431],
     reason: '配置项的输入单位（留白/超时），写的是用户要填的量纲，不是后端指标的展示口径',
   },
   {
     file: 'views/ai/AIConfig.vue',
-    lines: [1404],
+    lines: [1427],
     reason: '字数反算公式（总字数 = 目标时长 × 210 × 倍率 / 60），换算的是字数而不是展示单位',
   },
   {
     file: 'views/ai/AIConfig.vue',
-    lines: [650, 743],
+    lines: [651, 744],
     reason: '下载进度百分比由前端按已下载/总字节算，不是后端指标 meta',
   },
   {
     file: 'views/channel/ChannelManagement.vue',
     // UI 评审合并表格列、频道分页补 sizes 后模板行号再次前移；仍保留 T04111 原意：单位在字段语义中，没有接口 meta
-    lines: [543, 565],
+    lines: [544, 566],
     reason: '频道级停顿时长/最短时长的输入单位，字段以秒存储且没有 meta',
   },
   {

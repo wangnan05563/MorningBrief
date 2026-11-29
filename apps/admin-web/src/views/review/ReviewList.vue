@@ -275,6 +275,7 @@ import api from '../../api'
 import { batchHandleReviewAction } from '../../api/reviews'
 import { listChannels } from '../../api/channels'
 import { ElMessage, ElMessageBox } from '../../utils/message'
+import { errorText } from '../../utils/errorText'
 import { dangerConfirm } from '../../utils/dangerConfirm'
 import { formatTime, formatDuration } from '../../utils/format'
 import { REVIEW_STATUS, enumLabel, enumTagType } from '../../constants/enums'
@@ -480,7 +481,7 @@ async function loadList() {
     // 错误三件套（PRD §6.1）：拦截器已经发过一次去重 toast，这里补「页内错误态 + 控制台留痕」。
     // ⚠ 不清空 list：请求失败时表格里的仍是上次成功的数据，把它抹掉等于把
     // 「刷新失败」伪装成「没有数据」（B6 的原始症状）。
-    listError.value = e?.response?.data?.message || e?.message || String(e) || '未知错误'
+    listError.value = errorText(e, '审核列表加载失败')
     console.error('[review] 列表加载失败', {
       status: e?.response?.status,
       tab: activeTab.value,
@@ -559,7 +560,7 @@ async function loadChannelOptions() {
     channelOptions.value = rows.map((c) => ({ id: c.id, name: c.name }))
     channelOptionsError.value = ''
   } catch (e) {
-    channelOptionsError.value = e?.message || '频道列表加载失败'
+    channelOptionsError.value = errorText(e, '频道列表加载失败')
   }
 }
 

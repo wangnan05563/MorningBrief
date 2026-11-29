@@ -45,6 +45,36 @@ export function parseRate(raw) {
   }
 }
 
+// 参数计算器的“语速倍率”目前只有 Edge-TTS 能无损映射到本页字段；
+// 阿里云/腾讯/本地引擎的量纲各不相同，不能拿一个倍率糊到 edge_rate 上假装生效。
+export const RATE_SYNC_PROVIDER = 'edge'
+
+export function supportsRateSync(provider) {
+  return provider === RATE_SYNC_PROVIDER
+}
+
+/**
+ * 预期字数的语速口径：只使用当前服务商真实可解释的字段。
+ * Kokoro 的 speed 本身就是倍率；其余未知量纲回退 1.0，并在 UI 明示未参与，
+ * 不能继续拿上一次保存的 edge_rate 冒充当前服务商语速。
+ */
+export function estimateRateFactor(provider, { edgeRatePercent = 0, kokoroSpeed = 1 } = {}) {
+  if (provider === 'edge') return Math.max(0.5, Math.min(2, edgeRatePercent / 100 + 1))
+  if (provider === 'kokoro') {
+    const speed = parseFloat(kokoroSpeed)
+    return Number.isFinite(speed) && speed > 0 ? Math.max(0.5, Math.min(2, speed)) : 1
+  }
+  return 1
+}
+
+export function describeRateFactor(provider, opts = {}) {
+  const factor = estimateRateFactor(provider, opts)
+  if (provider === 'edge') return `语速按 Edge ${factor.toFixed(2)}x 估算`
+  if (provider === 'kokoro') return `语速按 Kokoro ${factor.toFixed(2)}x 估算`
+  return `语速按 1.00x 估算（当前 TTS 服务商语速未参与）`
+}
+
+
 /**
  * 被夹取时必须说出来。返回的每条文案都带「请求值 → 实际落值 → 为什么」三段，
  * 只说「已同步」等于把差异藏起来（这正是 M2 的原始缺陷）。

@@ -114,6 +114,30 @@ test.describe('广告管理', () => {
     await expect(page.getByRole('combobox', { name: '* 日期范围' })).toBeVisible({ timeout: 30000 })
   })
 
+  test('新建投放空表单提交：校验失败不写库、不产生未处理 rejection', async ({ page }) => {
+    await page.addInitScript(() => {
+      window.__unhandledRejections = []
+      window.addEventListener('unhandledrejection', (event) => {
+        window.__unhandledRejections.push(String(event.reason || 'unknown'))
+      })
+    })
+    let posts = 0
+    page.on('request', (req) => {
+      if (req.method() === 'POST' && req.url().includes('/ads/placements')) posts += 1
+    })
+
+    await page.goto('/ads/placements')
+    await page.getByRole('button', { name: '新建投放' }).click()
+    const dialog = page.getByRole('dialog', { name: '新建投放' })
+    await expect(dialog).toBeVisible({ timeout: 30000 })
+    await dialog.getByRole('button', { name: '确定' }).click()
+
+    await expect(dialog.locator('.el-form-item__error').first()).toBeVisible()
+    await expect(dialog).toBeVisible()
+    expect(posts).toBe(0)
+    expect(await page.evaluate(() => window.__unhandledRejections)).toEqual([])
+  })
+
   test('排期日历显示', async ({ page }) => {
     await page.goto('/ads/schedule')
 

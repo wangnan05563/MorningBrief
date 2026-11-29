@@ -344,6 +344,8 @@
 import { ref, watch, onMounted, onUnmounted, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, notifyErrorOnce } from '../../utils/message'
+import { errorText } from '../../utils/errorText'
+import { createLatestSerialSaver } from '../../utils/latestSerialSaver'
 import { Refresh, Promotion, ChatDotRound, MagicStick, Check, Delete, ArrowRight } from '@element-plus/icons-vue'
 import api from '../../api'
 import { callAiChat } from '../../api/aiChat'
@@ -458,11 +460,12 @@ async function sendPlan() {
     }
   } catch (e) {
     // 拦截器已为这条失败弹过后不再重复弹（FR-UX-303）
-    notifyErrorOnce(e, '生成草稿失败')
+    const message = errorText(e, '生成草稿失败')
+    notifyErrorOnce(e, message)
     dispatchMsgs.value.push({
       role: 'assistant',
       type: 'text',
-      content: `⚠️ ${e?.message || '生成草稿失败'}`,
+      content: `⚠️ ${message}`,
     })
   } finally {
     planning.value = false
@@ -556,7 +559,7 @@ async function fetchModels(opts = {}) {
     }
   } catch (e) {
     models.value = []
-    modelError.value = e?.message || '获取模型列表失败'
+    modelError.value = errorText(e, '获取模型列表失败')
   } finally {
     loadingModels.value = false
   }
@@ -571,15 +574,18 @@ async function loadSelectedModel() {
   }
 }
 
-async function onModelChange(val) {
+const selectedModelSaver = createLatestSerialSaver((model) =>
+  api.post('/ai/selected-model', { model }, { silent: true })
+)
+
+function onModelChange(val) {
   currentModel.value = val
-  // 记录最后选择的模型作为默认选项
-  try {
-    await api.post('/ai/selected-model', { model: val }, { silent: true })
-  } catch {
-    /* 静默保存，不影响问答 */
-  }
-  ElMessage.success(`已切换模型：${val}`)
+  // 默认模型是“最后选择赢”：串行保存，旧响应不覆盖新选择，失败也不假装成功。
+  selectedModelSaver.enqueue(val, {
+    onSuccess: () => ElMessage.success(`已切换模型：${val}`),
+    onError: () =>
+      ElMessage.warning('模型已切换，但默认模型保存失败；刷新后可能恢复原选择'),
+  })
 }
 
 function onAutoRefreshChange(val) {

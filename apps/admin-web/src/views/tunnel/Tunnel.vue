@@ -13,7 +13,10 @@
             </el-tag>
             <el-tag v-if="isNamedTunnel" type="success" effect="dark">固定域名</el-tag>
           </div>
-          <div class="status-url" v-if="status?.public_url">
+          <div
+            class="status-url"
+            v-if="!statusError && status?.public_url"
+          >
             <el-tag
               type="success"
               effect="dark"
@@ -29,7 +32,7 @@
               inline-text="复制"
               :icon="CopyDocument"
               :btn-style="linkActionStyle"
-              @click="copyUrl(status.public_url)"
+              @click="copyUrl(joinPublicUrl(status.public_url, status.path_prefix))"
             />
             <IconButton
               link
@@ -39,7 +42,7 @@
               inline-text="打开"
               :icon="Link"
               :btn-style="linkActionStyle"
-              @click="openUrl(status.public_url + (status.path_prefix || ''))"
+              @click="openUrl(joinPublicUrl(status.public_url, status.path_prefix))"
             />
           </div>
           <div class="status-url text-muted" v-else>
@@ -61,12 +64,12 @@
           <IconButton
             type="danger"
             :loading="stopping"
-            :disabled="!isRunning"
+            :disabled="!isRunning || statusError"
             label="停止"
             desc="停止当前隧道"
             inline-text="停止"
             :icon="VideoPause"
-            :btn-style="!isRunning ? null : dangerActionStyle"
+            :btn-style="!isRunning || statusError ? null : dangerActionStyle"
             @click="handleStop"
           />
         </div>
@@ -432,12 +435,12 @@ import { useDraft } from '../../composables/useDraft'
 import DraftRestoredBanner from '../../components/DraftRestoredBanner.vue'
 import { useConfigLoad } from '../../composables/useConfigLoad'
 import { ElMessage, notifyErrorOnce } from '../../utils/message'
+import { joinPublicUrl } from '../../utils/publicUrl'
 import {
   CopyDocument, Link, VideoPlay, VideoPause, Setting, Check,
   MagicStick, Key, Loading, Plus, ArrowRight, Refresh,
 } from '@element-plus/icons-vue'
 import api from '../../api'
-import { API_BASE_URL } from '../../utils/appPath'
 import { readBizError } from '../../api/bizError'
 
 // 隧道状态
@@ -546,14 +549,10 @@ const routeLoading = ref(false)
 
 // 轮询定时器
 let pollTimer = null
+// 状态请求序号：3s 轮询与手动重试并发时，只允许最新响应决定“运行中/未知”。
+let statusSeq = 0
 
-const isRunning = computed(() => status.value?.status === 'running')
-const apiBaseURL = computed(() => {
-  const url = status.value?.public_url
-  const prefix = status.value?.path_prefix || ''
-  if (url) return url + prefix + 'admin/api/v1'
-  return API_BASE_URL
-})
+const isRunning = computed(() => !statusError.value && status.value?.status === 'running')
 const isNamedTunnel = computed(() =>
   config.value?.tunnel_mode === 'named' && config.value?.hostname
 )
@@ -561,13 +560,18 @@ const isNamedTunnel = computed(() =>
 // 加载状态
 // silent: true — 轮询请求不触发全局 ElMessage，避免浏览器最小化时积压错误提示弹出
 async function loadStatus() {
+  const seq = ++statusSeq
   try {
     const data = await api.get('/tunnel/status', { silent: true })
+    if (seq !== statusSeq) return false
     status.value = data
     statusError.value = false
     return true
   } catch (error) {
+    if (seq !== statusSeq) return false
     // 状态失败必须显式暴露：页内提示 + 状态标签改为「状态未知」，不再伪装成已停止。
+    // 同时撤下旧 status：否则绿色公网地址和可点的「停止」会让用户以为隧道仍确定运行。
+    status.value = null
     statusError.value = true
     console.error('加载隧道状态失败', error)
     return false
@@ -678,6 +682,7 @@ async function handleStart() {
 
 // 停止隧道
 async function handleStop() {
+  if (!isRunning.value || statusError.value) return
   stopping.value = true
   try {
     const data = await api.post('/tunnel/stop')
@@ -832,6 +837,10 @@ async function copyUrl(text) {
 
 // 新窗口打开
 function openUrl(url) {
+  if (!url) {
+    ElMessage.warning('公网地址无效，请先复制后检查配置')
+    return
+  }
   window.open(url, '_blank', 'noopener,noreferrer')
 }
 

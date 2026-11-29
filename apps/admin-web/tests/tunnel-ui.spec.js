@@ -361,6 +361,25 @@ test.describe('内网穿透页 UI 质量', () => {
     await expect(button(page, '启动隧道')).toBeEnabled()
   })
 
+  test('运行中状态接口失败：旧公网地址撤下、停止禁用，重试后恢复', async ({ page }) => {
+    const mock = await mockTunnel(page, { status: STATUS_RUNNING })
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await gotoReady(page)
+
+    await expect(page.locator('.status-url .url-tag')).toHaveText(LONG_URL)
+    await expect(button(page, '停止')).toBeEnabled()
+
+    mock.statusFail = true
+    await expect(page.locator('[data-testid="tunnel-status-error"]')).toBeVisible({ timeout: 10000 })
+    await expect(page.locator('.status-url .url-tag')).toHaveCount(0)
+    await expect(button(page, '停止')).toBeDisabled()
+
+    mock.statusFail = false
+    await button(page, '重试状态').click()
+    await expect(page.locator('.status-url .url-tag')).toHaveText(LONG_URL)
+    await expect(button(page, '停止')).toBeEnabled()
+  })
+
   test('配置加载失败：页内错误态、重试有文字、保存禁用', async ({ page }) => {
     await mockTunnel(page, { configFail: true })
     await page.setViewportSize({ width: 1440, height: 900 })

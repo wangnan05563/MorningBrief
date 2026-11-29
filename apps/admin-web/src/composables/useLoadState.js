@@ -17,6 +17,7 @@
  * 用户看不到「正在重试」而以为按钮没生效。
  */
 import { computed, ref } from 'vue'
+import { errorText } from '../utils/errorText.js'
 
 export function useLoadState(loader, options = {}) {
   const { failMessage = '加载失败', emptyMessage = '接口未返回数据' } = options
@@ -30,21 +31,6 @@ export function useLoadState(loader, options = {}) {
   const isLoading = computed(() => state.value === 'loading')
   const isError = computed(() => state.value === 'error')
   const isReady = computed(() => state.value === 'ready')
-
-  function apiMessageOf(error) {
-    const body = error?.response?.data
-    const message = body?.message ?? body?.detail
-    return typeof message === 'string' ? message.trim() : ''
-  }
-
-  function isTransportNoise(message) {
-    return (
-      !message ||
-      /^Request failed with status code \d+$/i.test(message) ||
-      /^(Network Error|Failed to fetch|Load failed)$/i.test(message) ||
-      /^timeout of \d+ms exceeded$/i.test(message)
-    )
-  }
 
   async function attempt(seq) {
     try {
@@ -62,27 +48,33 @@ export function useLoadState(loader, options = {}) {
     } catch (e) {
       if (seq !== attemptSeq) return false
       state.value = 'error'
-      // 后端 HTTP 错误通常把可读原因放在 response.data.message（detail 为 FastAPI 默认字段）。
-      // 优先展示它，别再让页内错误退回一句泛化的「加载失败」。
-      const raw = String(apiMessageOf(e) || e?.message || '').trim()
-      errorMessage.value = isTransportNoise(raw) ? failMessage : raw
+      // 后端可读原因 > 真实异常文案 > 页面场景兜底；传输层噪声不会上屏。
+      errorMessage.value = errorText(e, failMessage)
       return false
     }
   }
 
   async function load() {
     const seq = ++attemptSeq
+    // load 一旦启动就接管状态：此前 retry 的 loading 标记必须让位，
+    // 否则 retry 的旧 finally 不满足 seq 条件，按钮会永久停在“重试中”。
+    retrying.value = false
     state.value = 'loading'
     errorMessage.value = ''
     return attempt(seq)
   }
 
   async function retry() {
+    // 同一时刻只允许一个重试；重复点击不应制造两个共享状态的请求。
+    if (retrying.value) return false
     retrying.value = true
+    // 关键：retry 也必须推进序号。否则连续重试共享同一个 seq，
+    // 旧失败响应晚到时仍会被接受，把已经成功的新状态重新写回 error。
+    const seq = ++attemptSeq
     try {
-      return await attempt(attemptSeq)
+      return await attempt(seq)
     } finally {
-      retrying.value = false
+      if (seq === attemptSeq) retrying.value = false
     }
   }
 

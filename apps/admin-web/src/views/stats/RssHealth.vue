@@ -241,6 +241,7 @@ import dayjs from 'dayjs'
 import { getRssHealth } from '../../api/stats'
 import { cumulativeScopeText, uptimeText as formatUptime } from '../../utils/scope'
 import { metricLabel, metricText } from '../../utils/format'
+import { errorText } from '../../utils/errorText'
 import ListLoadError from '../../components/ListLoadError.vue'
 
 // 全量巡检 130 个源、并发 5、单源 8s 超时，最坏会超过 1 分钟；页面超时必须比后端宽，
@@ -309,20 +310,21 @@ const sortState = ref({ prop: 'status', order: 'ascending' })
 const currentPage = ref(1)
 const pageSize = ref(20)
 
-function compareRows(a, b, prop) {
+function compareRows(a, b, prop, dir) {
   if (prop === 'status') {
-    return (statusRank[a.status] ?? 9) - (statusRank[b.status] ?? 9)
+    return ((statusRank[a.status] ?? 9) - (statusRank[b.status] ?? 9)) * dir
   }
   if (prop === 'last_check') {
     const av = a.last_check ? dayjs(a.last_check).valueOf() : null
     const bv = b.last_check ? dayjs(b.last_check).valueOf() : null
     if (av === null && bv === null) return 0
-    // 未巡检不应因为「空值最小」排到最前；无论升降序都放最后
+    // 未巡检不应因为「空值最小」排到最前；无论升降序都放最后。
+    // 这里的 1/-1 不能再乘 dir，否则降序会把 null 翻到最前。
     if (av === null) return 1
     if (bv === null) return -1
-    return av - bv
+    return (av - bv) * dir
   }
-  return Number(a[prop] || 0) - Number(b[prop] || 0)
+  return (Number(a[prop] || 0) - Number(b[prop] || 0)) * dir
 }
 
 const sortedSources = computed(() => {
@@ -331,7 +333,7 @@ const sortedSources = computed(() => {
   if (!prop || !order) return rows
   const dir = order === 'descending' ? -1 : 1
   return rows.sort((a, b) => {
-    const primary = compareRows(a, b, prop) * dir
+    const primary = compareRows(a, b, prop, dir)
     if (primary !== 0) return primary
     return String(a.name || '').localeCompare(String(b.name || ''), 'zh-CN')
   })
@@ -458,17 +460,7 @@ function formatTime(iso) {
 }
 
 // 页内错误优先展示后端中文 message；Axios 的 timeout/Network Error 是传输层噪声，
-// 直接印出来会让运维以为巡检逻辑坏了，按场景换成可执行的中文。
-function errorText(e, fallback) {
-  const body = e?.response?.data
-  const apiMessage = body?.message ?? body?.detail
-  if (typeof apiMessage === 'string' && apiMessage.trim()) return apiMessage.trim()
-
-  const raw = String(e?.message || '').trim()
-  if (/^timeout of \d+ms exceeded$/i.test(raw)) return `${fallback}：请求超时`
-  if (/^(Network Error|Failed to fetch|Load failed)$/i.test(raw)) return `${fallback}：网络中断`
-  return raw || fallback
-}
+// 直接印出来会让运维以为巡检逻辑坏了，口径统一在 utils/errorText.js。
 
 // 两个入口（普通读取 / 立即巡检）返回体结构一致，统一在这里落数据，
 // 避免以后加字段时只改了一条路径（T02508 的口径字段就是这么差点漏掉）

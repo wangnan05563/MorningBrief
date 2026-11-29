@@ -18,6 +18,7 @@ import sys
 import time
 from datetime import datetime, timedelta, timezone
 from typing import Any
+from urllib.parse import urlparse
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException
@@ -37,7 +38,21 @@ router = APIRouter(prefix="/admin/api/v1/about", tags=["关于"])
 # 从 settings.REPO_URL 读取（用户可在 .env 中配置），避免硬编码占位符
 # 留空时 check-update 端点自动降级为本地版本检测
 from app.config import get_settings as _get_settings
-_REPO_URL = _get_settings().REPO_URL.rstrip("/")
+
+
+def _clean_repo_web_url(repo_url: str) -> str:
+    """规范化仓库网页地址：去空白/尾斜杠/query/fragment，并去掉 clone 的 .git 后缀。"""
+    raw = (repo_url or "").strip()
+    if not raw:
+        return ""
+    parsed = urlparse(raw)
+    if parsed.scheme and parsed.netloc:
+        path = re.sub(r"\.git$", "", parsed.path.rstrip("/"), flags=re.IGNORECASE)
+        return f"{parsed.scheme}://{parsed.netloc}{path}"
+    return re.sub(r"\.git$", "", raw.rstrip("/"), flags=re.IGNORECASE)
+
+
+_REPO_URL = _clean_repo_web_url(_get_settings().REPO_URL)
 
 
 def _build_releases_api_url(repo_url: str) -> str:
@@ -48,14 +63,22 @@ def _build_releases_api_url(repo_url: str) -> str:
     bad_response，更新检查永远无法确认。GitHub 的 release 数据必须走
     `api.github.com/repos/{owner}/{repo}/releases/latest`。
     非 GitHub 地址保持旧的拼接方式，避免影响自建 Git 服务。
+
+    兼容 clone URL 的 `.git` 后缀、http/https、`www.github.com` 以及带
+    query/fragment 的粘贴地址——这些写法都要落到同一个 API，而不是网页 URL。
     """
-    if not repo_url:
+    cleaned = _clean_repo_web_url(repo_url)
+    if not cleaned:
         return ""
-    prefix = "https://github.com/"
-    if repo_url.startswith(prefix):
-        owner_repo = repo_url[len(prefix):].strip("/")
-        return f"https://api.github.com/repos/{owner_repo}/releases/latest"
-    return f"{repo_url}/releases/latest"
+    parsed = urlparse(cleaned)
+    hostname = (parsed.hostname or "").lower()
+    if hostname in {"github.com", "www.github.com"}:
+        parts = [p for p in parsed.path.strip("/").split("/") if p]
+        if len(parts) >= 2:
+            owner = parts[0]
+            repo = re.sub(r"\.git$", "", parts[1], flags=re.IGNORECASE)
+            return f"https://api.github.com/repos/{owner}/{repo}/releases/latest"
+    return f"{cleaned}/releases/latest"
 
 
 _RELEASES_API = _build_releases_api_url(_REPO_URL)
@@ -104,25 +127,27 @@ def _now_iso() -> str:
 
 
 # ---------------------------------------------------------------------------
-# 版本号比较：语义化版本 (semver) 简化实现
+# 版本号比较：semver 核心 + 项目自用的第四段构建序号
 # ---------------------------------------------------------------------------
-# 为什么不引入 semver 库：仅需要主.次.微三元组比较，标准库 re 即可完成，
-# 避免为单点功能增加依赖。
-_SEMVER_RE = re.compile(r"^[vV]?(\d+)\.(\d+)\.(\d+)")
+# 项目版本是 1.0.20261117.003 这种四段格式，只取前三段会把 .003/.004 看成同一个版本，
+# 更新检查会静默显示「已是最新」。这里允许三段及以上的纯数字段，比较时按最长位补零。
+_VERSION_RE = re.compile(
+    r"^[vV]?(\d+\.\d+\.\d+(?:\.\d+)*)(?:[-+][0-9A-Za-z.-]+)*$"
+)
 
 
-def _parse_version(raw: str) -> tuple[int, int, int] | None:
-    """解析 'v1.2.3' / '1.2.3' / 'v1.2.3-beta' 为 (1, 2, 3)。
+def _parse_version(raw: str) -> tuple[int, ...] | None:
+    """解析 'v1.2.3' / '1.2.3' / '1.0.20261117.003' / 'v1.2.3-beta' 为整数元组。
 
-    非语义化版本（如 'unknown'、'main'、空串）返回 None，
+    非版本号（如 'unknown'、'main'、空串）返回 None，
     比较时按保守策略处理，保证 has_update 永远不会误判为 True。
     """
     if not raw or raw == "unknown":
         return None
-    m = _SEMVER_RE.match(raw.strip())
+    m = _VERSION_RE.match(raw.strip())
     if not m:
         return None
-    return (int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    return tuple(int(part) for part in m.group(1).split("."))
 
 
 def _is_newer(current: str, latest: str) -> bool:
@@ -131,11 +156,15 @@ def _is_newer(current: str, latest: str) -> bool:
     任一端无法解析时返回 False（保守策略，避免误报让用户徒劳升级）。
     为什么不 fallback 到 (0,0,0)：current='unknown' 时若按 (0,0,0) 比较，
     任何远端 release 都会被判为「有更新」，让用户徒劳升级。
+    两端段数不同时按长的那端补零，避免 1.0.20261117 被误判为小于 1.0.20261117.003。
     """
     c = _parse_version(current)
     l = _parse_version(latest)
     if c is None or l is None:
         return False
+    width = max(len(c), len(l))
+    c = c + (0,) * (width - len(c))
+    l = l + (0,) * (width - len(l))
     return l > c
 
 

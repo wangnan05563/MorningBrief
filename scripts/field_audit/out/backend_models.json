@@ -123,7 +123,7 @@
       "endpoint": "delete_admin_user",
       "model": null,
       "handler": {
-        "source": "backend/app/routers/admin/auth.py:203",
+        "source": "backend/app/routers/admin/auth.py:220",
         "refs": [
           "",
           "/users/{admin_id}",
@@ -772,7 +772,7 @@
       "endpoint": "trigger_upgrade",
       "model": null,
       "handler": {
-        "source": "backend/app/routers/admin/about.py:317",
+        "source": "backend/app/routers/admin/about.py:346",
         "refs": [
           "/upgrade",
           "AdminPayload",
@@ -1623,7 +1623,7 @@
       "model": {
         "name": "ChangePasswordRequest",
         "module": "app.routers.admin.auth",
-        "source": "backend/app/routers/admin/auth.py:31",
+        "source": "backend/app/routers/admin/auth.py:35",
         "extra": "ignore",
         "fields": [
           "new_password",
@@ -1635,7 +1635,7 @@
         ]
       },
       "handler": {
-        "source": "backend/app/routers/admin/auth.py:91",
+        "source": "backend/app/routers/admin/auth.py:108",
         "refs": [
           "/change-password",
           "AdminPayload",
@@ -1687,7 +1687,7 @@
       "model": {
         "name": "LoginRequest",
         "module": "app.routers.admin.auth",
-        "source": "backend/app/routers/admin/auth.py:25",
+        "source": "backend/app/routers/admin/auth.py:29",
         "extra": "ignore",
         "fields": [
           "password",
@@ -1699,7 +1699,7 @@
         ]
       },
       "handler": {
-        "source": "backend/app/routers/admin/auth.py:60",
+        "source": "backend/app/routers/admin/auth.py:77",
         "refs": [
           "/login",
           "AdminService",
@@ -1735,7 +1735,7 @@
       "endpoint": "logout",
       "model": null,
       "handler": {
-        "source": "backend/app/routers/admin/auth.py:76",
+        "source": "backend/app/routers/admin/auth.py:93",
         "refs": [
           "/logout",
           "AdminPayload",
@@ -1769,7 +1769,7 @@
       "model": {
         "name": "AdminCreateRequest",
         "module": "app.routers.admin.auth",
-        "source": "backend/app/routers/admin/auth.py:37",
+        "source": "backend/app/routers/admin/auth.py:54",
         "extra": "ignore",
         "fields": [
           "nickname",
@@ -1787,7 +1787,7 @@
         ]
       },
       "handler": {
-        "source": "backend/app/routers/admin/auth.py:136",
+        "source": "backend/app/routers/admin/auth.py:153",
         "refs": [
           "/users",
           "AdminCreateRequest",
@@ -4662,7 +4662,7 @@
         ]
       },
       "handler": {
-        "source": "backend/app/routers/admin/reviews.py:156",
+        "source": "backend/app/routers/admin/reviews.py:160",
         "refs": [
           "/{review_id}/action",
           "ActionRequest",
@@ -4785,6 +4785,7 @@
           "episode_id",
           "exc",
           "failed",
+          "failed_count",
           "get",
           "get_current_admin",
           "get_db",
@@ -4792,6 +4793,7 @@
           "it",
           "item",
           "json",
+          "len",
           "list",
           "mobile_service",
           "need_publish",
@@ -4814,8 +4816,11 @@
           "reviews",
           "router",
           "s",
+          "skipped",
+          "skipped_count",
           "str",
           "succeeded",
+          "succeeded_count",
           "success",
           "svc",
           "target",
@@ -5734,7 +5739,7 @@
       "model": {
         "name": "AdminUpdateRequest",
         "module": "app.routers.admin.auth",
-        "source": "backend/app/routers/admin/auth.py:50",
+        "source": "backend/app/routers/admin/auth.py:67",
         "extra": "ignore",
         "fields": [
           "nickname",
@@ -5752,7 +5757,7 @@
         ]
       },
       "handler": {
-        "source": "backend/app/routers/admin/auth.py:163",
+        "source": "backend/app/routers/admin/auth.py:180",
         "refs": [
           "/users/{admin_id}",
           "AdminPayload",

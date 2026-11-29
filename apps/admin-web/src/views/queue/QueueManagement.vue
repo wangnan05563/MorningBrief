@@ -331,6 +331,7 @@ import {
 import { listChannels } from '../../api/channels'
 import { batchDeletePreview, getWorkflowDetail } from '../../api/workflow'
 import { dangerConfirm } from '../../utils/dangerConfirm'
+import { errorText } from '../../utils/errorText'
 import { subscribe } from '../../utils/sse'
 import { formatTime, formatDuration } from '../../utils/format'
 import { useConfigLoad } from '../../composables/useConfigLoad'
@@ -510,13 +511,20 @@ const retryingIds = ref(new Set())
 
 // 轮询定时器
 let pollTimer = null
+// 列表请求序号：首屏/筛选/分页/排序/轮询/SSE 共用 loadTasks，只允许最新请求写状态。
+let taskListSeq = 0
+// 运行中任务的耗时每秒不会变，但模板依赖 Date.now() 不会自动重渲染；
+// 用 nowTick 驱动 5s 一次刷新，避免「状态没变 = 耗时停在旧值」。
+const nowTick = ref(Date.now())
+let clockTimer = null
 
 // 耗时计算：只负责把起止时间算出「秒」，文案与单位统一交给 utils/format.js 的 formatDuration
 function formatTaskDuration(task) {
   if (!task?.started_at) return '-'
   const start = new Date(task.started_at).getTime()
   if (Number.isNaN(start)) return '-'
-  const end = task.finished_at ? new Date(task.finished_at).getTime() : Date.now()
+  // 未结束的任务以 nowTick 为准；读 ref 让模板在定时器推进时重新渲染。
+  const end = task.finished_at ? new Date(task.finished_at).getTime() : nowTick.value
   if (Number.isNaN(end)) return '-'
   const ms = Math.max(0, end - start)
   return formatDuration(Math.floor(ms / 1000))
@@ -593,23 +601,41 @@ async function loadChannels() {
 async function loadTasks({ background = false } = {}) {
   // 轮询/SSE 刷新不闪整表 loading：每 5s 盖一层遮罩会让用户点不中按钮，
   // 也让 Playwright 的点击在遮罩出现/消失之间反复等待。只有用户主动触发的加载才显示遮罩。
+  // 用户请求在途时轮询直接让路，避免后台旧响应和用户新操作互相覆盖。
+  if (background && loading.value) return false
+  const seq = ++taskListSeq
+  // 请求参数在发第一枪前快照：后续 await 期间用户改筛选/翻页，旧请求也不能拿新状态发第二轮。
+  const snapshot = {
+    page: page.value,
+    size: size.value,
+    status: filter.status,
+    channelId: filter.channel_id,
+    priority: filter.priority,
+    sort: userSort.value ? { prop: userSort.value.prop, order: userSort.value.order } : null,
+  }
   if (!background) loading.value = true
   let itemsChanged = false
   try {
     // 最多两轮：第一轮拿到 total 后若发现深链页码越界，校正到最后一页再取一次。
     // 固定轮次而非递归，`?page=999` 不会把轮询 / 重试打成无限请求（同 ReviewList）。
     for (let attempt = 0; attempt < 2; attempt++) {
-      const params = { page: page.value, size: size.value }
-      if (filter.status) params.status = filter.status
-      if (filter.channel_id) params.channel_id = filter.channel_id
-      if (filter.priority) params.priority = filter.priority
+      const params = { page: snapshot.page, size: snapshot.size }
+      if (snapshot.status) params.status = snapshot.status
+      if (snapshot.channelId !== '' && snapshot.channelId != null) {
+        params.channel_id = snapshot.channelId
+      }
+      // 0 是合法优先级，不能用 truthy 判断；空串/null 才表示「全部」。
+      if (snapshot.priority !== '' && snapshot.priority != null) {
+        params.priority = snapshot.priority
+      }
       // 仅当用户主动选择排序时传参，否则后端走默认排序（failed 优先+started_at 倒序）
-      if (userSort.value) {
-        params.sort_by = userSort.value.prop
-        params.sort_order = userSort.value.order === 'ascending' ? 'asc' : 'desc'
+      if (snapshot.sort) {
+        params.sort_by = snapshot.sort.prop
+        params.sort_order = snapshot.sort.order === 'ascending' ? 'asc' : 'desc'
       }
       const data = await listQueueTasks(params)
-      // 后端返回 items 字段，对齐 SRS 5.1 API 规范
+      // 旧筛选/旧页/旧轮询的响应晚到：整段丢弃，不碰 tasks/total/listError/loading。
+      if (seq !== taskListSeq) return false
       const nextItems = data.items || []
       // 轮询数据没变时不要重新赋值：每次赋值都会让 el-table 重建行，正在点的按钮会被换掉
       if (JSON.stringify(nextItems) !== JSON.stringify(tasks.value)) {
@@ -618,32 +644,38 @@ async function loadTasks({ background = false } = {}) {
       }
       total.value = data.total || 0
       listError.value = ''
-      const maxPage = Math.max(1, Math.ceil((data.total || 0) / size.value))
+      // 轮询可能把已选中的 queued/running 行留在 reserve-selection 里；提交前先摘掉。
+      pruneInvalidSelection(nextItems)
+      const maxPage = Math.max(1, Math.ceil((data.total || 0) / snapshot.size))
       // 动态上限：让后续 readUrlState 也知道「这一页最多到几」
       URL_SPECS.page.max = maxPage
       // 深链可能指向不存在的页（`?page=999`，或别人分享后数据变少）：落到**最后一页**
       // 而不是退回第 1 页，否则「尾部数据」会变成让人以为数据丢了的空表。
-      if (page.value > maxPage && attempt === 0) {
+      if (snapshot.page > maxPage && attempt === 0) {
         pageClamp.value = {
           key: 'page',
-          raw: String(page.value),
+          raw: String(snapshot.page),
           reason: `超过上限 ${maxPage}：已落到最后一页`,
         }
+        snapshot.page = maxPage
         page.value = maxPage
         continue
       }
       break
     }
     // 状态落定后显式回写（默认值不写进 URL，见 utils/urlState.js 的约定）
+    if (seq !== taskListSeq) return false
     urlState.pushToUrl()
   } catch (e) {
+    if (seq !== taskListSeq) return false
     // 旧行为是把 tasks 清空——界面于是显示「暂无队列任务」，
     // 用户以为队列真的空了（ACC-UX-301 第 3 条要消除的正是这个误读）。
     // 现在保留上一次的行并进入错误态；拦截器的 toast 仍照常弹（不在此重复弹）。
-    listError.value = e?.message || '队列任务加载失败'
+    listError.value = errorText(e, '队列任务加载失败')
   } finally {
-    if (!background) loading.value = false
+    if (!background && seq === taskListSeq) loading.value = false
   }
+  if (seq !== taskListSeq) return false
   // 轮询刷新 data 后 el-table 会清除排序视觉指示器，需手动恢复
   // userSort 有值时恢复用户选择的排序，否则恢复默认排序视觉
   // isRestoringSort 标志防止 sort() 触发 sort-change → loadTasks 无限循环
@@ -725,10 +757,23 @@ async function handleCancel(row) {
 
 async function handlePriority(row) {
   if (priorityIds.value.has(row.id)) return
+  // el-input-number 清空后是 null；直接把 null 发给后端会 400。空串/NaN 同理。
+  // 同时冻结本次提交值，避免请求在途时用户继续改输入，成功提示却按新值回写。
+  if (editingPriority.value === null || editingPriority.value === undefined || editingPriority.value === '') {
+    ElMessage.warning('优先级必须是 0-10 的整数')
+    return
+  }
+  const next = Number(editingPriority.value)
+  if (!Number.isInteger(next) || next < 0 || next > 10) {
+    ElMessage.warning('优先级必须是 0-10 的整数')
+    return
+  }
   priorityIds.value.add(row.id)
   try {
+    // 参数在调用前一刻求值，同步块内读到的仍是刚校验过的值；成功后回写冻结的 next，
+    // 即使请求在途时用户又改了输入框，列表也不会按未提交的新值显示。
     await updatePriority(row.id, editingPriority.value)
-    row.priority = editingPriority.value
+    row.priority = next
     ElMessage.success('优先级已更新')
   } catch (e) {
     console.warn('handlePriority failed:', e)
@@ -787,7 +832,7 @@ async function loadDetail(workflowId) {
     if (seq !== detailSeq) return
     // 失败时保留已渲染的基础信息；错误态由抽屉内的 ListLoadError 呈现，
     // 不再用「暂无步骤数据」掩盖「详情没加载成功」
-    detailError.value = e?.message || '任务详情加载失败'
+    detailError.value = errorText(e, '任务详情加载失败')
   } finally {
     if (seq === detailSeq) detailLoading.value = false
   }
@@ -796,6 +841,26 @@ async function loadDetail(workflowId) {
 // 运行中/排队中的任务会被后端批量删除整体回滚，直接禁止勾选
 function canSelectRow(row) {
   return row.status !== 'queued' && row.status !== 'running'
+}
+
+// reserve-selection 会跨轮询保留勾选；但 queued/running 行一旦被调度器推进，
+// 旧勾选仍留在 selectedRows 里，批量删除会被后端整批拒绝。每次列表落定后按
+// 当前状态摘掉失效勾选，并明确告诉用户移除了几行。
+function pruneInvalidSelection(items) {
+  if (!selectedRows.value.length) return
+  const currentById = new Map((items || []).map((item) => [item.id, item]))
+  const invalid = selectedRows.value.filter((row) => {
+    const latest = currentById.get(row.id) || row
+    return !canSelectRow(latest)
+  })
+  if (!invalid.length) return
+  const invalidIds = new Set(invalid.map((row) => row.id))
+  for (const row of invalid) {
+    const latest = currentById.get(row.id)
+    if (latest) tableRef.value?.toggleRowSelection(latest, false)
+  }
+  selectedRows.value = selectedRows.value.filter((row) => !invalidIds.has(row.id))
+  ElMessage.warning(`已自动取消 ${invalid.length} 个排队/运行中任务的勾选`)
 }
 
 // 多选变化：el-table 的 selection-change 事件，rows 为当前选中行数组
@@ -813,7 +878,7 @@ async function handleBatchDelete() {
   try {
     pv = await batchDeletePreview(ids, { silent: true })
   } catch (e) {
-    ElMessage.error(`无法获取删除影响面预览，已禁止删除：${e?.message || '请重试'}`)
+    ElMessage.error(`无法获取删除影响面预览，已禁止删除：${errorText(e, '请重试')}`)
     return
   }
   const ok = await dangerConfirm({
@@ -910,6 +975,7 @@ onMounted(async () => {
   size.value = resolveSize(v.size)
   loadChannels()
   setupSSE()
+  clockTimer = setInterval(() => { nowTick.value = Date.now() }, 5000)
   document.addEventListener('visibilitychange', handleVisibilityChange)
   // 首轮数据落定后再排轮询：提前排定会在 tasks 仍为空时把间隔定成 30s，
   // 活跃队列要等半分钟才刷新（T02837）
@@ -928,6 +994,8 @@ onDeactivated(() => {
 onUnmounted(() => {
   // 离开页面时清理定时器和事件监听，避免内存泄漏与无效请求
   if (pollTimer) clearTimeout(pollTimer)
+  if (clockTimer) clearInterval(clockTimer)
+  clockTimer = null
   unsubscribeSseHandlers.forEach((fn) => fn())
   unsubscribeSseHandlers = []
   if (unsubscribeLocalDelete) unsubscribeLocalDelete()

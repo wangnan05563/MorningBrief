@@ -154,6 +154,42 @@ test.describe('频道管理', () => {
     await expect(page.locator('.el-message').getByText('已删除').first()).toBeVisible({ timeout: 30000 })
   })
 
+  test('快速切换期间该行开关禁用，不会并发写两次状态', async ({ page }) => {
+    await setLoginState(page, 'admin')
+
+    let putCount = 0
+    let releaseFirst
+    const firstPutHeld = new Promise((resolve) => {
+      releaseFirst = resolve
+    })
+    // 后注册的路由优先：把 id=1 的 PUT 挂起，观察 pending 期间 UI。
+    await page.route('**/admin/api/v1/channels/1', async (route) => {
+      if (route.request().method() !== 'PUT') return route.fallback()
+      putCount += 1
+      await firstPutHeld
+      return route.fulfill({
+        json: { code: 0, message: 'success', data: { id: 1, is_active: 0 } },
+      })
+    })
+
+    await page.goto('/news/channels')
+    await expect(page.getByText('科技频道')).toBeVisible({ timeout: 30000 })
+    const rowSwitch = page.locator('.el-switch').first()
+    await expect(rowSwitch).toBeEnabled()
+    await rowSwitch.click()
+
+    // 请求在途：开关立即禁用（行级 pending），不允许第二次状态写。
+    // Element Plus 用 .is-disabled 表达禁用，不写原生 disabled 属性。
+    await expect(rowSwitch).toHaveClass(/is-disabled/)
+    await page.waitForTimeout(300)
+    expect(putCount).toBe(1)
+
+    releaseFirst()
+    await expect(rowSwitch).not.toHaveClass(/is-disabled/)
+    await expect(page.locator('.el-message').getByText('已禁用').first()).toBeVisible({ timeout: 30000 })
+    expect(putCount).toBe(1)
+  })
+
   test('启用/停用切换', async ({ page }) => {
     await setLoginState(page, 'admin')
     await page.goto('/news/channels')

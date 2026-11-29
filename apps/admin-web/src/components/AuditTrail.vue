@@ -48,9 +48,11 @@
  * 抽成公共函数既让「嵌套/数组/深层/大对象」四类输入可单测，也让移动端复用同一口径。
  */
 import { onMounted, ref } from 'vue'
+import dayjs from 'dayjs'
 import { listAuditLogs } from '../api/audit'
 import ListLoadError from './ListLoadError.vue'
 import { summarizeAuditDetail } from '../utils/format'
+import { errorText } from '../utils/errorText'
 
 const props = defineProps({
   category: { type: String, required: true },
@@ -73,10 +75,19 @@ const props = defineProps({
 const items = ref([])
 const loading = ref(false)
 const error = ref('')
+// 首屏 load 与父页面操作后的 reload 可能并发：只允许最新一次请求写列表/错误态。
+let loadSeq = 0
 
-function formatTime(iso) {
-  if (!iso) return '-'
-  return iso.replace('T', ' ').slice(0, 19)
+function formatTime(value) {
+  if (value === null || value === undefined || value === '') return '-'
+  const text = String(value)
+  // 后端正常返回 ISO 字符串；兼容 epoch 秒/毫秒数字，不再假设一定有 replace。
+  if (/^\d{10,13}$/.test(text)) {
+    const numeric = Number(text)
+    const parsed = dayjs(text.length === 10 ? numeric * 1000 : numeric)
+    return parsed.isValid() ? parsed.format('YYYY-MM-DD HH:mm:ss') : text
+  }
+  return text.replace('T', ' ').slice(0, 19)
 }
 
 function summarizeRow(row) {
@@ -84,15 +95,18 @@ function summarizeRow(row) {
 }
 
 async function load() {
+  const seq = ++loadSeq
   loading.value = true
   error.value = ''
   try {
     const data = await listAuditLogs({ category: props.category, page: 1, page_size: props.limit })
+    if (seq !== loadSeq) return
     items.value = data?.items ?? []
   } catch (e) {
-    error.value = e?.message || '审计读取失败'
+    if (seq !== loadSeq) return
+    error.value = errorText(e, '审计读取失败')
   } finally {
-    loading.value = false
+    if (seq === loadSeq) loading.value = false
   }
 }
 

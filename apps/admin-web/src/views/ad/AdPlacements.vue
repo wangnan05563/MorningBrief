@@ -448,7 +448,14 @@ async function openCreateDialog() {
 }
 
 async function handleSubmit() {
-  await formRef.value.validate()
+  let valid = false
+  try {
+    valid = await formRef.value.validate()
+  } catch {
+    // Element Plus 校验失败会 reject；这里收口，避免控制台出现未处理 rejection
+    return
+  }
+  if (!valid) return
   submitting.value = true
   try {
     // dateRange 是 [start, end] 数组，拆分为两个字段提交给后端

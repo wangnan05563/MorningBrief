@@ -40,6 +40,17 @@
               <span class="upgrade-msg">{{ upgradeState.error }}</span>
             </div>
             <template v-else>
+              <div v-if="upgradeState.warning" class="upgrade-error-row">
+                <span class="upgrade-msg">{{ upgradeState.warning }}</span>
+                <IconButton
+                  plain
+                  :icon="Refresh"
+                  label="刷新升级状态"
+                  desc="立即重新查询一次升级进度"
+                  inline-text="刷新状态"
+                  @click="retryUpgradeStatus"
+                />
+              </div>
               <div class="upgrade-line" role="status" aria-live="polite">
                 <el-icon class="is-loading upgrade-spin"><Loading /></el-icon>
                 <span class="upgrade-msg">{{ upgradeState.message }}</span>
@@ -271,8 +282,14 @@ let mountDelayTimer = null
 let isChecking = false
 
 // 一键升级状态（T00879）：active 时进入升级进度面板；终态含 restarting/dev_staged/error
-const upgradeState = ref({ active: false, state: 'idle', percent: -1, message: '', error: '' })
+const upgradeState = ref({ active: false, state: 'idle', percent: -1, message: '', error: '', warning: '' })
 let pollTimer = null
+// 轮询退避：连续失败按 2s→4s→…→30s 退避，达到上限后停自动轮询，
+// 因为升级可能已在后台继续，不能把“查不到状态”伪装成“升级失败”并诱导重复下载。
+const UPGRADE_POLL_BASE_MS = 2000
+const UPGRADE_POLL_MAX_MS = 30000
+const UPGRADE_POLL_MAX_FAILURES = 8
+let pollFailures = 0
 
 // 开源声明 Modal
 const licensesOpen = ref(false)
@@ -484,8 +501,10 @@ async function runUpgrade() {
     lines: [
       '桌面端将在下载完成后自动替换文件并重启服务；',
       '重启会中断进行中的工作流与审核任务，请先确认队列为空；',
-      st.url ? `更新包来源：<a href="${st.url}" target="_blank" rel="noopener noreferrer">Release 页面</a>` : '',
     ],
+    links: st.url
+      ? [{ label: '更新包来源：', text: 'Release 页面', url: st.url }]
+      : [],
     irreversible: '升级后不支持在管理端内回滚，如需回退要手动重装旧版本。',
     confirmWord: 'UPDATE',
     confirmLabel: '开始更新',
@@ -501,7 +520,9 @@ async function runUpgrade() {
     percent: -1,
     message: '正在准备更新包…',
     error: '',
+    warning: '',
   }
+  pollFailures = 0
   try {
     await startUpgrade()
   } catch (e) {
@@ -512,36 +533,66 @@ async function runUpgrade() {
       percent: -1,
       message: '启动升级失败',
       error: e?.message || '请稍后重试',
+      warning: '',
     }
     return
   }
   pollUpgradeStatus()
 }
 
-async function pollUpgradeStatus() {
+function stopUpgradePolling() {
   if (pollTimer) {
     clearTimeout(pollTimer)
     pollTimer = null
   }
+}
+
+async function pollUpgradeStatus() {
+  stopUpgradePolling()
   try {
     const s = await getUpgradeStatus()
+    // 一次成功即清零失败计数，避免偶发抖动累积到暂停阈值。
+    pollFailures = 0
     upgradeState.value = {
       active: true,
       state: s.state,
       percent: s.percent,
       message: s.message || '',
       error: s.error || '',
+      warning: '',
     }
     // restarting/dev_staged/error 为终态，无需继续轮询
     const terminal = ['restarting', 'dev_staged', 'error']
     if (!terminal.includes(s.state)) {
-      pollTimer = setTimeout(pollUpgradeStatus, 2000)
+      pollTimer = setTimeout(pollUpgradeStatus, UPGRADE_POLL_BASE_MS)
     }
   } catch (e) {
-    // 轮询瞬时失败不中断升级，短暂后重试即可
-    upgradeState.value = { ...upgradeState.value, state: 'downloading' }
-    pollTimer = setTimeout(pollUpgradeStatus, 2000)
+    pollFailures += 1
+    if (pollFailures >= UPGRADE_POLL_MAX_FAILURES) {
+      upgradeState.value = {
+        ...upgradeState.value,
+        state: 'downloading',
+        warning: `升级状态连续查询失败 ${pollFailures} 次，已暂停自动刷新；升级可能在后台继续，请点「刷新状态」重试`,
+      }
+      return
+    }
+    const delay = Math.min(
+      UPGRADE_POLL_BASE_MS * 2 ** (pollFailures - 1),
+      UPGRADE_POLL_MAX_MS,
+    )
+    upgradeState.value = {
+      ...upgradeState.value,
+      state: 'downloading',
+      warning: `升级状态查询失败（${pollFailures}/${UPGRADE_POLL_MAX_FAILURES}），${Math.round(delay / 1000)} 秒后重试`,
+    }
+    pollTimer = setTimeout(pollUpgradeStatus, delay)
   }
+}
+
+function retryUpgradeStatus() {
+  pollFailures = 0
+  stopUpgradePolling()
+  pollUpgradeStatus()
 }
 
 async function copyVersion() {

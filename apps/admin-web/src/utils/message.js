@@ -20,6 +20,7 @@
  */
 
 import { ElMessage as _ElMessage, ElMessageBox as _ElMessageBox } from 'element-plus'
+import { errorText } from './errorText.js'
 
 const _MAX_QUEUE = 5
 const _TTL_MS = 60000
@@ -183,7 +184,7 @@ safeElMessage.loading = (...args) => {
  */
 export function notifyErrorOnce(err, text) {
   if (err && err.__uiNotified) return undefined
-  const resolved = typeof text === 'function' ? text(err) : (text || err?.message || '操作失败')
+  const resolved = typeof text === 'function' ? text(err) : (text || errorText(err))
   return safeElMessage.error(resolved)
 }
 

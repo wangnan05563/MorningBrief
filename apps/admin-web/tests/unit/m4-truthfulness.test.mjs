@@ -97,7 +97,8 @@ test('C103：加入待讲书单必须带归属频道，后端校验非法频道�
   assert.match(fn, /已加入待讲书单/, '回给用户的消息没说明这本书到底去了哪里')
 
   const finder = read(`${SRC}views/ebooks/BookFinder.vue`)
-  assert.match(finder, /channel_id: planChannelId\.value/, '前端仍不传 channel_id → 落库 NULL，书「消失」')
+  assert.match(finder, /const channelId = planChannelId\.value/, '提交前必须冻结归属频道')
+  assert.match(finder, /channel_id: channelId/, '前端仍不传 channel_id → 落库 NULL，书「消失」')
   assert.match(finder, /if \(!planChannelId\.value\) \{/, '未选频道时前端没有拦住提交')
   assert.match(finder, /channel_type === 'audiobook'/, '频道下拉未限定听书频道，会把书写进新闻/课程频道')
   assert.match(finder, /import \{ listChannels \}/, '频道列表未接真实接口')

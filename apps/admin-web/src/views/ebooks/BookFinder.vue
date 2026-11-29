@@ -159,7 +159,7 @@
         @close="lastAdded = null"
       >
         <template #title>
-          《{{ lastAdded.title }}》{{ lastAdded.created ? '已加入待讲书单' : '已在素材库中' }}<template v-if="lastAdded.materialId">（素材 #{{ lastAdded.materialId }}）</template>
+          《{{ lastAdded.title }}》{{ lastAdded.created ? '已加入待讲书单' : '已在素材库中' }}<template v-if="lastAdded.channelName">（{{ lastAdded.channelName }}）</template><template v-if="lastAdded.materialId">（素材 #{{ lastAdded.materialId }}）</template>
           <router-link
             v-if="lastAdded.materialId"
             class="last-added-link"
@@ -196,7 +196,7 @@
           <template #default="{ row }">
             <IconButton
               size="small"
-              :loading="draftingUrl === row.url"
+              :loading="draftingUrls.has(row.url)"
               :disabled="!!searchError"
               :icon="Check"
               label="加入书单"
@@ -229,7 +229,7 @@
  * - 本页只做「检索」；下载在城通网盘页面完成（无直链，程序化取件不可行）；
  * - 取件后走既有「素材录入」（支持 .epub/.docx/.html/.txt/.md）入库，再由频道工作流改写。
  */
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { Refresh, Search, Sort, Check } from '@element-plus/icons-vue'
 import { ElMessage } from '../../utils/message'
 import { formatDuration, metricText } from '../../utils/format'
@@ -294,10 +294,14 @@ const indexReady = ref(false)
 const indexReadyForQuery = ref(false)
 // T00619：本次检索所用索引是否已过期（后端随响应回传）
 const indexStaleForQuery = ref(false)
-// T00626：正在加入待讲书单的 url（按钮 loading 用）
-const draftingUrl = ref('')
+// T00626：正在加入待讲书单的 url 集合（不同行可并发，loading 不互相覆盖）
+const draftingUrls = ref(new Set())
 // C106：最近一次加入书单的结果（含后端返回的 material_id），渲染成可点击的去向
 const lastAdded = ref(null)
+// 切换归属频道后，上一条「已加入」提示指向的频道已经不是当前选择，必须撤掉
+watch(planChannelId, () => {
+  lastAdded.value = null
+})
 const indexAgeDays = ref(null)
 let pollTimer = null
 
@@ -391,14 +395,18 @@ async function onAddToBookList(row) {
     ElMessage.warning('「找书工具」只能把书加入听书频道，请重新选择听书频道')
     return
   }
-  draftingUrl.value = row.url
+  if (draftingUrls.value.has(row.url)) return
+  // 归属频道在发请求前冻结：请求在途时用户切频道，不能再改写这次提交的目标。
+  const channelId = planChannelId.value
+  const channelLabel = channelName(channelId)
+  draftingUrls.value.add(row.url)
   try {
     const data = await createDraftMaterial({
       title: row.title,
       author: row.author,
       category: row.category,
       url: row.url,
-      channel_id: planChannelId.value,
+      channel_id: channelId,
     })
     if (data?.created === false) {
       ElMessage.info(data?.message || '该书已在素材库中')
@@ -406,15 +414,20 @@ async function onAddToBookList(row) {
       ElMessage.success(data?.message || '已加入待讲书单')
     }
     // C106：接口一直有 material_id，只弹 toast 等于把「去哪儿补齐书稿」这条线索丢了。
-    lastAdded.value = {
-      materialId: data?.material_id ?? null,
-      title: row.title,
-      created: data?.created !== false,
+    // 但请求在途时已切到别的归属频道：不能再把旧频道的提示挂在当前选择下面。
+    if (planChannelId.value === channelId) {
+      lastAdded.value = {
+        materialId: data?.material_id ?? null,
+        title: row.title,
+        channelId,
+        channelName: channelLabel,
+        created: data?.created !== false,
+      }
     }
   } catch (e) {
     // 错误提示由拦截器统一处理
   } finally {
-    draftingUrl.value = ''
+    draftingUrls.value.delete(row.url)
   }
 }
 

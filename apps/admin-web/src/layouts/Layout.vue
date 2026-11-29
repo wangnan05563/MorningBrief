@@ -112,7 +112,8 @@
           type="password"
           show-password
           autocomplete="new-password"
-          :placeholder="`至少 ${MIN_ADMIN_PASSWORD_LEN} 位`"
+          :maxlength="MAX_ADMIN_PASSWORD_LEN"
+          :placeholder="`${MIN_ADMIN_PASSWORD_LEN}-${MAX_ADMIN_PASSWORD_LEN} 个字符，且不超过 ${MAX_ADMIN_PASSWORD_BYTES} 字节`"
         />
       </el-form-item>
       <el-form-item label="确认新密码" prop="confirmPassword">
@@ -121,6 +122,7 @@
           type="password"
           show-password
           autocomplete="new-password"
+          :maxlength="MAX_ADMIN_PASSWORD_LEN"
           placeholder="请再次输入新密码"
           @keyup.enter="submitPassword"
         />
@@ -153,7 +155,13 @@ import { useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '../stores/user'
 import { useThemeStore } from '../stores/theme'
 import { ElMessage, ElMessageBox } from '../utils/message'
-import { MIN_ADMIN_PASSWORD_LEN } from '../constants/password'
+import {
+  MIN_ADMIN_PASSWORD_LEN,
+  MAX_ADMIN_PASSWORD_LEN,
+  MAX_ADMIN_PASSWORD_BYTES,
+  exceedsPasswordByteLimit,
+  passwordByteLimitMessage,
+} from '../constants/password'
 import ThemeSwitcher from '../components/ThemeSwitcher.vue'
 import GuideOverlay from '../components/GuideOverlay.vue'
 import CrossEndNotice from '../components/CrossEndNotice.vue'
@@ -338,6 +346,18 @@ const pwdRules = {
     {
       min: MIN_ADMIN_PASSWORD_LEN,
       message: `新密码至少 ${MIN_ADMIN_PASSWORD_LEN} 位`,
+      trigger: 'blur',
+    },
+    {
+      max: MAX_ADMIN_PASSWORD_LEN,
+      message: `新密码最多 ${MAX_ADMIN_PASSWORD_LEN} 个字符`,
+      trigger: 'blur',
+    },
+    {
+      validator: (_rule, value, callback) =>
+        exceedsPasswordByteLimit(value)
+          ? callback(new Error(passwordByteLimitMessage('新密码')))
+          : callback(),
       trigger: 'blur',
     },
   ],

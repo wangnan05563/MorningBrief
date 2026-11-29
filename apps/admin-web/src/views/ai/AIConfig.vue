@@ -130,6 +130,7 @@
                 当前配置下需约 {{ calculatedWords }} 字
                 （{{ calculatedSegments }} 段 × {{ calculatedWordsPerSeg }} 字/段 + 开场白/结尾 145 字）
               </el-tag>
+              <span class="field-tip">{{ rateEstimateBasis }}</span>
             </el-form-item>
             <el-form-item label="API Key">
               <el-input
@@ -975,7 +976,14 @@ import { ElMessage, notifyErrorOnce } from '../../utils/message'
 import { dangerConfirm } from '../../utils/dangerConfirm'
 import { Check, Refresh, RefreshLeft, Delete, Hide, View, Connection, Download, ArrowRight, VideoPlay } from '@element-plus/icons-vue'
 import api from '../../api'
-import { buildSyncNotices, parseDuration, parseRate } from '../../utils/calculatorSync'
+import {
+  buildSyncNotices,
+  describeRateFactor,
+  estimateRateFactor,
+  parseDuration,
+  parseRate,
+  supportsRateSync,
+} from '../../utils/calculatorSync'
 // T00388：TTS 音色官方同步按钮（音色组合 + 各引擎音色下拉右侧）
 import VoiceSyncButton from '../../components/VoiceSyncButton.vue'
 
@@ -1187,6 +1195,8 @@ async function retryLoad() {
   if (ok) {
     draftBlocked.value = false
     restoreDrafts()
+    // 首次加载失败时保留了计算器 query；重试成功后再应用，避免同步值落在空表单上。
+    applyCalculatorParams()
   } else {
     draftBlocked.value = hasAnyDraft()
   }
@@ -1398,9 +1408,22 @@ const edgeRatePercent = computed({
   }
 })
 
-// 字数反算：总字数 = 目标时长 × 210 × 倍率 / 60
+// 字数反算：总字数 = 目标时长 × 210 × 倍率 / 60。
+// 倍率只取当前服务商真实可解释的字段：非 Edge 时不再拿残留 edge_rate 冒充。
+const estimatedRateFactor = computed(() =>
+  estimateRateFactor(ttsForm.value.provider, {
+    edgeRatePercent: edgeRatePercent.value,
+    kokoroSpeed: ttsForm.value.kokoro_speed,
+  })
+)
+const rateEstimateBasis = computed(() =>
+  describeRateFactor(ttsForm.value.provider, {
+    edgeRatePercent: edgeRatePercent.value,
+    kokoroSpeed: ttsForm.value.kokoro_speed,
+  })
+)
 const calculatedWords = computed(() => {
-  const rate = edgeRatePercent.value / 100 + 1
+  const rate = estimatedRateFactor.value
   return Math.round(llmForm.value.target_duration_sec * 210 * rate / 60)
 })
 
@@ -1853,9 +1876,15 @@ function handleTabChange(tab) {
 }
 
 // 从参数计算器同步配置：读取 query 中的 duration 和 rate，映射到表单字段
+function hasCalculatorParams() {
+  return route.query.duration !== undefined || route.query.rate !== undefined
+}
+
 function applyCalculatorParams() {
   const { duration, rate } = route.query
+  if (!hasCalculatorParams()) return
   const applied = []
+  const unsupported = []
 
   // M2：区间与夹取判定收在 utils/calculatorSync（本页面滑杆范围是后端可存范围的子集，
   // 夹取本身没错，错的是过去**只报「已同步」而不说被夹取了**，用户以为按自己填的值带过去了）
@@ -1866,24 +1895,34 @@ function applyCalculatorParams() {
   }
 
   const r = rate !== undefined ? parseRate(rate) : null
-  if (r) {
+  const rateSupported = supportsRateSync(ttsForm.value.provider)
+  if (r && rateSupported) {
     ttsForm.value.edge_rate = r.edge_rate
     applied.push('语速倍率')
+  } else if (r) {
+    unsupported.push(
+      `语速倍率未同步：参数计算器只支持 Edge-TTS，当前服务商为 ${ttsProviderLabel.value}`,
+    )
   }
 
-  const notices = buildSyncNotices(d, r)
-  if (applied.length > 0) {
+  // 被夹取的提示只针对真正写入的字段；没写入的语速不能同时报“已调整”。
+  const clamped = buildSyncNotices(d, r && rateSupported ? r : null)
+  if (applied.length > 0 || unsupported.length > 0) {
     // M13：计算器只带入这两个字段，不能顺手清掉页面上其他未保存修改
     const draftKept = hasAnyDraft()
     const suffix = draftKept
       ? '；其余未保存修改仍保留为草稿，保存后一并生效'
       : ''
+    const parts = []
+    if (applied.length > 0) parts.push(`已从参数计算器同步：${applied.join('、')}`)
+    if (unsupported.length > 0) parts.push(unsupported.join('；'))
+    if (clamped.length > 0) {
+      parts.push(`有 ${clamped.length} 项落在本页面可设范围之外，已调整：${clamped.join('；')}`)
+    }
     ElMessage({
-      type: notices.length ? 'warning' : 'info',
-      duration: notices.length ? 8000 : 3000,
-      message: (notices.length
-        ? `已从参数计算器同步，但有 ${notices.length} 项落在本页面可设范围之外，已调整：${notices.join('；')}。请点击保存配置持久化`
-        : `已从参数计算器同步：${applied.join('、')}，请点击保存配置持久化`) + suffix,
+      type: clamped.length || unsupported.length ? 'warning' : 'info',
+      duration: clamped.length || unsupported.length ? 8000 : 3000,
+      message: `${parts.join('。')}。请点击保存配置持久化${suffix}`,
     })
   }
 
@@ -1896,10 +1935,15 @@ onMounted(async () => {
   const ok = await cfgLoad.load()
   if (ok) {
     restoreDrafts()
+    applyCalculatorParams()
   } else {
     draftBlocked.value = hasAnyDraft()
+    // 配置没加载成功时表单没有可信基线，不能写入计算器参数再宣称“已同步”；
+    // 保留 query，等用户点页内「重试」成功后再应用。
+    if (hasCalculatorParams()) {
+      ElMessage.warning('配置加载失败，参数计算器同步值尚未应用；加载成功后将自动应用')
+    }
   }
-  applyCalculatorParams()
 })
 
 onUnmounted(() => {

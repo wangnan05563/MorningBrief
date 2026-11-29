@@ -1,6 +1,6 @@
 """B 端认证与后台账号管理路由。"""
 from fastapi import APIRouter, Depends, Query, Request, Response
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import get_settings
@@ -17,7 +17,11 @@ from app.core.response import success
 from app.core.security import MIN_ADMIN_PASSWORD_LEN
 from app.database import get_db
 from app.models import AuditLog
-from app.services.admin_service import MAX_ADMIN_PASSWORD_LEN, AdminService
+from app.services.admin_service import (
+    MAX_ADMIN_PASSWORD_BYTES,
+    MAX_ADMIN_PASSWORD_LEN,
+    AdminService,
+)
 
 router = APIRouter(prefix="/admin/api/v1/auth", tags=["B端-认证"])
 
@@ -31,7 +35,20 @@ class LoginRequest(BaseModel):
 class ChangePasswordRequest(BaseModel):
     """改密请求体：长度口径与 MIN_ADMIN_PASSWORD_LEN 同源（设计说明书 minLength 8）。"""
     old_password: str
-    new_password: str = Field(min_length=MIN_ADMIN_PASSWORD_LEN)
+    new_password: str = Field(
+        min_length=MIN_ADMIN_PASSWORD_LEN,
+        max_length=MAX_ADMIN_PASSWORD_LEN,
+    )
+
+    @field_validator("new_password")
+    @classmethod
+    def _reject_bcrypt_truncation(cls, value: str) -> str:
+        if len(value.encode("utf-8")) > MAX_ADMIN_PASSWORD_BYTES:
+            raise ValueError(
+                f"新密码不能超过 {MAX_ADMIN_PASSWORD_BYTES} 字节"
+                "（约 72 个英文字符或 24 个汉字）"
+            )
+        return value
 
 
 class AdminCreateRequest(BaseModel):

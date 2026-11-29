@@ -34,6 +34,22 @@ from app.routers.admin.about import (
             "https://github.com/wangnan05563/MorningBrief/",
             "https://api.github.com/repos/wangnan05563/MorningBrief/releases/latest",
         ),
+        (
+            "https://github.com/wangnan05563/MorningBrief.git",
+            "https://api.github.com/repos/wangnan05563/MorningBrief/releases/latest",
+        ),
+        (
+            "http://github.com/wangnan05563/MorningBrief",
+            "https://api.github.com/repos/wangnan05563/MorningBrief/releases/latest",
+        ),
+        (
+            "https://www.github.com/wangnan05563/MorningBrief?tab=readme#install",
+            "https://api.github.com/repos/wangnan05563/MorningBrief/releases/latest",
+        ),
+        (
+            "https://github.com/wangnan05563/MorningBrief/releases",
+            "https://api.github.com/repos/wangnan05563/MorningBrief/releases/latest",
+        ),
         ("https://git.example.com/team/repo", "https://git.example.com/team/repo/releases/latest"),
         ("", ""),
     ],
@@ -143,9 +159,11 @@ def test_get_about_exposes_link_source(client, admin_token):
     ("1.2.3-beta", (1, 2, 3)),
     ("v3.0.0-rc.1", (3, 0, 0)),
     ("0.0.1", (0, 0, 1)),
+    ("1.0.20261117.003", (1, 0, 20261117, 3)),
+    ("v1.0.20261117", (1, 0, 20261117)),
 ])
 def test_parse_version_valid(raw, expected):
-    """合法 semver 字符串解析为三元组。"""
+    """合法版本号解析为整数元组，必须保留项目自用的第四段构建序号。"""
     assert _parse_version(raw) == expected
 
 
@@ -158,6 +176,7 @@ def test_parse_version_valid(raw, expected):
     "v",
     "1",
     "1.2",
+    "1.2.3.",
 ])
 def test_parse_version_invalid(raw):
     """非 semver 字符串返回 None（保守降级）。"""
@@ -208,6 +227,19 @@ def test_is_newer_with_v_prefix():
     """带 v 前缀的版本号正确比较。"""
     assert _is_newer("v1.0.0", "v1.0.1") is True
     assert _is_newer("v1.0.0", "v1.0.0") is False
+
+
+@pytest.mark.parametrize(("current", "latest", "expected"), [
+    ("1.0.20261117.003", "1.0.20261117.003", False),
+    ("1.0.20261117.003", "1.0.20261117.004", True),
+    ("1.0.20261117.004", "1.0.20261117.003", False),
+    # 段数不同按最长位补零：三段是 .000，不能被当成比 .003 新。
+    ("1.0.20261117", "1.0.20261117.003", True),
+    ("1.0.20261117.003", "1.0.20261117", False),
+])
+def test_is_newer_four_segment_version(current, latest, expected):
+    """当前真实的四段构建号必须参与比较，否则更新检查永远显示「已是最新」。"""
+    assert _is_newer(current, latest) is expected
 
 
 # ====================== check-update 端点测试 ======================

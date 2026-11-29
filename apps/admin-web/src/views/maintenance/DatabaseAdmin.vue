@@ -24,6 +24,7 @@
             class="table-item"
             :class="{ active: t.name === selectedTable }"
             :aria-current="t.name === selectedTable ? 'true' : undefined"
+            :disabled="deleteBusy"
             @click="selectTable(t.name)"
           >
             <span class="table-label">{{ t.label }}</span>
@@ -91,7 +92,7 @@
                 size="small"
                 type="danger"
                 :icon="Delete"
-                :disabled="selectedRows.length === 0 || loadFailed"
+                :disabled="selectedRows.length === 0 || loadFailed || deleteBusy"
                 :label="`批量删除 (${selectedRows.length})`"
                 :inline-text="batchDeleteText"
                 desc="删除选中的多行记录"
@@ -218,7 +219,7 @@
                   inline-text="删除"
                   desc="删除该行记录"
                   :icon="Delete"
-                  :disabled="loadFailed"
+                  :disabled="loadFailed || deleteBusy"
                   :btn-style="{ color: 'var(--m-danger)' }"
                   @click="handleDelete(row)"
                 />
@@ -381,11 +382,18 @@
     </el-dialog>
 
     <!-- 导入弹窗 -->
-    <el-dialog v-model="importDialogVisible" title="导入数据" width="600px">
+    <el-dialog
+      v-model="importDialogVisible"
+      title="导入数据"
+      width="600px"
+      :close-on-click-modal="!importing"
+      :close-on-press-escape="!importing"
+      :show-close="!importing"
+    >
       <el-alert type="warning" :closable="false" class="import-alert">
         导入将直接写入数据库，敏感字段会被忽略。
       </el-alert>
-      <el-tabs v-model="importFormat" class="import-tabs" @tab-change="importPreview = null">
+      <el-tabs v-model="importFormat" class="import-tabs" @tab-change="invalidateImportPreview">
         <el-tab-pane label="CSV 粘贴" name="csv">
           <el-input
             v-model="importCsvContent"
@@ -393,7 +401,8 @@
             :rows="8"
             aria-label="CSV 导入内容"
             placeholder="粘贴 CSV 内容（首行为列名，支持引号内逗号与换行）"
-            @input="importPreview = null"
+            :disabled="importing"
+            @input="invalidateImportPreview"
           />
         </el-tab-pane>
         <el-tab-pane label="JSON 粘贴" name="json">
@@ -403,13 +412,18 @@
             :rows="8"
             aria-label="JSON 导入内容"
             placeholder='粘贴 JSON 数组，如 [{"id":1,"name":"test"}]'
-            @input="importPreview = null"
+            :disabled="importing"
+            @input="invalidateImportPreview"
           />
         </el-tab-pane>
       </el-tabs>
       <div class="import-mode">
         <span>导入模式：</span>
-        <el-radio-group v-model="importMode" @change="importPreview = null">
+        <el-radio-group
+          v-model="importMode"
+          :disabled="importing"
+          @change="invalidateImportPreview"
+        >
           <el-radio value="insert">新增（主键冲突跳过）</el-radio>
           <el-radio value="replace">替换（仅更新本次提供的列，其余保持原值）</el-radio>
         </el-radio-group>
@@ -469,7 +483,7 @@
           inline-text="预览"
           desc="dry-run 预计写入行数，不写数据库"
           :icon="View"
-          :disabled="!importContent.trim()"
+          :disabled="!importContent.trim() || importing"
           :loading="importPreviewing"
           @click="handlePreviewImport"
         />
@@ -479,7 +493,8 @@
           inline-text="确认导入"
           desc="将粘贴内容写入数据库"
           :icon="Check"
-          :disabled="!importPreview || importPreviewing"
+          :disabled="!canImportPreview || importing"
+          :loading="importing"
           :btn-style="{ color: 'var(--m-warning)' }"
           @click="handleImport"
         />
@@ -491,11 +506,14 @@
       v-model="deleteDialogVisible"
       title="确认删除"
       width="500px"
-      @closed="deleteConfirmInput = ''"
+      :close-on-click-modal="!deleting"
+      :close-on-press-escape="!deleting"
+      :show-close="!deleting"
+      @closed="resetDeleteState"
     >
       <div v-if="deleteCascade" class="cascade-preview">
         <p class="cascade-title">
-          删除「{{ selectedTableLabel }}」（{{ deleteTarget }}）表的
+          删除「{{ deleteTargetLabel }}」（{{ deleteTarget }}）表的
           {{ deleteIds.length }} 行记录
         </p>
         <div v-if="deleteCascade.relations.length > 0" class="cascade-relations">
@@ -528,10 +546,10 @@
         此操作不可恢复：SQLite 没有回收站，删除后只能靠事先备份还原。
       </el-alert>
       <el-divider />
-      <p class="confirm-hint">请输入表名 <code>{{ selectedTable }}</code> 以确认删除操作：</p>
+      <p class="confirm-hint">请输入表名 <code>{{ deleteTarget }}</code> 以确认删除操作：</p>
       <el-input
         v-model="deleteConfirmInput"
-        :placeholder="selectedTable"
+        :placeholder="deleteTarget"
         aria-label="删除确认表名"
         clearable
       />
@@ -541,16 +559,18 @@
           inline-text="取消"
           desc="关闭对话框"
           :icon="Close"
+          :disabled="deleting"
           @click="deleteDialogVisible = false"
         />
         <IconButton
           type="danger"
-          :disabled="deleteConfirmInput !== selectedTable"
+          :disabled="!canConfirmDelete || deleting"
+          :loading="deleting"
           label="确认删除"
           inline-text="确认删除"
           desc="执行删除操作"
           :icon="Delete"
-          :btn-style="{ color: deleteConfirmInput === selectedTable ? 'var(--m-danger)' : undefined }"
+          :btn-style="{ color: canConfirmDelete ? 'var(--m-danger)' : undefined }"
           @click="confirmDelete"
         />
       </template>
@@ -561,6 +581,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { ElMessage } from '../../utils/message'
+import { errorText } from '../../utils/errorText'
 import {
   Search, Plus, Delete, Download, Upload, View, Document, Refresh, Lock, EditPen,
   Close, Edit, Check,
@@ -608,10 +629,7 @@ const batchDeleteText = computed(() => (
 ))
 
 // 错误信封里的服务端文案优先于 axios 的 "Request failed with status code 500"，
-// 否则页面横幅和全局 toast 会对同一件事给出两种口径。
-function errorText(e, fallback) {
-  return e?.payload?.message || e?.response?.data?.message || e?.message || fallback
-}
+// 否则页面横幅和全局 toast 会对同一件事给出两种口径；口径统一在 utils/errorText.js。
 
 const currentTableLabel = computed(() => {
   const t = tables.value.find((x) => x.name === selectedTable.value)
@@ -678,15 +696,33 @@ const deleteCascade = ref(null)
 const deleteIds = ref([])
 const deleteTarget = ref('')
 const deleteConfirmInput = ref('')
+// 写操作锁：级联预览在途时不允许切表/再发起删除；确认删除在途时不允许双击或取消。
+const deletePreviewing = ref(false)
+const deleting = ref(false)
+const deleteBusy = computed(
+  () => deletePreviewing.value || deleting.value || deleteDialogVisible.value,
+)
 
-// 左栏给的是中文名（t.label），确认框只用英文表名会让人对不上对象（M32）
-const selectedTableLabel = computed(() => {
-  const hit = tables.value.find((t) => t.name === deleteTarget.value || t.name === selectedTable.value)
-  return hit?.label || deleteTarget.value || selectedTable.value
+// 左栏给的是中文名（t.label），确认框只用英文表名会让人对不上对象（M32）。
+// 这里只认 deleteTarget：弹窗打开后即使 selectedTable 因任何原因变化，标题也不能跟着变。
+const deleteTargetLabel = computed(() => {
+  const hit = tables.value.find((t) => t.name === deleteTarget.value)
+  return hit?.label || deleteTarget.value
+})
+const canConfirmDelete = computed(() => {
+  const target = deleteTarget.value
+  return !!target && deleteConfirmInput.value.trim() === target
 })
 const deleteTotalAffected = computed(
   () => deleteIds.value.length + (deleteCascade.value?.total_affected || 0),
 )
+
+function resetDeleteState() {
+  deleteCascade.value = null
+  deleteIds.value = []
+  deleteTarget.value = ''
+  deleteConfirmInput.value = ''
+}
 
 // ---- 防抖搜索 ----
 let searchTimer = null
@@ -726,6 +762,12 @@ let rowsRequestSeq = 0
 let schemaRequestSeq = 0
 
 async function selectTable(name) {
+  // 删除预览在途时冻结当前表；否则预览返回后确认词和实际表可能不是同一张。
+  // 即使这里被绕过，handleDelete/confirmDelete 仍会二次校验 deleteTarget。
+  if (deleteBusy.value) {
+    ElMessage.warning('删除流程进行中，暂不能切换数据表')
+    return
+  }
   if (name === selectedTable.value) return
   selectedTable.value = name
   currentPage.value = 1
@@ -737,14 +779,16 @@ async function selectTable(name) {
   rows.value = []
   total.value = 0
   rowsError.value = ''
-  await loadSchema()
-  await loadRows()
+  await loadSchema(name)
+  // A 表结构还没回来就切到 B：A 的续体不能拿当前 B 再发一次 rows 请求。
+  if (selectedTable.value !== name) return
+  await loadRows(name)
 }
 
-async function loadSchema() {
-  if (!selectedTable.value) return
+async function loadSchema(tableArg = selectedTable.value) {
+  const table = tableArg
+  if (!table || table !== selectedTable.value) return
   const seq = ++schemaRequestSeq
-  const table = selectedTable.value
   try {
     const schema = await getTableSchema(table)
     if (seq !== schemaRequestSeq || table !== selectedTable.value) return
@@ -758,10 +802,10 @@ async function loadSchema() {
   }
 }
 
-async function loadRows() {
-  if (!selectedTable.value) return
+async function loadRows(tableArg = selectedTable.value) {
+  const table = tableArg
+  if (!table || table !== selectedTable.value) return
   const seq = ++rowsRequestSeq
-  const table = selectedTable.value
   rowsLoading.value = true
   try {
     const data = await listRows(table, {
@@ -930,59 +974,105 @@ async function submitForm() {
 }
 
 // ---- 删除（含级联预览 + 表名确认） ----
+// 目标表从点击那一刻起冻结：预览、标题、确认词、API 调用全部只读 deleteTarget。
+// 预览期间切表或弹窗打开后切表，confirmDelete 都会拒绝，避免「A 表主键删到 B 表」。
 async function handleDelete(row) {
+  if (deleteBusy.value) return
+  const target = selectedTable.value
   const pkCol = columns.value.find((c) => c.primary_key)
-  if (!pkCol) {
+  if (!target || !pkCol) {
     ElMessage.error('无主键列，无法删除')
     return
   }
-  const pkValue = String(row[pkCol.name])
-  deleteIds.value = [pkValue]
-  deleteTarget.value = selectedTable.value
+  deleteTarget.value = target
+  deleteIds.value = [String(row[pkCol.name])]
+  deleteCascade.value = null
   deleteConfirmInput.value = ''
-  // 预览级联影响：失败时不得降级成「零信息确认」，直接拒绝进入删除流程（M31）
+  deletePreviewing.value = true
   try {
-    deleteCascade.value = await cascadePreview(selectedTable.value, [pkValue])
+    const preview = await cascadePreview(target, deleteIds.value)
+    if (selectedTable.value !== target) {
+      resetDeleteState()
+      ElMessage.warning('表已切换，本次删除已取消，请重新发起')
+      return
+    }
+    deleteCascade.value = preview
+    deleteDialogVisible.value = true
   } catch (e) {
-    deleteCascade.value = null
-    ElMessage.error(`级联影响预览失败，已禁止删除：${e?.message || '请重试'}`)
-    return
+    const switched = selectedTable.value !== target
+    resetDeleteState()
+    if (switched) {
+      ElMessage.warning('表已切换，本次删除已取消，请重新发起')
+    } else {
+      ElMessage.error(`级联影响预览失败，已禁止删除：${errorText(e, '请重试')}`)
+    }
+  } finally {
+    deletePreviewing.value = false
   }
-  deleteDialogVisible.value = true
 }
 
 async function handleBatchDelete() {
-  if (selectedRows.value.length === 0) return
+  if (deleteBusy.value || selectedRows.value.length === 0) return
+  const target = selectedTable.value
   const pkCol = columns.value.find((c) => c.primary_key)
-  if (!pkCol) {
+  if (!target || !pkCol) {
     ElMessage.error('无主键列，无法删除')
     return
   }
+  deleteTarget.value = target
   deleteIds.value = selectedRows.value.map((r) => String(r[pkCol.name]))
-  deleteTarget.value = selectedTable.value
+  deleteCascade.value = null
   deleteConfirmInput.value = ''
+  deletePreviewing.value = true
   try {
-    deleteCascade.value = await cascadePreview(selectedTable.value, deleteIds.value)
+    const preview = await cascadePreview(target, deleteIds.value)
+    if (selectedTable.value !== target) {
+      resetDeleteState()
+      ElMessage.warning('表已切换，本次批量删除已取消，请重新发起')
+      return
+    }
+    deleteCascade.value = preview
+    deleteDialogVisible.value = true
   } catch (e) {
-    deleteCascade.value = null
-    ElMessage.error(`级联影响预览失败，已禁止批量删除：${e?.message || '请重试'}`)
-    return
+    const switched = selectedTable.value !== target
+    resetDeleteState()
+    if (switched) {
+      ElMessage.warning('表已切换，本次批量删除已取消，请重新发起')
+    } else {
+      ElMessage.error(`级联影响预览失败，已禁止批量删除：${errorText(e, '请重试')}`)
+    }
+  } finally {
+    deletePreviewing.value = false
   }
-  deleteDialogVisible.value = true
 }
 
 async function confirmDelete() {
-  const confirmText = (deleteConfirmInput.value || '').trim()
-  if (confirmText !== selectedTable.value) {
-    ElMessage.error(`请输入表名 ${selectedTable.value} 以确认删除`)
+  if (deleting.value) return
+  const target = deleteTarget.value
+  if (!target) {
+    ElMessage.warning('删除目标已失效，请重新发起')
+    deleteDialogVisible.value = false
     return
   }
-  const requested = deleteIds.value.length
+  if (selectedTable.value !== target) {
+    ElMessage.warning('删除目标已变化，请重新发起')
+    deleteDialogVisible.value = false
+    resetDeleteState()
+    return
+  }
+  const confirmText = (deleteConfirmInput.value || '').trim()
+  if (confirmText !== target) {
+    ElMessage.error(`请输入表名 ${target} 以确认删除`)
+    return
+  }
+  const ids = [...deleteIds.value]
+  const requested = ids.length
+  deleting.value = true
   try {
     const res =
       requested === 1
-        ? await deleteRow(selectedTable.value, deleteIds.value[0], confirmText)
-        : await batchDelete(selectedTable.value, deleteIds.value, confirmText)
+        ? await deleteRow(target, ids[0], confirmText)
+        : await batchDelete(target, ids, confirmText)
     // 以服务端实际影响行数为准（请求数 ≠ 实际数，M37）
     const affected = res?.affected ?? requested
     const cascadeAffected = Object.values(res?.cascade || {}).reduce(
@@ -998,12 +1088,13 @@ async function confirmDelete() {
       ElMessage.success(`已删除 ${affected} 行${detail}`)
     }
     deleteDialogVisible.value = false
-    deleteConfirmInput.value = ''
-    deleteCascade.value = null
+    resetDeleteState()
     selectedRows.value = []
     await loadRows()
   } catch (e) {
     console.warn('confirmDelete failed:', e)
+  } finally {
+    deleting.value = false
   }
 }
 
@@ -1027,25 +1118,82 @@ const importPreview = ref(null)
 // M49：执行导入后保留后端返回的逐行失败明细（此前只拼一句 toast 就丢弃）
 const importResult = ref(null)
 const importPreviewing = ref(false)
+const importing = ref(false)
+// 预览对应的内容/格式/模式快照。确认导入时只认这份快照，不能再读当前输入框。
+const importPreviewSnapshot = ref(null)
+let importPreviewSeq = 0
+
+function currentImportSnapshot() {
+  return {
+    table: selectedTable.value,
+    content: importContent.value,
+    format: importFormat.value,
+    mode: importMode.value,
+  }
+}
+
+function matchesImportSnapshot(snapshot) {
+  if (!snapshot) return false
+  const current = currentImportSnapshot()
+  return (
+    snapshot.table === current.table
+    && snapshot.content === current.content
+    && snapshot.format === current.format
+    && snapshot.mode === current.mode
+  )
+}
+
+const canImportPreview = computed(
+  () => !!importPreview.value
+    && !!importPreviewSnapshot.value
+    && matchesImportSnapshot(importPreviewSnapshot.value)
+    && !importPreviewing.value,
+)
+
+// 输入/格式/模式任一变化：旧预览立即失效，并推进序号让在途预览返回后也不能写回。
+function invalidateImportPreview() {
+  importPreviewSeq += 1
+  importPreview.value = null
+  importPreviewSnapshot.value = null
+  importPreviewing.value = false
+}
 
 async function handlePreviewImport() {
   if (!importContent.value.trim()) {
     ElMessage.warning('请粘贴导入内容')
     return
   }
+  if (importPreviewing.value || importing.value) return
+  const snapshot = currentImportSnapshot()
+  const seq = ++importPreviewSeq
+  // 预览期间先撤掉旧预览的确认资格，避免用户拿 A 的 dry-run 确认 B。
+  importPreview.value = null
+  importPreviewSnapshot.value = null
   importPreviewing.value = true
   try {
-    importPreview.value = await previewImport(
-      selectedTable.value,
-      importContent.value,
-      importFormat.value,
-      importMode.value,
+    const result = await previewImport(
+      snapshot.table,
+      snapshot.content,
+      snapshot.format,
+      snapshot.mode,
     )
+    if (seq !== importPreviewSeq) return
+    if (!matchesImportSnapshot(snapshot)) {
+      importPreview.value = null
+      importPreviewSnapshot.value = null
+      ElMessage.warning('导入内容或模式已变化，请重新预览')
+      return
+    }
+    importPreview.value = result
+    importPreviewSnapshot.value = snapshot
   } catch (e) {
+    if (seq !== importPreviewSeq) return
     importPreview.value = null
+    importPreviewSnapshot.value = null
     console.warn('previewImport failed:', e)
+    ElMessage.error(`导入预览失败：${errorText(e, '请稍后重试')}`)
   } finally {
-    importPreviewing.value = false
+    if (seq === importPreviewSeq) importPreviewing.value = false
   }
 }
 
@@ -1057,20 +1205,22 @@ function openImportDialog() {
 }
 
 async function handleImport() {
-  if (!importContent.value.trim()) {
-    ElMessage.warning('请粘贴导入内容')
+  if (importing.value) return
+  const snapshot = importPreviewSnapshot.value
+  if (!snapshot || !canImportPreview.value) {
+    invalidateImportPreview()
+    ElMessage.warning('预览已失效，请重新预览，确认预计写入行数后再导入')
     return
   }
-  if (!importPreview.value) {
-    ElMessage.warning('请先预览，确认预计写入行数后再导入')
-    return
-  }
+  importing.value = true
   try {
+    // 只提交预览快照，不提交「当前输入框」：即使请求发出前用户改了内容，
+    // 也不会出现「dry-run 是 A、实际写 B」的分叉。
     const result = await importRows(
-      selectedTable.value,
-      importContent.value,
-      importFormat.value,
-      importMode.value,
+      snapshot.table,
+      snapshot.content,
+      snapshot.format,
+      snapshot.mode,
     )
     // M49：后端逐行返回 errors:[{row,error}]，此前只取 inserted/skipped 拼一句「导入完成」，
     // 用户永远看不到哪一行因何失败；skipped 还混装了「主键冲突跳过 / 非法行 / 列名不匹配」
@@ -1091,9 +1241,16 @@ async function handleImport() {
     importCsvContent.value = ''
     importJsonContent.value = ''
     importPreview.value = null
+    importPreviewSnapshot.value = null
     importResult.value = null
   } catch (e) {
     console.warn('handleImport failed:', e)
+  } finally {
+    importing.value = false
+    // 无论成功、部分写入还是失败，旧 dry-run 都不能继续作为下一次确认的依据：
+    // 库里的数据已经被这次请求改变，必须重新预览才能知道下一次实际会写什么。
+    importPreview.value = null
+    importPreviewSnapshot.value = null
   }
 }
 

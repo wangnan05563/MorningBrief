@@ -147,7 +147,12 @@ describe('callAiChat：真超时 / 真中止 / 结果分类', () => {
     const before = fake.seen.requests
     const ctrl = new AbortController()
     const p = callAiChat({ client: makeClient(baseUrl), model: 'm', messages: [], signal: ctrl.signal, timeoutMs: 5000 })
-    await new Promise((r) => setTimeout(r, 60))
+    // 必须等请求真的到达服务端再中止：固定 sleep 在繁忙机器上会抢跑，把「未发出」误报成「信号没透传」
+    const deadline = Date.now() + 1000
+    while (fake.seen.requests <= before) {
+      if (Date.now() > deadline) throw new Error('请求未在 1s 内到达测试服务端')
+      await new Promise((r) => setTimeout(r, 10))
+    }
     ctrl.abort()
     const res = await p
     assert.equal(res.kind, 'aborted')

@@ -23,7 +23,7 @@
       "sites": [
         {
           "file": "views/ad/AdPlacements.vue",
-          "line": 495,
+          "line": 502,
           "fn": "api.delete",
           "fieldCount": 0,
           "unresolved": []
@@ -58,7 +58,7 @@
       "sites": [
         {
           "file": "views/system/AdminUsers.vue",
-          "line": 703,
+          "line": 724,
           "fn": "deleteAdminUser",
           "fieldCount": 1,
           "unresolved": []
@@ -73,7 +73,7 @@
       "sites": [
         {
           "file": "views/channel/ChannelManagement.vue",
-          "line": 1397,
+          "line": 1412,
           "fn": "deleteChannel",
           "fieldCount": 0,
           "unresolved": []
@@ -144,7 +144,7 @@
       "sites": [
         {
           "file": "views/maintenance/DatabaseAdmin.vue",
-          "line": 984,
+          "line": 1074,
           "fn": "deleteRow",
           "fieldCount": 2,
           "unresolved": [
@@ -255,7 +255,7 @@
       "sites": [
         {
           "file": "views/about/About.vue",
-          "line": 376,
+          "line": 393,
           "fn": "getAbout",
           "fieldCount": 0,
           "unresolved": [
@@ -283,7 +283,7 @@
       "sites": [
         {
           "file": "layouts/Layout.vue",
-          "line": 200,
+          "line": 208,
           "fn": "checkUpdate",
           "fieldCount": 0,
           "unresolved": [
@@ -292,7 +292,7 @@
         },
         {
           "file": "views/about/About.vue",
-          "line": 409,
+          "line": 426,
           "fn": "checkUpdate",
           "fieldCount": 0,
           "unresolved": [
@@ -309,7 +309,7 @@
       "sites": [
         {
           "file": "views/about/About.vue",
-          "line": 527,
+          "line": 553,
           "fn": "getUpgradeStatus",
           "fieldCount": 0,
           "unresolved": []
@@ -396,7 +396,7 @@
       "sites": [
         {
           "file": "views/ai/AIConfig.vue",
-          "line": 1429,
+          "line": 1452,
           "fn": "api.get",
           "fieldCount": 0,
           "unresolved": []
@@ -411,7 +411,7 @@
       "sites": [
         {
           "file": "views/ai/AIConfig.vue",
-          "line": 1424,
+          "line": 1447,
           "fn": "api.get",
           "fieldCount": 0,
           "unresolved": []
@@ -430,7 +430,7 @@
       "sites": [
         {
           "file": "views/ai/AIConfig.vue",
-          "line": 1346,
+          "line": 1356,
           "fn": "api.get",
           "fieldCount": 3,
           "unresolved": []
@@ -445,7 +445,7 @@
       "sites": [
         {
           "file": "views/ai/AIConfig.vue",
-          "line": 1425,
+          "line": 1448,
           "fn": "api.get",
           "fieldCount": 0,
           "unresolved": []
@@ -462,7 +462,7 @@
       "sites": [
         {
           "file": "views/ai/KnowledgeQA.vue",
-          "line": 567,
+          "line": 570,
           "fn": "api.get",
           "fieldCount": 1,
           "unresolved": []
@@ -477,7 +477,7 @@
       "sites": [
         {
           "file": "views/ai/AIConfig.vue",
-          "line": 1836,
+          "line": 1859,
           "fn": "api.get",
           "fieldCount": 0,
           "unresolved": []
@@ -495,7 +495,7 @@
       "sites": [
         {
           "file": "views/ai/AIConfig.vue",
-          "line": 1477,
+          "line": 1500,
           "fn": "api.get",
           "fieldCount": 2,
           "unresolved": []
@@ -548,7 +548,7 @@
       "sites": [
         {
           "file": "views/system/AdminUsers.vue",
-          "line": 453,
+          "line": 474,
           "fn": "listAdminUsers",
           "fieldCount": 1,
           "unresolved": []
@@ -622,7 +622,7 @@
         },
         {
           "file": "views/channel/ChannelManagement.vue",
-          "line": 850,
+          "line": 853,
           "fn": "listChannels",
           "fieldCount": 2,
           "unresolved": []
@@ -643,7 +643,7 @@
         },
         {
           "file": "views/ebooks/BookFinder.vue",
-          "line": 371,
+          "line": 375,
           "fn": "listChannels",
           "fieldCount": 2,
           "unresolved": []
@@ -657,14 +657,14 @@
         },
         {
           "file": "views/queue/QueueManagement.vue",
-          "line": 585,
+          "line": 593,
           "fn": "listChannels",
           "fieldCount": 2,
           "unresolved": []
         },
         {
           "file": "views/review/ReviewList.vue",
-          "line": 557,
+          "line": 558,
           "fn": "listChannels",
           "fieldCount": 2,
           "unresolved": []
@@ -723,7 +723,7 @@
       "sites": [
         {
           "file": "views/channel/ChannelManagement.vue",
-          "line": 1376,
+          "line": 1391,
           "fn": "deleteChannelPreview",
           "fieldCount": 1,
           "unresolved": []
@@ -745,7 +745,7 @@
         },
         {
           "file": "views/channel/ChannelManagement.vue",
-          "line": 1067,
+          "line": 1070,
           "fn": "getScriptMode",
           "fieldCount": 0,
           "unresolved": []
@@ -760,7 +760,7 @@
       "sites": [
         {
           "file": "views/channel/ChannelManagement.vue",
-          "line": 875,
+          "line": 878,
           "fn": "listBgmFiles",
           "fieldCount": 0,
           "unresolved": []
@@ -775,7 +775,7 @@
       "sites": [
         {
           "file": "views/channel/ChannelManagement.vue",
-          "line": 893,
+          "line": 896,
           "fn": "listBookRssSources",
           "fieldCount": 0,
           "unresolved": []
@@ -790,7 +790,7 @@
       "sites": [
         {
           "file": "views/channel/ChannelManagement.vue",
-          "line": 990,
+          "line": 993,
           "fn": "listCoverPresets",
           "fieldCount": 0,
           "unresolved": []
@@ -805,7 +805,7 @@
       "sites": [
         {
           "file": "views/channel/ChannelManagement.vue",
-          "line": 884,
+          "line": 887,
           "fn": "listRssSources",
           "fieldCount": 0,
           "unresolved": []
@@ -964,14 +964,14 @@
       "sites": [
         {
           "file": "components/AuditTrail.vue",
-          "line": 90,
+          "line": 102,
           "fn": "listAuditLogs",
           "fieldCount": 3,
           "unresolved": []
         },
         {
           "file": "views/maintenance/DatabaseAdmin.vue",
-          "line": 1104,
+          "line": 1261,
           "fn": "listAuditLogs",
           "fieldCount": 3,
           "unresolved": []
@@ -988,7 +988,7 @@
       "sites": [
         {
           "file": "views/maintenance/DatabaseAdmin.vue",
-          "line": 704,
+          "line": 740,
           "fn": "listTables",
           "fieldCount": 1,
           "unresolved": []
@@ -1007,7 +1007,7 @@
       "sites": [
         {
           "file": "views/maintenance/DatabaseAdmin.vue",
-          "line": 1015,
+          "line": 1106,
           "fn": "exportRows",
           "fieldCount": 3,
           "unresolved": []
@@ -1025,7 +1025,7 @@
       "sites": [
         {
           "file": "views/maintenance/DatabaseAdmin.vue",
-          "line": 767,
+          "line": 811,
           "fn": "listRows",
           "fieldCount": 2,
           "unresolved": []
@@ -1042,7 +1042,7 @@
       "sites": [
         {
           "file": "views/maintenance/DatabaseAdmin.vue",
-          "line": 749,
+          "line": 793,
           "fn": "getTableSchema",
           "fieldCount": 1,
           "unresolved": []
@@ -1060,7 +1060,7 @@
       "sites": [
         {
           "file": "views/ebooks/BookFinder.vue",
-          "line": 346,
+          "line": 350,
           "fn": "getEbookCategories",
           "fieldCount": 2,
           "unresolved": []
@@ -1075,7 +1075,7 @@
       "sites": [
         {
           "file": "views/ebooks/BookFinder.vue",
-          "line": 526,
+          "line": 539,
           "fn": "getEbookIndexStatus",
           "fieldCount": 0,
           "unresolved": []
@@ -1094,7 +1094,7 @@
       "sites": [
         {
           "file": "views/ebooks/BookFinder.vue",
-          "line": 462,
+          "line": 475,
           "fn": "getRandomEbooks",
           "fieldCount": 3,
           "unresolved": []
@@ -1117,7 +1117,7 @@
       "sites": [
         {
           "file": "views/ebooks/BookFinder.vue",
-          "line": 492,
+          "line": 505,
           "fn": "searchEbooks",
           "fieldCount": 5,
           "unresolved": [
@@ -1443,7 +1443,7 @@
       "sites": [
         {
           "file": "views/queue/QueueManagement.vue",
-          "line": 546,
+          "line": 554,
           "fn": "getQueueConfig",
           "fieldCount": 0,
           "unresolved": []
@@ -1467,7 +1467,7 @@
         },
         {
           "file": "views/queue/QueueManagement.vue",
-          "line": 532,
+          "line": 540,
           "fn": "getQueueStats",
           "fieldCount": 1,
           "unresolved": []
@@ -1499,7 +1499,7 @@
         },
         {
           "file": "views/queue/QueueManagement.vue",
-          "line": 611,
+          "line": 636,
           "fn": "listQueueTasks",
           "fieldCount": 9,
           "unresolved": []
@@ -1531,7 +1531,7 @@
         },
         {
           "file": "views/review/ReviewList.vue",
-          "line": 440,
+          "line": 441,
           "fn": "api.get",
           "fieldCount": 9,
           "unresolved": []
@@ -1593,7 +1593,8 @@
         "params.range_days"
       ],
       "unresolved": [
-        "展开 config（静态不可定）"
+        "展开 params.extraParams（静态不可定）",
+        "展开 requestConfig（静态不可定）"
       ],
       "sites": [
         {
@@ -1602,7 +1603,8 @@
           "fn": "getChannelHealth",
           "fieldCount": 2,
           "unresolved": [
-            "展开 config（静态不可定）"
+            "展开 requestConfig（静态不可定）",
+            "展开 params.extraParams（静态不可定）"
           ]
         }
       ]
@@ -1633,7 +1635,7 @@
       "sites": [
         {
           "file": "views/stats/StatsOverview.vue",
-          "line": 328,
+          "line": 320,
           "fn": "getOverview",
           "fieldCount": 2,
           "unresolved": []
@@ -1650,7 +1652,7 @@
       "sites": [
         {
           "file": "views/stats/RssHealth.vue",
-          "line": 498,
+          "line": 490,
           "fn": "getRssHealth",
           "fieldCount": 0,
           "unresolved": [
@@ -1659,7 +1661,7 @@
         },
         {
           "file": "views/stats/RssHealth.vue",
-          "line": 518,
+          "line": 510,
           "fn": "getRssHealth",
           "fieldCount": 0,
           "unresolved": [
@@ -1680,7 +1682,7 @@
       "sites": [
         {
           "file": "views/stats/StatsOverview.vue",
-          "line": 348,
+          "line": 340,
           "fn": "getTrend",
           "fieldCount": 3,
           "unresolved": []
@@ -1695,7 +1697,7 @@
       "sites": [
         {
           "file": "views/tunnel/Tunnel.vue",
-          "line": 756,
+          "line": 761,
           "fn": "api.get",
           "fieldCount": 0,
           "unresolved": []
@@ -1710,7 +1712,7 @@
       "sites": [
         {
           "file": "views/tunnel/Tunnel.vue",
-          "line": 604,
+          "line": 608,
           "fn": "api.get",
           "fieldCount": 0,
           "unresolved": []
@@ -1779,7 +1781,7 @@
       "sites": [
         {
           "file": "views/queue/QueueManagement.vue",
-          "line": 778,
+          "line": 823,
           "fn": "getWorkflowDetail",
           "fieldCount": 1,
           "unresolved": []
@@ -1820,7 +1822,7 @@
       "sites": [
         {
           "file": "views/maintenance/DatabaseAdmin.vue",
-          "line": 917,
+          "line": 961,
           "fn": "updateRow",
           "fieldCount": 1,
           "unresolved": [
@@ -1837,7 +1839,7 @@
       "sites": [
         {
           "file": "views/about/About.vue",
-          "line": 506,
+          "line": 527,
           "fn": "startUpgrade",
           "fieldCount": 0,
           "unresolved": []
@@ -1877,7 +1879,7 @@
       "sites": [
         {
           "file": "views/ad/AdPlacements.vue",
-          "line": 456,
+          "line": 463,
           "fn": "api.post",
           "fieldCount": 4,
           "unresolved": []
@@ -1895,7 +1897,7 @@
       "sites": [
         {
           "file": "views/ai/KnowledgeQA.vue",
-          "line": 636,
+          "line": 642,
           "fn": "callAiChat",
           "fieldCount": 2,
           "unresolved": []
@@ -1916,7 +1918,7 @@
       "sites": [
         {
           "file": "views/ai/AIConfig.vue",
-          "line": 1332,
+          "line": 1342,
           "fn": "api.post",
           "fieldCount": 5,
           "unresolved": []
@@ -1934,14 +1936,14 @@
       "sites": [
         {
           "file": "views/ai/AIConfig.vue",
-          "line": 1661,
+          "line": 1684,
           "fn": "api.post",
           "fieldCount": 2,
           "unresolved": []
         },
         {
           "file": "views/ai/KnowledgeQA.vue",
-          "line": 537,
+          "line": 540,
           "fn": "api.post",
           "fieldCount": 0,
           "unresolved": []
@@ -1983,7 +1985,7 @@
       "sites": [
         {
           "file": "views/ai/AIConfig.vue",
-          "line": 1804,
+          "line": 1827,
           "fn": "api.post",
           "fieldCount": 26,
           "unresolved": []
@@ -1998,7 +2000,7 @@
       "sites": [
         {
           "file": "views/ai/AIConfig.vue",
-          "line": 1627,
+          "line": 1650,
           "fn": "api.post",
           "fieldCount": 0,
           "unresolved": []
@@ -2034,7 +2036,7 @@
       "sites": [
         {
           "file": "views/ai/AIConfig.vue",
-          "line": 1574,
+          "line": 1597,
           "fn": "api.post",
           "fieldCount": 3,
           "unresolved": []
@@ -2053,7 +2055,7 @@
       "sites": [
         {
           "file": "views/ai/AIConfig.vue",
-          "line": 1684,
+          "line": 1707,
           "fn": "api.post",
           "fieldCount": 3,
           "unresolved": []
@@ -2081,7 +2083,7 @@
       "sites": [
         {
           "file": "views/ai/AIConfig.vue",
-          "line": 1721,
+          "line": 1744,
           "fn": "api.post",
           "fieldCount": 12,
           "unresolved": []
@@ -2116,7 +2118,7 @@
       "sites": [
         {
           "file": "views/ai/KnowledgeQA.vue",
-          "line": 482,
+          "line": 485,
           "fn": "executeAssistantAction",
           "fieldCount": 2,
           "unresolved": []
@@ -2136,7 +2138,7 @@
       "sites": [
         {
           "file": "views/ai/KnowledgeQA.vue",
-          "line": 431,
+          "line": 433,
           "fn": "planAssistantAction",
           "fieldCount": 2,
           "unresolved": [
@@ -2210,7 +2212,7 @@
       "sites": [
         {
           "file": "views/system/AdminUsers.vue",
-          "line": 521,
+          "line": 542,
           "fn": "createAdminUser",
           "fieldCount": 5,
           "unresolved": []
@@ -2267,7 +2269,7 @@
       "sites": [
         {
           "file": "views/channel/ChannelManagement.vue",
-          "line": 1286,
+          "line": 1289,
           "fn": "createChannel",
           "fieldCount": 24,
           "unresolved": [
@@ -2361,7 +2363,7 @@
       "sites": [
         {
           "file": "views/channel/ChannelManagement.vue",
-          "line": 1424,
+          "line": 1439,
           "fn": "generateChannelPrompts",
           "fieldCount": 0,
           "unresolved": []
@@ -2378,7 +2380,7 @@
       "sites": [
         {
           "file": "views/channel/ChannelManagement.vue",
-          "line": 1033,
+          "line": 1036,
           "fn": "uploadChannelIcon",
           "fieldCount": 0,
           "unresolved": [
@@ -2397,7 +2399,7 @@
       "sites": [
         {
           "file": "views/channel/ChannelManagement.vue",
-          "line": 1048,
+          "line": 1051,
           "fn": "generateChannelIcon",
           "fieldCount": 1,
           "unresolved": []
@@ -2412,7 +2414,7 @@
       "sites": [
         {
           "file": "views/channel/ChannelManagement.vue",
-          "line": 1504,
+          "line": 1519,
           "fn": "recommendChannelBgm",
           "fieldCount": 0,
           "unresolved": []
@@ -2427,7 +2429,7 @@
       "sites": [
         {
           "file": "views/channel/ChannelManagement.vue",
-          "line": 1532,
+          "line": 1547,
           "fn": "recommendChannelSources",
           "fieldCount": 0,
           "unresolved": []
@@ -2444,7 +2446,7 @@
       "sites": [
         {
           "file": "views/channel/ChannelManagement.vue",
-          "line": 1485,
+          "line": 1500,
           "fn": "uploadBgmFile",
           "fieldCount": 0,
           "unresolved": [
@@ -2575,14 +2577,14 @@
       "sites": [
         {
           "file": "views/maintenance/DatabaseAdmin.vue",
-          "line": 945,
+          "line": 993,
           "fn": "cascadePreview",
           "fieldCount": 1,
           "unresolved": []
         },
         {
           "file": "views/maintenance/DatabaseAdmin.vue",
-          "line": 965,
+          "line": 1028,
           "fn": "cascadePreview",
           "fieldCount": 1,
           "unresolved": []
@@ -2602,7 +2604,7 @@
       "sites": [
         {
           "file": "views/maintenance/DatabaseAdmin.vue",
-          "line": 1069,
+          "line": 1219,
           "fn": "importRows",
           "fieldCount": 4,
           "unresolved": []
@@ -2621,7 +2623,7 @@
       "sites": [
         {
           "file": "views/maintenance/DatabaseAdmin.vue",
-          "line": 1038,
+          "line": 1174,
           "fn": "previewImport",
           "fieldCount": 3,
           "unresolved": []
@@ -2638,7 +2640,7 @@
       "sites": [
         {
           "file": "views/maintenance/DatabaseAdmin.vue",
-          "line": 909,
+          "line": 953,
           "fn": "createRow",
           "fieldCount": 1,
           "unresolved": []
@@ -2653,15 +2655,17 @@
         "ids"
       ],
       "unresolved": [
-        "变量 confirmText 无可解析的声明"
+        "变量 confirmText 无可解析的声明",
+        "变量 ids 无可解析的声明"
       ],
       "sites": [
         {
           "file": "views/maintenance/DatabaseAdmin.vue",
-          "line": 985,
+          "line": 1075,
           "fn": "batchDelete",
           "fieldCount": 2,
           "unresolved": [
+            "变量 ids 无可解析的声明",
             "变量 confirmText 无可解析的声明"
           ]
         }
@@ -2681,7 +2685,7 @@
       "sites": [
         {
           "file": "views/ebooks/BookFinder.vue",
-          "line": 396,
+          "line": 404,
           "fn": "createDraftMaterial",
           "fieldCount": 5,
           "unresolved": []
@@ -2696,7 +2700,7 @@
       "sites": [
         {
           "file": "views/ebooks/BookFinder.vue",
-          "line": 546,
+          "line": 559,
           "fn": "rebuildEbookIndex",
           "fieldCount": 0,
           "unresolved": []
@@ -2968,7 +2972,7 @@
         },
         {
           "file": "views/queue/QueueManagement.vue",
-          "line": 716,
+          "line": 748,
           "fn": "cancelTask",
           "fieldCount": 0,
           "unresolved": []
@@ -2990,7 +2994,7 @@
         },
         {
           "file": "views/queue/QueueManagement.vue",
-          "line": 755,
+          "line": 800,
           "fn": "retryTask",
           "fieldCount": 0,
           "unresolved": []
@@ -3009,7 +3013,7 @@
       "sites": [
         {
           "file": "views/queue/QueueManagement.vue",
-          "line": 836,
+          "line": 901,
           "fn": "batchDeleteTasks",
           "fieldCount": 1,
           "unresolved": [
@@ -3080,7 +3084,7 @@
         },
         {
           "file": "views/review/ReviewList.vue",
-          "line": 644,
+          "line": 645,
           "fn": "batchHandleReviewAction",
           "fieldCount": 3,
           "unresolved": [
@@ -3089,7 +3093,7 @@
         },
         {
           "file": "views/review/ReviewList.vue",
-          "line": 688,
+          "line": 689,
           "fn": "batchHandleReviewAction",
           "fieldCount": 3,
           "unresolved": [
@@ -3108,7 +3112,7 @@
       "sites": [
         {
           "file": "views/tunnel/Tunnel.vue",
-          "line": 784,
+          "line": 789,
           "fn": "api.post",
           "fieldCount": 1,
           "unresolved": []
@@ -3123,7 +3127,7 @@
       "sites": [
         {
           "file": "views/tunnel/Tunnel.vue",
-          "line": 735,
+          "line": 740,
           "fn": "api.post",
           "fieldCount": 0,
           "unresolved": []
@@ -3141,7 +3145,7 @@
       "sites": [
         {
           "file": "views/tunnel/Tunnel.vue",
-          "line": 804,
+          "line": 809,
           "fn": "api.post",
           "fieldCount": 2,
           "unresolved": []
@@ -3168,7 +3172,7 @@
       "sites": [
         {
           "file": "views/tunnel/Tunnel.vue",
-          "line": 702,
+          "line": 707,
           "fn": "api.post",
           "fieldCount": 11,
           "unresolved": []
@@ -3183,7 +3187,7 @@
       "sites": [
         {
           "file": "views/tunnel/Tunnel.vue",
-          "line": 655,
+          "line": 659,
           "fn": "api.post",
           "fieldCount": 0,
           "unresolved": []
@@ -3198,7 +3202,7 @@
       "sites": [
         {
           "file": "views/tunnel/Tunnel.vue",
-          "line": 683,
+          "line": 688,
           "fn": "api.post",
           "fieldCount": 0,
           "unresolved": []
@@ -3272,7 +3276,7 @@
       "sites": [
         {
           "file": "views/queue/QueueManagement.vue",
-          "line": 814,
+          "line": 879,
           "fn": "batchDeletePreview",
           "fieldCount": 1,
           "unresolved": [
@@ -3379,7 +3383,7 @@
       "sites": [
         {
           "file": "views/ai/AIConfig.vue",
-          "line": 1544,
+          "line": 1567,
           "fn": "api.put",
           "fieldCount": 4,
           "unresolved": []
@@ -3400,21 +3404,21 @@
       "sites": [
         {
           "file": "views/system/AdminUsers.vue",
-          "line": 606,
+          "line": 627,
           "fn": "updateAdminUser",
           "fieldCount": 4,
           "unresolved": []
         },
         {
           "file": "views/system/AdminUsers.vue",
-          "line": 644,
+          "line": 665,
           "fn": "updateAdminUser",
           "fieldCount": 2,
           "unresolved": []
         },
         {
           "file": "views/system/AdminUsers.vue",
-          "line": 680,
+          "line": 701,
           "fn": "updateAdminUser",
           "fieldCount": 2,
           "unresolved": []
@@ -3480,7 +3484,7 @@
       "sites": [
         {
           "file": "views/channel/ChannelManagement.vue",
-          "line": 1252,
+          "line": 1255,
           "fn": "updateChannel",
           "fieldCount": 27,
           "unresolved": [
@@ -3489,21 +3493,21 @@
         },
         {
           "file": "views/channel/ChannelManagement.vue",
-          "line": 1361,
+          "line": 1370,
           "fn": "updateChannel",
           "fieldCount": 1,
           "unresolved": []
         },
         {
           "file": "views/channel/ChannelManagement.vue",
-          "line": 1510,
+          "line": 1525,
           "fn": "updateChannel",
           "fieldCount": 2,
           "unresolved": []
         },
         {
           "file": "views/channel/ChannelManagement.vue",
-          "line": 1549,
+          "line": 1564,
           "fn": "updateChannel",
           "fieldCount": 2,
           "unresolved": []
@@ -3538,7 +3542,7 @@
         },
         {
           "file": "views/channel/ChannelManagement.vue",
-          "line": 1102,
+          "line": 1105,
           "fn": "setScriptMode",
           "fieldCount": 1,
           "unresolved": [
@@ -3712,7 +3716,7 @@
       "sites": [
         {
           "file": "views/queue/QueueManagement.vue",
-          "line": 573,
+          "line": 581,
           "fn": "updateQueueConfig",
           "fieldCount": 2,
           "unresolved": []
@@ -3729,7 +3733,7 @@
       "sites": [
         {
           "file": "views/queue/QueueManagement.vue",
-          "line": 730,
+          "line": 775,
           "fn": "updatePriority",
           "fieldCount": 1,
           "unresolved": []
@@ -16206,59 +16210,95 @@
       "method": "get",
       "url": "/stats/channel-health",
       "file": "api/stats.js",
-      "line": 19,
+      "line": 21,
       "argNames": [
         "rangeDays",
         null
       ],
       "payloadExpr": {
         "type": "ObjectExpression",
-        "start": 554,
-        "end": 602,
+        "start": 683,
+        "end": 765,
         "loc": {
           "start": {
-            "line": 19,
-            "column": 35,
-            "index": 554
+            "line": 21,
+            "column": 42,
+            "index": 683
           },
           "end": {
-            "line": 19,
-            "column": 83,
-            "index": 602
+            "line": 24,
+            "column": 3,
+            "index": 765
           }
         },
         "properties": [
           {
-            "type": "ObjectProperty",
-            "start": 556,
-            "end": 589,
+            "type": "SpreadElement",
+            "start": 689,
+            "end": 705,
             "loc": {
               "start": {
-                "line": 19,
-                "column": 37,
-                "index": 556
+                "line": 22,
+                "column": 4,
+                "index": 689
               },
               "end": {
-                "line": 19,
-                "column": 70,
-                "index": 589
+                "line": 22,
+                "column": 20,
+                "index": 705
+              }
+            },
+            "argument": {
+              "type": "Identifier",
+              "start": 692,
+              "end": 705,
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 7,
+                  "index": 692
+                },
+                "end": {
+                  "line": 22,
+                  "column": 20,
+                  "index": 705
+                },
+                "identifierName": "requestConfig"
+              },
+              "name": "requestConfig"
+            }
+          },
+          {
+            "type": "ObjectProperty",
+            "start": 711,
+            "end": 760,
+            "loc": {
+              "start": {
+                "line": 23,
+                "column": 4,
+                "index": 711
+              },
+              "end": {
+                "line": 23,
+                "column": 53,
+                "index": 760
               }
             },
             "method": false,
             "key": {
               "type": "Identifier",
-              "start": 556,
-              "end": 562,
+              "start": 711,
+              "end": 717,
               "loc": {
                 "start": {
-                  "line": 19,
-                  "column": 37,
-                  "index": 556
+                  "line": 23,
+                  "column": 4,
+                  "index": 711
                 },
                 "end": {
-                  "line": 19,
-                  "column": 43,
-                  "index": 562
+                  "line": 23,
+                  "column": 10,
+                  "index": 717
                 },
                 "identifierName": "params"
               },
@@ -16268,52 +16308,88 @@
             "shorthand": false,
             "value": {
               "type": "ObjectExpression",
-              "start": 564,
-              "end": 589,
+              "start": 719,
+              "end": 760,
               "loc": {
                 "start": {
-                  "line": 19,
-                  "column": 45,
-                  "index": 564
+                  "line": 23,
+                  "column": 12,
+                  "index": 719
                 },
                 "end": {
-                  "line": 19,
-                  "column": 70,
-                  "index": 589
+                  "line": 23,
+                  "column": 53,
+                  "index": 760
                 }
               },
               "properties": [
                 {
-                  "type": "ObjectProperty",
-                  "start": 566,
-                  "end": 587,
+                  "type": "SpreadElement",
+                  "start": 721,
+                  "end": 735,
                   "loc": {
                     "start": {
-                      "line": 19,
-                      "column": 47,
-                      "index": 566
+                      "line": 23,
+                      "column": 14,
+                      "index": 721
                     },
                     "end": {
-                      "line": 19,
-                      "column": 68,
-                      "index": 587
+                      "line": 23,
+                      "column": 28,
+                      "index": 735
+                    }
+                  },
+                  "argument": {
+                    "type": "Identifier",
+                    "start": 724,
+                    "end": 735,
+                    "loc": {
+                      "start": {
+                        "line": 23,
+                        "column": 17,
+                        "index": 724
+                      },
+                      "end": {
+                        "line": 23,
+                        "column": 28,
+                        "index": 735
+                      },
+                      "identifierName": "extraParams"
+                    },
+                    "name": "extraParams"
+                  }
+                },
+                {
+                  "type": "ObjectProperty",
+                  "start": 737,
+                  "end": 758,
+                  "loc": {
+                    "start": {
+                      "line": 23,
+                      "column": 30,
+                      "index": 737
+                    },
+                    "end": {
+                      "line": 23,
+                      "column": 51,
+                      "index": 758
                     }
                   },
                   "method": false,
                   "key": {
                     "type": "Identifier",
-                    "start": 566,
-                    "end": 576,
+                    "start": 737,
+                    "end": 747,
                     "loc": {
                       "start": {
-                        "line": 19,
-                        "column": 47,
-                        "index": 566
+                        "line": 23,
+                        "column": 30,
+                        "index": 737
                       },
                       "end": {
-                        "line": 19,
-                        "column": 57,
-                        "index": 576
+                        "line": 23,
+                        "column": 40,
+                        "index": 747
                       },
                       "identifierName": "range_days"
                     },
@@ -16323,18 +16399,18 @@
                   "shorthand": false,
                   "value": {
                     "type": "Identifier",
-                    "start": 578,
-                    "end": 587,
+                    "start": 749,
+                    "end": 758,
                     "loc": {
                       "start": {
-                        "line": 19,
-                        "column": 59,
-                        "index": 578
+                        "line": 23,
+                        "column": 42,
+                        "index": 749
                       },
                       "end": {
-                        "line": 19,
-                        "column": 68,
-                        "index": 587
+                        "line": 23,
+                        "column": 51,
+                        "index": 758
                       },
                       "identifierName": "rangeDays"
                     },
@@ -16343,44 +16419,11 @@
                 }
               ]
             }
-          },
-          {
-            "type": "SpreadElement",
-            "start": 591,
-            "end": 600,
-            "loc": {
-              "start": {
-                "line": 19,
-                "column": 72,
-                "index": 591
-              },
-              "end": {
-                "line": 19,
-                "column": 81,
-                "index": 600
-              }
-            },
-            "argument": {
-              "type": "Identifier",
-              "start": 594,
-              "end": 600,
-              "loc": {
-                "start": {
-                  "line": 19,
-                  "column": 75,
-                  "index": 594
-                },
-                "end": {
-                  "line": 19,
-                  "column": 81,
-                  "index": 600
-                },
-                "identifierName": "config"
-              },
-              "name": "config"
-            }
           }
-        ]
+        ],
+        "extra": {
+          "trailingComma": 760
+        }
       },
       "defIndex": {
         "decls": [],
@@ -16392,24 +16435,24 @@
       "method": "get",
       "url": "/stats/rss-health",
       "file": "api/stats.js",
-      "line": 23,
+      "line": 29,
       "argNames": [
         null
       ],
       "payloadExpr": {
         "type": "Identifier",
-        "start": 722,
-        "end": 729,
+        "start": 887,
+        "end": 894,
         "loc": {
           "start": {
-            "line": 23,
+            "line": 29,
             "column": 31,
-            "index": 722
+            "index": 887
           },
           "end": {
-            "line": 23,
+            "line": 29,
             "column": 38,
-            "index": 729
+            "index": 894
           },
           "identifierName": "options"
         },
@@ -16425,7 +16468,7 @@
       "method": "get",
       "url": "/stats/llm-metrics",
       "file": "api/stats.js",
-      "line": 26,
+      "line": 32,
       "argNames": [],
       "payloadExpr": null,
       "defIndex": {

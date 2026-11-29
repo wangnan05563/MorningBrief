@@ -96,6 +96,32 @@ test.describe('队列管理', () => {
     await expect(page.locator('.el-tag').filter({ hasText: '失败' })).toBeVisible({ timeout: 30000 })
   })
 
+  test('优先级 0 筛选必须发出 priority=0，而不是被当成全部', async ({ page }) => {
+    const listQueries = []
+    await page.route('**/admin/api/v1/queue/tasks*', async (route) => {
+      listQueries.push(new URL(route.request().url()).searchParams)
+      await route.fulfill({ json: queueTasksResponse })
+    })
+    await setLoginState(page, 'admin')
+    await page.goto('/queue')
+    const priorityFilter = page.getByRole('combobox', { name: '按优先级筛选任务' })
+    await expect(priorityFilter).toBeVisible({ timeout: 30000 })
+    await expect.poll(() => listQueries.length, { timeout: 30000 }).toBeGreaterThan(0)
+    // 默认「全部」不能带 priority 参数。
+    expect(listQueries[0].get('priority')).toBe(null)
+
+    // Element Plus 的可见占位层盖在只读 input 上，普通点击会被它拦截；点外层 .el-select
+    // 让组件自己处理展开，并等 popper 真正可见后再选项，避免点到上一个已关闭的隐藏菜单。
+    const select = page.locator('.el-select').filter({ has: priorityFilter }).first()
+    await select.click()
+    const option = page.locator('.el-select-dropdown__item').filter({ hasText: '优先级 0' })
+    await expect(option).toBeVisible({ timeout: 5000 })
+    await option.click()
+    await expect
+      .poll(() => listQueries.some((q) => q.get('priority') === '0'), { timeout: 30000 })
+      .toBe(true)
+  })
+
   test('配置面板加载默认串行模式', async ({ page }) => {
     await setLoginState(page, 'admin')
     await page.goto('/queue')
@@ -178,6 +204,24 @@ test.describe('队列管理', () => {
 
     // 成功提示
     await expect(page.locator('.el-message').getByText('优先级已更新')).toBeVisible({ timeout: 30000 })
+  })
+
+  test('优先级输入清空后不发请求，给出可执行提示', async ({ page }) => {
+    const puts = []
+    await page.route('**/admin/api/v1/queue/tasks/*/priority', async (route) => {
+      puts.push(route.request().url())
+      await route.fulfill({ json: queueActionSuccessResponse })
+    })
+    await setLoginState(page, 'admin')
+    await page.goto('/queue')
+
+    await page.getByRole('button', { name: '改优先级' }).first().click()
+    const input = page.locator('.priority-popover').getByRole('spinbutton', { name: '新优先级' })
+    await input.fill('')
+    await page.locator('.priority-popover').getByRole('button', { name: '确定' }).first().click()
+
+    await expect(page.locator('.el-message').getByText('优先级必须是 0-10 的整数')).toBeVisible({ timeout: 30000 })
+    expect(puts).toHaveLength(0)
   })
 
   test('重试失败任务：确认框点名任务，取消不发请求', async ({ page }) => {

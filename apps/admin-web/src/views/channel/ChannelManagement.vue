@@ -59,10 +59,11 @@
           <template #default="{ row }">
             <!-- active-value/inactive-value 必须匹配后端整数 0/1，否则 el-switch 用 === 比较始终判定为 inactive -->
             <el-switch
-              v-model="row.is_active"
+              :model-value="row.is_active"
               :active-value="1"
               :inactive-value="0"
-              :disabled="!canOperate"
+              :loading="togglePendingIds.has(row.id)"
+              :disabled="!canOperate || togglePendingIds.has(row.id)"
               @change="(val) => handleToggle(row, val)"
             />
           </template>
@@ -732,6 +733,8 @@ const activeTab = ref('basic')
 
 // 行级删除按钮 loading（P1-2.2 防重复点击）
 const deletingIds = ref(new Set())
+// 行级启用开关 pending：请求期间禁用该行，避免 1→0→1 两个请求的响应顺序互相覆盖。
+const togglePendingIds = ref(new Set())
 
 // 提示词折叠面板默认展开第一项
 const promptCollapse = ref(['intro'])
@@ -1356,13 +1359,25 @@ async function onBeforeDialogClose(done) {
 }
 
 async function handleToggle(row, val) {
-  // val 为整数 1（启用）或 0（禁用），与 el-switch active-value/inactive-value 一致
+  // val 为整数 1（启用）或 0（禁用），与 el-switch active-value/inactive-value 一致。
+  // 行级 pending：请求期间禁用开关，同一行不可能并发发出两次状态写。
+  if (togglePendingIds.value.has(row.id)) return
+  const before = row.is_active
+  togglePendingIds.value.add(row.id)
+  // 先把视觉状态落到用户刚点的值；失败再回滚到请求前的确定值。
+  row.is_active = val
   try {
-    await updateChannel(row.id, { is_active: val })
-    ElMessage.success(val ? '已启用' : '已禁用')
+    const updated = await updateChannel(row.id, { is_active: val })
+    // 以服务端返回为准，而不是只信本地布尔；后端没回字段时才用请求值兜底。
+    row.is_active = updated?.is_active === 0 || updated?.is_active === 1
+      ? updated.is_active
+      : val
+    ElMessage.success(row.is_active ? '已启用' : '已禁用')
   } catch {
-    // 请求失败时回滚 switch 状态，保持 UI 与后端一致
-    row.is_active = val === 1 ? 0 : 1
+    // 失败回滚到本次操作前的值，不碰其他行的状态。
+    row.is_active = before
+  } finally {
+    togglePendingIds.value.delete(row.id)
   }
 }
 

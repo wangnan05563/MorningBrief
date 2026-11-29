@@ -14,7 +14,7 @@
         "callSites": [
           {
             "file": "views/maintenance/DatabaseAdmin.vue",
-            "line": 917,
+            "line": 961,
             "fn": "updateRow",
             "fieldCount": 1,
             "unresolved": [
@@ -119,7 +119,7 @@
         "callSites": [
           {
             "file": "views/ad/AdPlacements.vue",
-            "line": 456,
+            "line": 463,
             "fn": "api.post",
             "fieldCount": 4,
             "unresolved": []
@@ -175,7 +175,7 @@
         "callSites": [
           {
             "file": "views/ai/KnowledgeQA.vue",
-            "line": 636,
+            "line": 642,
             "fn": "callAiChat",
             "fieldCount": 2,
             "unresolved": []
@@ -226,7 +226,7 @@
         "callSites": [
           {
             "file": "views/ai/AIConfig.vue",
-            "line": 1332,
+            "line": 1342,
             "fn": "api.post",
             "fieldCount": 5,
             "unresolved": []
@@ -275,14 +275,14 @@
         "callSites": [
           {
             "file": "views/ai/AIConfig.vue",
-            "line": 1661,
+            "line": 1684,
             "fn": "api.post",
             "fieldCount": 2,
             "unresolved": []
           },
           {
             "file": "views/ai/KnowledgeQA.vue",
-            "line": 537,
+            "line": 540,
             "fn": "api.post",
             "fieldCount": 0,
             "unresolved": []
@@ -349,7 +349,7 @@
         "callSites": [
           {
             "file": "views/ai/AIConfig.vue",
-            "line": 1804,
+            "line": 1827,
             "fn": "api.post",
             "fieldCount": 26,
             "unresolved": []
@@ -481,7 +481,7 @@
         "callSites": [
           {
             "file": "views/ai/AIConfig.vue",
-            "line": 1574,
+            "line": 1597,
             "fn": "api.post",
             "fieldCount": 3,
             "unresolved": []
@@ -527,7 +527,7 @@
         "callSites": [
           {
             "file": "views/ai/AIConfig.vue",
-            "line": 1684,
+            "line": 1707,
             "fn": "api.post",
             "fieldCount": 3,
             "unresolved": []
@@ -582,7 +582,7 @@
         "callSites": [
           {
             "file": "views/ai/AIConfig.vue",
-            "line": 1721,
+            "line": 1744,
             "fn": "api.post",
             "fieldCount": 12,
             "unresolved": []
@@ -685,7 +685,7 @@
         "callSites": [
           {
             "file": "views/ai/KnowledgeQA.vue",
-            "line": 482,
+            "line": 485,
             "fn": "executeAssistantAction",
             "fieldCount": 2,
             "unresolved": []
@@ -728,7 +728,7 @@
         "callSites": [
           {
             "file": "views/ai/KnowledgeQA.vue",
-            "line": 431,
+            "line": 433,
             "fn": "planAssistantAction",
             "fieldCount": 2,
             "unresolved": [
@@ -764,9 +764,9 @@
     {
       "endpoint": "POST /auth/change-password",
       "model": "ChangePasswordRequest",
-      "modelSource": "backend/app/routers/admin/auth.py:31",
+      "modelSource": "backend/app/routers/admin/auth.py:35",
       "modelExtra": "ignore",
-      "handlerSource": "backend/app/routers/admin/auth.py:91",
+      "handlerSource": "backend/app/routers/admin/auth.py:108",
       "declared": [
         "new_password",
         "old_password"
@@ -807,9 +807,9 @@
     {
       "endpoint": "POST /auth/login",
       "model": "LoginRequest",
-      "modelSource": "backend/app/routers/admin/auth.py:25",
+      "modelSource": "backend/app/routers/admin/auth.py:29",
       "modelExtra": "ignore",
-      "handlerSource": "backend/app/routers/admin/auth.py:60",
+      "handlerSource": "backend/app/routers/admin/auth.py:77",
       "declared": [
         "password",
         "username"
@@ -850,9 +850,9 @@
     {
       "endpoint": "POST /auth/users",
       "model": "AdminCreateRequest",
-      "modelSource": "backend/app/routers/admin/auth.py:37",
+      "modelSource": "backend/app/routers/admin/auth.py:54",
       "modelExtra": "ignore",
-      "handlerSource": "backend/app/routers/admin/auth.py:136",
+      "handlerSource": "backend/app/routers/admin/auth.py:153",
       "declared": [
         "nickname",
         "password",
@@ -864,7 +864,7 @@
         "callSites": [
           {
             "file": "views/system/AdminUsers.vue",
-            "line": 521,
+            "line": 542,
             "fn": "createAdminUser",
             "fieldCount": 5,
             "unresolved": []
@@ -983,7 +983,7 @@
         "callSites": [
           {
             "file": "views/channel/ChannelManagement.vue",
-            "line": 1286,
+            "line": 1289,
             "fn": "createChannel",
             "fieldCount": 24,
             "unresolved": [
@@ -1158,7 +1158,7 @@
         "callSites": [
           {
             "file": "views/channel/ChannelManagement.vue",
-            "line": 1048,
+            "line": 1051,
             "fn": "generateChannelIcon",
             "fieldCount": 1,
             "unresolved": []
@@ -1344,14 +1344,14 @@
         "callSites": [
           {
             "file": "views/maintenance/DatabaseAdmin.vue",
-            "line": 945,
+            "line": 993,
             "fn": "cascadePreview",
             "fieldCount": 1,
             "unresolved": []
           },
           {
             "file": "views/maintenance/DatabaseAdmin.vue",
-            "line": 965,
+            "line": 1028,
             "fn": "cascadePreview",
             "fieldCount": 1,
             "unresolved": []
@@ -1397,7 +1397,7 @@
         "callSites": [
           {
             "file": "views/maintenance/DatabaseAdmin.vue",
-            "line": 1069,
+            "line": 1219,
             "fn": "importRows",
             "fieldCount": 4,
             "unresolved": []
@@ -1450,7 +1450,7 @@
         "callSites": [
           {
             "file": "views/maintenance/DatabaseAdmin.vue",
-            "line": 1038,
+            "line": 1174,
             "fn": "previewImport",
             "fieldCount": 3,
             "unresolved": []
@@ -1498,7 +1498,7 @@
         "callSites": [
           {
             "file": "views/maintenance/DatabaseAdmin.vue",
-            "line": 909,
+            "line": 953,
             "fn": "createRow",
             "fieldCount": 1,
             "unresolved": []
@@ -1542,10 +1542,11 @@
         "callSites": [
           {
             "file": "views/maintenance/DatabaseAdmin.vue",
-            "line": 985,
+            "line": 1075,
             "fn": "batchDelete",
             "fieldCount": 2,
             "unresolved": [
+              "变量 ids 无可解析的声明",
               "变量 confirmText 无可解析的声明"
             ]
           }
@@ -1555,7 +1556,8 @@
           "ids"
         ],
         "unresolved": [
-          "变量 confirmText 无可解析的声明"
+          "变量 confirmText 无可解析的声明",
+          "变量 ids 无可解析的声明"
         ],
         "hasCallSite": true
       },
@@ -1593,7 +1595,7 @@
         "callSites": [
           {
             "file": "views/ebooks/BookFinder.vue",
-            "line": 396,
+            "line": 404,
             "fn": "createDraftMaterial",
             "fieldCount": 5,
             "unresolved": []
@@ -2407,7 +2409,7 @@
         "callSites": [
           {
             "file": "views/queue/QueueManagement.vue",
-            "line": 836,
+            "line": 901,
             "fn": "batchDeleteTasks",
             "fieldCount": 1,
             "unresolved": [
@@ -2445,7 +2447,7 @@
       "model": "ActionRequest",
       "modelSource": "backend/app/routers/admin/reviews.py:21",
       "modelExtra": "ignore",
-      "handlerSource": "backend/app/routers/admin/reviews.py:156",
+      "handlerSource": "backend/app/routers/admin/reviews.py:160",
       "declared": [
         "action",
         "reason",
@@ -2529,7 +2531,7 @@
           },
           {
             "file": "views/review/ReviewList.vue",
-            "line": 644,
+            "line": 645,
             "fn": "batchHandleReviewAction",
             "fieldCount": 3,
             "unresolved": [
@@ -2538,7 +2540,7 @@
           },
           {
             "file": "views/review/ReviewList.vue",
-            "line": 688,
+            "line": 689,
             "fn": "batchHandleReviewAction",
             "fieldCount": 3,
             "unresolved": [
@@ -2586,7 +2588,7 @@
         "callSites": [
           {
             "file": "views/tunnel/Tunnel.vue",
-            "line": 784,
+            "line": 789,
             "fn": "api.post",
             "fieldCount": 1,
             "unresolved": []
@@ -2631,7 +2633,7 @@
         "callSites": [
           {
             "file": "views/tunnel/Tunnel.vue",
-            "line": 804,
+            "line": 809,
             "fn": "api.post",
             "fieldCount": 2,
             "unresolved": []
@@ -2686,7 +2688,7 @@
         "callSites": [
           {
             "file": "views/tunnel/Tunnel.vue",
-            "line": 702,
+            "line": 707,
             "fn": "api.post",
             "fieldCount": 11,
             "unresolved": []
@@ -2909,7 +2911,7 @@
         "callSites": [
           {
             "file": "views/queue/QueueManagement.vue",
-            "line": 814,
+            "line": 879,
             "fn": "batchDeletePreview",
             "fieldCount": 1,
             "unresolved": [
@@ -3168,7 +3170,7 @@
         "callSites": [
           {
             "file": "views/ai/AIConfig.vue",
-            "line": 1544,
+            "line": 1567,
             "fn": "api.put",
             "fieldCount": 4,
             "unresolved": []
@@ -3289,9 +3291,9 @@
     {
       "endpoint": "PUT /auth/users/*",
       "model": "AdminUpdateRequest",
-      "modelSource": "backend/app/routers/admin/auth.py:50",
+      "modelSource": "backend/app/routers/admin/auth.py:67",
       "modelExtra": "ignore",
-      "handlerSource": "backend/app/routers/admin/auth.py:163",
+      "handlerSource": "backend/app/routers/admin/auth.py:180",
       "declared": [
         "nickname",
         "password",
@@ -3303,21 +3305,21 @@
         "callSites": [
           {
             "file": "views/system/AdminUsers.vue",
-            "line": 606,
+            "line": 627,
             "fn": "updateAdminUser",
             "fieldCount": 4,
             "unresolved": []
           },
           {
             "file": "views/system/AdminUsers.vue",
-            "line": 644,
+            "line": 665,
             "fn": "updateAdminUser",
             "fieldCount": 2,
             "unresolved": []
           },
           {
             "file": "views/system/AdminUsers.vue",
-            "line": 680,
+            "line": 701,
             "fn": "updateAdminUser",
             "fieldCount": 2,
             "unresolved": []
@@ -3466,7 +3468,7 @@
         "callSites": [
           {
             "file": "views/channel/ChannelManagement.vue",
-            "line": 1252,
+            "line": 1255,
             "fn": "updateChannel",
             "fieldCount": 27,
             "unresolved": [
@@ -3475,21 +3477,21 @@
           },
           {
             "file": "views/channel/ChannelManagement.vue",
-            "line": 1361,
+            "line": 1370,
             "fn": "updateChannel",
             "fieldCount": 1,
             "unresolved": []
           },
           {
             "file": "views/channel/ChannelManagement.vue",
-            "line": 1510,
+            "line": 1525,
             "fn": "updateChannel",
             "fieldCount": 2,
             "unresolved": []
           },
           {
             "file": "views/channel/ChannelManagement.vue",
-            "line": 1549,
+            "line": 1564,
             "fn": "updateChannel",
             "fieldCount": 2,
             "unresolved": []
@@ -3653,7 +3655,7 @@
           },
           {
             "file": "views/channel/ChannelManagement.vue",
-            "line": 1102,
+            "line": 1105,
             "fn": "setScriptMode",
             "fieldCount": 1,
             "unresolved": [
@@ -4121,7 +4123,7 @@
         "callSites": [
           {
             "file": "views/queue/QueueManagement.vue",
-            "line": 573,
+            "line": 581,
             "fn": "updateQueueConfig",
             "fieldCount": 2,
             "unresolved": []
@@ -4167,7 +4169,7 @@
         "callSites": [
           {
             "file": "views/queue/QueueManagement.vue",
-            "line": 730,
+            "line": 775,
             "fn": "updatePriority",
             "fieldCount": 1,
             "unresolved": []

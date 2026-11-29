@@ -299,8 +299,9 @@ describe('审核列表（B3 / B4 / B6）接线', () => {
     assert.match(vue, /<ListLoadError[\s\S]*?:stale="list\.length > 0"/)
     assert.match(vue, /catch \(e\) \{[\s\S]*?listError\.value =/)
     assert.match(vue, /console\.error\('\[review\] 列表加载失败'/)
-    // 业务文案优先取响应体：axios 对 HTTP 500 抛的 e.message 只有状态码文本
-    assert.match(vue, /e\?\.response\?\.data\?\.message \|\| e\?\.message/)
+    // 业务文案优先取响应体：统一由 utils/errorText.js 先取后端 message，再换中文兜底
+    assert.match(vue, /import \{ errorText \} from '\.\.\/\.\.\/utils\/errorText'/)
+    assert.match(vue, /listError\.value = errorText\(e, '审核列表加载失败'\)/)
     assert.doesNotMatch(vue, /catch\s*\{\s*\}/)
   })
 
