@@ -18,6 +18,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
+import androidx.test.core.app.ApplicationProvider
 import com.morningbrief.core.designsystem.MBBottomTabBar
 import com.morningbrief.core.designsystem.MBBottomTabItem
 import com.morningbrief.core.designsystem.MBCapsuleNav
@@ -33,6 +34,8 @@ import com.morningbrief.feature.home.ChannelSection
 import com.morningbrief.feature.home.HomeFilter
 import com.morningbrief.feature.home.HomeScreen
 import com.morningbrief.feature.home.HomeUiState
+import com.morningbrief.feature.detail.DetailScreen
+import com.morningbrief.feature.detail.DetailUiState
 import java.time.LocalDate
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -115,6 +118,103 @@ class AccessibilityT06568Test {
                 node.size.height >= minPx,
             )
         }
+    }
+
+    @Test
+    fun profileClickTargetsMeet48Dp() {
+        val container = (ApplicationProvider.getApplicationContext() as MorningBriefApplication).container
+        rule.setContent {
+            MorningBriefTheme {
+                ProfileScreen(
+                    container = container,
+                    guestMode = false,
+                    onAcceptPrivacy = {},
+                    onSettings = {},
+                    onLibrary = {},
+                    onCourse = {},
+                    onChannels = {},
+                    onPreferences = {},
+                )
+            }
+        }
+        assertAllClickTargetsMeet48Dp("我的页")
+    }
+
+    @Test
+    fun settingsClickTargetsMeet48Dp() {
+        val container = (ApplicationProvider.getApplicationContext() as MorningBriefApplication).container
+        rule.setContent {
+            MorningBriefTheme {
+                SettingsScreen(
+                    container = container,
+                    guestMode = false,
+                    offline = false,
+                    onBack = {},
+                    onPairing = {},
+                    onFeedback = {},
+                    onLegal = {},
+                    onUpdate = {},
+                    onCrashLogs = {},
+                    onDownloadManager = {},
+                )
+            }
+        }
+        assertAllClickTargetsMeet48Dp("设置页")
+    }
+
+    @Test
+    fun libraryClickTargetsMeet48Dp() {
+        val container = (ApplicationProvider.getApplicationContext() as MorningBriefApplication).container
+        rule.setContent {
+            MorningBriefTheme {
+                LibraryScreen(
+                    kind = "downloads",
+                    repository = container.contentRepository,
+                    downloadManager = container.downloadManager,
+                    settingsRepository = container.settingsRepository,
+                    onBack = {},
+                    onOpenEpisode = {},
+                )
+            }
+        }
+        assertAllClickTargetsMeet48Dp("资料库")
+    }
+
+    @Test
+    fun detailClickTargetsMeet48Dp() {
+        val episode = Episode(
+            id = "ep-detail-a11y",
+            channelId = "ch-news",
+            title = "今日要闻：无障碍触控目标检查",
+            date = today,
+            durationMs = 1_800_000L,
+            audioUrl = "asset:///demo_tone.wav",
+            hlsUrl = null,
+            coverUrl = null,
+            channelType = ChannelType.NEWS,
+            description = "检查详情页所有可点击控件是否达到 48dp。",
+            script = listOf("第一段文稿用于验证详情页布局。", "第二段文稿同样保持可读。"),
+            updatedAt = 0L,
+        )
+        rule.setContent {
+            MorningBriefTheme {
+                DetailScreen(
+                    state = DetailUiState(
+                        loading = false,
+                        episode = episode,
+                        channel = channels.first(),
+                        scriptExpanded = true,
+                    ),
+                    onBack = {},
+                    onPlay = { _ -> },
+                    onOpenComments = {},
+                    onToggleScript = {},
+                    onToggleFavorite = {},
+                    onDownload = {},
+                )
+            }
+        }
+        assertAllClickTargetsMeet48Dp("详情页")
     }
 
     @Test
@@ -240,6 +340,23 @@ class AccessibilityT06568Test {
         val pillHeightDp = pill.size.height / density
         assertTrue("胶囊导航热区应至少 48dp，当前 ${navHeightDp}dp", navHeightDp >= 48f - 0.5f)
         assertTrue("胶囊视觉高度应为 32dp，当前 ${pillHeightDp}dp", pillHeightDp <= 32f + 0.5f)
+    }
+
+    private fun assertAllClickTargetsMeet48Dp(page: String) {
+        val density = rule.density.density
+        val minPx = 48 * density
+        val clickNodes = rule.onAllNodes(hasClickAction()).fetchSemanticsNodes()
+        assertTrue("$page 应存在可点击节点", clickNodes.isNotEmpty())
+        clickNodes.forEach { node ->
+            val label = node.config.getOrNull(SemanticsProperties.Text)
+                ?.joinToString("/") { it.text }
+                ?: node.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString("/")
+                ?: "无文本"
+            assertTrue(
+                "$page 可点击节点「$label」高度 ${node.size.height / density}dp 小于 48dp，边界 ${node.boundsInRoot}",
+                node.size.height >= minPx,
+            )
+        }
     }
 
     private fun textLayoutFor(tag: String): TextLayoutResult {

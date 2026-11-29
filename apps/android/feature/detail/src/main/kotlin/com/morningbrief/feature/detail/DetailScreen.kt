@@ -224,7 +224,7 @@ private fun DetailTopBar(
                     style = MaterialTheme.typography.labelLarge,
                     color = LocalMorningBriefColors.current.brand,
                     modifier = Modifier
-                        .heightIn(min = 32.dp)
+                        .heightIn(min = 48.dp)
                         .clickable(enabled = shareTitle != null) {
                             val send = Intent(Intent.ACTION_SEND).apply {
                                 type = "text/plain"

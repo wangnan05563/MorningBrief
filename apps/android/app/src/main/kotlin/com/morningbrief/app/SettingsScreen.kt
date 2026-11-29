@@ -530,7 +530,9 @@ private fun SwitchRow(
         trailing = {
             Switch(
                 checked = checked,
-                modifier = if (switchTag != null) Modifier.testTag(switchTag) else Modifier,
+                modifier = Modifier
+                    .height(48.dp)
+                    .then(if (switchTag != null) Modifier.testTag(switchTag) else Modifier),
                 onCheckedChange = onChange,
             )
         },
