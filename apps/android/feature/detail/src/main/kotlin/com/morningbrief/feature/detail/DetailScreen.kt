@@ -553,7 +553,7 @@ private fun DetailPlaybackCard(
                     shape = RoundedCornerShape(MorningBriefDimensions.cornerPill),
                     color = colors.brandSoft,
                     modifier = Modifier
-                        .heightIn(min = 32.dp)
+                        .heightIn(min = 48.dp)
                         .clickable(enabled = isCurrent, onClick = onCycleSpeed)
                         .testTag("detail-speed"),
                 ) {
@@ -575,7 +575,7 @@ private fun DetailPlaybackCard(
                 enabled = isCurrent && durationMs > 0L,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(28.dp)
+                    .height(48.dp)
                     .testTag("detail-progress"),
             )
             Row(verticalAlignment = Alignment.CenterVertically) {

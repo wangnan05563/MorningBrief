@@ -12,10 +12,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
@@ -38,8 +40,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -500,20 +504,12 @@ private fun ThemeModeSelector(selected: String, onSelect: (String) -> Unit) {
     ) {
         listOf("light" to "亮", "dark" to "暗", "system" to "系统").forEach { (value, label) ->
             val isSelected = selected == value
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(MorningBriefDimensions.corner))
-                    .background(if (isSelected) colors.brand else androidx.compose.ui.graphics.Color.Transparent)
-                    .clickable { onSelect(value) }
-                    .testTag("setting-theme-$value")
-                    .padding(horizontal = MorningBriefSpacing.compact, vertical = MorningBriefSpacing.xs),
-            ) {
-                Text(
-                    label,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = if (isSelected) androidx.compose.ui.graphics.Color.White else colors.textSecondary,
-                )
-            }
+            SettingSegment(
+                label = label,
+                selected = isSelected,
+                onClick = { onSelect(value) },
+                testTag = "setting-theme-$value",
+            )
         }
     }
 }
@@ -553,21 +549,44 @@ private fun MorningOfflineKeepDaysSelector(selected: Int, onSelect: (Int) -> Uni
     ) {
         MORNING_OFFLINE_KEEP_DAY_OPTIONS.forEach { days ->
             val isSelected = selected == days
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(MorningBriefDimensions.corner))
-                    .background(if (isSelected) colors.brand else androidx.compose.ui.graphics.Color.Transparent)
-                    .clickable { onSelect(days) }
-                    .testTag("setting-morning-offline-days-$days")
-                    .padding(horizontal = MorningBriefSpacing.compact, vertical = MorningBriefSpacing.xs),
-            ) {
-                Text(
-                    "${days}天",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = if (isSelected) androidx.compose.ui.graphics.Color.White else colors.textSecondary,
-                )
-            }
+            SettingSegment(
+                label = "${days}天",
+                selected = isSelected,
+                onClick = { onSelect(days) },
+                testTag = "setting-morning-offline-days-$days",
+            )
         }
+    }
+}
+
+@Composable
+private fun SettingSegment(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    testTag: String,
+) {
+    val colors = LocalMorningBriefColors.current
+    Box(
+        modifier = Modifier
+            .heightIn(min = MorningBriefDimensions.capsuleTouch)
+            .selectable(
+                selected = selected,
+                role = Role.RadioButton,
+                onClick = onClick,
+            )
+            .testTag(testTag),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            label,
+            modifier = Modifier
+                .clip(RoundedCornerShape(MorningBriefDimensions.corner))
+                .background(if (selected) colors.brand else Color.Transparent)
+                .padding(horizontal = MorningBriefSpacing.compact, vertical = MorningBriefSpacing.xs),
+            style = MaterialTheme.typography.labelLarge,
+            color = if (selected) Color.White else colors.textSecondary,
+        )
     }
 }
 

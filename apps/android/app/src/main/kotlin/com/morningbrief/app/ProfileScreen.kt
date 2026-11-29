@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -210,33 +211,40 @@ private fun ProfileTabs(
     ) {
         ProfileTab.entries.forEach { tab ->
             val isSelected = tab == selected
-            Row(
+            Box(
                 modifier = Modifier
                     .weight(1f)
-                    .height(40.dp)
+                    .heightIn(min = MorningBriefDimensions.capsuleTouch)
                     .testTag("profile-tab-${tab.key}")
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(if (isSelected) colors.brandSoft else Color.Transparent)
                     .selectable(
                         selected = isSelected,
                         role = Role.Tab,
                         onClick = { onSelect(tab) },
                     ),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically,
+                contentAlignment = Alignment.Center,
             ) {
-                MBIconVector(
-                    icon = tab.icon,
-                    color = if (isSelected) colors.brand else colors.textSecondary,
-                    size = 16.dp,
-                )
-                Text(
-                    text = tab.label,
-                    color = if (isSelected) colors.brand else colors.textSecondary,
-                    fontSize = 11.sp,
-                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-                    modifier = Modifier.padding(start = 5.dp),
-                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 40.dp)
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(if (isSelected) colors.brandSoft else Color.Transparent),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    MBIconVector(
+                        icon = tab.icon,
+                        color = if (isSelected) colors.brand else colors.textSecondary,
+                        size = 16.dp,
+                    )
+                    Text(
+                        text = tab.label,
+                        color = if (isSelected) colors.brand else colors.textSecondary,
+                        fontSize = 11.sp,
+                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                        modifier = Modifier.padding(start = 5.dp),
+                    )
+                }
             }
         }
     }
@@ -311,6 +319,7 @@ private fun ProfilePanelNote(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .heightIn(min = MorningBriefDimensions.capsuleTouch)
                 .padding(horizontal = 14.dp, vertical = 14.dp),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,

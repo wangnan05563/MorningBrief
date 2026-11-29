@@ -402,7 +402,7 @@ internal fun UpdatesScreen(
                     ) {
                         Surface(
                             modifier = Modifier
-                                .size(40.dp)
+                                .size(48.dp)
                                 .clickable(role = Role.Button, onClick = onSearch)
                                 .testTag("updates-search"),
                             shape = CircleShape,
@@ -582,6 +582,7 @@ private fun UpdateViewTabs(
             Column(
                 modifier = Modifier
                     .weight(1f)
+                    .heightIn(min = 48.dp)
                     .selectable(
                         selected = isSelected,
                         role = Role.Tab,
@@ -590,7 +591,10 @@ private fun UpdateViewTabs(
                     .padding(top = MorningBriefSpacing.sm, bottom = MorningBriefSpacing.xs)
                     .testTag("updates-view-${value.name.lowercase()}"),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.xs),
+                verticalArrangement = Arrangement.spacedBy(
+                    MorningBriefSpacing.xs,
+                    Alignment.CenterVertically,
+                ),
             ) {
                 Text(
                     label,
@@ -621,11 +625,12 @@ private fun UpdateCategoryTab(
     val colors = LocalMorningBriefColors.current
     Column(
         modifier = Modifier
+            .heightIn(min = 48.dp)
             .selectable(selected = selected, role = Role.Tab, onClick = onClick)
             .padding(vertical = MorningBriefSpacing.xs)
             .testTag(testTag),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(3.dp),
+        verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically),
     ) {
         Text(
             label,
