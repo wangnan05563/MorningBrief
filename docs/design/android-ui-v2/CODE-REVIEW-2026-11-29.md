@@ -552,17 +552,32 @@ val storyItems = state.sections
 
 ## 7. 本轮修复状态（2026-11-29）
 
-按高优先级顺序完成了 H1–H4，代码已落盘并通过编译：
+本轮完成 H1–H4 与 M1–M10，代码已落盘并通过编译与真机回归：
 
 - **H1 本地数据删除**：新增 `LocalDataDeletion` 应用级事务，按“取消晨间调度 → 主线程清播放器 → cancel/join 下载 → 清 token/DataStore/四个 SharedPreferences → 最后清 Room”执行；`LegalScreen` 改为调用 `Application.deleteLocalData()`，并修正 `pairing` key、结果提示与隐私文案。删除过程中启动恢复队列/自动下载协程也会先取消。
 - **H2 下载并发**：`DownloadManager` 增加 per-episode `Mutex`，`enqueue/downloadBatch` 统一注册 `jobs` 并便于 `pause/delete` cancel/join；新增 `deleteAllAndJoin()`；下载中每 64KB 复查仅 Wi-Fi，切换网络映射 `ERR_WIFI_REQUIRED`。
 - **H3 48dp 触控**：我的页 Tab、设置页主题/保留天数、更新页搜索与 Tab、详情页倍速与进度条均改为“外层 ≥48dp 热区 + 内层原视觉”；法律页标题提升为 `headlineSmall`、编号列 `widthIn(min=30.dp)`、增加顶部留白。
 - **H4 胶囊导航**：恢复到 32dp 可视胶囊 + 48dp 外层热区，新增 `capsule-nav-pill` 语义节点并补 `AccessibilityT06568Test` 断言；背景层使用 `matchParentSize`，不参与父容器测量，避免挤压标题。
+- **M1 晨听跟随筛选**：`buildMorningQueue` 改用 `filteredEpisodes/filteredChannels`；晨听空态改为“今日暂无可加入的在线节目”，并补频道筛选断言。
+- **M2 网络可用性**：`NetworkState`、`MorningOfflineWorker`、`DownloadManager` 统一要求 `NET_CAPABILITY_INTERNET && NET_CAPABILITY_VALIDATED`，并监听 `onCapabilitiesChanged`；所有“蜂窝网络”文案改为“非 Wi‑Fi 网络”。
+- **M3 文稿时间轴**：`activeScriptCueIndex` 先按 `startMs` 排序；播放位置早于首句时返回 `null`，不再提前高亮；新增首句前/乱序 cue 单测。
+- **M4 跨午夜日期**：`HomeViewModel` 注入 `Clock`，用 `todayFlow` 在日期变化时发射并 `delay` 到下一午夜；`HomeUiState.todayLabel` 由状态驱动，`HomeGreeting` 不再自己取 `LocalDate.now()`。
+- **M5 我的页真实数据**：听书订阅、今日新增、同步时间、收听分钟、订阅频道数、收藏数、晨间模式均接入 `settings/channels/episodes/progress/favorites`；周报明确标为“示例周报 · 占位”，不再冒充实测。
+- **M6 法律页解析**：列表项后的非空行作为续行合并；中文硬换行直接相连、西文按词补空格、右行标点前不补空格，消除 CJK 段落被插空格与编号断裂。
+- **M7 下载统计与配额**：存储统计改为所有下载记录 `sumOf { bytes }`（含 `.part`）；新增 `updateDownloadProgress`，进度回调不再刷新 `updatedAt`；`quotaMutex` 把配额检查与 DOWNLOADING 占位写入原子化，并按“已完成 + 其他预留 + 当前 bytes”计算，避免并发超卖。
+- **M8 永久失败重试**：`MorningOfflineWorker` 仅在存在可重试错误时 `Result.retry()`；全部为 `ERR_QUOTA/ERR_SPACE/ERR_HTTP_404` 时返回 `Result.success()`，失败原因保留在 `morningOfflineLastResult`。
+- **M9 Hero 200% 字体**：Hero 由固定 `252dp` 改为 `heightIn(min = 252.dp)`，内容随字体撑高并预留底部天际线空间；统计标签 8sp → 11sp；新增 200% 字体不遮挡断言。
+- **M10 首页列表去重**：`storyItems` 统一排除 hero、briefs、continueEpisode 后再取 4，补 `home-story-*` 测试标记；测试用重复 key 会崩溃的构造验证去重。
 
 验证结果：
 
 - `:app:compileDebugKotlin`、`:app:compileDebugAndroidTestKotlin` 通过；
-- 真机 `SM-G9980` 上 `AccessibilityT06568Test`、`LegalScreenUiTest`、`ProfileScreenTest`、`SettingsScreenTest`、`DetailScreenTest` 共 18/18 通过；
-- 新增 `SettingsRepositoryClearPersonalStateTest`，验证删除个人身份字段时保留主题、隐私同意与 `introSeen`。
+- 单元测试 `ScriptTimelineTest` 5/5 通过（含首句前不亮、乱序 cue 排序）；
+- 真机 `SM-G9980` 本轮 31/31 通过：`ProfileScreenTest` 5、`HomeMorningListenUiTest` 4、`HomeFlowTest` 5、`AcceptanceT06567Test` 3、`AccessibilityT06568Test` 5、`LegalScreenUiTest` 1、`SettingsScreenTest` 2、`DetailScreenTest` 6；
+- `AcceptanceT06567Test` 因 M10 去重后原 fixture 只剩 continue 一条、精选区被正确隐藏，已补一条独立 story，断言恢复通过。
 
-仍未闭环：报告第 4 节建议的 `DataDeletionTest`（播放中/Worker 运行中删除后等待再断言）、`DownloadConcurrencyTest`（批量下载中 delete/enqueue 不复活）、全页 48dp 自动扫描、法律页 200% 字体测试尚未新增；这些属于后续派生验证任务。
+构建排障备注：本轮一度出现 `core:data` 顶层函数/常量在 `:app:compileDebugKotlin` 中 unresolved，但 classpath jar 内字节码存在。根因是 Gradle build cache 恢复了旧的 Kotlin 增量编译产物（`.kotlin_module` 元数据不完整）；仅删模块增量缓存仍会 `FROM-CACHE`，必须同时 `--no-build-cache` 重编译 `core:data` 与 `feature:home`。不是源码缺失，后续遇到同类现象按此处理。
+
+提交记录：`ebdfe67` M3、`235e7ac` M6、`a9163f3` M5/M9、`e876b4b` M7/M2、`68cd948` M2/M8、`87c64a4` M1/M4/M10。
+
+仍未闭环：`DataDeletionTest`（播放中/Worker 运行中删除后等待再断言）、`DownloadConcurrencyTest`（批量下载中 delete/enqueue 不复活）、M4 跨午夜专项测试、M5/M7/M8 的专门单测、M6 续行/中英文混排解析测试、全页 48dp 自动扫描尚未新增；M7 若要严格按创建时间稳定排序，仍需新增数据库字段/迁移。这些属于后续派生验证任务。
