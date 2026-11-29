@@ -65,9 +65,10 @@ class AcceptanceT06567Test {
         val hero = episode("hero", "ch-tech", "AI 周报：端侧模型与轻量智能体")
         val brief = episode("brief", "ch-news", "今日要闻：城市更新与 AI 治理新进展")
         val continuing = episode("continue", "ch-books", "《思考，快与慢》第 12 章")
+        val story = episode("story", "ch-books", "《噪声》第 3 章")
         val section = ChannelSection(
             channel = channels[1],
-            episodes = listOf(continuing),
+            episodes = listOf(continuing, story),
             total = 1,
         )
         val dateText = LocalDate.now().format(DateTimeFormatter.ofPattern("M月d日 · EEEE", Locale.CHINA))
@@ -86,6 +87,7 @@ class AcceptanceT06567Test {
                         sections = listOf(section),
                         todayHasContent = true,
                         todayCount = 2,
+                        todayLabel = dateText,
                     ),
                     guestMode = false,
                     onAcceptPrivacy = {},

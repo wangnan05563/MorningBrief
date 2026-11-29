@@ -12,6 +12,8 @@ import com.morningbrief.core.designsystem.MorningBriefTheme
 import com.morningbrief.core.model.Channel
 import com.morningbrief.core.model.ChannelType
 import com.morningbrief.core.model.Episode
+import com.morningbrief.core.model.PlayProgress
+import com.morningbrief.feature.home.ChannelSection
 import com.morningbrief.feature.home.HomeScreen
 import com.morningbrief.feature.home.HomeUiState
 import java.time.LocalDate
@@ -128,6 +130,46 @@ class HomeMorningListenUiTest {
     }
 
     @Test
+    fun storyListExcludesHeroBriefsAndContinueAndKeepsFour() {
+        val channel = Channel("c1", "新闻早报", ChannelType.NEWS, null, "", true)
+        val hero = episode("hero", "c1")
+        val brief = episode("brief", "c1")
+        val continueEpisode = episode("continue", "c1")
+        val stories = (1..5).map { episode("story-$it", "c1") }
+        val all = listOf(hero, brief, continueEpisode) + stories
+
+        rule.setContent {
+            MorningBriefTheme {
+                HomeScreen(
+                    state = HomeUiState(
+                        loading = false,
+                        channels = listOf(channel),
+                        hero = hero,
+                        continueEpisode = continueEpisode,
+                        continueProgress = PlayProgress("continue", 12_000L, 60_000L, false, 1L),
+                        briefs = listOf(brief),
+                        todayHasContent = true,
+                        todayCount = all.size,
+                        sections = listOf(ChannelSection(channel, all, all.size)),
+                    ),
+                    guestMode = false,
+                    onAcceptPrivacy = {},
+                    onSelectFilter = {},
+                    onSearch = {},
+                    onOpenEpisode = {},
+                    onPlayEpisode = {},
+                    onProfile = {},
+                )
+            }
+        }
+
+        rule.onNodeWithTag("home-feed").performScrollToNode(hasTestTag("home-story-story-4"))
+        // M10：Hero/Brief/续听也在 sections 中，若不去重会触发 LazyColumn 重复 key；能渲染即说明排除了重复项。
+        rule.onNodeWithTag("home-story-story-4").assertExists()
+        rule.onNodeWithTag("home-story-story-5").assertDoesNotExist()
+    }
+
+    @Test
     fun allQueuedDisablesMorningListenCard() {
         val channels = listOf(Channel("c1", "新闻早报", ChannelType.NEWS, null, "", true))
         var clicked = false
@@ -160,7 +202,7 @@ class HomeMorningListenUiTest {
         rule.onNodeWithTag("home-feed")
             .performScrollToNode(hasTestTag("home-morning-listen"))
         rule.onNodeWithTag("home-morning-listen").assertIsNotEnabled()
-        rule.onNodeWithText("今日节目已全部在队列或听过了").assertIsDisplayed()
+        rule.onNodeWithText("今日暂无可加入的在线节目").assertIsDisplayed()
         rule.onNodeWithText("暂无节目").assertIsDisplayed()
         rule.onNodeWithTag("home-morning-listen").performClick()
         rule.runOnIdle {

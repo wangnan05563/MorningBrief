@@ -72,6 +72,9 @@ class HomeFlowTest {
         val news = viewModel.uiState.first { it.filter == HomeFilter.Channel("ch-news") }
         assertEquals("ch-news", news.hero?.channelId)
         assertTrue(news.sections.all { it.channel.id == "ch-news" })
+        // M1：晨听候选必须跟随当前首页筛选，不能混入其他频道。
+        assertTrue(news.morningCandidates.isNotEmpty())
+        assertTrue(news.morningCandidates.all { it.channelId == "ch-news" })
 
         viewModel.selectFilter(HomeFilter.Channel("ch-books"))
         val books = viewModel.uiState.first { it.filter == HomeFilter.Channel("ch-books") }

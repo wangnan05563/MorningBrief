@@ -7,18 +7,30 @@ import com.morningbrief.core.data.SettingsRepository
 import com.morningbrief.core.model.Channel
 import com.morningbrief.core.model.Episode
 import com.morningbrief.core.model.PlayProgress
+import java.time.Clock
+import java.time.Duration
 import java.time.LocalDate
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.isActive
 
 sealed interface HomeFilter {
     data object All : HomeFilter
     data object Preferred : HomeFilter
     data class Channel(val id: String) : HomeFilter
 }
+
+private val todayLabelFormatter = DateTimeFormatter.ofPattern("M月d日 · EEEE", Locale.CHINA)
 
 data class ChannelSection(
     val channel: Channel,
@@ -40,6 +52,7 @@ data class HomeUiState(
     val wifiOnlyAutoplay: Boolean = true,
     val sections: List<ChannelSection> = emptyList(),
     val preferredEmpty: Boolean = false,
+    val todayLabel: String = "",
 ) {
     val hasContent: Boolean get() = todayCount > 0
 }
@@ -47,8 +60,25 @@ data class HomeUiState(
 class HomeViewModel(
     repository: ContentRepository,
     settingsRepository: SettingsRepository,
+    private val clock: Clock = Clock.systemDefaultZone(),
 ) : ViewModel() {
     private val filter = MutableStateFlow<HomeFilter>(HomeFilter.All)
+
+    /** 只在新日期发射，跨午夜后重新计算 todayCount/hero/briefs。 */
+    private val todayFlow = flow {
+        var last: LocalDate? = null
+        while (currentCoroutineContext().isActive) {
+            val now = ZonedDateTime.now(clock)
+            val today = now.toLocalDate()
+            if (last != today) {
+                last = today
+                emit(today)
+            }
+            val nextMidnight = today.plusDays(1).atStartOfDay(now.zone)
+            val waitMs = Duration.between(now, nextMidnight).toMillis().coerceAtLeast(0L)
+            delay(waitMs + 1_000L)
+        }
+    }.distinctUntilChanged()
 
     private val sourceContext = combine(
         repository.downloads(),
@@ -62,13 +92,16 @@ class HomeViewModel(
         )
     }
 
+    private val sourceWithToday = combine(sourceContext, todayFlow) { source, today -> source to today }
+
     val uiState: StateFlow<HomeUiState> = combine(
         repository.episodes(),
         repository.channels(),
         repository.progress(),
         settingsRepository.settings,
-        sourceContext,
-    ) { episodes, channels, progress, settings, source ->
+        sourceWithToday,
+    ) { episodes, channels, progress, settings, sourceAndToday ->
+        val source = sourceAndToday.first
         buildState(
             allEpisodes = episodes,
             allChannels = channels,
@@ -78,6 +111,7 @@ class HomeViewModel(
             downloadedIds = source.first,
             queueIds = source.second,
             wifiOnlyAutoplay = settings.wifiOnlyAutoplay,
+            today = sourceAndToday.second,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -98,6 +132,7 @@ class HomeViewModel(
         downloadedIds: Set<String>,
         queueIds: Set<String>,
         wifiOnlyAutoplay: Boolean,
+        today: LocalDate,
     ): HomeUiState {
         val filteredChannels = when (activeFilter) {
             HomeFilter.All -> allChannels
@@ -106,22 +141,22 @@ class HomeViewModel(
         }
         val preferredEmpty = activeFilter == HomeFilter.Preferred && preferredIds.isEmpty()
         val filteredEpisodes = allEpisodes.filter { it.channelId in filteredChannels.map(Channel::id).toSet() }
-        val today = LocalDate.now().toString()
-        val todayEpisodes = filteredEpisodes.filter { it.date == today }
+        val todayText = today.toString()
+        val todayEpisodes = filteredEpisodes.filter { it.date == todayText }
         val hero = todayEpisodes.maxWithOrNull(compareBy<Episode> { it.date }.thenBy { it.updatedAt })
         val briefs = filteredEpisodes
-            .filter { it.date == today && it.id != hero?.id }
+            .filter { it.date == todayText && it.id != hero?.id }
             .sortedWith(compareByDescending<Episode> { it.date }.thenByDescending { it.updatedAt })
             .distinctBy { it.channelId }
             .take(3)
         val morningCandidates = buildMorningQueue(
-            episodes = allEpisodes,
-            channels = allChannels,
+            episodes = filteredEpisodes,
+            channels = filteredChannels,
             progress = progress,
             completedDownloadIds = downloadedIds,
             queueIds = queueIds,
             preferredChannelIds = preferredIds,
-            today = today,
+            today = todayText,
         )
         val sections = filteredChannels.mapNotNull { channel ->
             val rows = filteredEpisodes.filter { it.channelId == channel.id }
@@ -148,6 +183,7 @@ class HomeViewModel(
             wifiOnlyAutoplay = wifiOnlyAutoplay,
             sections = sections,
             preferredEmpty = preferredEmpty,
+            todayLabel = today.format(todayLabelFormatter),
         )
     }
 }

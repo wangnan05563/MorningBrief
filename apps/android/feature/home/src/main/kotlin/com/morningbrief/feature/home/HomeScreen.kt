@@ -66,9 +66,6 @@ import com.morningbrief.core.designsystem.MBStoryRow
 import com.morningbrief.core.designsystem.MorningBriefDimensions
 import com.morningbrief.core.designsystem.MorningBriefSpacing
 import com.morningbrief.core.model.Episode
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 @Composable
 fun HomeRoute(
@@ -145,11 +142,6 @@ fun HomeScreen(
     val listState = rememberLazyListState()
     val morningAutoPlay = shouldAutoPlayMorningListen(wifiAvailable, state.wifiOnlyAutoplay)
     val channelById = state.channels.associateBy { it.id }
-    val storyItems = state.sections
-        .flatMap { it.episodes }
-        .distinctBy { it.id }
-        .filter { it.id != state.hero?.id }
-        .take(4)
     val liveContinueEpisode = currentEpisode?.takeIf { it.id != state.hero?.id }
     val continueEpisode = liveContinueEpisode ?: state.continueEpisode
     val continuePosition = if (liveContinueEpisode != null) {
@@ -162,6 +154,16 @@ fun HomeScreen(
     } else {
         continueEpisode?.durationMs ?: 0L
     }
+    val excludedStoryIds = buildSet {
+        state.hero?.id?.let(::add)
+        state.briefs.forEach { add(it.id) }
+        continueEpisode?.id?.let(::add)
+    }
+    val storyItems = state.sections
+        .flatMap { it.episodes }
+        .distinctBy { it.id }
+        .filterNot { it.id in excludedStoryIds }
+        .take(4)
 
     LazyColumn(
         state = listState,
@@ -191,7 +193,7 @@ fun HomeScreen(
             )
         }
         item {
-            HomeGreeting(newCount = state.todayCount)
+            HomeGreeting(newCount = state.todayCount, todayLabel = state.todayLabel)
         }
         if (guestMode) {
             item { GuestBanner(onAcceptPrivacy = onAcceptPrivacy) }
@@ -339,6 +341,7 @@ fun HomeScreen(
                         MBStoryRow(
                             title = episode.title,
                             meta = storyMeta(episode, channelById[episode.channelId]?.name.orEmpty()),
+                            modifier = Modifier.testTag("home-story-${episode.id}"),
                             onClick = { onOpenEpisode(episode.id) },
                             leading = {
                                 EpisodeArtwork(
@@ -375,8 +378,8 @@ private fun MorningListenCard(
     val enabled = count > 0 && !offline
     val subtitle = when {
         offline -> "离线状态不可生成队列"
-        count == 0 -> "今日节目已全部在队列或听过了"
-        !autoPlay -> "蜂窝网络 · 仅加入队列，不自动播放"
+        count == 0 -> "今日暂无可加入的在线节目"
+        !autoPlay -> "非 Wi-Fi 网络 · 仅加入队列，不自动播放"
         else -> "今日未听 $count 条 · 最多加入 5 条"
     }
     Card(
@@ -521,7 +524,7 @@ private fun MBBrandMark() {
 }
 
 @Composable
-private fun HomeGreeting(newCount: Int) {
+private fun HomeGreeting(newCount: Int, todayLabel: String) {
     val colors = LocalMorningBriefColors.current
     Column(
         modifier = Modifier
@@ -535,9 +538,7 @@ private fun HomeGreeting(newCount: Int) {
         verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.xs),
     ) {
         Text(
-            text = LocalDate.now().format(
-                DateTimeFormatter.ofPattern("M月d日 · EEEE", Locale.CHINA),
-            ),
+            text = todayLabel,
             style = MaterialTheme.typography.labelLarge,
             color = colors.textSecondary,
         )
