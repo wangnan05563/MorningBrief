@@ -585,15 +585,15 @@ val storyItems = state.sections
 
 ### 7.1 三项验证债补充闭环（2026-11-29 晚）
 
-- **H1 `DataDeletionTest`（1/1）**：用隔离 `Context` 构造独立 `AppDataContainer`，播放器替换为只记录 `clearQueue` 的 fake；种入集/进度/收藏/下载记录/`.part`/legal、隐私、主题、intro、userJson、晨间与同步设置，调用 `LocalDataDeletion.deleteAll()` 后断言业务表、下载记录、队列、临时文件与反馈草稿清空，隐私同意、`themeMode="dark"`、`introSeen` 保留，`userJson=null`、`morningOfflineEnabled=false`、`lastSyncAt=0`、`deviceId` 清空，播放器队列被清。**边界**：验证 `LocalDataDeletion` 事务本体，不触发 `MorningBriefApplication.deleteLocalData()` 的 `NonCancellable` 应用级 scope，未查询 WorkManager 唯一任务是否消失；该层本次未做自动化覆盖，保留为已知边界。
+- **H1 `DataDeletionTest`（2/2）**：用隔离 `Context` 构造独立 `AppDataContainer`，播放器替换为只记录 `clearQueue` 的 fake；种入集/进度/收藏/下载记录/`.part`/legal、隐私、主题、intro、userJson、晨间与同步设置，经 `MorningBriefApplication.runLocalDataDeletion` 调用 `LocalDataDeletion.deleteAll()` 后断言业务表、下载记录、队列、临时文件与反馈草稿清空，隐私同意、`themeMode="dark"`、`introSeen` 保留，`userJson=null`、`morningOfflineEnabled=false`、`lastSyncAt=0`、`deviceId` 清空，播放器队列被清；删除前调度晨间唯一任务，删除后轮询断言无 `ENQUEUED/RUNNING/BLOCKED`。第二个用例在删除块挂起时取消调用方，断言 `NonCancellable` 块仍执行完成。生产入口仅抽出 `runLocalDataDeletion` 以允许注入隔离事务，页面仍走原 `deleteLocalData()`。
 - **H2 `DownloadConcurrencyTest`（2/2）**：`SlowHttpServer` 以本机 2MB、8KB/块、30ms 间隔承接真实 `DownloadManager`；用例覆盖“批量下载中 delete 后 batch 为空、记录 null、`isActive=false` 且 300ms 不复活”和“删除后 enqueue 再 delete 仍不复活”。首跑暴露 `downloadBatch` 在 `job.join()` 后读记录与 `delete` 删记录的瞬时快照竞态；`DownloadManager` 增加 `deletedEpisodes` 墓碑（delete 先登记、batch join 后查墓碑、enqueue/重新下载清除），修复后 2/2。debug 清单仅新增明文 HTTP 网络安全配置，release 未改。
-- **48dp 全页扫描（新增 4 项，`AccessibilityT06568Test` 9/9）**：`assertAllClickTargetsMeet48Dp(page)` 用 `hasClickAction()` 校验节点高度 ≥48dp；新增 Profile、Settings、Library、Detail 四页。首跑真实暴露设置 Switch 可点击节点 52×32dp、资料库返回 40dp、详情分享 32dp，分别以 `Switch.height(48.dp)`、返回 `TextButton.heightIn(min=48.dp)`、分享文字 `heightIn(min=48.dp)` 修复。**边界**：扫描当前已组合/可见节点，LazyColumn 屏幕外节点未滚动纳入。
+- **48dp 全页扫描（新增 4 项，`AccessibilityT06568Test` 9/9）**：`assertAllClickTargetsMeet48Dp(page)` 用 `hasClickAction()` 校验节点高度 ≥48dp；通用 `assertScrollablePageClickTargetsMeet48Dp` 通过 `VerticalScrollAxisRange + ScrollBy` 逐屏扫描，Settings/Detail/Library 强制要求至少滚动一次。资料库用隔离容器种入 10 条下载记录。首轮暴露设置 Switch 52×32dp、资料库返回 40dp、详情分享 32dp；滚动扫描又暴露资料库下载项「详情」「删除文件」两个 40dp 按钮，分别以 `Switch.height(48.dp)`、`TextButton.heightIn(min=48.dp)` 修复。Profile 当前内容一屏内、无屏幕外节点，故不强制滚动。
 
 验证结果：
 
-- 10 类 instrumentation **38/38** 通过（22.817s）：Profile 5、HomeMorningListen 4、HomeFlow 5、Acceptance 3、Accessibility 9、Legal 1、Settings 2、Detail 6、DataDeletion 1、DownloadConcurrency 2；
-- `DownloadManager` 改动后 36 项单测重跑 **36/36** 通过：core:data 19、core:database 8、app 5、feature:home 4。
+- 10 类 instrumentation **39/39** 通过（24.029s）：Profile 5、HomeMorningListen 4、HomeFlow 5、Acceptance 3、Accessibility 9、Legal 1、Settings 2、Detail 6、DataDeletion 2、DownloadConcurrency 2；
+- `DownloadManager`、应用级删除入口与 UI 热区改动后 36 项单测重跑 **36/36** 通过：core:data 19、core:database 8、app 5、feature:home 4。
 
-提交记录：`e1e230c` H1 数据删除测试、`da13ac6` H2 并发下载测试与墓碑修复、`9750016` 48dp 热区与全页扫描。
+提交记录：`e1e230c` H1 数据删除测试、`da13ac6` H2 并发下载测试与墓碑修复、`9750016` 48dp 热区与全页扫描、`c273de2` H1 应用级 `NonCancellable`/WorkManager 覆盖、`15cf0c5` 48dp 滚动扫描与资料库列表热区。
 
-三项验证债已按上述范围闭环；H1 的应用级 scope/WorkManager 与 48dp 的屏幕外滚动两项边界已在 7.1 明示，不据此扩大为“应用级删除、全列表无障碍均已实测”。性能、稳定性（`T06382/T06383/T06385`）仍为 todo。
+三项验证债已闭环：H1 数据仍走隔离容器以避免清空真机，但应用级入口、`NonCancellable`、维护协程取消与 WorkManager 唯一任务取消均已实测；48dp 对存在溢出的 Settings/Detail/Library 已覆盖屏幕外节点。性能、稳定性（`T06382/T06383/T06385`）仍为 todo。
