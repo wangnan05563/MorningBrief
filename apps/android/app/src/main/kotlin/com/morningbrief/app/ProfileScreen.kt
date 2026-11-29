@@ -56,12 +56,6 @@ import com.morningbrief.core.designsystem.MBOfflineBanner
 import com.morningbrief.core.designsystem.MBVector
 import com.morningbrief.core.designsystem.MorningBriefDimensions
 import com.morningbrief.core.designsystem.MorningBriefSpacing
-import com.morningbrief.core.model.ChannelType
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 @Composable
 fun ProfileScreen(
@@ -81,16 +75,13 @@ fun ProfileScreen(
     val episodes by container.contentRepository.episodes().collectAsStateWithLifecycle(initialValue = emptyList())
     val progress by container.contentRepository.progress().collectAsStateWithLifecycle(initialValue = emptyList())
     val favorites by container.contentRepository.favoriteIds().collectAsStateWithLifecycle(initialValue = emptySet())
-    val today = LocalDate.now().toString()
-    val todayNewCount = episodes.count { it.date == today }
-    val hasAudiobook = channels.any { it.type == ChannelType.AUDIOBOOK && it.subscribed }
-    val syncLabel = settings?.lastSyncAt
-        ?.takeIf { it > 0L }
-        ?.let { "已同步 ${formatSyncTime(it)}" }
-        ?: "尚未同步"
-    val listenMinutes = progress.sumOf { it.positionMs } / 60_000L
-    val subscribedChannelCount = channels.count { it.subscribed }
-    val morningEnabled = settings?.morningOfflineEnabled == true
+    val summary = buildProfileLocalSummary(
+        settings = settings,
+        channels = channels,
+        episodes = episodes,
+        progress = progress,
+        favorites = favorites,
+    )
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -114,11 +105,11 @@ fun ProfileScreen(
         item {
             ProfileHero(
                 guestMode = guestMode,
-                syncLabel = syncLabel,
-                listenMinutes = listenMinutes,
-                subscribedChannelCount = subscribedChannelCount,
-                favoriteCount = favorites.size,
-                morningEnabled = morningEnabled,
+                syncLabel = summary.syncLabel,
+                listenMinutes = summary.listenMinutes,
+                subscribedChannelCount = summary.subscribedChannelCount,
+                favoriteCount = summary.favoriteCount,
+                morningEnabled = summary.morningEnabled,
             )
         }
         item {
@@ -146,8 +137,8 @@ fun ProfileScreen(
         item {
             ProfileTabPanel(
                 tab = selectedTab,
-                hasAudiobook = hasAudiobook,
-                todayNewCount = todayNewCount,
+                hasAudiobook = summary.hasAudiobook,
+                todayNewCount = summary.todayNewCount,
                 onLibrary = onLibrary,
                 onCourse = onCourse,
             )
@@ -721,10 +712,3 @@ internal fun formatBytes(bytes: Long): String = when {
     bytes >= 1024L * 1024L -> "%.0fMB".format(bytes / (1024.0 * 1024.0))
     else -> "${bytes / 1024L}KB"
 }
-
-private val syncTimeFormatter = DateTimeFormatter.ofPattern("M月d日 HH:mm", Locale.CHINA)
-
-private fun formatSyncTime(epochMillis: Long): String =
-    Instant.ofEpochMilli(epochMillis)
-        .atZone(ZoneId.systemDefault())
-        .format(syncTimeFormatter)
