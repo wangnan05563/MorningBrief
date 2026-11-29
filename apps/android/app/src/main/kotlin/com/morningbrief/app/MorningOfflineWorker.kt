@@ -17,6 +17,7 @@ import androidx.work.WorkerParameters
 import com.morningbrief.core.data.MorningOfflineGate
 import com.morningbrief.core.data.assessMorningOfflineGate
 import com.morningbrief.core.data.delayUntilNextMorningOffline
+import com.morningbrief.core.data.hasOnlyPermanentMorningOfflineFailures
 import com.morningbrief.core.data.retainMorningOfflineEpisodeIds
 import com.morningbrief.core.data.selectMorningOfflineEpisodes
 import java.time.LocalDate
@@ -146,12 +147,9 @@ class MorningOfflineWorker(
         if (failed.isEmpty()) return Result.success()
 
         // 配额/空间/404 重试也不会成功，继续 Result.retry() 只会无意义地消耗电量。
-        val permanentFailure = failed.all { episode ->
-            recordsAfter[episode.id]?.error
-                ?.substringBefore('|')
-                ?.trim()
-                .let { it == "ERR_QUOTA" || it == "ERR_SPACE" || it == "ERR_HTTP_404" }
-        }
+        val permanentFailure = hasOnlyPermanentMorningOfflineFailures(
+            failed.map { recordsAfter[it.id]?.error },
+        )
         return if (permanentFailure) Result.success() else Result.retry()
     }
 
