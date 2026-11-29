@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
@@ -66,6 +66,7 @@ fun LegalScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var confirmDelete by remember { mutableStateOf(false) }
+    var deleting by remember { mutableStateOf(false) }
     var deleteMessage by remember { mutableStateOf<String?>(null) }
     var document by remember(kind) { mutableStateOf<LegalDocument?>(null) }
     var loadError by remember(kind) { mutableStateOf<String?>(null) }
@@ -107,7 +108,10 @@ fun LegalScreen(
         )
         LazyColumn(
             modifier = Modifier.fillMaxSize().testTag("legal-list-$kind"),
-            contentPadding = PaddingValues(bottom = MorningBriefSpacing.xl),
+            contentPadding = PaddingValues(
+                top = MorningBriefSpacing.md,
+                bottom = MorningBriefSpacing.xl,
+            ),
             verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.md),
         ) {
             document?.let { current ->
@@ -120,7 +124,7 @@ fun LegalScreen(
                     ) {
                         Text(
                             text = current.title,
-                            style = MaterialTheme.typography.titleMedium,
+                            style = MaterialTheme.typography.headlineSmall,
                             color = colors.textPrimary,
                             modifier = Modifier.testTag("legal-title"),
                         )
@@ -175,7 +179,7 @@ fun LegalScreen(
                             "数据删除",
                             listOf(
                                 LegalBlock.Paragraph(
-                                    "本页可删除本机数据库（频道、节目缓存、收藏、进度、下载索引、搜索历史、评论）与 app 私有下载文件；已绑定账号的服务器数据通过服务端删除接口同步清理，未绑定账号不会上传任何数据。",
+                                    "本页可删除本机数据库（频道、节目缓存、收藏、进度、下载索引、搜索历史、评论）与 app 私有下载文件；本页只处理本机数据，不会调用服务端。已绑定账号的服务器数据需在账号服务中另行申请删除，当前版本不会自动上传本地数据。",
                                 ),
                             ),
                             modifier = Modifier.testTag("legal-supplement-delete"),
@@ -221,7 +225,7 @@ fun LegalScreen(
                             "不会删除什么",
                             listOf(
                                 LegalBlock.Paragraph(
-                                    "已安装应用本身；未绑定账号时不存在服务端数据。已绑定账号的服务器数据由服务端删除接口处理，需联网并在账号服务接通后生效。",
+                                    "已安装应用本身；本页不会调用服务端。已绑定账号的服务器数据需在账号服务中另行申请删除，本页不会自动上传或删除服务端数据。",
                                 ),
                             ),
                         )
@@ -235,16 +239,19 @@ fun LegalScreen(
                                 .testTag("delete-all-data"),
                         ) { Text("删除我的本地数据") }
                     }
-                    deleteMessage?.let { message ->
-                        item {
-                            Text(
-                                message,
-                                modifier = Modifier.padding(horizontal = MorningBriefDimensions.pagePadding),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = colors.brand,
-                            )
-                        }
-                    }
+                }
+            }
+
+            deleteMessage?.let { message ->
+                item {
+                    Text(
+                        message,
+                        modifier = Modifier
+                            .padding(horizontal = MorningBriefDimensions.pagePadding)
+                            .testTag("legal-delete-message"),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.brand,
+                    )
                 }
             }
 
@@ -270,21 +277,29 @@ fun LegalScreen(
             title = { Text("确认删除本地数据？") },
             text = { Text("删除后收藏、进度、下载与评论不可恢复，需要重新同步。") },
             confirmButton = {
-                TextButton(onClick = {
-                    confirmDelete = false
-                    scope.launch {
-                        withContext(Dispatchers.IO) {
-                            container.contentRepository.allDownloadRecords().forEach { record ->
-                                container.downloadManager.delete(record.episodeId)
+                TextButton(
+                    enabled = !deleting,
+                    onClick = {
+                        confirmDelete = false
+                        deleting = true
+                        deleteMessage = null
+                        scope.launch {
+                            val error = runCatching {
+                                val app = checkNotNull(
+                                    context.applicationContext as? MorningBriefApplication,
+                                ) { "应用上下文不可用" }
+                                app.deleteLocalData()
+                            }.exceptionOrNull()
+                            deleting = false
+                            deleteMessage = if (error == null) {
+                                "本地数据已删除；当前内容为空，重启应用后会按初始化状态重建。"
+                            } else {
+                                "删除未完成，请重试：${error.message.orEmpty().take(80)}"
                             }
-                            container.database.clearAllTables()
-                            context.getSharedPreferences("feedback_local", android.content.Context.MODE_PRIVATE).edit().clear().apply()
-                            context.getSharedPreferences("local_comments", android.content.Context.MODE_PRIVATE).edit().clear().apply()
-                            context.getSharedPreferences("pairing_local", android.content.Context.MODE_PRIVATE).edit().clear().apply()
                         }
-                        deleteMessage = "本地数据已删除。返回首页后会重新初始化 demo 内容。"
-                    }
-                }, modifier = Modifier.testTag("confirm-delete-data")) { Text("确认删除") }
+                    },
+                    modifier = Modifier.testTag("confirm-delete-data"),
+                ) { Text(if (deleting) "删除中…" else "确认删除") }
             },
             dismissButton = {
                 TextButton(onClick = { confirmDelete = false }) { Text("取消") }
@@ -405,7 +420,7 @@ private fun LegalBlocks(blocks: List<LegalBlock>) {
                 ) {
                     Text(
                         text = "${block.number}.",
-                        modifier = Modifier.width(30.dp).padding(end = 4.dp),
+                        modifier = Modifier.widthIn(min = 30.dp).padding(end = 4.dp),
                         style = MaterialTheme.typography.bodyLarge,
                         color = colors.brand,
                         textAlign = TextAlign.End,
@@ -423,7 +438,7 @@ private fun LegalBlocks(blocks: List<LegalBlock>) {
                 ) {
                     Text(
                         text = "•",
-                        modifier = Modifier.width(30.dp).padding(end = 4.dp),
+                        modifier = Modifier.widthIn(min = 30.dp).padding(end = 4.dp),
                         style = MaterialTheme.typography.bodyLarge,
                         color = colors.brand,
                     )

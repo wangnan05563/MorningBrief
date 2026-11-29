@@ -319,6 +319,18 @@ class MediaPlaybackController(
         persist()
     }
 
+    override fun clearQueue() {
+        stopTicker()
+        queue = emptyList()
+        index = -1
+        failure = null
+        failurePosition = 0L
+        player.stop()
+        player.clearMediaItems()
+        activePrefs.edit().remove(KEY_ACTIVE).apply()
+        publish()
+    }
+
     override fun restoreQueue(episodes: List<Episode>, positionMs: Long) {
         if (episodes.isEmpty() || queue.isNotEmpty()) return
         scope.launch {

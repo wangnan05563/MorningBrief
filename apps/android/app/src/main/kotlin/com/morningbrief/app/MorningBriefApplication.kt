@@ -7,8 +7,11 @@ import com.morningbrief.core.player.PlayerController
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -19,6 +22,8 @@ class MorningBriefApplication : Application() {
     val container: AppDataContainer by lazy { AppDataContainer(this) }
 
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var startupMaintenanceJob: Job? = null
+    private var restoreQueueJob: Job? = null
 
     val player: PlayerController by lazy {
         MediaPlaybackController(this, appScope, container.contentRepository, container.settingsRepository).also { restoreQueue(it) }
@@ -40,7 +45,7 @@ class MorningBriefApplication : Application() {
             MorningOfflineScheduler.sync(this@MorningBriefApplication, enabled)
         }
         // T06369：启动时对账下载索引，完成态但文件被系统清理的记录标为可重试。
-        appScope.launch {
+        startupMaintenanceJob = appScope.launch {
             withContext(Dispatchers.IO) {
                 container.downloadManager.reconcile()
                 // T06381/AC-12：进程重建后恢复未完成的下载；暂停态不自动复活。
@@ -58,8 +63,19 @@ class MorningBriefApplication : Application() {
         }
     }
 
+    /**
+     * 页面可取消，但删除本地数据本身不能被页面销毁打断。
+     * 页面只负责展示结果，Application 负责保证事务执行完成。
+     */
+    suspend fun deleteLocalData() = withContext(NonCancellable) {
+        // 删除前先停掉仍可能写回队列/下载索引的启动维护协程。
+        restoreQueueJob?.cancelAndJoin()
+        startupMaintenanceJob?.cancelAndJoin()
+        LocalDataDeletion(this@MorningBriefApplication, container, player).deleteAll()
+    }
+
     private fun restoreQueue(controller: PlayerController) {
-        appScope.launch {
+        restoreQueueJob = appScope.launch {
             val repository = container.contentRepository
             val ids = withContext(Dispatchers.IO) { repository.queueIds().first() }
             if (ids.isEmpty()) return@launch

@@ -95,6 +95,7 @@ private class FakePlayerController(initial: PlaybackState) : PlayerController {
 
     override fun moveQueueItem(fromIndex: Int, toIndex: Int) = Unit
     override fun removeQueueItem(episodeId: String) = Unit
+    override fun clearQueue() = Unit
     override fun restoreQueue(episodes: List<Episode>, positionMs: Long) = Unit
     override fun release() = Unit
 }

@@ -50,6 +50,12 @@ interface PlayerController {
 
     fun removeQueueItem(episodeId: String)
 
+    /**
+     * 清空队列并停止播放，不向持久化层写回队列/进度。
+     * 删除本地数据前必须先调用，否则播放器 ticker 会在清库后重新写回数据。
+     */
+    fun clearQueue()
+
     /** 冷启动恢复队列但不自动播放：用户主动停止过的播放器不能在后台复活。 */
     fun restoreQueue(episodes: List<Episode>, positionMs: Long = 0L)
 

@@ -13,6 +13,25 @@ class SettingsRepository(private val store: SettingsDataStore) {
 
     suspend fun ensureDeviceId(): String = store.ensureDeviceId()
 
+    /**
+     * 删除本地数据时清理设备/账号/频道偏好与晨间离线索引。
+     * 保留主题、隐私同意与引导状态，避免删除后倒退到 onboarding。
+     */
+    suspend fun clearPersonalState() = store.update { preferences ->
+        preferences.remove(SettingsKeys.deviceId)
+        preferences.remove(SettingsKeys.userJson)
+        preferences.remove(SettingsKeys.preferredChannelIds)
+        preferences.remove(SettingsKeys.lastSyncAt)
+        preferences.remove(SettingsKeys.bindingOnboarded)
+        preferences.remove(SettingsKeys.morningOfflineEnabled)
+        preferences.remove(SettingsKeys.morningOfflineKeepDays)
+        preferences.remove(SettingsKeys.morningOfflineLastRunAt)
+        preferences.remove(SettingsKeys.morningOfflineLastSuccess)
+        preferences.remove(SettingsKeys.morningOfflineLastResult)
+        preferences.remove(SettingsKeys.morningOfflineEpisodeIds)
+        preferences.remove(SettingsKeys.analyticsEnabled)
+    }
+
     suspend fun setPrivacyAccepted(value: Boolean) = store.setPrivacyAccepted(value)
 
     suspend fun setThemeMode(value: String) = store.setThemeMode(value)
