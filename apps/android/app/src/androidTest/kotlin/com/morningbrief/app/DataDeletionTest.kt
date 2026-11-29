@@ -3,6 +3,8 @@ package com.morningbrief.app
 import android.content.Context
 import android.content.ContextWrapper
 import androidx.test.core.app.ApplicationProvider
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
 import com.morningbrief.core.data.AppDataContainer
 import com.morningbrief.core.database.DownloadEntity
 import com.morningbrief.core.database.EpisodeEntity
@@ -13,9 +15,13 @@ import com.morningbrief.core.player.PlayerController
 import java.io.File
 import java.time.LocalDate
 import java.util.UUID
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -52,10 +58,20 @@ class DataDeletionTest {
         LAZY_PREFERENCES.forEach { name ->
             isolated.getSharedPreferences(name, Context.MODE_PRIVATE).edit().clear().commit()
         }
+        runBlocking {
+            val app = ApplicationProvider.getApplicationContext<MorningBriefApplication>()
+            MorningOfflineScheduler.sync(
+                app,
+                app.container.settingsRepository.current().morningOfflineEnabled,
+            )
+        }
     }
 
     @Test
     fun deleteAllClearsLocalStateAndKeepsThemeAndConsent() = runBlocking {
+        MorningOfflineScheduler.schedule(isolated)
+        assertPendingMorningWorkExists()
+
         val episodeId = "ep-delete-test"
         container.database.episodeDao().upsert(
             EpisodeEntity(
@@ -97,9 +113,13 @@ class DataDeletionTest {
             .putString("draft", "保留我")
             .commit()
 
-        LocalDataDeletion(isolated, container, player).deleteAll()
+        val app = ApplicationProvider.getApplicationContext<MorningBriefApplication>()
+        app.runLocalDataDeletion {
+            LocalDataDeletion(isolated, container, player).deleteAll()
+        }
 
         assertTrue("删除前必须停止播放器", player.cleared)
+        assertNoPendingMorningWork()
         assertTrue(container.contentRepository.episodes().first().isEmpty())
         assertTrue(container.contentRepository.progress().first().isEmpty())
         assertTrue(container.contentRepository.favoriteIds().first().isEmpty())
@@ -119,6 +139,71 @@ class DataDeletionTest {
         assertFalse("晨间离线开关应关闭", settings.morningOfflineEnabled)
         assertEquals("同步时间应清零", 0L, settings.lastSyncAt)
         assertTrue("设备 ID 应清空", settings.deviceId.isEmpty())
+    }
+
+    @Test
+    fun deletionSurvivesCallerCancellation() = runBlocking {
+        val started = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val finished = CompletableDeferred<Unit>()
+        val app = ApplicationProvider.getApplicationContext<MorningBriefApplication>()
+
+        val caller = launch(Dispatchers.Default) {
+            app.runLocalDataDeletion {
+                started.complete(Unit)
+                release.await()
+                finished.complete(Unit)
+            }
+        }
+
+        started.await()
+        caller.cancel()
+        release.complete(Unit)
+        withTimeout(1_000) { finished.await() }
+        caller.join()
+
+        assertTrue("调用方应已取消", caller.isCancelled)
+        assertTrue("NonCancellable 删除块应在调用方取消后仍执行完成", finished.isCompleted)
+    }
+
+    private fun assertPendingMorningWorkExists() {
+        val wm = WorkManager.getInstance(isolated)
+        val deadline = System.currentTimeMillis() + 3_000
+        var infos = wm.getWorkInfosForUniqueWork(MorningOfflineScheduler.UNIQUE_WORK_NAME).get()
+        while (infos.none { it.state == WorkInfo.State.ENQUEUED || it.state == WorkInfo.State.RUNNING } &&
+            System.currentTimeMillis() < deadline
+        ) {
+            Thread.sleep(50)
+            infos = wm.getWorkInfosForUniqueWork(MorningOfflineScheduler.UNIQUE_WORK_NAME).get()
+        }
+        assertTrue(
+            "删除前应存在待执行的晨间任务，当前 ${infos.map { it.state }}",
+            infos.any { it.state == WorkInfo.State.ENQUEUED || it.state == WorkInfo.State.RUNNING },
+        )
+    }
+
+    private fun assertNoPendingMorningWork() {
+        val wm = WorkManager.getInstance(isolated)
+        val deadline = System.currentTimeMillis() + 3_000
+        var infos = wm.getWorkInfosForUniqueWork(MorningOfflineScheduler.UNIQUE_WORK_NAME).get()
+        while (infos.any {
+                it.state == WorkInfo.State.ENQUEUED ||
+                    it.state == WorkInfo.State.RUNNING ||
+                    it.state == WorkInfo.State.BLOCKED
+            } &&
+            System.currentTimeMillis() < deadline
+        ) {
+            Thread.sleep(50)
+            infos = wm.getWorkInfosForUniqueWork(MorningOfflineScheduler.UNIQUE_WORK_NAME).get()
+        }
+        assertTrue(
+            "删除后晨间任务应已取消，当前 ${infos.map { it.state }}",
+            infos.all {
+                it.state == WorkInfo.State.CANCELLED ||
+                    it.state == WorkInfo.State.FAILED ||
+                    it.state == WorkInfo.State.SUCCEEDED
+            },
+        )
     }
 
     private class IsolatedContext(

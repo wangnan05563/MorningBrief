@@ -67,11 +67,18 @@ class MorningBriefApplication : Application() {
      * 页面可取消，但删除本地数据本身不能被页面销毁打断。
      * 页面只负责展示结果，Application 负责保证事务执行完成。
      */
-    suspend fun deleteLocalData() = withContext(NonCancellable) {
+    suspend fun deleteLocalData() = runLocalDataDeletion {
+        LocalDataDeletion(this@MorningBriefApplication, container, player).deleteAll()
+    }
+
+    /**
+     * 测试可注入隔离的删除事务，同时复用应用级的 NonCancellable 边界与维护协程取消逻辑。
+     */
+    internal suspend fun runLocalDataDeletion(block: suspend () -> Unit) = withContext(NonCancellable) {
         // 删除前先停掉仍可能写回队列/下载索引的启动维护协程。
         restoreQueueJob?.cancelAndJoin()
         startupMaintenanceJob?.cancelAndJoin()
-        LocalDataDeletion(this@MorningBriefApplication, container, player).deleteAll()
+        block()
     }
 
     private fun restoreQueue(controller: PlayerController) {
