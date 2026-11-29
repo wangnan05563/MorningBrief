@@ -548,7 +548,7 @@ val storyItems = state.sections
 
 ---
 
-审查依据：当前 `D:\code\otherProjects\MorningBrief\apps\android` 源码、`docs/design/android-ui-v2` 下 T06562-T06573 报告与证据、`MorningBrief-Android-UI-V2-Final-PRD.md`。本报告未修改生产代码；所有行号为当前工作树近似位置。
+审查依据：当前 `D:\code\otherProjects\MorningBrief\apps\android` 源码、`docs/design/android-ui-v2` 下 T06562-T06573 报告与证据、`MorningBrief-Android-UI-V2-Final-PRD.md`。报告主体记录审查时状态；第 7 节记录审查后的修复、验证与提交。所有行号为审查时工作树近似位置。
 
 ## 7. 本轮修复状态（2026-11-29）
 
@@ -583,4 +583,17 @@ val storyItems = state.sections
 
 补充验证提交：`9ad2296` M4 跨午夜、`88dde7a` M6 解析单测、`83c8264` M5 汇总单测、`994cdcc` M8 永久失败单测、`ef4156f` M7 稳定排序/V5 迁移/配额单测。
 
-仍未闭环：`DataDeletionTest`（播放中/Worker 运行中删除后等待再断言）、`DownloadConcurrencyTest`（批量下载中 delete/enqueue 不复活）、全页 48dp 自动扫描。M4/M5/M6/M7/M8 专项单测已补齐，M7 的 `createdAt`/V5 迁移已完成；剩余三项属于后续派生验证任务。
+### 7.1 三项验证债补充闭环（2026-11-29 晚）
+
+- **H1 `DataDeletionTest`（1/1）**：用隔离 `Context` 构造独立 `AppDataContainer`，播放器替换为只记录 `clearQueue` 的 fake；种入集/进度/收藏/下载记录/`.part`/legal、隐私、主题、intro、userJson、晨间与同步设置，调用 `LocalDataDeletion.deleteAll()` 后断言业务表、下载记录、队列、临时文件与反馈草稿清空，隐私同意、`themeMode="dark"`、`introSeen` 保留，`userJson=null`、`morningOfflineEnabled=false`、`lastSyncAt=0`、`deviceId` 清空，播放器队列被清。**边界**：验证 `LocalDataDeletion` 事务本体，不触发 `MorningBriefApplication.deleteLocalData()` 的 `NonCancellable` 应用级 scope，未查询 WorkManager 唯一任务是否消失；该层本次未做自动化覆盖，保留为已知边界。
+- **H2 `DownloadConcurrencyTest`（2/2）**：`SlowHttpServer` 以本机 2MB、8KB/块、30ms 间隔承接真实 `DownloadManager`；用例覆盖“批量下载中 delete 后 batch 为空、记录 null、`isActive=false` 且 300ms 不复活”和“删除后 enqueue 再 delete 仍不复活”。首跑暴露 `downloadBatch` 在 `job.join()` 后读记录与 `delete` 删记录的瞬时快照竞态；`DownloadManager` 增加 `deletedEpisodes` 墓碑（delete 先登记、batch join 后查墓碑、enqueue/重新下载清除），修复后 2/2。debug 清单仅新增明文 HTTP 网络安全配置，release 未改。
+- **48dp 全页扫描（新增 4 项，`AccessibilityT06568Test` 9/9）**：`assertAllClickTargetsMeet48Dp(page)` 用 `hasClickAction()` 校验节点高度 ≥48dp；新增 Profile、Settings、Library、Detail 四页。首跑真实暴露设置 Switch 可点击节点 52×32dp、资料库返回 40dp、详情分享 32dp，分别以 `Switch.height(48.dp)`、返回 `TextButton.heightIn(min=48.dp)`、分享文字 `heightIn(min=48.dp)` 修复。**边界**：扫描当前已组合/可见节点，LazyColumn 屏幕外节点未滚动纳入。
+
+验证结果：
+
+- 10 类 instrumentation **38/38** 通过（22.817s）：Profile 5、HomeMorningListen 4、HomeFlow 5、Acceptance 3、Accessibility 9、Legal 1、Settings 2、Detail 6、DataDeletion 1、DownloadConcurrency 2；
+- `DownloadManager` 改动后 36 项单测重跑 **36/36** 通过：core:data 19、core:database 8、app 5、feature:home 4。
+
+提交记录：`e1e230c` H1 数据删除测试、`da13ac6` H2 并发下载测试与墓碑修复、`9750016` 48dp 热区与全页扫描。
+
+三项验证债已按上述范围闭环；H1 的应用级 scope/WorkManager 与 48dp 的屏幕外滚动两项边界已在 7.1 明示，不据此扩大为“应用级删除、全列表无障碍均已实测”。性能、稳定性（`T06382/T06383/T06385`）仍为 todo。
