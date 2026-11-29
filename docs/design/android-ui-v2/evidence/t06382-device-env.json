@@ -1,0 +1,18 @@
+{
+  "model": "SM-G9980",
+  "android": "15",
+  "sdk": "35",
+  "manufacturer": "samsung",
+  "abi": "arm64-v8a",
+  "displaySize": "Physical size: 1440x3200",
+  "displayDensity": [
+    "Physical density: 450",
+    "Override density: 560"
+  ],
+  "window_animation": "0",
+  "transition_animation": "0",
+  "animator_duration": "0",
+  "batteryLevel": "level: 100",
+  "batteryStatus": "status: 5",
+  "packageVersion": "versionName=1.0.0; versionCode=261126001; lastUpdateTime=2026-11-29 18:59:32"
+}

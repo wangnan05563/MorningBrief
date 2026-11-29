@@ -1,0 +1,39 @@
+{
+  "generatedAt": "2026-11-29 19:05:10 +08:00",
+  "device": "Samsung SM-G9980 / Android 15 / API 35",
+  "buildCommit": "7c65a28",
+  "package": "com.morningbrief.app",
+  "versionName": "1.0.0",
+  "versionCode": 261126001,
+  "apkBytes": 3393889,
+  "apkMiB": 3.237,
+  "apkSha256": "32DFEBAF4FC3C2C1A0BC815D61D3388821DAD74E8FCDBA23EA6B64E22CB38CE1",
+  "aabBytes": 6887897,
+  "aabMiB": 6.569,
+  "aabSha256": "79506979193F53075B5C51B28058266FF0AF336E0E2330B75A49C1FECB7EEF56",
+  "coldStart": {
+    "count": 20,
+    "minMs": 165,
+    "p50Ms": 183,
+    "p95Ms": 195,
+    "maxMs": 199,
+    "p90Ms": 191
+  },
+  "warmStart": {
+    "count": 20,
+    "minMs": 68,
+    "p50Ms": 87,
+    "p95Ms": 105,
+    "maxMs": 119,
+    "p90Ms": 102
+  },
+  "hotStart": {
+    "count": 20,
+    "minMs": 54,
+    "p50Ms": 62,
+    "p95Ms": 81,
+    "maxMs": 82,
+    "p90Ms": 70
+  },
+  "qualifier": "Flagship device, not PRD mid-range; playback latency and 1h background playback power not measured"
+}

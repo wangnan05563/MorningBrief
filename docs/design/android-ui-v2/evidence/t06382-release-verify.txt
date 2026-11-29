@@ -1,0 +1,1 @@
+[verify] OK package=com.morningbrief.app versionName=1.0.0 versionCode=261126001 size=3.24 MiB align=16KB signature=verified
