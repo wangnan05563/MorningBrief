@@ -1,5 +1,8 @@
 package com.morningbrief.app
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasTestTag
@@ -10,6 +13,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
 import com.morningbrief.core.designsystem.MorningBriefTheme
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -40,7 +44,7 @@ class ProfileScreenTest {
         rule.onNodeWithTag("profile-hero").assertIsDisplayed()
         rule.onNodeWithTag("profile-avatar").assertIsDisplayed()
         rule.onNodeWithTag("profile-name").assertIsDisplayed()
-        rule.onNodeWithText("示例数据", substring = true).assertIsDisplayed()
+        rule.onNodeWithText("本机统计", substring = true).assertIsDisplayed()
         listOf(
             "profile-stat-minutes",
             "profile-stat-channels",
@@ -49,11 +53,45 @@ class ProfileScreenTest {
         ).forEach { tag ->
             rule.onNodeWithTag(tag).assertIsDisplayed()
         }
-        rule.onNodeWithText("1450").assertIsDisplayed()
-        rule.onNodeWithText("42").assertIsDisplayed()
-        rule.onNodeWithText("18").assertIsDisplayed()
-        rule.onNodeWithText("7").assertIsDisplayed()
         rule.onNodeWithTag("profile-skyline").assertIsDisplayed()
+    }
+
+    @Test
+    fun heroGrowsAt200PercentFontWithoutClippingStats() {
+        val container = (ApplicationProvider.getApplicationContext() as MorningBriefApplication).container
+        rule.setContent {
+            CompositionLocalProvider(
+                LocalDensity provides Density(density = 1f, fontScale = 2f),
+            ) {
+                MorningBriefTheme {
+                    ProfileScreen(
+                        container = container,
+                        guestMode = false,
+                        onAcceptPrivacy = {},
+                        onSettings = {},
+                        onLibrary = {},
+                        onCourse = {},
+                        onChannels = {},
+                        onPreferences = {},
+                        offline = false,
+                    )
+                }
+            }
+        }
+
+        rule.onNodeWithTag("profile-screen").performScrollToNode(hasTestTag("profile-hero"))
+        val hero = rule.onNodeWithTag("profile-hero").fetchSemanticsNode().boundsInRoot
+        val skyline = rule.onNodeWithTag("profile-skyline").fetchSemanticsNode().boundsInRoot
+        listOf(
+            "profile-stat-minutes",
+            "profile-stat-channels",
+            "profile-stat-favorites",
+            "profile-stat-streak",
+        ).forEach { tag ->
+            val stat = rule.onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+            assertTrue("$tag 超出 Hero 边界: $stat vs $hero", stat.top >= hero.top && stat.bottom <= hero.bottom)
+            assertTrue("$tag 被天际线遮挡: $stat vs $skyline", stat.bottom <= skyline.top)
+        }
     }
 
     @Test

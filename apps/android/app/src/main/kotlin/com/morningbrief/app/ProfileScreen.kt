@@ -45,6 +45,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.morningbrief.core.data.AppDataContainer
 import com.morningbrief.core.designsystem.LocalMorningBriefColors
 import com.morningbrief.core.designsystem.MBCapsuleNav
@@ -55,6 +56,12 @@ import com.morningbrief.core.designsystem.MBOfflineBanner
 import com.morningbrief.core.designsystem.MBVector
 import com.morningbrief.core.designsystem.MorningBriefDimensions
 import com.morningbrief.core.designsystem.MorningBriefSpacing
+import com.morningbrief.core.model.ChannelType
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 @Composable
 fun ProfileScreen(
@@ -69,6 +76,21 @@ fun ProfileScreen(
     offline: Boolean = false,
 ) {
     var selectedTab by rememberSaveable { mutableStateOf(ProfileTab.Listen) }
+    val settings by container.settingsRepository.settings.collectAsStateWithLifecycle(initialValue = null)
+    val channels by container.contentRepository.channels().collectAsStateWithLifecycle(initialValue = emptyList())
+    val episodes by container.contentRepository.episodes().collectAsStateWithLifecycle(initialValue = emptyList())
+    val progress by container.contentRepository.progress().collectAsStateWithLifecycle(initialValue = emptyList())
+    val favorites by container.contentRepository.favoriteIds().collectAsStateWithLifecycle(initialValue = emptySet())
+    val today = LocalDate.now().toString()
+    val todayNewCount = episodes.count { it.date == today }
+    val hasAudiobook = channels.any { it.type == ChannelType.AUDIOBOOK && it.subscribed }
+    val syncLabel = settings?.lastSyncAt
+        ?.takeIf { it > 0L }
+        ?.let { "已同步 ${formatSyncTime(it)}" }
+        ?: "尚未同步"
+    val listenMinutes = progress.sumOf { it.positionMs } / 60_000L
+    val subscribedChannelCount = channels.count { it.subscribed }
+    val morningEnabled = settings?.morningOfflineEnabled == true
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -90,7 +112,14 @@ fun ProfileScreen(
             )
         }
         item {
-            ProfileHero(guestMode = guestMode)
+            ProfileHero(
+                guestMode = guestMode,
+                syncLabel = syncLabel,
+                listenMinutes = listenMinutes,
+                subscribedChannelCount = subscribedChannelCount,
+                favoriteCount = favorites.size,
+                morningEnabled = morningEnabled,
+            )
         }
         item {
             ProfileTabs(selected = selectedTab, onSelect = { selectedTab = it })
@@ -117,6 +146,8 @@ fun ProfileScreen(
         item {
             ProfileTabPanel(
                 tab = selectedTab,
+                hasAudiobook = hasAudiobook,
+                todayNewCount = todayNewCount,
                 onLibrary = onLibrary,
                 onCourse = onCourse,
             )
@@ -253,6 +284,8 @@ private fun ProfileTabs(
 @Composable
 private fun ProfileTabPanel(
     tab: ProfileTab,
+    hasAudiobook: Boolean,
+    todayNewCount: Int,
     onLibrary: (String) -> Unit,
     onCourse: () -> Unit,
 ) {
@@ -274,7 +307,11 @@ private fun ProfileTabPanel(
                     modifier = Modifier.testTag("profile-action-recent"),
                 )
                 ProfilePanelNote(
-                    text = "尚未订阅听书类频道，去首页发现喜欢的书吧",
+                    text = if (hasAudiobook) {
+                        "已订阅听书频道，去首页发现新书吧"
+                    } else {
+                        "尚未订阅听书类频道，去首页发现喜欢的书吧"
+                    },
                     muted = true,
                     modifier = Modifier.testTag("profile-note-unsubscribed"),
                 )
@@ -294,7 +331,14 @@ private fun ProfileTabPanel(
                 )
             }
             ProfileTab.News -> {
-                ProfilePanelNote(text = "今日 4 条新声音已就绪", onClick = { onLibrary("recent") })
+                ProfilePanelNote(
+                    text = if (todayNewCount > 0) {
+                        "今日 $todayNewCount 条新声音已就绪"
+                    } else {
+                        "今日暂无新声音，去「更新」页看看"
+                    },
+                    onClick = { onLibrary("recent") },
+                )
                 ProfilePanelNote(text = "按频道浏览更新，去「更新」页查看全部内容", muted = true)
             }
             ProfileTab.Course -> {
@@ -408,7 +452,7 @@ private fun WeeklyChartPanel() {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.Bottom,
             ) {
-                Text("3 小时 42 分", color = colors.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Text("示例周报 · 3 小时 42 分", color = colors.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                 Text("较上周 +18 分钟", color = colors.textSecondary, fontSize = 10.sp)
             }
             Row(
@@ -455,15 +499,22 @@ private fun WeeklyChartPanel() {
             }
         }
     }
-    ProfilePanelNote(text = "连续晨听 7 天，平均每早 32 分钟", muted = true)
+    ProfilePanelNote(text = "示例周报，仅用于展示本地趋势占位", muted = true)
 }
 
 /**
- * 夜空 Hero：星点、同心圆、居中头像、四项统计与城市天际线。
- * 统计为本地示例数据，明确以“示例数据”标注，不接真实用户数据。
+ * 夜空 Hero：星点、同心圆、居中头像、四项本机统计与城市天际线。
+ * 统计来自本机进度/订阅/收藏/设置，不再显示 demo 硬编码值。
  */
 @Composable
-private fun ProfileHero(guestMode: Boolean) {
+private fun ProfileHero(
+    guestMode: Boolean,
+    syncLabel: String,
+    listenMinutes: Long,
+    subscribedChannelCount: Int,
+    favoriteCount: Int,
+    morningEnabled: Boolean,
+) {
     val colors = LocalMorningBriefColors.current
     val skylineHeights = intArrayOf(
         14, 27, 18, 34, 14, 22, 39, 14, 27, 18, 34,
@@ -473,7 +524,7 @@ private fun ProfileHero(guestMode: Boolean) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(252.dp)
+            .heightIn(min = 252.dp)
             .testTag("profile-hero")
             .clip(RoundedCornerShape(bottomStart = 16.dp, bottomEnd = 16.dp))
             .background(Brush.verticalGradient(listOf(colors.heroStart, colors.heroEnd))),
@@ -523,7 +574,7 @@ private fun ProfileHero(guestMode: Boolean) {
                 .align(Alignment.TopCenter)
                 .fillMaxWidth()
                 .padding(horizontal = 18.dp)
-                .padding(top = 12.dp),
+                .padding(top = 12.dp, bottom = 42.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Box(
@@ -569,7 +620,7 @@ private fun ProfileHero(guestMode: Boolean) {
                     .testTag("profile-name"),
             )
             Text(
-                text = "本地优先 · 示例数据 · 已同步 11月27日 08:01",
+                text = "本地优先 · $syncLabel · 本机统计",
                 color = colors.heroInk.copy(alpha = 0.58f),
                 fontSize = 9.sp,
                 letterSpacing = 0.3.sp,
@@ -586,13 +637,13 @@ private fun ProfileHero(guestMode: Boolean) {
                     .padding(vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                ProfileStat("1450", "收听分钟", "profile-stat-minutes", Modifier.weight(1f))
+                ProfileStat("$listenMinutes", "收听分钟", "profile-stat-minutes", Modifier.weight(1f))
                 HeroStatDivider()
-                ProfileStat("42", "收听频道", "profile-stat-channels", Modifier.weight(1f))
+                ProfileStat("$subscribedChannelCount", "订阅频道", "profile-stat-channels", Modifier.weight(1f))
                 HeroStatDivider()
-                ProfileStat("18", "收藏", "profile-stat-favorites", Modifier.weight(1f))
+                ProfileStat("$favoriteCount", "收藏", "profile-stat-favorites", Modifier.weight(1f))
                 HeroStatDivider()
-                ProfileStat("7", "连续晨听", "profile-stat-streak", Modifier.weight(1f))
+                ProfileStat(if (morningEnabled) "开" else "关", "晨间模式", "profile-stat-streak", Modifier.weight(1f))
             }
         }
 
@@ -647,7 +698,7 @@ private fun ProfileStat(
         Text(
             text = label,
             color = colors.heroInk.copy(alpha = 0.58f),
-            fontSize = 8.sp,
+            fontSize = 11.sp,
             letterSpacing = 0.2.sp,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 4.dp),
@@ -670,3 +721,10 @@ internal fun formatBytes(bytes: Long): String = when {
     bytes >= 1024L * 1024L -> "%.0fMB".format(bytes / (1024.0 * 1024.0))
     else -> "${bytes / 1024L}KB"
 }
+
+private val syncTimeFormatter = DateTimeFormatter.ofPattern("M月d日 HH:mm", Locale.CHINA)
+
+private fun formatSyncTime(epochMillis: Long): String =
+    Instant.ofEpochMilli(epochMillis)
+        .atZone(ZoneId.systemDefault())
+        .format(syncTimeFormatter)
