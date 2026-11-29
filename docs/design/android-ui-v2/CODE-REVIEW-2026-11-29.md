@@ -605,4 +605,4 @@ val storyItems = state.sections
 - **启动**：冷启动 20 次 P50 183ms / P90 191ms / P95 195ms；温启动 20 次 P50 87ms / P90 102ms / P95 105ms；热启动 20 次 P50 62ms / P90 70ms / P95 81ms。全部为 `am start -W` 的 `TotalTime`，非 Macrobenchmark 帧指标。
 - **结论**：AC-08 包体合规通过；AC-11 仅完成该旗舰机的启动维度，起播延迟、1 小时后台播放耗电、8 小时待机耗电、Android 8/12 多厂商代表机与中端机 P90 均未测，T06382 继续保持 `todo / verified=false`。
 - **证据**：`docs/design/android-ui-v2/T06382-PERF-BASELINE.md` 与 `evidence/t06382-*`（冷/温/热启动 CSV、汇总 JSON、设备环境、签名/对齐/清单原始输出）。构建日志 `E:\t06382-build-20261129.log`。
-- **后续**：T06383 的 7×24 稳定性窗口仍未启动；T06385 的代表真机安装/播放/下载及 1 小时后台/锁屏/蓝牙项仍待按新 release 包更新。
+- **后续**：T06383 的 7×24 稳定性窗口仍未启动；T06385 检查单已按新 APK/AAB 与 Samsung 真机安装/启动结果更新（`docs/store/android/release-checklist-261126001.md`、`README.md`），但仍因播放/下载、1 小时后台、多厂商真机、真实更新源、公网隐私 URL、商店后台与值班签字保持未全绿。
