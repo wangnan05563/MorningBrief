@@ -62,7 +62,7 @@ fun MBCapsuleNav(
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .background(colors.page)
-            .padding(horizontal = MorningBriefDimensions.pagePadding, vertical = MorningBriefSpacing.sm),
+            .padding(horizontal = MorningBriefDimensions.pagePadding, vertical = MorningBriefSpacing.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(modifier = Modifier.width(72.dp), contentAlignment = Alignment.CenterStart) {
@@ -76,11 +76,26 @@ fun MBCapsuleNav(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
-        Surface(
-            shape = RoundedCornerShape(MorningBriefDimensions.cornerPill),
-            color = colors.card,
-            border = androidx.compose.foundation.BorderStroke(MorningBriefDimensions.divider, colors.dividerStrong),
+        Box(
+            modifier = Modifier
+                .height(MorningBriefDimensions.capsuleTouch)
+                .testTag("capsule-nav"),
+            contentAlignment = Alignment.Center,
         ) {
+            // 背景层只决定 32dp 视觉高度，不参与父容器测量，避免把标题挤成 0 宽。
+            Box(modifier = Modifier.matchParentSize()) {
+                val pillShape = RoundedCornerShape(MorningBriefDimensions.capsuleHeight / 2)
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(MorningBriefDimensions.capsuleHeight)
+                        .align(Alignment.Center)
+                        .clip(pillShape)
+                        .background(colors.card)
+                        .border(MorningBriefDimensions.divider, colors.dividerStrong, pillShape)
+                        .testTag("capsule-nav-pill"),
+                )
+            }
             Row(
                 modifier = Modifier.height(MorningBriefDimensions.capsuleTouch),
                 verticalAlignment = Alignment.CenterVertically,

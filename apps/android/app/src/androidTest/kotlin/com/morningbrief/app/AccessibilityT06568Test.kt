@@ -20,6 +20,9 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import com.morningbrief.core.designsystem.MBBottomTabBar
 import com.morningbrief.core.designsystem.MBBottomTabItem
+import com.morningbrief.core.designsystem.MBCapsuleNav
+import com.morningbrief.core.designsystem.MBIcon
+import com.morningbrief.core.designsystem.MBIconButton
 import com.morningbrief.core.designsystem.MBMiniPlayer
 import com.morningbrief.core.designsystem.MorningBriefTheme
 import com.morningbrief.core.model.Channel
@@ -202,6 +205,41 @@ class AccessibilityT06568Test {
             "品牌方块应随字体放大，当前宽度 ${brandNode.size.width}px",
             brandNode.size.width >= 68,
         )
+    }
+
+    @Test
+    fun capsuleNavKeeps32DpVisualIn48DpHitArea() {
+        rule.setContent {
+            MorningBriefTheme {
+                MBCapsuleNav(
+                    title = "详情",
+                    leading = {
+                        MBIconButton(
+                            icon = MBIcon.Back,
+                            contentDescription = "返回",
+                            onClick = {},
+                        )
+                    },
+                    trailing = {
+                        MBIconButton(
+                            icon = MBIcon.More,
+                            contentDescription = "更多",
+                            onClick = {},
+                        )
+                    },
+                )
+            }
+        }
+
+        val density = rule.density.density
+        rule.onNodeWithText("详情").assertIsDisplayed()
+        val nav = rule.onNodeWithTag("capsule-nav").fetchSemanticsNode()
+        val pill = rule.onNodeWithTag("capsule-nav-pill", useUnmergedTree = true)
+            .fetchSemanticsNode()
+        val navHeightDp = nav.size.height / density
+        val pillHeightDp = pill.size.height / density
+        assertTrue("胶囊导航热区应至少 48dp，当前 ${navHeightDp}dp", navHeightDp >= 48f - 0.5f)
+        assertTrue("胶囊视觉高度应为 32dp，当前 ${pillHeightDp}dp", pillHeightDp <= 32f + 0.5f)
     }
 
     private fun textLayoutFor(tag: String): TextLayoutResult {
