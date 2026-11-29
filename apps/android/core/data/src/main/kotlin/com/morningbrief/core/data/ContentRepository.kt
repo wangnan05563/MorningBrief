@@ -149,6 +149,7 @@ class ContentRepository(private val local: LocalContentRepository) {
                 state = "QUEUED",
                 bytes = 0L,
                 totalBytes = 0L,
+                createdAt = now,
                 updatedAt = now,
             ),
         )

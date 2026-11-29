@@ -106,4 +106,37 @@ class MorningBriefDatabaseTest {
         assertEquals("keyword-11", rows.first().keyword)
         assertFalse(rows.any { it.keyword == "keyword-0" })
     }
+
+    @Test
+    fun downloadProgressUpdateKeepsListOrderAndUpdatedAt() = runBlocking {
+        val dao = database.downloadDao()
+        dao.upsert(
+            DownloadEntity(
+                episodeId = "ep-old",
+                state = "DOWNLOADING",
+                bytes = 1L,
+                totalBytes = 10L,
+                createdAt = 200L,
+                updatedAt = 100L,
+            ),
+        )
+        dao.upsert(
+            DownloadEntity(
+                episodeId = "ep-new",
+                state = "DOWNLOADING",
+                bytes = 2L,
+                totalBytes = 10L,
+                createdAt = 100L,
+                updatedAt = 200L,
+            ),
+        )
+
+        dao.updateProgress("ep-old", 5L)
+
+        val rows = dao.observeAll().first()
+        assertEquals(listOf("ep-old", "ep-new"), rows.map { it.episodeId })
+        val updated = rows.first { it.episodeId == "ep-old" }
+        assertEquals(5L, updated.bytes)
+        assertEquals(100L, updated.updatedAt)
+    }
 }

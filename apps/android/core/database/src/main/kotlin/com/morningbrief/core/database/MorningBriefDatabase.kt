@@ -19,7 +19,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         BookmarkEntity::class,
         SyncOpEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
 )
 abstract class MorningBriefDatabase : RoomDatabase() {
@@ -37,7 +37,7 @@ abstract class MorningBriefDatabase : RoomDatabase() {
 
         fun build(context: Context): MorningBriefDatabase =
             Room.databaseBuilder(context, MorningBriefDatabase::class.java, NAME)
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
                 .fallbackToDestructiveMigrationOnDowngrade()
                 .build()
     }
@@ -75,5 +75,15 @@ val MIGRATION_2_3: Migration = object : Migration(2, 3) {
 val MIGRATION_3_4: Migration = object : Migration(3, 4) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL("ALTER TABLE episodes ADD COLUMN scriptCues TEXT NOT NULL DEFAULT ''")
+    }
+}
+
+/**
+ * M7：下载列表需要稳定的入队顺序，避免进度更新（updatedAt 变化）导致条目跳动。
+ * 老记录没有真实入队时间，统一给 0，查询再按 episodeId 兜底排序。
+ */
+val MIGRATION_4_5: Migration = object : Migration(4, 5) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE downloads ADD COLUMN createdAt INTEGER NOT NULL DEFAULT 0")
     }
 }

@@ -61,31 +61,48 @@ class RoomMigrationTest {
             }
         assertTrue("updatedAt 必须保留", columns.contains("updatedAt"))
         assertFalse("V1 已含 updatedAt，迁移不能再写 updated_at", columns.contains("updated_at"))
-        assertEquals(4, database.openHelper.writableDatabase.version)
+        assertEquals(5, database.openHelper.writableDatabase.version)
 
         database.close()
     }
 
     @Test
-    fun v1ToV4AddsDetailAndTimelineColumnsWithDefaults() {
+    fun v1ToV5AddsDetailAndTimelineColumnsWithDefaults() {
         createV1Database()
 
         val database = openDatabase()
         val row = runBlocking { database.episodeDao().findById("ep-old") }
         assertNotNull(row)
-        // V4 新列全部带默认值：旧缓存升级后详情页走「暂无文稿」空态，而不是崩溃。
+        // V5 新列全部带默认值：旧缓存升级后详情页走「暂无文稿」空态，而不是崩溃。
         assertEquals("", row?.script)
         assertEquals("", row?.scriptCues)
         assertEquals("", row?.sources)
         assertTrue(row?.aiGenerated ?: false)
         assertEquals(0, row?.commentCount)
-        assertEquals(4, database.openHelper.writableDatabase.version)
+        assertEquals(5, database.openHelper.writableDatabase.version)
+        database.close()
+    }
+
+    @Test
+    fun v1ToV5AddsDownloadCreatedAtWithZeroDefault() {
+        createV1Database()
+
+        val database = openDatabase()
+        val columns = database.openHelper.writableDatabase
+            .query("PRAGMA table_info(downloads)")
+            .use { cursor ->
+                buildList {
+                    while (cursor.moveToNext()) add(cursor.getString(cursor.getColumnIndexOrThrow("name")))
+                }
+            }
+        assertTrue("downloads 必须补 createdAt", columns.contains("createdAt"))
+        assertEquals(5, database.openHelper.writableDatabase.version)
         database.close()
     }
 
     private fun openDatabase(): MorningBriefDatabase =
         Room.databaseBuilder(context, MorningBriefDatabase::class.java, databaseName)
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
             .allowMainThreadQueries()
             .build()
             .also { it.openHelper.writableDatabase }

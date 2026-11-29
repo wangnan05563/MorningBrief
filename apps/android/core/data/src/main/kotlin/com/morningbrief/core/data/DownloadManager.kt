@@ -211,8 +211,12 @@ class DownloadManager(
                 }
                 .sumOf { record -> record.totalBytes.takeIf { it > 0L } ?: record.bytes }
             val currentBytes = repository.downloadRecord(episodeId)?.bytes ?: 0L
-            val quotaLeft = (settings.downloadLimitBytes - completed - otherReserved - currentBytes)
-                .coerceAtLeast(0L)
+            val quotaLeft = downloadQuotaLeftBytes(
+                limitBytes = settings.downloadLimitBytes,
+                completedBytes = completed,
+                reservedBytes = otherReserved,
+                currentBytes = currentBytes,
+            )
             if (quotaLeft < estimated) {
                 false
             } else {
@@ -225,6 +229,7 @@ class DownloadManager(
                         localUri = null,
                         quality = existing?.quality ?: "standard",
                         error = null,
+                        createdAt = existing?.createdAt?.takeIf { it > 0L } ?: System.currentTimeMillis(),
                         updatedAt = System.currentTimeMillis(),
                     ),
                 )
@@ -259,6 +264,7 @@ class DownloadManager(
                     localUri = Uri.fromFile(target).toString(),
                     quality = "standard",
                     error = null,
+                    createdAt = existing?.createdAt?.takeIf { it > 0L } ?: System.currentTimeMillis(),
                     updatedAt = System.currentTimeMillis(),
                 ),
             )
@@ -322,6 +328,8 @@ class DownloadManager(
                     localUri = null,
                     quality = "standard",
                     error = null,
+                    createdAt = repository.downloadRecord(episodeId)?.createdAt?.takeIf { it > 0L }
+                        ?: System.currentTimeMillis(),
                     updatedAt = System.currentTimeMillis(),
                 ),
             )
@@ -363,6 +371,7 @@ class DownloadManager(
                 localUri = null,
                 quality = existing?.quality ?: "standard",
                 error = code,
+                createdAt = existing?.createdAt?.takeIf { it > 0L } ?: System.currentTimeMillis(),
                 updatedAt = System.currentTimeMillis(),
             ),
         )

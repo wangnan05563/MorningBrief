@@ -1,5 +1,6 @@
 package com.morningbrief.core.database
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -76,6 +77,8 @@ data class DownloadEntity(
     val localUri: String? = null,
     val quality: String = "standard",
     val error: String? = null,
+    /** 入队时间，只用于列表稳定排序；进度/状态更新不得改写。 */
+    @ColumnInfo(defaultValue = "0") val createdAt: Long = 0L,
     val updatedAt: Long,
 )
 

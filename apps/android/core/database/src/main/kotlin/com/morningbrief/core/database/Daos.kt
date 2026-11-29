@@ -146,7 +146,7 @@ abstract class FavoriteDao {
 
 @Dao
 abstract class DownloadDao {
-    @Query("SELECT * FROM downloads ORDER BY updatedAt DESC")
+    @Query("SELECT * FROM downloads ORDER BY createdAt DESC, episodeId ASC")
     abstract fun observeAll(): Flow<List<DownloadEntity>>
 
     @Query("SELECT * FROM downloads WHERE episodeId = :episodeId")
