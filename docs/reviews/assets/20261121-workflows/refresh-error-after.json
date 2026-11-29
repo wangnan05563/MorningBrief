@@ -1,7 +1,0 @@
-{
-  "beforeRows": 20,
-  "afterRows": 20,
-  "alerts": [
-    "加载失败：Request failed with status code 500 下方为上次成功加载的数据，可能已过期。 重试"
-  ]
-}

@@ -143,6 +143,16 @@ docs/trace.json
 # 课程文稿配套音频为生成产物，改由发布通道分发，不入库
 docs/courses/*.mp3
 
+# 2026-11-27 文档治理后不再保留的一次性评审、宣传与扫描产物
+/docs/reviews/assets/
+/docs/assets/product-intro/
+/docs/sonar-reports/
+/docs/evidence/
+
+# 临时空间探针（根目录与 PRD 目录均曾出现）
+space-test.txt
+_space-test.txt
+
 # ═══════════════════════════════════════════
 # FFmpeg 相关
 # ═══════════════════════════════════════════
@@ -284,3 +294,26 @@ apps/admin-web/debug-*.png
 backend/_uvicorn_start.err
 backend/_uvicorn_start.out
 .disk-probe.txt
+
+# ---------- 清理技能自动生成规则 (workspace-cleanup 2026-11-29) ----------
+# 清理隔离区（24h 恢复窗口，绝不入库）
+/runtime/.cleanup-quarantine/
+
+# cleanup-config.yaml 声明但此前未覆盖的根目录误重定向/测试输出
+/0
+/MorningBrief
+/_r.json
+/pytest_output*.txt
+/pytest_result*.txt
+/test_result*.txt
+/test_debug_output.txt
+
+# 临时文件与前端构建缓存
+*.tmp_diff.txt
+*.txtcd
+*.s3358_lines.txt
+*.tsbuildinfo
+vite.config.ts.timestamp-*.mjs
+
+# Android Kotlin 编译诊断缓存
+apps/android/.kotlin/

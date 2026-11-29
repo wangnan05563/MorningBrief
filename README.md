@@ -60,87 +60,87 @@
 登录口令为该副本随机生成，未连生产服务；画面中的密钥字段本身即为脱敏显示，未虚构任何数据。
 其中素材库列表与审核详情稿件全文两张为示例数据——来源站、标题与稿件正文均为虚构，
 画面内的来源与标题带「示例」字样，稿件首行注明非真实新闻（工单 T03704）。
-图片随源码入库在 `docs/assets/product-intro/`（25 张）。
+图片随源码入库在 `docs/产品介绍/assets/`（26 张）。
 
 ### 1. 全自动内容工作流
 
 七道工序串成一条可观测的流水线：抓取入库、AI 改写、内容质检、语音合成、音频拼接、人工审核、定时发布。每个节点独立记录状态与产物，失败可以只重跑那一段；队列支持排队、并发控制与长任务后台化。
 
-![工作流列表——按「成功」筛选后的每日批次，进度点即各步骤状态](docs/assets/product-intro/02b-workflow-list-success.png)
+![工作流列表——按「成功」筛选后的每日批次，进度点即各步骤状态](docs/产品介绍/assets/02b-workflow-list-success.png)
 
-![工作流详情——单期任务的分步骤状态与重跑入口](docs/assets/product-intro/02-workflow-detail.png)
+![工作流详情——单期任务的分步骤状态与重跑入口](docs/产品介绍/assets/02-workflow-detail.png)
 
 ### 2. 素材从哪来：八类接入渠道（含可选全网搜索）
 
 通用资讯走 RSS 与 API/URL 拉取；有声读物与课程走书籍 RSS 预制源、EPUB/整本文件上传（单事务入库、断点续传）与云端存储（COS）导入；也保留手动录入与二维码/链接分享，便于线下资料一次性进场。开启 `WEB_SEARCH_ENABLED` 后，系统按频道 `search_prompt` 执行全网搜索采集（Bocha / Tavily 可插拔），多轮检索、交叉验证、同源事件比对与去重，把公开网络结果作为补充素材；默认关闭，未配置任何检索凭据时不发起搜索请求，采集行为与接入前完全一致。
 
-![素材录入——整本上传与分渠道录入表单](docs/assets/product-intro/03b-course-upload.png)
+![素材录入——整本上传与分渠道录入表单](docs/产品介绍/assets/03b-course-upload.png)
 
-![素材库——多来源素材的统一列表与处理状态（示例数据：来源站与标题均为虚构）](docs/assets/product-intro/03-material-library.png)
+![素材库——多来源素材的统一列表与处理状态（示例数据：来源站与标题均为虚构）](docs/产品介绍/assets/03-material-library.png)
 
 ### 3. AI 改写与内容质检
 
 改写模板按频道独立配置，同一套流水线可以产出「新闻主播口吻」与「讲书人口吻」两种完全不同的节目。质检节点在合成前把关：字数与结构校验、敏感词与内容安全检测，未过线的稿件不会变成音频。
 
-![AI 服务——节目参数（时长/字数联动）、模型与超时重试配置，密钥为脱敏显示](docs/assets/product-intro/04-ai-config.png)
+![AI 服务——节目参数（时长/字数联动）、模型与超时重试配置，密钥为脱敏显示](docs/产品介绍/assets/04-ai-config.png)
 
-![频道「提示词与合规」——开场白、敏感词约束与改写模板按频道独立配置](docs/assets/product-intro/04b-channel-prompts.png)
+![频道「提示词与合规」——开场白、敏感词约束与改写模板按频道独立配置](docs/产品介绍/assets/04b-channel-prompts.png)
 
 ### 4. 五个 TTS 引擎与交叉音色
 
 阿里云 NLS、腾讯云、Edge-TTS（免费）、Kokoro、Piper（本地离线）统一在同一个 Provider 抽象下，随时切换、互为备份，音色清单支持一键从官方接口同步。支持分段轮流换声（轮流 / 随机 / 间隔三种策略），双人播报的听感就来自这里。
 
-![AI 服务「TTS 语音合成」——引擎选择与交叉音色策略](docs/assets/product-intro/05-tts-voice.png)
+![AI 服务「TTS 语音合成」——引擎选择与交叉音色策略](docs/产品介绍/assets/05-tts-voice.png)
 
 ### 5. 音频拼接与三段式广告
 
 分段音频拼成整期节目，支持片头片尾与背景音乐混音。广告投放按开头、中段、结尾三个位置排期，可按日期区间生效与停用，运营者能在后台看到每条规则的当前投放状态。
 
-![广告管理「排期日历」——开头 / 中间 / 结尾三档广告位按日排期](docs/assets/product-intro/06-ad-schedule.png)
+![广告管理「排期日历」——开头 / 中间 / 结尾三档广告位按日排期](docs/产品介绍/assets/06-ad-schedule.png)
 
 ### 6. 审核：人始终在最后一步
 
 审核列表支持按状态、审核人、日期、频道筛选；自动审批可以为指定频道减轻逐条点按的负担，同时对高风险项保留确认护栏，并在配置页顶部点名仍未确认的存量项。所有审核动作进入审计日志。
 
-![审核列表——按工作流 ID / 审核人 / 节目日期 / 频道四类筛选](docs/assets/product-intro/07b-review-list.png)
+![审核列表——按工作流 ID / 审核人 / 节目日期 / 频道四类筛选](docs/产品介绍/assets/07b-review-list.png)
 
-![审核详情——AI 改写后的稿件全文（示例稿件：正文为演示内容，非真实新闻）](docs/assets/product-intro/07c-review-script.png)
+![审核详情——AI 改写后的稿件全文（示例稿件：正文为演示内容，非真实新闻）](docs/产品介绍/assets/07c-review-script.png)
 
-![自动审批配置——生效频道与高风险项确认护栏](docs/assets/product-intro/07-auto-review.png)
+![自动审批配置——生效频道与高风险项确认护栏](docs/产品介绍/assets/07-auto-review.png)
 
 ### 7. 多频道：一套系统养多个栏目
 
 新闻早报、每日听书、课程学习三种频道形态共用同一条流水线，听众端按频道类型自动切换交互与皮肤（课程走章节列表）。栏目之间互不干扰，可以分别配置素材源、改写模板、音色与发布节奏。
 
-![频道管理——12 个频道的类型、定时触发、段间静音与启停状态一览](docs/assets/product-intro/08-channel-manage.png)
+![频道管理——12 个频道的类型、定时触发、段间静音与启停状态一览](docs/产品介绍/assets/08-channel-manage.png)
 
 ### 8. 运营数据与消息中心
 
 收听统计按指标登记单位与口径，趋势、漏斗、完播等视图直接读生产数据；通知模板与投递日志记录每一次触达，站内收件箱保留事件并提供跳转到对应处理页面的深链。
 
-![数据分析「频道健康度」——12 个频道的待改写积压、区间入库与已配源数](docs/assets/product-intro/10b-channel-health.png)
+![数据分析「频道健康度」——12 个频道的待改写积压、区间入库与已配源数](docs/产品介绍/assets/10b-channel-health.png)
 
-![移动端 H5「消息」收件箱——未读告警与跳转处理页的深链（收件箱界面只在移动端提供）](docs/assets/product-intro/10c-h5-message.png)
+![移动端 H5「消息」收件箱——未读告警与跳转处理页的深链（收件箱界面只在移动端提供）](docs/产品介绍/assets/10c-h5-message.png)
 
 ### 9. 单机交付与运维能力
 
 一个安装包带走全部依赖：SQLite（WAL）与进程内缓存替代 MySQL/Redis，单 worker 即可稳定运行。运维侧配套数据库维护、备份与快照恢复、参数化清理、应急停服与恢复、健康检查，敏感值默认脱敏显示并留审计痕迹。
 
-![系统清理——缓存清理、任务进度与参数化清理](docs/assets/product-intro/11-maintenance.png)
+![系统清理——缓存清理、任务进度与参数化清理](docs/产品介绍/assets/11-maintenance.png)
 
-![系统维护「应急停服」——停服边界说明与停服/恢复记录](docs/assets/product-intro/11b-emergency-stop.png)
+![系统维护「应急停服」——停服边界说明与停服/恢复记录](docs/产品介绍/assets/11b-emergency-stop.png)
 
 ### 10. 观感与可访问性
 
 后台内置 6 套主题，文字与提示元素的对比度按 WCAG AA 门禁校验；同一套运营能力另有移动端 H5 形态，手机上也能完成审核、发布与应急处置。
 
-![后台暗色主题（showcase）](docs/assets/product-intro/12-theme-showcase.png)
+![后台暗色主题（showcase）](docs/产品介绍/assets/12-theme-showcase.png)
 
-![后台企业主题（enterprise）](docs/assets/product-intro/12b-theme-enterprise.png)
+![后台企业主题（enterprise）](docs/产品介绍/assets/12b-theme-enterprise.png)
 
-![移动端 H5「审批」——待审清单与一键批量审批](docs/assets/product-intro/12-h5-review.png)
+![移动端 H5「审批」——待审清单与一键批量审批](docs/产品介绍/assets/12-h5-review.png)
 
-![移动端 H5「管理」——用户、反馈、频道、广告、队列、停服六个入口](docs/assets/product-intro/12-h5-manage.png)
+![移动端 H5「管理」——用户、反馈、频道、广告、队列、停服六个入口](docs/产品介绍/assets/12-h5-manage.png)
 
 ## 谁在用，什么时候用
 
@@ -159,11 +159,11 @@
 
 小程序覆盖收听产品的完整一圈：首页与播放页（后台播放、锁屏控制、倍速、断点续播）、播放队列、下载与收藏、历史与最近播放、搜索、订阅与偏好设置、反馈入口，以及隐私授权与「删除我的数据」。
 
-![小程序「我的」个人中心——账号 / 收藏 / 频道 / 下载 / 有声读物入口](docs/assets/product-intro/09-miniprogram-profile.png)
+![小程序「我的」个人中心——账号 / 收藏 / 频道 / 下载 / 有声读物入口](docs/产品介绍/assets/09-miniprogram-profile.png)
 
-![小程序收听详情页——后台播放、锁屏控制、倍速、断点续播](docs/assets/product-intro/09b-miniprogram-detail.png)
+![小程序收听详情页——后台播放、锁屏控制、倍速、断点续播](docs/产品介绍/assets/09b-miniprogram-detail.png)
 
-![小程序频道列表——按频道类型切换皮肤与交互（课程走章节列表）](docs/assets/product-intro/09c-channels-all.png)
+![小程序频道列表——按频道类型切换皮肤与交互（课程走章节列表）](docs/产品介绍/assets/09c-channels-all.png)
 
 > 小程序界面截图由微信开发者工具导出（工单 T03644 已出图），含「我的」、收听详情、频道列表三类页面。
 
