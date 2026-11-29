@@ -1,24 +1,25 @@
 # MorningBrief Android 发布材料包
 
-更新日期：2026-11-27
+更新日期：2026-11-29
 适用版本：`1.0.0`（versionCode `261126001`），包名 `com.morningbrief.app`
 
-> 本目录是 T06380/T06385 的本地发布材料。签名与构建已达到可上传状态；**商店后台登记、公网隐私 URL、真人审核视频、代表真机验收与值班人确认**必须由持有账号/设备/权限的人完成，本机无法伪造。完整检查单与回滚方案见 `release-checklist-261126001.md`。
+> 本目录是 T06380/T06385 的本地发布材料。签名与构建已达到可上传状态；**商店后台登记、公网隐私 URL、真人审核视频、多厂商代表真机验收与值班人确认**必须由持有账号/设备/权限的人完成，本机无法伪造。Samsung SM-G9980 已完成安装、启动与启动基线，但播放/下载/1 小时后台仍未验收。完整检查单与回滚方案见 `release-checklist-261126001.md`。
 
 ## 一、发布产物
 
 | 产物 | 路径 | 大小 | SHA-256 |
 |---|---|---|---|
-| 签名 AAB | `apps/android/app/build/outputs/bundle/release/app-release.aab` | 6,403,062 B（6.11 MiB） | `2DA076F51C7C41882E10F663BF78EB3753ED139E4D1C6E4840DC0A145AF62F3B` |
-| 签名 APK | `apps/android/app/build/outputs/apk/release/app-release.apk` | 3,211,593 B（3.06 MiB） | `E1862E2CB32EB33DBA28EC843C1926F170C5031A69898CD9EDFA1D8B36142058` |
+| 签名 AAB | `apps/android/app/build/outputs/bundle/release/app-release.aab` | 6,887,897 B（6.569 MiB） | `79506979193F53075B5C51B28058266FF0AF336E0E2330B75A49C1FECB7EEF56` |
+| 签名 APK | `apps/android/app/build/outputs/apk/release/app-release.apk` | 3,393,889 B（3.237 MiB） | `32DFEBAF4FC3C2C1A0BC815D61D3388821DAD74E8FCDBA23EA6B64E22CB38CE1` |
 | 本地回滚 APK | `E:\morningbrief-rollback-1.0.0-261126001.apk` | 3,211,581 B（3.06 MiB） | `7301BD66B009F14B5B6544DE4221FAF267E822216E85E5C7EAB7CC1E6568E9D5` |
 | 本地回滚 AAB | `E:\morningbrief-rollback-1.0.0-261126001.aab` | 6,400,221 B（6.10 MiB） | `14C55D8788CD81B5BF08799D45A8DA7E43206DDED5FAD1684AB4122189120617` |
 
 - `minSdk 26` / `targetSdk 35` / `compileSdk 35`，仅 `zh` 资源。
-- Release APK 3.06 MiB，低于 G9 守卫的 35 MiB 上限。
+- Release APK 3.237 MiB，低于 G9 守卫的 35 MiB 上限。
 - `zipalign -c -P 16` 通过（16 KB 页对齐），退出码 0。
 - `apksigner`：APK Signature Scheme v2 验证通过；v1/v3/v4 未启用。
 - AAB 用 `keytool -printcert -jarfile` 校验签名证书，与 keystore 指纹一致。
+- 当前 APK 已在 Samsung SM-G9980（Android 15）安装并启动；启动基线见 `../../design/android-ui-v2/T06382-PERF-BASELINE.md`。
 
 ## 二、签名证书
 
@@ -65,17 +66,17 @@
 | 真实 Keystore（非 debug 签名） | ✅ | RSA 4096，SHA-256 见上 |
 | 签名 AAB 产物 | ✅ | `app-release.aab`，keytool 证书一致 |
 | 签名 APK 产物 | ✅ | `app-release.apk`，apksigner v2 通过 |
-| Release APK ≤ 35 MiB | ✅ | 3.06 MiB |
+| Release APK ≤ 35 MiB | ✅ | 3.237 MiB |
 | 16 KB 页对齐 | ✅ | zipalign `-P 16` 退出码 0 |
 | 包名/版本/权限清单 | ✅ | `com.morningbrief.app` / 261126001 / 7 项权限，见下 |
 | 隐私政策正文 | ✅ | `docs/legal/android-privacy.md`，应用内 `assets/legal/privacy_policy.md` |
 | 公网隐私 URL | ❌ 阻塞 | 需公网 HTTPS 托管并登记到商店；见 `privacy-hosting.md` |
 | 商店上架文案 | ✅ | `store-listing-zh-CN.md` |
 | 图标/特色图/截图 | ✅ | 512 图标、1024×500 特色图、6 张 720×1280 截图 |
-| 真人审核视频 | ❌ 阻塞 | 当前 `qsui(AVD)` 软件渲染模拟器冷启动持续 ANR，无法产出可信录屏；不得用静态图合成冒充 |
+| 真人审核视频 | ❌ 阻塞 | Samsung 真机已可启动，但尚未按审核脚本录制连续操作；不得用静态图合成冒充 |
 | 商店后台签名指纹登记 | ❌ 阻塞 | 无 Play/国内商店开发者后台账号；登记字段已备好，见 `registration-template.md` |
-| 发布检查单 | ⚠ 未全绿 | `release-checklist-261126001.md`；真机/真实更新源/值班确认未完成 |
-| 发布回滚包 | ✅ 本地可用 | 同包名、同证书、同 versionCode 的 APK/AAB 已构建并在 `emulator-5554` 覆盖安装、冷启动；商店后台回滚仍需值班人执行 |
+| 发布检查单 | ⚠ 未全绿 | `release-checklist-261126001.md`；多厂商真机/播放下载/1 小时后台/真实更新源/值班确认未完成 |
+| 发布回滚包 | ✅ 本地可用 | 同包名、同证书、同 versionCode 的 APK/AAB 已构建并在 `emulator-5554` 覆盖安装、冷启动；尚未在 Samsung 真机复验，商店后台回滚仍需值班人执行 |
 
 权限清单（`aapt2 dump badging`）：
 
@@ -91,7 +92,9 @@
 
 ## 五、审核视频阻塞说明
 
-本次尝试在 `emulator-5554`（Pixel 6 / Android 14 / 720×1280，软件渲染）启动 release APK：
+2026-11-29 复核：Samsung SM-G9980（Android 15）已成功安装并启动 release APK，冷启动 20 次 P95 195ms，未见模拟器上的持续 ANR。审核视频仍未录制，阻塞原因是尚未按商店审核脚本完成连续操作录屏，不是设备不可用；不得用静态图或分段拼接冒充完整演示。
+
+历史模拟器记录：本次尝试在 `emulator-5554`（Pixel 6 / Android 14 / 720×1280，软件渲染）启动 release APK：
 
 - `am start -W` 回报 `Status: ok / LaunchState: COLD / TotalTime: 8448ms`；
 - 前台 Activity 为 `com.morningbrief.app/.MainActivity`；
@@ -101,11 +104,11 @@
 
 ## 六、证据文件
 
-- 构建日志：`E:\t06380-build1.log`（`BUILD SUCCESSFUL in 11m 58s`）
-- 签名校验：`E:\t06380-apksigner.txt`
-- 对齐校验：`E:\t06380-zipalign.txt`
-- keystore 生成日志：`E:\t06380-keytool.log`
-- 安装/启动：`E:\t06380-release-home.png`、`E:\t06380-release-home2.png`
-- 最新发布候选：`E:\t06384-verify-apk.txt`、`E:\t06385-aab-build.log`
+- 当前构建日志：`E:\t06382-build-20261129.log`（`:app:assembleRelease :app:bundleRelease`）
+- 当前签名/对齐/清单：`docs/design/android-ui-v2/evidence/t06382-release-signature.txt`、`t06382-release-zipalign.txt`、`t06382-release-badging.txt`
+- 当前 APK 合规：`docs/design/android-ui-v2/evidence/t06382-release-verify.txt`
+- Samsung 真机启动基线：`docs/design/android-ui-v2/T06382-PERF-BASELINE.md`、`evidence/t06382-coldstarts.csv`、`t06382-warmstarts.csv`、`t06382-hotstarts.csv`
+- 真机安装/首页：`docs/design/android-ui-v2/evidence/t06382-device-env.json`、`t06385-samsung-release-home.png`
+- 历史构建日志：`E:\t06380-build1.log`（`BUILD SUCCESSFUL in 11m 58s`）
 - 回滚包：`E:\t06385-rollback-build2.log`、`E:\t06385-rollback-verify.txt`、`E:\t06385-rollback-home.png`
 - MTask 任务详情：`E:\t06380-get2.txt`
