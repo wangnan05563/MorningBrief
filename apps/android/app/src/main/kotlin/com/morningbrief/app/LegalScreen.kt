@@ -1,5 +1,6 @@
 package com.morningbrief.app
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -7,7 +8,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -26,14 +29,32 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import com.morningbrief.core.data.AppDataContainer
+import com.morningbrief.core.designsystem.LocalMorningBriefColors
+import com.morningbrief.core.designsystem.MBCapsuleNav
+import com.morningbrief.core.designsystem.MBIcon
+import com.morningbrief.core.designsystem.MBIconButton
+import com.morningbrief.core.designsystem.MorningBriefDimensions
 import com.morningbrief.core.designsystem.MorningBriefSpacing
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private data class LegalSection(val heading: String, val body: String)
+private sealed interface LegalBlock {
+    data class Paragraph(val text: String) : LegalBlock
+    data class Ordered(val number: String, val text: String) : LegalBlock
+    data class Bullet(val text: String) : LegalBlock
+}
+
+private data class LegalSection(val heading: String, val blocks: List<LegalBlock>)
+
+private data class LegalDocument(
+    val title: String,
+    val effectiveDate: String,
+    val sections: List<LegalSection>,
+)
 
 @Composable
 fun LegalScreen(
@@ -41,11 +62,12 @@ fun LegalScreen(
     kind: String,
     onBack: () -> Unit,
 ) {
+    val colors = LocalMorningBriefColors.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var confirmDelete by remember { mutableStateOf(false) }
     var deleteMessage by remember { mutableStateOf<String?>(null) }
-    var sections by remember(kind) { mutableStateOf<List<LegalSection>>(emptyList()) }
+    var document by remember(kind) { mutableStateOf<LegalDocument?>(null) }
     var loadError by remember(kind) { mutableStateOf<String?>(null) }
     val title = when (kind) {
         "privacy" -> "隐私政策"
@@ -63,79 +85,181 @@ fun LegalScreen(
             withContext(Dispatchers.IO) {
                 context.assets.open(asset).bufferedReader().use { it.readText() }
             }
-        }.onSuccess { sections = parseLegalSections(it) }
+        }.onSuccess { document = parseLegalDocument(it) }
             .onFailure { loadError = "协议全文加载失败，请重试" }
     }
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize().testTag("legal-$kind"),
-        contentPadding = PaddingValues(bottom = MorningBriefSpacing.xl),
-        verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.md),
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(colors.page)
+            .testTag("legal-$kind"),
     ) {
-        item {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = MorningBriefSpacing.lg, vertical = MorningBriefSpacing.md),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                TextButton(onClick = onBack) { Text("返回") }
-                Text(title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-            }
-        }
-        when (kind) {
-            "privacy" -> {
-                sections.forEach { section ->
-                    item { LegalCard(section.heading, section.body) }
-                }
-                loadError?.let { message ->
-                    item { LegalCard("加载失败", message) }
-                }
-                item { LegalCard("权限说明", "网络：刷新节目与下载；通知：播放控制与更新提醒；前台服务：后台音频播放；存储：仅 app 私有目录，不申请广泛存储权限。不申请通讯录、定位、相机、麦克风或广告标识。") }
-                item { LegalCard("AI 内容标识", "AI 生成文稿与摘要均带「AI 生成」标识和免责声明；来源链接保留原发布者；重要信息请以来源原文为准。") }
-                item { LegalCard("数据删除", "本页可删除本机数据库（频道、节目缓存、收藏、进度、下载索引、搜索历史、评论）与 app 私有下载文件；已绑定账号的服务器数据通过服务端删除接口同步清理，未绑定账号不会上传任何数据。") }
+        MBCapsuleNav(
+            title = title,
+            leading = {
+                MBIconButton(
+                    icon = MBIcon.Back,
+                    contentDescription = "返回",
+                    onClick = onBack,
+                )
+            },
+        )
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().testTag("legal-list-$kind"),
+            contentPadding = PaddingValues(bottom = MorningBriefSpacing.xl),
+            verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.md),
+        ) {
+            document?.let { current ->
                 item {
-                    Button(
-                        onClick = { confirmDelete = true },
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = MorningBriefSpacing.lg).testTag("delete-local-data"),
-                    ) { Text("删除本地数据") }
-                }
-            }
-            "terms" -> {
-                sections.forEach { section ->
-                    item { LegalCard(section.heading, section.body) }
-                }
-                loadError?.let { message ->
-                    item { LegalCard("加载失败", message) }
-                }
-            }
-            else -> {
-                item { LegalCard("将删除什么", "本地数据库（频道、节目缓存、收藏、进度、下载索引、搜索历史、评论）与 app 私有下载文件；本机反馈记录。") }
-                item { LegalCard("不会删除什么", "已安装应用本身；未绑定账号时不存在服务端数据。已绑定账号的服务器数据由服务端删除接口处理，需联网并在账号服务接通后生效。") }
-                item {
-                    Button(
-                        onClick = { confirmDelete = true },
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = MorningBriefSpacing.lg).testTag("delete-all-data"),
-                    ) { Text("删除我的本地数据") }
-                }
-                deleteMessage?.let { message ->
-                    item {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = MorningBriefDimensions.pagePadding),
+                        verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.xxs),
+                    ) {
                         Text(
-                            message,
-                            modifier = Modifier.padding(horizontal = MorningBriefSpacing.lg),
-                            color = MaterialTheme.colorScheme.primary,
+                            text = current.title,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = colors.textPrimary,
+                            modifier = Modifier.testTag("legal-title"),
+                        )
+                        Text(
+                            text = "生效日期：${current.effectiveDate}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.textSecondary,
+                            modifier = Modifier.testTag("legal-effective-date"),
                         )
                     }
                 }
             }
-        }
-        if (kind == "privacy" || kind == "terms") {
-            item {
-                Text(
-                    "公开地址（HTTPS）：https://github.com/wangnan05563/MorningBrief/blob/main/docs/legal/android-" +
-                        if (kind == "privacy") "privacy.md" else "terms.md",
-                    modifier = Modifier.padding(horizontal = MorningBriefSpacing.lg),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+
+            when (kind) {
+                "privacy" -> {
+                    document?.sections?.forEachIndexed { index, section ->
+                        item {
+                            LegalCard(
+                                title = section.heading,
+                                blocks = section.blocks,
+                                modifier = Modifier.testTag("legal-section-$index"),
+                            )
+                        }
+                    }
+                    loadError?.let { message ->
+                        item { LegalCard("加载失败", listOf(LegalBlock.Paragraph(message))) }
+                    }
+                    item {
+                        LegalCard(
+                            "权限说明",
+                            listOf(
+                                LegalBlock.Paragraph(
+                                    "网络：刷新节目与下载；通知：播放控制与更新提醒；前台服务：后台音频播放；存储：仅 app 私有目录，不申请广泛存储权限。不申请通讯录、定位、相机、麦克风或广告标识。",
+                                ),
+                            ),
+                            modifier = Modifier.testTag("legal-supplement-permissions"),
+                        )
+                    }
+                    item {
+                        LegalCard(
+                            "AI 内容标识",
+                            listOf(
+                                LegalBlock.Paragraph(
+                                    "AI 生成文稿与摘要均带「AI 生成」标识和免责声明；来源链接保留原发布者；重要信息请以来源原文为准。",
+                                ),
+                            ),
+                            modifier = Modifier.testTag("legal-supplement-ai"),
+                        )
+                    }
+                    item {
+                        LegalCard(
+                            "数据删除",
+                            listOf(
+                                LegalBlock.Paragraph(
+                                    "本页可删除本机数据库（频道、节目缓存、收藏、进度、下载索引、搜索历史、评论）与 app 私有下载文件；已绑定账号的服务器数据通过服务端删除接口同步清理，未绑定账号不会上传任何数据。",
+                                ),
+                            ),
+                            modifier = Modifier.testTag("legal-supplement-delete"),
+                        )
+                    }
+                    item {
+                        Button(
+                            onClick = { confirmDelete = true },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = MorningBriefDimensions.pagePadding)
+                                .testTag("delete-local-data"),
+                        ) { Text("删除本地数据") }
+                    }
+                }
+                "terms" -> {
+                    document?.sections?.forEachIndexed { index, section ->
+                        item {
+                            LegalCard(
+                                title = section.heading,
+                                blocks = section.blocks,
+                                modifier = Modifier.testTag("legal-section-$index"),
+                            )
+                        }
+                    }
+                    loadError?.let { message ->
+                        item { LegalCard("加载失败", listOf(LegalBlock.Paragraph(message))) }
+                    }
+                }
+                else -> {
+                    item {
+                        LegalCard(
+                            "将删除什么",
+                            listOf(
+                                LegalBlock.Paragraph(
+                                    "本地数据库（频道、节目缓存、收藏、进度、下载索引、搜索历史、评论）与 app 私有下载文件；本机反馈记录。",
+                                ),
+                            ),
+                        )
+                    }
+                    item {
+                        LegalCard(
+                            "不会删除什么",
+                            listOf(
+                                LegalBlock.Paragraph(
+                                    "已安装应用本身；未绑定账号时不存在服务端数据。已绑定账号的服务器数据由服务端删除接口处理，需联网并在账号服务接通后生效。",
+                                ),
+                            ),
+                        )
+                    }
+                    item {
+                        Button(
+                            onClick = { confirmDelete = true },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = MorningBriefDimensions.pagePadding)
+                                .testTag("delete-all-data"),
+                        ) { Text("删除我的本地数据") }
+                    }
+                    deleteMessage?.let { message ->
+                        item {
+                            Text(
+                                message,
+                                modifier = Modifier.padding(horizontal = MorningBriefDimensions.pagePadding),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = colors.brand,
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (kind == "privacy" || kind == "terms") {
+                item {
+                    Text(
+                        "公开地址（HTTPS）：https://github.com/wangnan05563/MorningBrief/blob/main/docs/legal/android-" +
+                            if (kind == "privacy") "privacy.md" else "terms.md",
+                        modifier = Modifier
+                            .padding(horizontal = MorningBriefDimensions.pagePadding)
+                            .testTag("legal-public-url"),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.textSecondary,
+                    )
+                }
             }
         }
     }
@@ -169,41 +293,148 @@ fun LegalScreen(
     }
 }
 
-private fun parseLegalSections(markdown: String): List<LegalSection> {
+private val orderedItemPattern = Regex("""^(\d+)\.\s+(.+)$""")
+private val bulletItemPattern = Regex("""^[-*]\s+(.+)$""")
+
+private fun parseLegalDocument(markdown: String): LegalDocument {
+    var title = ""
+    var effectiveDate = ""
     val sections = mutableListOf<LegalSection>()
-    var heading = ""
-    val body = StringBuilder()
-    fun flush() {
-        if (heading.isNotBlank() && body.isNotBlank()) {
-            sections += LegalSection(heading, body.toString().trim())
-        }
-        heading = ""
-        body.clear()
+    var heading: String? = null
+    val blocks = mutableListOf<LegalBlock>()
+    val paragraph = StringBuilder()
+
+    fun flushParagraph() {
+        val text = cleanLegalText(paragraph.toString())
+        if (text.isNotBlank()) blocks += LegalBlock.Paragraph(text)
+        paragraph.clear()
     }
+
+    fun flushSection() {
+        flushParagraph()
+        heading?.takeIf { it.isNotBlank() }?.let { current ->
+            sections += LegalSection(current, blocks.toList())
+        }
+        heading = null
+        blocks.clear()
+    }
+
     markdown.lineSequence().forEach { raw ->
         val line = raw.trim()
+        val ordered = orderedItemPattern.matchEntire(line)
+        val bullet = bulletItemPattern.matchEntire(line)
         when {
-            line.startsWith("## ") -> {
-                flush()
-                heading = line.removePrefix("## ").trim()
+            line.startsWith("# ") && title.isBlank() -> {
+                title = cleanLegalText(line.removePrefix("# "))
             }
-            line.startsWith("# ") || line.isBlank() -> Unit
-            else -> body.append(line.replace("`", "").replace("**", "")).append('\n')
+            line.startsWith("## ") -> {
+                flushSection()
+                heading = cleanLegalText(line.removePrefix("## "))
+            }
+            heading == null && line.startsWith("生效日期") -> {
+                effectiveDate = cleanLegalText(
+                    line.removePrefix("生效日期").trim().removePrefix("：").trim(),
+                )
+            }
+            line.isBlank() -> flushParagraph()
+            heading == null -> Unit
+            ordered != null -> {
+                flushParagraph()
+                blocks += LegalBlock.Ordered(ordered.groupValues[1], cleanLegalText(ordered.groupValues[2]))
+            }
+            bullet != null -> {
+                flushParagraph()
+                blocks += LegalBlock.Bullet(cleanLegalText(bullet.groupValues[1]))
+            }
+            else -> {
+                if (paragraph.isNotEmpty()) paragraph.append(' ')
+                paragraph.append(cleanLegalText(line))
+            }
         }
     }
-    flush()
-    return sections
+    flushSection()
+    return LegalDocument(title = title, effectiveDate = effectiveDate, sections = sections)
+}
+
+private fun cleanLegalText(raw: String): String =
+    raw.replace("`", "").replace("**", "").trim()
+
+@Composable
+private fun LegalCard(
+    title: String,
+    blocks: List<LegalBlock>,
+    modifier: Modifier = Modifier,
+) {
+    val colors = LocalMorningBriefColors.current
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = MorningBriefDimensions.pagePadding),
+        shape = RoundedCornerShape(MorningBriefDimensions.cornerLarge),
+        colors = CardDefaults.cardColors(containerColor = colors.card),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+    ) {
+        Column(
+            modifier = Modifier.padding(MorningBriefSpacing.md),
+            verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleLarge,
+                color = colors.textPrimary,
+            )
+            LegalBlocks(blocks)
+        }
+    }
 }
 
 @Composable
-private fun LegalCard(title: String, body: String) {
-    Card(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = MorningBriefSpacing.lg),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-    ) {
-        Column(modifier = Modifier.padding(MorningBriefSpacing.md), verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.xs)) {
-            Text(title, fontWeight = FontWeight.SemiBold)
-            Text(body, style = MaterialTheme.typography.bodyMedium)
+private fun LegalBlocks(blocks: List<LegalBlock>) {
+    val colors = LocalMorningBriefColors.current
+    Column(verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm)) {
+        blocks.forEach { block ->
+            when (block) {
+                is LegalBlock.Paragraph -> Text(
+                    text = block.text,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = colors.textPrimary,
+                )
+                is LegalBlock.Ordered -> Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.Top,
+                ) {
+                    Text(
+                        text = "${block.number}.",
+                        modifier = Modifier.width(30.dp).padding(end = 4.dp),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = colors.brand,
+                        textAlign = TextAlign.End,
+                    )
+                    Text(
+                        text = block.text,
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = colors.textPrimary,
+                    )
+                }
+                is LegalBlock.Bullet -> Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.Top,
+                ) {
+                    Text(
+                        text = "•",
+                        modifier = Modifier.width(30.dp).padding(end = 4.dp),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = colors.brand,
+                    )
+                    Text(
+                        text = block.text,
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = colors.textPrimary,
+                    )
+                }
+            }
         }
     }
 }
