@@ -46,6 +46,6 @@ fun buildMorningQueue(
         .toList()
 }
 
-/** 蜂窝网络且开启仅 Wi-Fi 自动播放时只入队，不自动播。 */
+/** 非 Wi-Fi 网络且开启仅 Wi-Fi 自动播放时只入队，不自动播。 */
 fun shouldAutoPlayMorningListen(isWifi: Boolean, wifiOnlyAutoplay: Boolean): Boolean =
     isWifi || !wifiOnlyAutoplay

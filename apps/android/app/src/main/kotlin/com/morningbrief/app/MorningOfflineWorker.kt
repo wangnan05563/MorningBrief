@@ -143,13 +143,23 @@ class MorningOfflineWorker(
             at = System.currentTimeMillis(),
             episodeIds = trackedIds,
         )
-        return if (failed.isEmpty()) Result.success() else Result.retry()
+        if (failed.isEmpty()) return Result.success()
+
+        // 配额/空间/404 重试也不会成功，继续 Result.retry() 只会无意义地消耗电量。
+        val permanentFailure = failed.all { episode ->
+            recordsAfter[episode.id]?.error
+                ?.substringBefore('|')
+                ?.trim()
+                .let { it == "ERR_QUOTA" || it == "ERR_SPACE" || it == "ERR_HTTP_404" }
+        }
+        return if (permanentFailure) Result.success() else Result.retry()
     }
 
     private fun networkAvailable(): Boolean {
         val manager = applicationContext.getSystemService(ConnectivityManager::class.java) ?: return false
         val caps = manager.getNetworkCapabilities(manager.activeNetwork) ?: return false
-        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+            caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
     }
 
     private fun isCharging(): Boolean {

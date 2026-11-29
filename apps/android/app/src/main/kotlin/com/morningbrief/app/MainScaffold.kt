@@ -195,7 +195,7 @@ fun MainScaffold(
                             } else {
                                 Toast.makeText(
                                     context,
-                                    "已加入队列 ${fresh.size} 条 · 蜂窝网络下未自动播放",
+                                    "已加入队列 ${fresh.size} 条 · 非 Wi-Fi 网络下未自动播放",
                                     Toast.LENGTH_SHORT,
                                 ).show()
                             }

@@ -28,12 +28,13 @@ private fun readStatus(manager: ConnectivityManager?): NetworkStatus {
     val network = manager?.activeNetwork ?: return NetworkStatus(available = false)
     val caps = manager.getNetworkCapabilities(network) ?: return NetworkStatus(available = false)
     return NetworkStatus(
-        available = caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET),
+        available = caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+            caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED),
         isWifi = caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI),
     )
 }
 
-/** 观察默认网络可用性与 Wi-Fi 传输；离线时用于隐藏依赖网络的入口，蜂窝时用于晨听策略。 */
+/** 观察默认网络可用性与 Wi-Fi 传输；离线时用于隐藏依赖网络的入口，非 Wi-Fi 时用于晨听策略。 */
 @Composable
 fun rememberNetworkStatus(): NetworkStatus {
     val context = LocalContext.current
@@ -62,6 +63,11 @@ fun rememberNetworkStatus(): NetworkStatus {
             }
 
             override fun onAvailable(network: Network) = refresh()
+
+            override fun onCapabilitiesChanged(
+                network: Network,
+                networkCapabilities: NetworkCapabilities,
+            ) = refresh()
 
             override fun onLost(network: Network) = refresh()
 
