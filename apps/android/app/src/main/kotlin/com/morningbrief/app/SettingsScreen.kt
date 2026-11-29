@@ -91,8 +91,8 @@ fun SettingsScreen(
     }
     val settings by container.settingsRepository.settings.collectAsStateWithLifecycle(initialValue = null)
     val downloads by container.contentRepository.downloads().collectAsStateWithLifecycle(initialValue = emptyList())
-    val completedBytes = remember(downloads) {
-        downloads.filter { it.state == "COMPLETED" }.sumOf { it.bytes }
+    val usedBytes = remember(downloads) {
+        downloads.sumOf { it.bytes }
     }
     var showClearCache by remember { mutableStateOf(false) }
     var showMore by remember { mutableStateOf(false) }
@@ -215,7 +215,7 @@ fun SettingsScreen(
                     GroupDivider()
                     SwitchRow(
                         title = "仅 Wi-Fi 自动播放",
-                        subtitle = "蜂窝网络下只加入队列，不自动消耗流量",
+                        subtitle = "非 Wi-Fi 网络下只加入队列，不自动消耗流量",
                         checked = settings?.wifiOnlyAutoplay == true,
                         modifier = Modifier.testTag("setting-wifi-autoplay"),
                         onChange = { value -> persistSetting { container.settingsRepository.setWifiOnlyAutoplay(value) } },
@@ -302,7 +302,7 @@ fun SettingsScreen(
                     }
                     GroupDivider()
                     StorageSummary(
-                        usedBytes = completedBytes,
+                        usedBytes = usedBytes,
                         quotaBytes = settings?.downloadLimitBytes ?: 0L,
                         onClick = onDownloadManager,
                     )

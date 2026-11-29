@@ -163,6 +163,9 @@ class ContentRepository(private val local: LocalContentRepository) {
     suspend fun updateDownloadState(episodeId: String, state: String, bytes: Long, error: String? = null) =
         local.updateDownloadState(episodeId, state, bytes, error)
 
+    suspend fun updateDownloadProgress(episodeId: String, bytes: Long) =
+        local.updateDownloadProgress(episodeId, bytes)
+
     suspend fun removeDownloadRecord(episodeId: String) = local.deleteDownload(episodeId)
 
     suspend fun completedDownloadBytes(): Long = local.completedDownloadBytes()

@@ -39,6 +39,9 @@ class DownloadManager(
     private val jobs = ConcurrentHashMap<String, Job>()
     private val episodeLocks = ConcurrentHashMap<String, Mutex>()
 
+    /** 配额检查 + 占位写入必须原子化，避免两个不同 episode 并发启动时同时通过检查。 */
+    private val quotaMutex = Mutex()
+
     private fun lockFor(episodeId: String): Mutex =
         episodeLocks.computeIfAbsent(episodeId) { Mutex() }
 
@@ -191,8 +194,6 @@ class DownloadManager(
         val target = fileFor(episodeId)
         val part = partFor(episodeId)
         target.parentFile?.mkdirs()
-        val completed = repository.completedDownloadBytes()
-        val quotaLeft = (settings.downloadLimitBytes - completed).coerceAtLeast(0L)
         val estimated = existing?.totalBytes?.takeIf { it > 0 }
             ?: if (episode.audioUrl.startsWith("asset://")) assetSize(episode.audioUrl) else 8L * 1024 * 1024
         val required = (estimated * 1.2).toLong()
@@ -200,23 +201,40 @@ class DownloadManager(
             fail(episodeId, "ERR_SPACE|存储空间不足，需要约 ${formatBytes(required)}")
             return
         }
-        if (quotaLeft < estimated) {
+
+        val reserved = quotaMutex.withLock {
+            val completed = repository.completedDownloadBytes()
+            val otherReserved = repository.allDownloadRecords()
+                .filter {
+                    it.episodeId != episodeId &&
+                        it.state in setOf("QUEUED", "DOWNLOADING", "PAUSED")
+                }
+                .sumOf { record -> record.totalBytes.takeIf { it > 0L } ?: record.bytes }
+            val currentBytes = repository.downloadRecord(episodeId)?.bytes ?: 0L
+            val quotaLeft = (settings.downloadLimitBytes - completed - otherReserved - currentBytes)
+                .coerceAtLeast(0L)
+            if (quotaLeft < estimated) {
+                false
+            } else {
+                repository.saveDownloadRecord(
+                    DownloadEntity(
+                        episodeId = episodeId,
+                        state = "DOWNLOADING",
+                        bytes = part.takeIf { it.exists() }?.length() ?: 0L,
+                        totalBytes = estimated,
+                        localUri = null,
+                        quality = existing?.quality ?: "standard",
+                        error = null,
+                        updatedAt = System.currentTimeMillis(),
+                    ),
+                )
+                true
+            }
+        }
+        if (!reserved) {
             fail(episodeId, "ERR_QUOTA|已超过下载配额，可在设置中清理或调高上限")
             return
         }
-
-        repository.saveDownloadRecord(
-            DownloadEntity(
-                episodeId = episodeId,
-                state = "DOWNLOADING",
-                bytes = part.takeIf { it.exists() }?.length() ?: 0L,
-                totalBytes = existing?.totalBytes ?: 0L,
-                localUri = null,
-                quality = existing?.quality ?: "standard",
-                error = null,
-                updatedAt = System.currentTimeMillis(),
-            ),
-        )
 
         try {
             val total = when {
@@ -323,7 +341,7 @@ class DownloadManager(
                         file.write(buffer, 0, read)
                         written += read
                         if (written % (256L * 1024) < 64L * 1024) {
-                            repository.updateDownloadState(episodeId, "DOWNLOADING", written)
+                            repository.updateDownloadProgress(episodeId, written)
                         }
                     }
                 }
@@ -365,7 +383,8 @@ class DownloadManager(
     private fun networkAvailable(): Boolean {
         val manager = context.getSystemService(ConnectivityManager::class.java) ?: return false
         val caps = manager.getNetworkCapabilities(manager.activeNetwork) ?: return false
-        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+            caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
     }
 
     private fun isUnmeteredNetwork(): Boolean {

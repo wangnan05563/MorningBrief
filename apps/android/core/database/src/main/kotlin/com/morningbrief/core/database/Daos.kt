@@ -164,6 +164,10 @@ abstract class DownloadDao {
         updatedAt: Long,
     )
 
+    /** 只更新进度字节，不动 updatedAt，避免下载中每 256KB 把列表项顶到最前。 */
+    @Query("UPDATE downloads SET bytes = :bytes WHERE episodeId = :episodeId")
+    abstract suspend fun updateProgress(episodeId: String, bytes: Long)
+
     @Query("DELETE FROM downloads WHERE episodeId = :episodeId")
     abstract suspend fun delete(episodeId: String)
 

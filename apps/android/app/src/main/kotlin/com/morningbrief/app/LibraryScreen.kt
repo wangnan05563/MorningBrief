@@ -80,7 +80,7 @@ fun LibraryScreen(
             episodes.firstOrNull { it.id == item.episodeId }
         }
     }
-    val completedBytes = downloads.filter { it.state == "COMPLETED" }.sumOf { it.bytes }
+    val usedBytes = downloads.sumOf { it.bytes }
 
     LazyColumn(
         modifier = Modifier
@@ -106,7 +106,7 @@ fun LibraryScreen(
         if (kind == "downloads") {
             item {
                 DownloadStorageCard(
-                    usedBytes = completedBytes,
+                    usedBytes = usedBytes,
                     quotaBytes = quotaBytes,
                     completedCount = downloads.count { it.state == "COMPLETED" },
                     onSelectQuota = { bytes ->
