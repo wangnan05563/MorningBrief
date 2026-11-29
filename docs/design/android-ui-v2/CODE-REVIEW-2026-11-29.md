@@ -561,18 +561,19 @@ val storyItems = state.sections
 - **M1 晨听跟随筛选**：`buildMorningQueue` 改用 `filteredEpisodes/filteredChannels`；晨听空态改为“今日暂无可加入的在线节目”，并补频道筛选断言。
 - **M2 网络可用性**：`NetworkState`、`MorningOfflineWorker`、`DownloadManager` 统一要求 `NET_CAPABILITY_INTERNET && NET_CAPABILITY_VALIDATED`，并监听 `onCapabilitiesChanged`；所有“蜂窝网络”文案改为“非 Wi‑Fi 网络”。
 - **M3 文稿时间轴**：`activeScriptCueIndex` 先按 `startMs` 排序；播放位置早于首句时返回 `null`，不再提前高亮；新增首句前/乱序 cue 单测。
-- **M4 跨午夜日期**：`HomeViewModel` 注入 `Clock`，用 `todayFlow` 在日期变化时发射并 `delay` 到下一午夜；`HomeUiState.todayLabel` 由状态驱动，`HomeGreeting` 不再自己取 `LocalDate.now()`。
-- **M5 我的页真实数据**：听书订阅、今日新增、同步时间、收听分钟、订阅频道数、收藏数、晨间模式均接入 `settings/channels/episodes/progress/favorites`；周报明确标为“示例周报 · 占位”，不再冒充实测。
-- **M6 法律页解析**：列表项后的非空行作为续行合并；中文硬换行直接相连、西文按词补空格、右行标点前不补空格，消除 CJK 段落被插空格与编号断裂。
-- **M7 下载统计与配额**：存储统计改为所有下载记录 `sumOf { bytes }`（含 `.part`）；新增 `updateDownloadProgress`，进度回调不再刷新 `updatedAt`；`quotaMutex` 把配额检查与 DOWNLOADING 占位写入原子化，并按“已完成 + 其他预留 + 当前 bytes”计算，避免并发超卖。
-- **M8 永久失败重试**：`MorningOfflineWorker` 仅在存在可重试错误时 `Result.retry()`；全部为 `ERR_QUOTA/ERR_SPACE/ERR_HTTP_404` 时返回 `Result.success()`，失败原因保留在 `morningOfflineLastResult`。
+- **M4 跨午夜日期**：`HomeViewModel` 注入 `Clock`，用 `todayFlow` 在日期变化时发射并 `delay` 到下一午夜；`HomeUiState.todayLabel` 由状态驱动，`HomeGreeting` 不再自己取 `LocalDate.now()`；日期流抽为 `homeTodayFlow`，新增假 Clock + 虚拟时间的跨午夜单测。
+- **M5 我的页真实数据**：听书订阅、今日新增、同步时间、收听分钟、订阅频道数、收藏数、晨间模式均接入 `settings/channels/episodes/progress/favorites`；汇总逻辑抽为 `buildProfileLocalSummary` 并用固定时区单测同步时间/今日新增；周报明确标为“示例周报 · 占位”，不再冒充实测。
+- **M6 法律页解析**：列表项后的非空行作为续行合并；中文硬换行直接相连、西文按词补空格、右行标点前不补空格，消除 CJK 段落被插空格与编号断裂；解析器抽为独立 `LegalDocumentParser.kt`，新增续行/中英文/标点单测。
+- **M7 下载统计与配额**：存储统计改为所有下载记录 `sumOf { bytes }`（含 `.part`）；新增 `updateDownloadProgress`，进度回调不再刷新 `updatedAt`；下载实体新增 `createdAt`（Room V5 迁移 4→5），列表按 `createdAt DESC, episodeId ASC` 稳定排序；`quotaMutex` 把配额检查与 DOWNLOADING 占位写入原子化，并按“已完成 + 其他预留 + 当前 bytes”计算，避免并发超卖；配额公式与 DAO 排序均有单测。
+- **M8 永久失败重试**：`MorningOfflineWorker` 仅在存在可重试错误时 `Result.retry()`；全部为 `ERR_QUOTA/ERR_SPACE/ERR_HTTP_404` 时返回 `Result.success()`，失败原因保留在 `morningOfflineLastResult`；永久失败判定抽到 core:data 并覆盖空/未知错误码单测。
 - **M9 Hero 200% 字体**：Hero 由固定 `252dp` 改为 `heightIn(min = 252.dp)`，内容随字体撑高并预留底部天际线空间；统计标签 8sp → 11sp；新增 200% 字体不遮挡断言。
 - **M10 首页列表去重**：`storyItems` 统一排除 hero、briefs、continueEpisode 后再取 4，补 `home-story-*` 测试标记；测试用重复 key 会崩溃的构造验证去重。
 
 验证结果：
 
 - `:app:compileDebugKotlin`、`:app:compileDebugAndroidTestKotlin` 通过；
-- 单元测试 `ScriptTimelineTest` 5/5 通过（含首句前不亮、乱序 cue 排序）；
+- 单元测试 **36/36** 通过：core:data 19（含配额公式 3、永久失败判定 4）、core:database 8（含稳定排序与 V5 迁移）、app 5（法律解析 3、我的页汇总 2）、feature:home 4（跨午夜日期流 1）；
+- `ScriptTimelineTest` 5/5 通过（含首句前不亮、乱序 cue 排序）；
 - 真机 `SM-G9980` 本轮 31/31 通过：`ProfileScreenTest` 5、`HomeMorningListenUiTest` 4、`HomeFlowTest` 5、`AcceptanceT06567Test` 3、`AccessibilityT06568Test` 5、`LegalScreenUiTest` 1、`SettingsScreenTest` 2、`DetailScreenTest` 6；
 - `AcceptanceT06567Test` 因 M10 去重后原 fixture 只剩 continue 一条、精选区被正确隐藏，已补一条独立 story，断言恢复通过。
 
@@ -580,4 +581,6 @@ val storyItems = state.sections
 
 提交记录：`ebdfe67` M3、`235e7ac` M6、`a9163f3` M5/M9、`e876b4b` M7/M2、`68cd948` M2/M8、`87c64a4` M1/M4/M10。
 
-仍未闭环：`DataDeletionTest`（播放中/Worker 运行中删除后等待再断言）、`DownloadConcurrencyTest`（批量下载中 delete/enqueue 不复活）、M4 跨午夜专项测试、M5/M7/M8 的专门单测、M6 续行/中英文混排解析测试、全页 48dp 自动扫描尚未新增；M7 若要严格按创建时间稳定排序，仍需新增数据库字段/迁移。这些属于后续派生验证任务。
+补充验证提交：`9ad2296` M4 跨午夜、`88dde7a` M6 解析单测、`83c8264` M5 汇总单测、`994cdcc` M8 永久失败单测、`ef4156f` M7 稳定排序/V5 迁移/配额单测。
+
+仍未闭环：`DataDeletionTest`（播放中/Worker 运行中删除后等待再断言）、`DownloadConcurrencyTest`（批量下载中 delete/enqueue 不复活）、全页 48dp 自动扫描。M4/M5/M6/M7/M8 专项单测已补齐，M7 的 `createdAt`/V5 迁移已完成；剩余三项属于后续派生验证任务。
