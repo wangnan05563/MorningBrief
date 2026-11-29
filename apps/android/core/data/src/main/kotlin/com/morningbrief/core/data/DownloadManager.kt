@@ -39,6 +39,12 @@ class DownloadManager(
     private val jobs = ConcurrentHashMap<String, Job>()
     private val episodeLocks = ConcurrentHashMap<String, Mutex>()
 
+    /**
+     * 删除竞态墓碑：delete 先登记再取消协程，downloadBatch 在 join 后据此丢弃
+     * 刚刚被删除的集，避免批量结果读到 delete 删除记录前的瞬时快照。
+     */
+    private val deletedEpisodes = ConcurrentHashMap.newKeySet<String>()
+
     /** 配额检查 + 占位写入必须原子化，避免两个不同 episode 并发启动时同时通过检查。 */
     private val quotaMutex = Mutex()
 
@@ -51,6 +57,7 @@ class DownloadManager(
 
     fun enqueue(episodeId: String) {
         if (jobs[episodeId]?.isActive == true) return
+        deletedEpisodes.remove(episodeId)
         val job = scope.launch(Dispatchers.IO, start = CoroutineStart.LAZY) {
             try {
                 downloadWithLock(episodeId)
@@ -79,6 +86,7 @@ class DownloadManager(
                     if (existing?.isActive == true) {
                         existing.join()
                     } else {
+                        deletedEpisodes.remove(episodeId)
                         val job = launch(start = CoroutineStart.LAZY) {
                             try {
                                 downloadWithLock(episodeId)
@@ -93,15 +101,19 @@ class DownloadManager(
                         job.join()
                         jobs.remove(episodeId, job)
                     }
-                    repository.downloadRecord(episodeId)?.let { record ->
-                        DownloadedEpisode(
-                            episodeId = record.episodeId,
-                            state = record.state,
-                            bytes = record.bytes,
-                            totalBytes = record.totalBytes,
-                            localUri = record.localUri,
-                            error = record.error,
-                        )
+                    if (deletedEpisodes.contains(episodeId)) {
+                        null
+                    } else {
+                        repository.downloadRecord(episodeId)?.let { record ->
+                            DownloadedEpisode(
+                                episodeId = record.episodeId,
+                                state = record.state,
+                                bytes = record.bytes,
+                                totalBytes = record.totalBytes,
+                                localUri = record.localUri,
+                                error = record.error,
+                            )
+                        }
                     }
                 }
             }
@@ -126,6 +138,7 @@ class DownloadManager(
     suspend fun delete(episodeId: String) {
         // 删除必须等待写入协程退出并拿到同一把 episode 锁，否则 RandomAccessFile
         // 可能在记录删除后继续写回 .part/target。
+        deletedEpisodes.add(episodeId)
         jobs.remove(episodeId)?.cancelAndJoin()
         lockFor(episodeId).withLock {
             fileFor(episodeId).delete()
@@ -137,9 +150,11 @@ class DownloadManager(
     /** 删除全部下载；先 cancel+join 所有任务，再清理文件和索引。 */
     suspend fun deleteAllAndJoin() = kotlinx.coroutines.withContext(Dispatchers.IO) {
         val active = jobs.values.toList()
+        jobs.keys.toList().forEach { deletedEpisodes.add(it) }
         jobs.clear()
         active.forEach { it.cancelAndJoin() }
         repository.allDownloadRecords().forEach { record ->
+            deletedEpisodes.add(record.episodeId)
             repository.removeDownloadRecord(record.episodeId)
         }
         File(context.filesDir, "downloads").listFiles()?.forEach { file ->

@@ -1,0 +1,4 @@
+<network-security-config>
+    <!-- 仅 debug：允许 instrumentation 测试访问本机回环的慢速 HTTP 服务，release 不受影响。 -->
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>
