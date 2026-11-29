@@ -8,17 +8,23 @@ import com.morningbrief.core.database.DownloadEntity
 import com.morningbrief.core.model.DownloadedEpisode
 import com.morningbrief.core.model.Episode
 import java.io.File
+import java.io.IOException
 import java.io.RandomAccessFile
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * T06369：单集/批量下载、断点续传、仅 Wi-Fi、空间预检与索引对账。
@@ -31,16 +37,26 @@ class DownloadManager(
     private val scope: CoroutineScope,
 ) {
     private val jobs = ConcurrentHashMap<String, Job>()
+    private val episodeLocks = ConcurrentHashMap<String, Mutex>()
+
+    private fun lockFor(episodeId: String): Mutex =
+        episodeLocks.computeIfAbsent(episodeId) { Mutex() }
+
+    private suspend fun downloadWithLock(episodeId: String) {
+        lockFor(episodeId).withLock { download(episodeId) }
+    }
 
     fun enqueue(episodeId: String) {
         if (jobs[episodeId]?.isActive == true) return
-        jobs[episodeId] = scope.launch(Dispatchers.IO) {
+        val job = scope.launch(Dispatchers.IO, start = CoroutineStart.LAZY) {
             try {
-                download(episodeId)
+                downloadWithLock(episodeId)
             } finally {
-                jobs.remove(episodeId)
+                currentCoroutineContext()[Job]?.let { current -> jobs.remove(episodeId, current) }
             }
         }
+        jobs[episodeId] = job
+        job.start()
     }
 
     fun enqueueAll(episodeIds: List<String>) {
@@ -49,32 +65,55 @@ class DownloadManager(
 
     /**
      * T06565：WorkManager 晨间离线包使用的前台可等待批量下载。
-     * 串行复用既有 [download] 的仅 Wi-Fi/配额/空间校验，避免并发下载同时读取配额造成超卖。
+     * 外部批量下载也注册到 [jobs] 并复用 per-episode [Mutex]，
+     * 保证 UI 的删除/暂停/重试不会与 Worker 写同一集。
      */
     suspend fun downloadBatch(episodeIds: List<String>): List<DownloadedEpisode> =
         kotlinx.coroutines.withContext(Dispatchers.IO) {
             episodeIds.distinct().mapNotNull { episodeId ->
-                download(episodeId)
-                repository.downloadRecord(episodeId)?.let { record ->
-                    DownloadedEpisode(
-                        episodeId = record.episodeId,
-                        state = record.state,
-                        bytes = record.bytes,
-                        totalBytes = record.totalBytes,
-                        localUri = record.localUri,
-                        error = record.error,
-                    )
+                coroutineScope {
+                    val existing = jobs[episodeId]
+                    if (existing?.isActive == true) {
+                        existing.join()
+                    } else {
+                        val job = launch(start = CoroutineStart.LAZY) {
+                            try {
+                                downloadWithLock(episodeId)
+                            } finally {
+                                currentCoroutineContext()[Job]?.let { current ->
+                                    jobs.remove(episodeId, current)
+                                }
+                            }
+                        }
+                        jobs[episodeId] = job
+                        job.start()
+                        job.join()
+                        jobs.remove(episodeId, job)
+                    }
+                    repository.downloadRecord(episodeId)?.let { record ->
+                        DownloadedEpisode(
+                            episodeId = record.episodeId,
+                            state = record.state,
+                            bytes = record.bytes,
+                            totalBytes = record.totalBytes,
+                            localUri = record.localUri,
+                            error = record.error,
+                        )
+                    }
                 }
             }
         }
 
     fun pause(episodeId: String) {
         val job = jobs.remove(episodeId) ?: return
-        job.cancel()
         scope.launch(Dispatchers.IO) {
-            val record = repository.downloadRecord(episodeId) ?: return@launch
-            if (record.state == "DOWNLOADING" || record.state == "QUEUED") {
-                repository.updateDownloadState(episodeId, "PAUSED", record.bytes)
+            // 先等下载协程真正退出，再写 PAUSED，避免暂停态被后续进度覆盖。
+            job.cancelAndJoin()
+            lockFor(episodeId).withLock {
+                val record = repository.downloadRecord(episodeId) ?: return@withLock
+                if (record.state == "DOWNLOADING" || record.state == "QUEUED") {
+                    repository.updateDownloadState(episodeId, "PAUSED", record.bytes)
+                }
             }
         }
     }
@@ -82,10 +121,27 @@ class DownloadManager(
     fun isActive(episodeId: String): Boolean = jobs[episodeId]?.isActive == true
 
     suspend fun delete(episodeId: String) {
-        jobs.remove(episodeId)?.cancel()
-        fileFor(episodeId).delete()
-        partFor(episodeId).delete()
-        repository.removeDownloadRecord(episodeId)
+        // 删除必须等待写入协程退出并拿到同一把 episode 锁，否则 RandomAccessFile
+        // 可能在记录删除后继续写回 .part/target。
+        jobs.remove(episodeId)?.cancelAndJoin()
+        lockFor(episodeId).withLock {
+            fileFor(episodeId).delete()
+            partFor(episodeId).delete()
+            repository.removeDownloadRecord(episodeId)
+        }
+    }
+
+    /** 删除全部下载；先 cancel+join 所有任务，再清理文件和索引。 */
+    suspend fun deleteAllAndJoin() = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        val active = jobs.values.toList()
+        jobs.clear()
+        active.forEach { it.cancelAndJoin() }
+        repository.allDownloadRecords().forEach { record ->
+            repository.removeDownloadRecord(record.episodeId)
+        }
+        File(context.filesDir, "downloads").listFiles()?.forEach { file ->
+            file.deleteRecursively()
+        }
     }
 
     /** 索引对账：完成态却找不到文件时标记为 FAILED，避免离线播放指向不存在的 URI。 */
@@ -166,14 +222,16 @@ class DownloadManager(
             val total = when {
                 episode.audioUrl.startsWith("asset://") -> copyAsset(episode, part)
                 episode.audioUrl.startsWith("file://") -> copyFile(episode, part)
-                else -> downloadHttp(episode, part, episodeId)
+                else -> downloadHttp(episode, part, episodeId, settings.wifiOnlyDownload)
             }
             require(part.length() > 0) { "empty file" }
+            currentCoroutineContext().ensureActive()
             if (target.exists()) target.delete()
             if (!part.renameTo(target)) {
                 part.copyTo(target, overwrite = true)
                 part.delete()
             }
+            currentCoroutineContext().ensureActive()
             repository.saveDownloadRecord(
                 DownloadEntity(
                     episodeId = episodeId,
@@ -192,6 +250,7 @@ class DownloadManager(
         } catch (error: Exception) {
             part.delete()
             val code = when {
+                error is WifiPolicyException -> "ERR_WIFI_REQUIRED|网络已切换为非 Wi-Fi，已停止下载"
                 error.message?.contains("404") == true -> "ERR_HTTP_404|内容已下架，请稍后重试"
                 error is java.net.SocketTimeoutException -> "ERR_TIMEOUT|下载超时，请重试"
                 error is java.net.UnknownHostException -> "ERR_NETWORK|无法连接服务器，请检查网络"
@@ -217,7 +276,12 @@ class DownloadManager(
         return part.length()
     }
 
-    private suspend fun downloadHttp(episode: Episode, part: File, episodeId: String): Long {
+    private suspend fun downloadHttp(
+        episode: Episode,
+        part: File,
+        episodeId: String,
+        wifiOnlyDownload: Boolean,
+    ): Long {
         val existingBytes = part.takeIf { it.exists() }?.length() ?: 0L
         val connection = (URL(episode.audioUrl).openConnection() as HttpURLConnection).apply {
             connectTimeout = 15_000
@@ -251,6 +315,9 @@ class DownloadManager(
                     val buffer = ByteArray(64 * 1024)
                     while (true) {
                         currentCoroutineContext().ensureActive()
+                        if (wifiOnlyDownload && !isUnmeteredNetwork()) {
+                            throw WifiPolicyException()
+                        }
                         val read = input.read(buffer)
                         if (read <= 0) break
                         file.write(buffer, 0, read)
@@ -307,6 +374,8 @@ class DownloadManager(
         return caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ||
             caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
     }
+
+    private class WifiPolicyException : IOException("Wi-Fi policy changed during download")
 
     private fun formatBytes(bytes: Long): String = when {
         bytes >= 1024L * 1024 * 1024 -> "%.1fGB".format(bytes / (1024.0 * 1024 * 1024))
