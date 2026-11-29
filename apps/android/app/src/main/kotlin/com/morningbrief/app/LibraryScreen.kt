@@ -190,22 +190,31 @@ fun LibraryScreen(
                         }
                         if (kind == "downloads" && download != null) {
                             Row(horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm)) {
-                                TextButton(onClick = { onOpenEpisode(episode.id) }) { Text("详情") }
+                                TextButton(
+                                    onClick = { onOpenEpisode(episode.id) },
+                                    modifier = Modifier.heightIn(min = 48.dp),
+                                ) { Text("详情") }
                                 if (download.state == "FAILED" && !offline) {
                                     TextButton(
                                         onClick = { scope.launch { downloadManager.enqueue(episode.id) } },
-                                        modifier = Modifier.testTag("retry-download-${episode.id}"),
+                                        modifier = Modifier
+                                            .testTag("retry-download-${episode.id}")
+                                            .heightIn(min = 48.dp),
                                     ) { Text("重试下载") }
                                 }
                                 if (download.state == "PAUSED" && !offline) {
                                     TextButton(
                                         onClick = { scope.launch { downloadManager.enqueue(episode.id) } },
-                                        modifier = Modifier.testTag("resume-download-${episode.id}"),
+                                        modifier = Modifier
+                                            .testTag("resume-download-${episode.id}")
+                                            .heightIn(min = 48.dp),
                                     ) { Text("继续下载") }
                                 }
                                 TextButton(
                                     onClick = { scope.launch { downloadManager.delete(episode.id) } },
-                                    modifier = Modifier.testTag("delete-download-${episode.id}"),
+                                    modifier = Modifier
+                                        .testTag("delete-download-${episode.id}")
+                                        .heightIn(min = 48.dp),
                                 ) { Text(deleteDownloadLabel(download.state)) }
                             }
                         }

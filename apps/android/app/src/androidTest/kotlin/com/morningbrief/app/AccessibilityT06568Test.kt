@@ -1,5 +1,7 @@
 package com.morningbrief.app
 
+import android.content.Context
+import android.content.ContextWrapper
 import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
@@ -19,6 +21,9 @@ import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.test.core.app.ApplicationProvider
+import com.morningbrief.core.data.AppDataContainer
+import com.morningbrief.core.database.DownloadEntity
+import com.morningbrief.core.database.EpisodeEntity
 import com.morningbrief.core.designsystem.MBBottomTabBar
 import com.morningbrief.core.designsystem.MBBottomTabItem
 import com.morningbrief.core.designsystem.MBCapsuleNav
@@ -36,7 +41,10 @@ import com.morningbrief.feature.home.HomeScreen
 import com.morningbrief.feature.home.HomeUiState
 import com.morningbrief.feature.detail.DetailScreen
 import com.morningbrief.feature.detail.DetailUiState
+import java.io.File
 import java.time.LocalDate
+import java.util.UUID
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -137,7 +145,7 @@ class AccessibilityT06568Test {
                 )
             }
         }
-        assertAllClickTargetsMeet48Dp("我的页")
+        assertScrollablePageClickTargetsMeet48Dp("我的页", "profile-screen")
     }
 
     @Test
@@ -159,25 +167,63 @@ class AccessibilityT06568Test {
                 )
             }
         }
-        assertAllClickTargetsMeet48Dp("设置页")
+        assertScrollablePageClickTargetsMeet48Dp("设置页", "settings-list", requireScroll = true)
     }
 
     @Test
     fun libraryClickTargetsMeet48Dp() {
-        val container = (ApplicationProvider.getApplicationContext() as MorningBriefApplication).container
-        rule.setContent {
-            MorningBriefTheme {
-                LibraryScreen(
-                    kind = "downloads",
-                    repository = container.contentRepository,
-                    downloadManager = container.downloadManager,
-                    settingsRepository = container.settingsRepository,
-                    onBack = {},
-                    onOpenEpisode = {},
-                )
+        val base = ApplicationProvider.getApplicationContext<Context>()
+        val root = File(base.cacheDir, "a11y-library-${UUID.randomUUID()}").apply { mkdirs() }
+        val isolated = IsolatedContext(base, root)
+        val container = AppDataContainer(isolated)
+        try {
+            runBlocking {
+                repeat(10) { index ->
+                    val episodeId = "ep-library-$index"
+                    container.database.episodeDao().upsert(
+                        EpisodeEntity(
+                            id = episodeId,
+                            channelId = "ch-library",
+                            title = "下载项 $index",
+                            date = today,
+                            durationMs = 60_000L,
+                            audioUrl = "asset:///demo_tone.wav",
+                            channelType = "news",
+                        ),
+                    )
+                    container.contentRepository.saveDownloadRecord(
+                        DownloadEntity(
+                            episodeId = episodeId,
+                            state = "COMPLETED",
+                            bytes = 1024L,
+                            totalBytes = 1024L,
+                            localUri = "file://${File(isolated.filesDir, "downloads/$episodeId").absolutePath}",
+                            updatedAt = index.toLong(),
+                        ),
+                    )
+                }
             }
+            rule.setContent {
+                MorningBriefTheme {
+                    LibraryScreen(
+                        kind = "downloads",
+                        repository = container.contentRepository,
+                        downloadManager = container.downloadManager,
+                        settingsRepository = container.settingsRepository,
+                        onBack = {},
+                        onOpenEpisode = {},
+                    )
+                }
+            }
+            rule.waitUntil(5_000) {
+                runCatching {
+                    rule.onNodeWithTag("library-item-ep-library-0").fetchSemanticsNode()
+                }.isSuccess
+            }
+            assertScrollablePageClickTargetsMeet48Dp("资料库", "library-downloads", requireScroll = true)
+        } finally {
+            root.deleteRecursively()
         }
-        assertAllClickTargetsMeet48Dp("资料库")
     }
 
     @Test
@@ -214,7 +260,7 @@ class AccessibilityT06568Test {
                 )
             }
         }
-        assertAllClickTargetsMeet48Dp("详情页")
+        assertScrollablePageClickTargetsMeet48Dp("详情页", "detail-root", requireScroll = true)
     }
 
     @Test
@@ -342,6 +388,33 @@ class AccessibilityT06568Test {
         assertTrue("胶囊视觉高度应为 32dp，当前 ${pillHeightDp}dp", pillHeightDp <= 32f + 0.5f)
     }
 
+    private fun assertScrollablePageClickTargetsMeet48Dp(
+        page: String,
+        rootTag: String,
+        requireScroll: Boolean = false,
+    ) {
+        var scrollCount = 0
+        while (scrollCount <= 12) {
+            assertAllClickTargetsMeet48Dp("$page[scroll=$scrollCount]")
+            val node = rule.onNodeWithTag(rootTag).fetchSemanticsNode()
+            val range = node.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange) ?: break
+            val before = range.value()
+            if (before >= range.maxValue()) break
+            val scrollBy = node.config.getOrNull(SemanticsActions.ScrollBy)?.action ?: break
+            if (!scrollBy.invoke(0f, node.size.height.toFloat() * 0.8f)) break
+            rule.waitForIdle()
+            val after = rule.onNodeWithTag(rootTag).fetchSemanticsNode()
+                .config.getOrNull(SemanticsProperties.VerticalScrollAxisRange)
+                ?.value()
+                ?: break
+            if (after <= before + 1f) break
+            scrollCount++
+        }
+        if (requireScroll) {
+            assertTrue("$page 应可滚动并覆盖屏幕外节点", scrollCount > 0)
+        }
+    }
+
     private fun assertAllClickTargetsMeet48Dp(page: String) {
         val density = rule.density.density
         val minPx = 48 * density
@@ -357,6 +430,19 @@ class AccessibilityT06568Test {
                 node.size.height >= minPx,
             )
         }
+    }
+
+    private class IsolatedContext(
+        base: Context,
+        private val root: File,
+    ) : ContextWrapper(base) {
+        override fun getApplicationContext(): Context = this
+        override fun getFilesDir(): File = root
+        override fun getCacheDir(): File = File(root, "cache").apply { mkdirs() }
+        override fun getDatabasePath(name: String): File =
+            File(root, "databases/$name").apply { parentFile?.mkdirs() }
+        override fun getSharedPreferences(name: String, mode: Int): android.content.SharedPreferences =
+            super.getSharedPreferences("a11y-library-$name", mode)
     }
 
     private fun textLayoutFor(tag: String): TextLayoutResult {
