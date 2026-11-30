@@ -238,7 +238,7 @@ class Settings(BaseSettings):
     # 用户又看到没有重试入口的网络错误。区间由后端强制执行，页面只管显示。
     # 上限 125 = 前端 130s 兜底再留 5s 回传余量；网关侧已实测不是约束：Tailscale Funnel
     # 对「origin 300s 不返回任何字节」的 GET 与 200s 的 POST 都原样透传到 200
-    # （实测记录见 docs/需求规格说明书-UX优化.md §9 DEC-UX-003）。
+    # （实测记录见 docs/requirements/admin/需求规格说明书-UX优化-v1.0.md §9 DEC-UX-003）。
     # 下限 30：再小就让 ACC-UX-701「长回答（>60s）不中断」当场不成立。
     LLM_CHAT_TIMEOUT_MIN_SEC: int = 30
     LLM_CHAT_TIMEOUT_MAX_SEC: int = 125
@@ -512,6 +512,10 @@ class Settings(BaseSettings):
     STALL_ALERT_FAIL_CAP_PER_DAY: int = 3
 
     # ---- FFmpeg 依赖 ----
+    # 公共 FFmpeg 安装目录（可选）：其下 bin/ 存放 ffmpeg.exe/ffprobe.exe + DLL，
+    # 供多个项目共用以避免每个仓库各存一份 200MB+ 二进制。
+    # 优先级：系统环境变量 FFMPEG_HOME > .env 本项 > 应用自带 ffmpeg/bin > 系统 PATH
+    FFMPEG_HOME: str = ""
     # BtbN/FFmpeg-Builds 共享构建下载源（gpl-shared，含 ffmpeg.exe/ffprobe.exe + DLL）
     # 大陆访问 GitHub 较慢时可切换镜像源
     FFMPEG_DOWNLOAD_URL: str = (

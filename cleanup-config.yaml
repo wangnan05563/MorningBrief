@@ -272,7 +272,8 @@ preserve_roots:
   - "release/"             # 运行时交付根（含发布 exe 与安装包）
   - "runtime/data/"        # 运行时数据（含 .db 用户数据 / 交付物）
   - "backend/data/"        # 活动库 news.db、素材与备份根
-  - "backend/ffmpeg/"      # 音视频处理运行时二进制
+  # 2026-11-30：ffmpeg 二进制已迁至公共目录（环境变量 FFMPEG_HOME，如 D:\code\Data_ffmpeg），
+  # 仓库内不再有 backend/ffmpeg/；若历史副本或误放出现，属可删产物，不再保留。
   - "backend/.venv/"       # 真实运行环境（根 .venv Junction 已断链，见变更记录）
   - "apps/admin-web/node_modules/"   # 前端运行时依赖（不可删）
   - "apps/miniprogram/"    # 小程序源码 / 交付物
@@ -933,7 +934,7 @@ verification:
 # ---------- 归档配置 ----------
 # Phase 6 用：清理动作记录到文档、规则写入 .gitignore
 archive:
-  changelog_path: "docs/standards/directory-structure.md"   # 变更记录（已存在）
+  changelog_path: "runtime/logs/cleanup-changelog.md"   # 变更记录（已存在）
   gitignore_path: ".gitignore"                                # 拦截规则
   # 本项目未接入 pre-commit，也无 .gitattributes；置空避免每轮空操作
   precommit_path: ""

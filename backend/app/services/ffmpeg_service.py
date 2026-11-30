@@ -17,7 +17,12 @@ from pathlib import Path
 
 import httpx
 
-from app.paths import get_app_root, resolve_ffmpeg_path, resolve_ffprobe_path
+from app.paths import (
+    get_app_root,
+    get_ffmpeg_home,
+    resolve_ffmpeg_path,
+    resolve_ffprobe_path,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -32,7 +37,14 @@ CHECK_TIMEOUT_SEC = _settings.FFMPEG_CHECK_TIMEOUT_SEC
 
 
 def _get_bundled_bin_dir() -> Path:
-    """bundled ffmpeg 二进制目录：./ffmpeg/bin/（与 paths.resolve_ffmpeg_path 一致）。"""
+    """ffmpeg 二进制安装目录。
+
+    优先公共目录 FFMPEG_HOME/bin（多项目共用，环境变量或 .env 配置），
+    未配置时回退应用自带 ./ffmpeg/bin/（与 paths.resolve_ffmpeg_path 查找顺序一致）。
+    """
+    ffmpeg_home = get_ffmpeg_home()
+    if ffmpeg_home is not None:
+        return ffmpeg_home / "bin"
     return get_app_root() / "ffmpeg" / "bin"
 
 
@@ -78,7 +90,7 @@ def check_ffmpeg() -> dict:
             "ffmpeg_path": ffmpeg_path,
             "ffprobe_path": ffprobe_path,
             "version": "",
-            "error": "ffmpeg 未安装（系统 PATH 和 bundled 目录均未找到）",
+            "error": "ffmpeg 未安装（FFMPEG_HOME 公共目录、bundled 目录和系统 PATH 均未找到）",
         }
     except subprocess.TimeoutExpired:
         return {

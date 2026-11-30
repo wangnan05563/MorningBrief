@@ -107,19 +107,61 @@ def resolve_env_path() -> Path:
     return get_app_root() / ".env"
 
 
+def get_ffmpeg_home() -> Path | None:
+    """公共 FFmpeg 安装目录（可选）。
+
+    多项目共用的 ffmpeg 二进制放在该目录的 bin/ 下（ffmpeg.exe/ffprobe.exe + DLL），
+    避免每个仓库各存一份 200MB+ 的二进制。查找顺序：
+    1. 系统环境变量 FFMPEG_HOME（推荐：全局共用，所有项目统一生效）
+    2. .env 配置项 FFMPEG_HOME（仅本项目生效，便于单点覆盖）
+
+    注意：环境变量一旦显式设置（即使为空串），就不再回退 .env——避免配置错误被静默忽略。
+
+    Returns:
+        目录 Path；未配置或路径不存在时返回 None。
+    """
+    raw = os.environ.get("FFMPEG_HOME")
+    if raw is None:
+        # 延迟导入：config 在函数内才导入 paths，模块级导入会形成循环依赖
+        try:
+            from app.config import get_settings
+
+            raw = get_settings().FFMPEG_HOME
+        except Exception:  # noqa: BLE001 - 配置不可用时退回内置路径，不应阻碍启动
+            raw = ""
+    raw = (raw or "").strip()
+    if not raw:
+        return None
+    home = Path(raw).expanduser()
+    return home if home.exists() else None
+
+
+def _ffmpeg_binary_candidates(binary_name: str) -> list[Path]:
+    """按优先级返回某 ffmpeg 二进制的候选路径。
+
+    顺序：公共目录 FFMPEG_HOME/bin → 应用自带 ffmpeg/bin → 打包态 _internal/ffmpeg/bin。
+    """
+    app_root = get_app_root()
+    candidates: list[Path] = []
+    ffmpeg_home = get_ffmpeg_home()
+    if ffmpeg_home is not None:
+        candidates.append(ffmpeg_home / "bin" / binary_name)
+    candidates.extend([
+        app_root / "ffmpeg" / "bin" / binary_name,
+        app_root / "_internal" / "ffmpeg" / "bin" / binary_name,
+    ])
+    return candidates
+
+
 def resolve_ffmpeg_path() -> str:
     """FFmpeg 可执行文件路径。
 
-    优先使用项目自带的 ffmpeg.exe（./ffmpeg/bin/），保证滤镜支持一致性
-    （loudnorm/silenceremove 等滤镜需要完整构建，精简版 ffmpeg 不支持）。
-    打包模式下 ffmpeg 在 _internal/ffmpeg/bin/ 下，需额外检查。
-    仅当项目未附带 ffmpeg 时，才回退到系统 PATH。
+    优先使用公共目录 FFMPEG_HOME/bin（多项目共用），其次应用自带的 ffmpeg.exe
+    （./ffmpeg/bin/，保证滤镜支持一致性——loudnorm/silenceremove 等滤镜需要完整构建，
+    精简版 ffmpeg 不支持）。打包模式下 ffmpeg 在 _internal/ffmpeg/bin/ 下，需额外检查。
+    仅当以上位置都没有时，才回退到系统 PATH。
     """
-    app_root = get_app_root()
-    for candidate in [
-        app_root / "ffmpeg" / "bin" / "ffmpeg.exe",
-        app_root / "_internal" / "ffmpeg" / "bin" / "ffmpeg.exe",
-    ]:
+    for candidate in _ffmpeg_binary_candidates("ffmpeg.exe"):
         if candidate.exists():
             return str(candidate)
     return "ffmpeg"
@@ -128,14 +170,10 @@ def resolve_ffmpeg_path() -> str:
 def resolve_ffprobe_path() -> str:
     """FFprobe 可执行文件路径。
 
-    与 resolve_ffmpeg_path 对称：优先项目自带，回退 PATH。
+    与 resolve_ffmpeg_path 对称：优先公共目录 FFMPEG_HOME/bin，其次应用自带，回退 PATH。
     打包模式下 ffprobe 在 _internal/ffmpeg/bin/ 下，需额外检查。
     """
-    app_root = get_app_root()
-    for candidate in [
-        app_root / "ffmpeg" / "bin" / "ffprobe.exe",
-        app_root / "_internal" / "ffmpeg" / "bin" / "ffprobe.exe",
-    ]:
+    for candidate in _ffmpeg_binary_candidates("ffprobe.exe"):
         if candidate.exists():
             return str(candidate)
     return "ffprobe"

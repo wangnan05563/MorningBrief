@@ -140,20 +140,36 @@ else:
 # Analysis
 # ============================================================
 
+# ffmpeg 二进制：优先 FFMPEG_HOME（公共目录，多项目共用一份），回退 backend/ffmpeg/bin。
+# shared build 的 ffmpeg.exe/ffprobe.exe 依赖同目录 DLL，必须整组打包；
+# 按目录收集而非硬编码 DLL 版本号，避免 ffmpeg 升级后文件名变化导致漏打。
+_ffmpeg_home = os.environ.get('FFMPEG_HOME', '').strip()
+_ffmpeg_bin_dir = (
+    os.path.join(_ffmpeg_home, 'bin') if _ffmpeg_home
+    else os.path.join(_backend_dir, 'ffmpeg', 'bin')
+)
+if not os.path.isdir(_ffmpeg_bin_dir):
+    raise SystemExit(
+        f"[spec] 未找到 ffmpeg 二进制目录：{_ffmpeg_bin_dir}\n"
+        f"        请设置环境变量 FFMPEG_HOME 指向公共 ffmpeg 安装目录（其下有 bin/），\n"
+        f"        或把二进制放回 backend/ffmpeg/bin/"
+    )
+
+_ffmpeg_binaries = []
+for _name in sorted(os.listdir(_ffmpeg_bin_dir)):
+    _lower = _name.lower()
+    if _lower.endswith('.dll'):
+        _ffmpeg_binaries.append((os.path.join(_ffmpeg_bin_dir, _name), 'ffmpeg/bin'))
+    elif _lower in ('ffmpeg.exe', 'ffprobe.exe'):
+        _ffmpeg_binaries.append((os.path.join(_ffmpeg_bin_dir, _name), 'ffmpeg/bin'))
+if not any(os.path.basename(p).lower() == 'ffmpeg.exe' for p, _ in _ffmpeg_binaries):
+    raise SystemExit(f"[spec] {_ffmpeg_bin_dir} 缺少 ffmpeg.exe，无法打包")
+print(f"[spec] ffmpeg 二进制已收集：{len(_ffmpeg_binaries)} 个文件 <- {_ffmpeg_bin_dir}")
+
 a = Analysis(
     [os.path.join(_backend_dir, 'launcher.py')],
     pathex=[_backend_dir],
-    binaries=[
-        (os.path.join(_backend_dir, 'ffmpeg', 'bin', 'ffmpeg.exe'), 'ffmpeg/bin'),
-        (os.path.join(_backend_dir, 'ffmpeg', 'bin', 'ffprobe.exe'), 'ffmpeg/bin'),
-        (os.path.join(_backend_dir, 'ffmpeg', 'bin', 'avutil-61.dll'), 'ffmpeg/bin'),
-        (os.path.join(_backend_dir, 'ffmpeg', 'bin', 'avcodec-63.dll'), 'ffmpeg/bin'),
-        (os.path.join(_backend_dir, 'ffmpeg', 'bin', 'avformat-63.dll'), 'ffmpeg/bin'),
-        (os.path.join(_backend_dir, 'ffmpeg', 'bin', 'avdevice-63.dll'), 'ffmpeg/bin'),
-        (os.path.join(_backend_dir, 'ffmpeg', 'bin', 'avfilter-12.dll'), 'ffmpeg/bin'),
-        (os.path.join(_backend_dir, 'ffmpeg', 'bin', 'swresample-7.dll'), 'ffmpeg/bin'),
-        (os.path.join(_backend_dir, 'ffmpeg', 'bin', 'swscale-10.dll'), 'ffmpeg/bin'),
-    ],
+    binaries=_ffmpeg_binaries,
     datas=datas,
     hiddenimports=hiddenimports,
     hookspath=[],

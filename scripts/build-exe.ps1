@@ -324,6 +324,33 @@ if (-not (Test-Path $setupIconPath)) {
     }
 }
 
+# ============== 3.7 解析 FFmpeg 公共目录 ==============
+# ffmpeg 二进制已从仓库迁至公共目录（多项目共用，约 210MB），MorningBrief.spec
+# 通过环境变量 FFMPEG_HOME 定位。旧终端/CI 可能未继承该变量，此处回退读取
+# backend/.env 的 FFMPEG_HOME；仍缺失则直接失败，避免打包出无 ffmpeg 的安装包。
+
+if (-not $env:FFMPEG_HOME) {
+    Write-Step "[3.7/6] 解析 FFmpeg 公共目录（FFMPEG_HOME）"
+
+    $envPath = Join-Path $backendDir ".env"
+    if (Test-Path $envPath) {
+        $hit = Select-String -Path $envPath -Pattern '^\s*FFMPEG_HOME\s*=\s*(.+?)\s*$' |
+            Select-Object -First 1
+        if ($hit) {
+            $env:FFMPEG_HOME = $hit.Matches[0].Groups[1].Value.Trim().Trim('"')
+        }
+    }
+    # 兼容历史布局：仓库内仍保留 ffmpeg 时直接使用（home 即 backend/ffmpeg）
+    if (-not $env:FFMPEG_HOME -and (Test-Path "$backendDir\ffmpeg\bin\ffmpeg.exe")) {
+        $env:FFMPEG_HOME = (Resolve-Path "$backendDir\ffmpeg").Path
+    }
+    if (-not $env:FFMPEG_HOME -or -not (Test-Path (Join-Path $env:FFMPEG_HOME "bin\ffmpeg.exe"))) {
+        Write-Err "未找到 ffmpeg：请设置系统环境变量 FFMPEG_HOME 指向公共 ffmpeg 目录（其下 bin/ 含 ffmpeg.exe）"
+        exit 1
+    }
+    Write-OK "FFMPEG_HOME=$env:FFMPEG_HOME"
+}
+
 # ============== 4. PyInstaller 打包 ==============
 
 if ($SkipPack -and (Test-Path "$distDir\MorningBrief.exe")) {
@@ -384,12 +411,17 @@ if ($SkipPack -and (Test-Path "$distDir\MorningBrief.exe")) {
             if (Test-Path $pyiWork) { Remove-Item -Recurse -Force $pyiWork -ErrorAction SilentlyContinue }
         }
 
-        $pyiProc = Start-Process -FilePath $buildPython `
-            -ArgumentList @('-m', 'PyInstaller', (Join-Path $repoRoot $specFile), '--noconfirm', '--distpath', 'release', '--workpath', (Join-Path $repoRoot "release\build")) `
-            -WorkingDirectory $repoRoot -NoNewWindow -Wait -PassThru `
-            -RedirectStandardOutput $pyiOutLog -RedirectStandardError $pyiErrLog
+        # 直接调用而非 Start-Process：Windows PowerShell 5.1 在进程环境存在大小写重复的
+        # path 键时（本机实测 Path/path/PATH 三份，由多层 shell 注入累积），
+        # Start-Process 内部建字典会抛「已添加项。字典中的关键字"Path"所添加的关键字"path"」，
+        # 与构建内容无关却会中断整轮发布。直接调用 + 文件重定向可完全避开，日志同样保留。
+        $prevEap = $ErrorActionPreference
+        $ErrorActionPreference = 'Continue'
+        & $buildPython -m PyInstaller (Join-Path $repoRoot $specFile) --noconfirm --distpath release --workpath (Join-Path $repoRoot "release\build") 1> $pyiOutLog 2> $pyiErrLog
+        $pyiExitCode = $LASTEXITCODE
+        $ErrorActionPreference = $prevEap
 
-        if ($pyiProc.ExitCode -eq 0) {
+        if ($pyiExitCode -eq 0) {
             $pyiOk = $true
             break
         }
@@ -406,7 +438,7 @@ if ($SkipPack -and (Test-Path "$distDir\MorningBrief.exe")) {
         if ($pyiCrashed) {
             Write-Warn "隔离子进程在二进制依赖分析阶段原生崩溃（非代码错误），重试后仍失败：请检查杀软/EDR 拦截与系统内存"
         }
-        throw "PyInstaller 打包失败（exit $($pyiProc.ExitCode)，完整日志: $pyiErrLog）"
+        throw "PyInstaller 打包失败（exit $pyiExitCode，完整日志: $pyiErrLog）"
     }
     Write-OK "PyInstaller 打包完成"
 }
