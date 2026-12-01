@@ -4,12 +4,17 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -97,8 +102,20 @@ fun MainScaffold(
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
+        // T06840：edge-to-edge 下内容必须按系统栏 inset 让位。显式传 systemBars 而不是
+        // 依赖版本默认值——顶部状态栏、横屏/折叠屏展开后的左右刘海都由它统一避让；
+        // 底部由 bottomBar 自己处理（见下方），Scaffold 不会重复叠加。
+        contentWindowInsets = WindowInsets.systemBars,
         bottomBar = {
-            Column {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    // 底栏背景先铺到系统栏区域，再让出导航栏/手势条高度的 inset：
+                    // 颜色无缝延伸，miniPlayer 与 tabBar 不会被手势条压住。
+                    // 横屏/分屏时 navigationBars 也会带左右 inset，一并生效。
+                    .background(colors.card)
+                    .windowInsetsPadding(WindowInsets.navigationBars),
+            ) {
                 if (route != "player" && route != "drive" && route != "profile" && !route.startsWith("settings") && !route.startsWith("episode/") && playback.episode != null) {
                     val title = playback.episode?.title.orEmpty()
                     MBMiniPlayer(

@@ -4,6 +4,7 @@ import android.content.ComponentName
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,6 +20,11 @@ class MainActivity : ComponentActivity() {
     private var mediaControllerFuture: ListenableFuture<MediaController>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // T06840：显式声明 edge-to-edge。targetSdk 35 在 Android 15 上本就强制全屏绘制，
+        // 主动调用让 26..34 的行为与 15 一致，避免同一套布局在两代系统上表现不同；
+        // 系统栏让位统一交给 Compose 的 WindowInsets（见 MainScaffold / OnboardingScreen），
+        // 不写死任何状态栏/导航栏高度。
+        enableEdgeToEdge()
         StartupTiming.markActivityCreate()
         super.onCreate(savedInstanceState)
         val app = application as MorningBriefApplication

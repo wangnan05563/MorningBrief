@@ -3,9 +3,12 @@ package com.morningbrief.app
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -30,7 +33,13 @@ fun UpdateScreen(blocked: Boolean, onRetry: () -> Unit = {}) {
     val info = remember { manager.manifest() }
     val current = remember { manager.currentVersionCode() }
     if (blocked) BackHandler(enabled = true) { /* 阻断页不可返回 */ }
-    Surface(modifier = Modifier.fillMaxSize()) {
+    Surface(
+        modifier = Modifier
+            .fillMaxSize()
+            // T06840：阻断页独立全屏渲染（不在 MainScaffold 内），按 safeDrawing 让位，
+            // 标题不被状态栏/刘海遮挡，底部说明文字不被导航条/手势条压住。
+            .windowInsetsPadding(WindowInsets.safeDrawing),
+    ) {
         Column(
             modifier = Modifier.fillMaxSize().padding(MorningBriefSpacing.xl),
             verticalArrangement = Arrangement.Center,

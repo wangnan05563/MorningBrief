@@ -7,12 +7,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -79,6 +82,11 @@ fun OnboardingScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                // T06840：首启页不在 MainScaffold 的 content 内，必须自己让位。
+                // safeDrawing = 状态栏 + 导航栏/手势条 + 刘海/挖孔 + ime：
+                // 顶部标题不再压到状态栏下，底部「完成」按钮不被手势条盖住，
+                // 键盘弹出时按钮被顶到键盘之上；折叠屏/分屏的窗口尺寸变化由同一套 inset 适配。
+                .windowInsetsPadding(WindowInsets.safeDrawing)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = MorningBriefSpacing.lg, vertical = MorningBriefSpacing.xl),
             verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.lg),
