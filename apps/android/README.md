@@ -1,6 +1,7 @@
 # MorningBrief Android
 
-T06356 产出的模块化工程骨架，仅包含可编译的模块边界与依赖配置，不包含业务实现。
+模块化 Android 客户端（Kotlin + Jetpack Compose）：`app` 壳工程 + `core:*` 基础能力 + `feature:*` 业务页面。
+T06356 先落地了可编译的模块边界与依赖配置，业务实现按 Android UI V2 逐批补齐。
 
 - 仓库文档索引：[`../../docs/README.md`](../../docs/README.md)
 - 单测定位项目根统一使用 `settings.gradle.kts`，不要依赖 `docs/README.md` 等可移动文档。
