@@ -65,24 +65,27 @@ cd apps\android
 .\gradlew.bat :app:assembleDebug
 ```
 
-### 本轮实际执行结果（2026-12-01）
+### 执行结果（2026-12-02 验证通过）
 
-- 已在本机实际发起 `:app:testDebugUnitTest`（JDK 17.0.20.1，compileSdk/targetSdk 35 组件齐全）。
-- 构建在 `:core:data:compileDebugKotlin` 中止，错误全部落在 `core/data` 的
-  `AppDataContainer.kt` / `ContentRepository.kt`：`Unresolved reference 'ApiEnvironment'`、
-  `'ContentApi'`、`'RetrofitRemoteContentSource'`、`'RemoteContentSource'`——这些类型属于
-  `core:network` 尚未落地的并行改动（工作区 WIP，对应文件尚未创建），与本次 insets
-  改造的 4 个文件没有交集。
-- 结论：**本次改动的编译级验证需在该 WIP 合入后补跑**，命令如下：
+首次在共享工作区构建时，被 `core:data` 的并行 WIP 阻断：`AppDataContainer.kt` /
+`ContentRepository.kt` 引用了 `core:network` 尚未创建的 `ApiEnvironment`、`ContentApi`、
+`RetrofitRemoteContentSource`、`RemoteContentSource`，编译错误与本次 insets 改动的
+4 个文件没有交集。
 
-  ```powershell
-  $env:JAVA_HOME = 'E:\Android\jdk17\jdk-17.0.20.1+1'
-  cd apps\android
-  .\gradlew.bat :app:testDebugUnitTest    # 含 EdgeToEdgeInsetsTest 4 条门禁
-  .\gradlew.bat :app:assembleDebug
-  ```
+为拿到确定结论，改为在**干净 HEAD 的独立 worktree**（`git worktree add`，不含任何 WIP）
+中验证本次提交：
 
-- 另注：D 盘当前可用约 9.6 GB，Android 全量构建产物会占用数 GB，构建前建议确认余量。
+| 项目 | 结果 |
+|---|---|
+| `:app:compileDebugKotlin` | 通过，296 个任务 0 错误 |
+| `:app:testDebugUnitTest` | **BUILD SUCCESSFUL**（35m 29s，107 executed / 136 from cache） |
+| `EdgeToEdgeInsetsTest` | **4/4 PASS**——`enableEdgeToEdge`、`systemBars`、`navigationBars`、`safeDrawing`、零硬编码四条门禁全绿 |
+| `LegalDocumentParserTest` | 3/3 PASS |
+| `ProfileLocalSummaryTest` | 2/2 PASS |
+
+构建环境：JDK 17.0.20.1、compileSdk/targetSdk 35、Gradle 8.9。
+命令行构建前需剔除 `CODEBUDDY_MCP_CONFIG` 等超大环境变量，否则 `gradlew` 的 `xargs`
+会报 `environment is too large for exec` 并卡在启动阶段。
 
 ### 设备矩阵（实测清单）
 
