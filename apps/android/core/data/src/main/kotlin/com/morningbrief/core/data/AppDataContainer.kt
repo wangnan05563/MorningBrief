@@ -10,7 +10,6 @@ import com.morningbrief.core.network.NetworkClient
 import com.morningbrief.core.network.NetworkConfig
 import com.morningbrief.core.network.ServerDiscovery
 import okhttp3.ConnectionSpec
-import okhttp3.OkHttpClient
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -59,19 +58,18 @@ class AppDataContainer(
         // 明文只放行 debug 构建 + 实际是 http 的开发地址；release 下 NetworkConfig 自行拒绝
         val insecure = debugBuild && baseUrl.startsWith("http://")
         val config = NetworkConfig(baseUrl = baseUrl, allowInsecure = insecure)
-        // 关键：NetworkClient 默认 connectionSpecs 只含 MODERN_TLS，不含 CLEARTEXT，
-        // http 请求会在路由选择阶段直接失败（这也是首版联调后端零请求的根因）。
-        val builder = if (insecure) {
-            OkHttpClient.Builder()
-                .connectionSpecs(listOf(ConnectionSpec.MODERN_TLS, ConnectionSpec.CLEARTEXT))
+        // 关键：明文地址必须显式传 CLEARTEXT 连接规格。NetworkClient.create 末尾统一
+        // 调用 connectionSpecs()，clientBuilder 里预置的会被覆盖（T06958 联调修复）。
+        val specs = if (insecure) {
+            listOf(ConnectionSpec.MODERN_TLS, ConnectionSpec.CLEARTEXT)
         } else {
-            OkHttpClient.Builder()
+            listOf(ConnectionSpec.MODERN_TLS)
         }
         return NetworkClient.create(
             config = config,
             tokenStore = tokenStore,
             authFailureHandler = AuthFailureHandler {},
-            clientBuilder = builder,
+            connectionSpecs = specs,
         ).create(ContentApi::class.java).also { cachedApi = it }
     }
 
