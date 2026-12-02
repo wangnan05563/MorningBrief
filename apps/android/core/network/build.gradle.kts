@@ -27,6 +27,8 @@ dependencies {
     api(libs.retrofit)
     api(libs.okhttp)
     api(libs.kotlinx.serialization.json)
+    // ServerDiscovery 需要挂起竞速探测（与 core:data 同一版本族）
+    implementation(libs.kotlinx.coroutines.android)
     implementation(libs.retrofit.kotlinx.serialization)
     implementation(libs.okhttp.logging)
 

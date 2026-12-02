@@ -1,0 +1,68 @@
+package com.morningbrief.core.network
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+/**
+ * C 端内容接口的传输模型，字段与后端 `_episode_to_dict` / 频道列表契约一一对应。
+ * 全部字段带默认值并配合 `ignoreUnknownKeys`，后端新增字段不会破坏旧客户端。
+ * 后端 id 是 int，领域模型用 String，由映射层（core:data）转换。
+ */
+@Serializable
+data class ChannelDto(
+    val id: Int = 0,
+    val name: String = "",
+    @SerialName("channel_type") val channelType: String = "news",
+    @SerialName("type_label") val typeLabel: String? = null,
+    val description: String = "",
+    @SerialName("display_order") val displayOrder: Int = 0,
+    @SerialName("is_subscribed") val isSubscribed: Boolean = false,
+)
+
+@Serializable
+data class EpisodeDto(
+    val id: Int = 0,
+    val date: String? = null,
+    val title: String = "",
+    /** 后端单位是秒（Episode.duration 列注释），映射层 ×1000 转毫秒。 */
+    val duration: Int = 0,
+    @SerialName("audio_url") val audioUrl: String? = null,
+    @SerialName("hls_url") val hlsUrl: String? = null,
+    @SerialName("cover_url") val coverUrl: String? = null,
+    val categories: List<String> = emptyList(),
+    @SerialName("channel_id") val channelId: Int = 0,
+    @SerialName("channel_cover") val channelCover: String? = null,
+    @SerialName("channel_icon") val channelIcon: String? = null,
+    @SerialName("play_count") val playCount: Int = 0,
+)
+
+@Serializable
+data class HistoryDto(
+    val list: List<EpisodeDto> = emptyList(),
+    val total: Int = 0,
+)
+
+@Serializable
+data class SegmentDto(
+    val seq: Int = 0,
+    val text: String = "",
+    @SerialName("start_ms") val startMs: Long = 0,
+    @SerialName("end_ms") val endMs: Long = 0,
+    @SerialName("cover_url") val coverUrl: String? = null,
+)
+
+@Serializable
+data class SourceDto(
+    val seq: Int = 0,
+    val title: String = "",
+    val url: String? = null,
+    val publisher: String = "",
+)
+
+@Serializable
+data class ScriptDto(
+    /** 整篇文本兜底：segments 缺失时按段落切分。 */
+    val script: String? = null,
+    val segments: List<SegmentDto> = emptyList(),
+    val sources: List<SourceDto> = emptyList(),
+)

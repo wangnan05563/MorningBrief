@@ -19,7 +19,7 @@ import kotlinx.coroutines.withContext
 
 @HiltAndroidApp
 class MorningBriefApplication : Application() {
-    val container: AppDataContainer by lazy { AppDataContainer(this) }
+    val container: AppDataContainer by lazy { AppDataContainer(this, isDebugBuild = BuildConfig.DEBUG) }
 
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var startupMaintenanceJob: Job? = null
@@ -50,6 +50,11 @@ class MorningBriefApplication : Application() {
                 container.downloadManager.reconcile()
                 // T06381/AC-12：进程重建后恢复未完成的下载；暂停态不自动复活。
                 container.downloadManager.resumePending()
+                // 生产内容同步（契约同小程序端）：隐私同意后才访问网络；
+                // 先于自动下载执行，保证订阅频道与最新节目已落库。失败静默，本地缓存兜底。
+                if (container.settingsRepository.current().privacyConsent) {
+                    runCatching { container.contentRepository.refreshFromRemote() }
+                }
             }
             // T06376：启动时为已订阅频道补齐最新 N 期；无网络/非 Wi-Fi 时由下载器拒绝并给出错误码。
             delay(1_500)

@@ -12,12 +12,19 @@ import com.morningbrief.core.model.ScriptCue
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
 
 /**
  * 内容门面：把 Room 实体映射为 UI 可用的领域模型，页面不直接依赖表结构。
- * 网络刷新由上层在 T06388 接入，当前先保证本地缓存可用。
+ * 本地优先：页面订阅 Room Flow 立即渲染缓存；远端刷新（生产 API，契约同小程序端）
+ * 由 [refreshFromRemote]/[refreshEpisodeFromRemote] 写回缓存后自动推送给页面。
  */
-class ContentRepository(private val local: LocalContentRepository) {
+class ContentRepository(
+    private val local: LocalContentRepository,
+    private val remote: RemoteContentSource? = null,
+    private val remoteEnabled: () -> Boolean = { true },
+) {
+    private val remoteSyncMutex = Mutex()
     fun channels(): Flow<List<Channel>> = local.channels().map { rows -> rows.map(::toChannel) }
 
     fun episodes(): Flow<List<Episode>> = local.episodes().map { rows -> rows.map(::toEpisode) }
@@ -113,6 +120,101 @@ class ContentRepository(private val local: LocalContentRepository) {
     }
 
     suspend fun upsertEpisode(episode: Episode) = local.upsertEpisode(toEntity(episode))
+
+    /**
+     * 全量刷新：频道 → 今日各频道最新一期 → 历史列表（前 [HISTORY_PAGES] 页）。
+     * 历史列表项不含音频地址，对每频道最新 [PREFETCH_PER_CHANNEL] 期补齐详情，
+     * 保证首页/更新页卡片可直接起播；更旧的节目在详情页打开时懒加载。
+     * 各步骤独立兜底：今日未发布（业务码 2001）不影响历史同步。
+     */
+    suspend fun refreshFromRemote() {
+        val source = remote ?: return
+        if (!remoteEnabled()) return
+        if (!remoteSyncMutex.tryLock()) return
+        try {
+            val channels = runCatching { source.channels() }.getOrNull().orEmpty()
+            if (channels.isNotEmpty()) {
+                val subscribedById = local.channels().first().associate { it.id to it.subscribed }
+                local.replaceChannels(
+                    channels.map {
+                        com.morningbrief.core.database.ChannelEntity(
+                            id = it.id,
+                            name = it.name,
+                            type = it.type.raw,
+                            coverUrl = it.coverUrl,
+                            description = it.description,
+                            subscribed = subscribedById[it.id] ?: it.subscribed,
+                            updatedAt = System.currentTimeMillis(),
+                        )
+                    },
+                )
+            }
+            val typeById = channels.associate { it.id to it.type }
+            val today = runCatching { source.today() }.getOrDefault(emptyList())
+            today.forEach { upsertMerged(it, typeById) }
+            val history = mutableListOf<Episode>()
+            for (page in 1..HISTORY_PAGES) {
+                val result = runCatching { source.history(page, HISTORY_PAGE_SIZE) }.getOrNull() ?: break
+                history += result.episodes
+                if (result.episodes.isEmpty() || history.size >= result.total) break
+            }
+            history.forEach { upsertMerged(it, typeById) }
+            history.groupBy { it.channelId }.values
+                .flatMap { rows -> rows.sortedByDescending { it.date }.take(PREFETCH_PER_CHANNEL) }
+                .forEach { candidate ->
+                    val existing = local.episode(candidate.id)
+                    if (existing != null && (existing.audioUrl.isNotBlank() || !existing.hlsUrl.isNullOrBlank())) {
+                        return@forEach
+                    }
+                    runCatching { source.episode(candidate.id) }.getOrNull()?.let { upsertMerged(it, typeById) }
+                }
+        } finally {
+            remoteSyncMutex.unlock()
+        }
+    }
+
+    /** 详情页懒加载：补齐音频地址与文稿/时间轴/来源，写回缓存。 */
+    suspend fun refreshEpisodeFromRemote(id: String): Episode? {
+        val source = remote ?: return null
+        if (!remoteEnabled()) return null
+        val detail = runCatching { source.episode(id) }.getOrNull() ?: return null
+        val script = runCatching { source.script(id) }.getOrNull()
+        val enriched = detail.copy(
+            script = script?.paragraphs.orEmpty(),
+            scriptCues = script?.cues.orEmpty(),
+            sources = script?.sources.orEmpty(),
+        )
+        upsertMerged(enriched, emptyMap())
+        return episode(id)
+    }
+
+    /** 起播兜底：列表项可能尚无音频地址，先补详情再交给播放器；失败时原样返回。 */
+    suspend fun ensurePlayable(episode: Episode): Episode {
+        if (!remoteEnabled()) return episode
+        if (episode.audioUrl.isNotBlank() || !episode.hlsUrl.isNullOrBlank()) return episode
+        return refreshEpisodeFromRemote(episode.id) ?: episode
+    }
+
+    /**
+     * 远端条目写回缓存时保留本地已有内容：列表项不带音频/文稿，不能把详情补齐的字段冲掉；
+     * 频道类型以频道列表为准，缺失时回退本地缓存。
+     */
+    private suspend fun upsertMerged(remoteEpisode: Episode, typeById: Map<String, ChannelType>) {
+        val existing = local.episode(remoteEpisode.id)
+        val merged = remoteEpisode.copy(
+            channelType = typeById[remoteEpisode.channelId]
+                ?: remoteEpisode.channelType.takeIf { it != ChannelType.UNKNOWN }
+                ?: ChannelType.from(existing?.channelType),
+            audioUrl = remoteEpisode.audioUrl.ifBlank { existing?.audioUrl.orEmpty() },
+            hlsUrl = remoteEpisode.hlsUrl ?: existing?.hlsUrl,
+            coverUrl = remoteEpisode.coverUrl ?: existing?.coverUrl,
+            script = remoteEpisode.script.ifEmpty { existing?.let { decodeScript(it.script) }.orEmpty() },
+            scriptCues = remoteEpisode.scriptCues.ifEmpty { existing?.let { decodeScriptCues(it.scriptCues) }.orEmpty() },
+            sources = remoteEpisode.sources.ifEmpty { existing?.let { decodeSources(it.sources) }.orEmpty() },
+            updatedAt = maxOf(remoteEpisode.updatedAt, existing?.updatedAt ?: 0L),
+        )
+        local.upsertEpisode(toEntity(merged))
+    }
 
     suspend fun progressOf(episodeId: String): PlayProgress? = local.progressOf(episodeId)?.let {
         PlayProgress(it.episodeId, it.positionMs, it.durationMs, it.completed, it.updatedAt)
@@ -274,6 +376,9 @@ class ContentRepository(private val local: LocalContentRepository) {
     }
 
     private companion object {
+        const val HISTORY_PAGES = 2
+        const val HISTORY_PAGE_SIZE = 50
+        const val PREFETCH_PER_CHANNEL = 3
         const val PARAGRAPH_SEPARATOR = "\n\n"
         const val SOURCE_FIELD_SEPARATOR = "\u001F"
         const val SOURCE_ROW_SEPARATOR = "\u001E"
