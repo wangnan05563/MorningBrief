@@ -7,6 +7,8 @@
 ![Vue](https://img.shields.io/badge/Vue-3-4FC08D?logo=vuedotjs&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-WAL-003B57?logo=sqlite&logoColor=white)
 ![TTS](https://img.shields.io/badge/TTS-5%20%E5%BC%95%E6%93%8E-3F6C8F)
+![Android](https://img.shields.io/badge/Android-26%2B-3DDC84?logo=android&logoColor=white)
+![Kotlin](https://img.shields.io/badge/Kotlin-2.0-7F52FF?logo=kotlin&logoColor=white)
 ![CI](https://github.com/wangnan05563/MorningBrief/actions/workflows/ci.yml/badge.svg)
 
 ![项目预览](docs/github-social-preview.png)
@@ -18,6 +20,9 @@
 一个把「新闻资讯 / 专业资料」自动转成**可订阅语音节目**的完整内容生产系统：
 抓取 → AI 改写 → 语音合成 → 拼接混音 → 人工审核 → 定时发布，全链路内置，
 并以单 exe 形式交付，单机零运维运行。
+
+生产端是这个单 exe 后台，听众端有两种形态：微信小程序免下载即听，Android 原生 App 把
+后台播放、离线缓存与车载模式做成系统级能力。
 
 ## 产品一览
 
@@ -44,12 +49,13 @@
 | 广告投放位 | 3（开头 head / 中段 mid / 结尾 tail） |
 | 运营后台模块 | 18 个一级模块、45 个页面组件 |
 | 小程序页面 | 18 个 |
-| 后端接口 | 43 个路由模块、243 个端点（按路由装饰器计数） |
+| 后端接口 | 47 个路由模块、243 个端点（按路由装饰器计数） |
 | 数据模型 | 35 张业务表（SQLite WAL） |
+| Android 客户端 | 16 个 Gradle 模块（app + 8 个 core + 7 个 feature），Kotlin + Compose |
 | 质量保障 | pytest 全量回归 1694 个用例，另有前端单测、端到端用例、压测与静态扫描 |
 
 > 表内数字按下列口径复核（2026-10-30）：后台一级模块 = `src/views/` 子目录数（18），
-> 页面组件 = `src/views/**/*.vue`（45），路由模块 = `app/routers/**/*.py`（43），
+> 页面组件 = `src/views/**/*.vue`（45），路由模块 = `app/routers/**/*.py`（47），
 > 业务表 = `__tablename__` 声明数（35），小程序页面 = `app.json` 的 `pages` + `subPackages`（18），
 > 端点 = 路由装饰器计数（243）；pytest 用例数沿用 `docs/产品介绍/verify_docx.py` 的同一口径，
 > 与「测试」章节保持一致。素材渠道、投放位、工作流节点口径与需求规格说明书一致；其中「全网搜索采集」为后续新增的可选来源（默认关闭），未计入需求规格说明书的 7 类口径。
@@ -142,6 +148,22 @@
 
 ![移动端 H5「管理」——用户、反馈、频道、广告、队列、停服六个入口](docs/产品介绍/assets/12-h5-manage.png)
 
+### 11. Android 原生客户端
+
+Android 端不是小程序的套壳，而是把「通勤收听」做成一等公民：Media3 承接后台播放与锁屏/通知栏控制，
+断网时用本地缓存继续播，车内可切驾驶模式把界面简化到大按钮与语音播报。界面按 Material 3 用
+Jetpack Compose 构建，跟随系统深浅色与动态取色。
+
+| 能力面 | 实现 |
+| --- | --- |
+| 播放 | Media3 1.5.1（MediaSessionService）：后台播放、锁屏/通知控制、倍速、断点续播、播放队列 |
+| 离线 | 下载与本地缓存，断网可听；网络状态变化时给出降级提示 |
+| 数据 | Room（本地库）+ DataStore（偏好）+ Retrofit/OkHttp，直接复用后端 `/api/v1` |
+| 界面 | Compose + Material 3（动态取色、深色主题），单 Activity + Navigation Compose |
+| 工程 | Kotlin 2.0.21、Hilt 依赖注入、minSdk 26 / targetSdk 35、R8 混淆；`feature:*` 只依赖 `core:*` |
+
+> 模块边界、构建脚本与发版流程见 [`apps/android/README.md`](apps/android/README.md)。
+
 ## 谁在用，什么时候用
 
 **听众侧**（按需求规格说明书的用户画像）：通勤白领（约 50%，地铁公交上的碎片时间）、驾驶人群（约 20%，需要不分散注意力的获取方式）、中老年用户（约 20%，更适应「听」而非「读」）、内容消费者（约 10%，把节目当播客听）。
@@ -185,7 +207,7 @@
 - **5 个 TTS 引擎可插拔**：阿里云 NLS / 腾讯云 / Edge-TTS（免费）/ Kokoro / Piper（本地离线），统一 Provider 抽象，随时切换。
 - **交叉音色**：稿件分段轮流换声（轮流/随机/间隔策略），避免单一音色同质化；音色列表支持一键从官方接口同步。
 - **可选全网搜索采集**：开启 `WEB_SEARCH_ENABLED` 后，按频道 `search_prompt` 走 Bocha / Tavily 多轮检索、交叉验证、同源事件比对与去重，作为 RSS / API 之外的补充素材源；默认关闭，无凭据即整体跳过，不影响原有采集链路。
-- **跨端交付**：Vue 3 管理后台（Element Plus）+ 微信小程序（收听/订阅/下载/课程学习）+ 云函数。
+- **跨端交付**：Vue 3 管理后台（Element Plus）+ 微信小程序（收听/订阅/下载/课程学习）+ Android 原生 App（Compose，后台播放 / 离线 / 车载）+ 云函数。
 - **单机零运维**：SQLite（WAL）+ TTLCache 进程内缓存替代 MySQL/Redis，全局写序列化，单 worker 即可稳定运行。
 - **合规与安全**：内容分级提示（disclaimer）、敏感词内容安全、管理员审计日志、小程序隐私授权（`__usePrivacyCheck__`）。
 - **工程化**：pytest 全量回归（1694 个用例）、管理后台 / 小程序 `node:test` 单测、Playwright e2e、JMeter 压测、SonarQube 接入、GitHub Actions CI。
@@ -219,6 +241,7 @@
 | 内容生产 | httpx + feedparser + selectolax 抓取 · OpenAI 兼容协议接 LLM · 5 引擎 TTS · ffmpeg 拼接混音 · jieba + pyahocorasick 敏感词 |
 | 管理后台 | Vue 3.4 · Element Plus 2.14 · Pinia · Vue Router 4 · Vite 5 · Chart.js |
 | 小程序 | 微信小程序原生（基础库 3.3.4）+ 腾讯云函数（`apps/scf`） |
+| Android | Kotlin 2.0.21 · Jetpack Compose（BOM 2024.12.01）· Material 3 · Media3 1.5.1 · Hilt 2.57.1 · Room · DataStore · Navigation · Coil · minSdk 26 / targetSdk 35 |
 | 交付与质量 | PyInstaller 单 exe + Inno Setup · GitHub Actions CI · pytest 8 · node:test · Playwright 1.61（e2e）· JMeter 5.6.3（压测）· SonarQube |
 
 ## 安装
@@ -252,6 +275,19 @@ npm run build      # 生产构建，base=/news/（先跑 lint，红了不出包�
 ```bash
 cd apps/miniprogram/images/svg-src && npm install && node convert-icons.js
 ```
+
+### Android（Kotlin / Gradle）
+
+需要 JDK 17 与 Android SDK（compileSdk 35）：
+
+```powershell
+$env:JAVA_HOME = 'E:\Android\jdk17\jdk-17.0.20.1+1'
+cd apps\android
+.\gradlew.bat :app:assembleDebug        # debug APK
+.\gradlew.bat :app:testDebugUnitTest    # JVM 单测
+```
+
+首次构建需联网拉取依赖；release 打包、APK 校验与发版流程见 [`apps/android/README.md`](apps/android/README.md)。
 
 ## 快速开始
 
@@ -328,6 +364,9 @@ cd apps/admin-web && npm run test:unit
 # 小程序工具层单测
 cd apps/miniprogram && node --test "tests/*.test.js"
 
+# Android JVM 单测（Compose 门禁、设计令牌对比度、解析器）
+cd apps/android && .\gradlew.bat :app:testDebugUnitTest
+
 # 性能压测（JMeter 5.6.3）
 scripts/jmeter_test/
 
@@ -366,7 +405,8 @@ Windows PowerShell 里显式指定渠道为 `$env:PW_CHANNEL="chrome"; npm run t
 ## 目录结构
 
 ```
-├── apps/                 # 前端：admin-web（Vue 3 后台）/ miniprogram（微信小程序）/ scf（云函数）
+├── apps/                 # 客户端：admin-web（Vue 3 后台）/ miniprogram（微信小程序）
+│                         #        / android（Kotlin + Compose 原生 App）/ scf（云函数）
 ├── backend/              # FastAPI 服务（app/ + tests/ + data/ + ffmpeg/）
 │   └── app/workflow/     #   内容生产流水线（含 tts/ 五引擎、stitch/ 拼接）
 ├── docs/                 # 文档与设计源稿（assets-src/ 为社交预览图源文件；
