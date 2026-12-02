@@ -47,12 +47,12 @@ data class ScriptPayload(
 class RetrofitRemoteContentSource(private val apiProvider: suspend () -> ContentApi) : RemoteContentSource {
 
     override suspend fun channels(): List<Channel> =
-        apiProvider().channels().requireData().map { dto ->
+        apiProvider().channels().requireData().list.map { dto ->
             Channel(
                 id = dto.id.toString(),
                 name = dto.name,
                 type = dto.channelType.toChannelType(),
-                coverUrl = null,
+                coverUrl = dto.coverUrl,
                 description = dto.description,
                 subscribed = dto.isSubscribed,
             )

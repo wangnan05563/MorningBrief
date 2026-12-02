@@ -17,6 +17,18 @@ data class ChannelDto(
     val description: String = "",
     @SerialName("display_order") val displayOrder: Int = 0,
     @SerialName("is_subscribed") val isSubscribed: Boolean = false,
+    @SerialName("cover_url") val coverUrl: String? = null,
+)
+
+/**
+ * T06958 联调修正：后端 `GET /channels` 的 data 是 `{list: [...]}` 包装对象
+ * （与 `/episodes/history` 的 HistoryDto 口径一致），不是裸数组；
+ * 直接声明 List<ChannelDto> 会抛 SerializationException 并被上游
+ * runCatching 静默吞掉，导致频道表为空、首页“今日”恒为空态。
+ */
+@Serializable
+data class ChannelListDto(
+    val list: List<ChannelDto> = emptyList(),
 )
 
 @Serializable

@@ -11,7 +11,7 @@ import retrofit2.http.Query
  */
 interface ContentApi {
     @GET("channels")
-    suspend fun channels(): ApiEnvelope<List<ChannelDto>>
+    suspend fun channels(): ApiEnvelope<ChannelListDto>
 
     /** 未指定频道时返回全部频道今日最新一期（列表）；未发布时后端返回业务码 2001。 */
     @GET("episodes/today")
