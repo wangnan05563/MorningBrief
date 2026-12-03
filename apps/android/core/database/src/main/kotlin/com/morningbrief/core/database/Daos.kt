@@ -225,6 +225,10 @@ abstract class SyncOpDao {
     @Query("DELETE FROM sync_ops WHERE id = :id")
     abstract suspend fun delete(id: Long)
 
+    /** T06999：同一 episode 只保留最新一条同类型操作，避免每 15s 进度/收藏反复堆积。 */
+    @Query("DELETE FROM sync_ops WHERE type = :type")
+    abstract suspend fun deleteByType(type: String)
+
     @Query("UPDATE sync_ops SET retryCount = retryCount + 1 WHERE id = :id")
     abstract suspend fun incrementRetry(id: Long)
 

@@ -4,11 +4,13 @@ import android.content.Context
 import com.morningbrief.core.data.security.EncryptedTokenStore
 import com.morningbrief.core.database.MorningBriefDatabase
 import com.morningbrief.core.datastore.SettingsDataStore
+import com.morningbrief.core.network.AuthApi
 import com.morningbrief.core.network.AuthFailureHandler
 import com.morningbrief.core.network.ContentApi
 import com.morningbrief.core.network.NetworkClient
 import com.morningbrief.core.network.NetworkConfig
 import com.morningbrief.core.network.ServerDiscovery
+import com.morningbrief.core.network.UserDataApi
 import okhttp3.ConnectionSpec
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -74,6 +76,7 @@ class AppDataContainer(
             val effective = runCatching { discovery.discover() }.getOrDefault(discovery.currentBaseUrl)
             // 地址变化后必须丢弃旧 Retrofit 实例，否则仍会向旧 host 发请求。
             cachedApi = null
+            cachedNetworkClient = null
             runCatching {
                 val syncOk = runCatching { contentRepository.refreshFromRemote() }.isSuccess
                 val manualActive = effective == normalized
@@ -93,9 +96,12 @@ class AppDataContainer(
     @Volatile
     private var cachedApi: ContentApi? = null
 
-    private suspend fun contentApi(): ContentApi {
+    @Volatile
+    private var cachedNetworkClient: NetworkClient? = null
+
+    private suspend fun networkClient(): NetworkClient {
         discoveryJob.join()
-        cachedApi?.let { return it }
+        cachedNetworkClient?.let { return it }
         val baseUrl = discovery.currentBaseUrl
         // 明文只放行 debug 构建 + 实际是 http 的开发地址；release 下 NetworkConfig 自行拒绝
         val insecure = debugBuild && baseUrl.startsWith("http://")
@@ -112,23 +118,51 @@ class AppDataContainer(
             tokenStore = tokenStore,
             authFailureHandler = AuthFailureHandler {},
             connectionSpecs = specs,
-        ).create(ContentApi::class.java).also { cachedApi = it }
+        ).also { cachedNetworkClient = it }
+    }
+
+    private suspend fun contentApi(): ContentApi {
+        cachedApi?.let { return it }
+        return networkClient().create(ContentApi::class.java).also { cachedApi = it }
+    }
+
+    private suspend fun userDataApi(): UserDataApi = networkClient().create(UserDataApi::class.java)
+
+    private suspend fun authApi(): AuthApi = networkClient().create(AuthApi::class.java)
+
+    val localContentRepository: LocalContentRepository by lazy { LocalContentRepository(database) }
+
+    val userDataSync: UserDataSync? by lazy {
+        if (!remoteSyncEnabled) {
+            null
+        } else {
+            UserDataSync(
+                remote = RetrofitUserDataRemoteSource(
+                    apiProvider = { userDataApi() },
+                    authApiProvider = { authApi() },
+                    tokenStore = tokenStore,
+                    deviceIdProvider = { settingsDataStore.ensureDeviceId() },
+                ),
+                local = localContentRepository,
+            )
+        }
     }
 
     val contentRepository: ContentRepository by lazy {
         ContentRepository(
-            local = LocalContentRepository(database),
+            local = localContentRepository,
             remote = RetrofitRemoteContentSource { contentApi() },
             remoteEnabled = { remoteSyncEnabled },
+            userDataSync = userDataSync,
         )
     }
 
     /**
      * 仪器化测试（androidTest）断言纯本地示例数据，默认关闭生产同步避免真实数据污染；
      * 需要验证同步的用例可显式置 true。
-     * 注意：不能用 ActivityManager.isRunningInTestHarness()——模拟器镜像普遍置
-     * ro.test_harness=1，会把正常运行的模拟器/真机误判为测试环境。
-     * 仪器化运行时测试 APK 与 app 共用类加载器， runner 类可见；正常运行时不可见。
+     * 不能用 Class.forName("androidx.test.runner.AndroidJUnitRunner") 判定：debug 构建的
+     * ui-test-manifest 会把 Runner 类打进 APK，正常启动也会误判为测试进程而永久关闭远端同步。
+     * 改用框架运行时状态——只有真正存在 Instrumentation 时才算仪器化测试。
      */
     var remoteSyncEnabled: Boolean = !isRunningInstrumentedTest()
     val settingsRepository: SettingsRepository by lazy { SettingsRepository(settingsDataStore) }
@@ -138,8 +172,10 @@ class AppDataContainer(
 }
 
 private fun isRunningInstrumentedTest(): Boolean = try {
-    Class.forName("androidx.test.runner.AndroidJUnitRunner")
+    val registry = Class.forName("android.app.InstrumentationRegistry")
+    registry.getMethod("getInstrumentation").invoke(null)
     true
-} catch (_: ClassNotFoundException) {
+} catch (_: Throwable) {
+    // 类不存在（低版本系统）或当前进程没有 Instrumentation，均按正常用户进程处理。
     false
 }

@@ -267,7 +267,7 @@ private fun BindingStep(onContinue: () -> Unit) {
                 Text("当前以游客身份使用", fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(MorningBriefSpacing.xs))
                 Text(
-                    "游客也能完整收听、收藏与下载；本地数据按设备隔离，不会上传。",
+                    "游客也能完整收听、收藏与下载；收藏与进度会同步到服务端匿名账号。",
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }

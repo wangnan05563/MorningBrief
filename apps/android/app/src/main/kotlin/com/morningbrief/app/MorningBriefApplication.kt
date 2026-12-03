@@ -54,6 +54,9 @@ class MorningBriefApplication : Application() {
                 // 先于自动下载执行，保证订阅频道与最新节目已落库。失败静默，本地缓存兜底。
                 if (container.settingsRepository.current().privacyConsent) {
                     runCatching { container.contentRepository.refreshFromRemote() }
+                    // T06999：注册匿名设备账号并重放离线用户数据（隐私同意后才访问网络）。
+                    runCatching { container.userDataSync?.ensureRegistered() }
+                    runCatching { container.userDataSync?.flushPending() }
                 }
             }
             // T06376：启动时为已订阅频道补齐最新 N 期；无网络/非 Wi-Fi 时由下载器拒绝并给出错误码。

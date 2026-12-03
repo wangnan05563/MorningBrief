@@ -126,6 +126,14 @@ class LocalContentRepository(private val database: MorningBriefDatabase) {
         )
     }
 
+    /** T06999：先删同类型旧项再插入，保证离线队列只保留每个 episode 的最新状态。 */
+    suspend fun replaceSyncOp(type: String, payload: String, at: Long) {
+        database.syncOpDao().deleteByType(type)
+        database.syncOpDao().insert(
+            SyncOpEntity(type = type, payload = payload, createdAt = at),
+        )
+    }
+
     suspend fun pendingSyncOps(): List<SyncOpEntity> = database.syncOpDao().pending()
 
     suspend fun deleteSyncOp(id: Long) = database.syncOpDao().delete(id)

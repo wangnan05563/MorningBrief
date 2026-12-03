@@ -18,6 +18,25 @@ from app.services.user_service import UserService
 router = APIRouter(prefix="/api/v1/auth", tags=["C端-认证"])
 
 
+class AppRegisterRequest(BaseModel):
+    """Android 匿名设备注册请求体。"""
+    device_id: str = Field(
+        ..., min_length=8, max_length=128, description="客户端稳定安装标识"
+    )
+
+
+@router.post("/app/register")
+async def app_register(req: AppRegisterRequest, db: AsyncSession = Depends(get_db)):
+    """Android 首次签发：device_id 幂等换取 TokenPair（T06999）。
+
+    响应 data 与 app `TokenPair` 字段对齐；额外返回 user_id/openid/created 便于
+    B 端核对与客户端日志，客户端可忽略。
+    """
+    svc = UserService(db)
+    data = await svc.register_device(req.device_id)
+    return success(data=data)
+
+
 class LoginRequest(BaseModel):
     """微信登录请求体。code 来自小程序 wx.login 调用。"""
     # 微信 wx.login 返回的 code 长度约 128 字符以内、5 分钟有效

@@ -15,6 +15,12 @@ data class RefreshTokenRequest(
     @SerialName("refresh_token") val refreshToken: String,
 )
 
+/** T06999：Android 匿名设备注册请求，device_id 由 SettingsDataStore 稳定生成。 */
+@Serializable
+data class AppDeviceRegisterRequest(
+    @SerialName("device_id") val deviceId: String,
+)
+
 /**
  * 令牌存储抽象。实现方负责线程安全，并保证令牌只落在加密存储中（见 NFR-SEC-02）。
  */

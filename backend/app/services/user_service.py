@@ -1,4 +1,5 @@
-"""用户服务：微信登录、登出、用户信息。"""
+"""用户服务：微信登录、匿名设备注册、登出、用户信息。"""
+import hashlib
 from datetime import datetime, timezone
 
 import httpx
@@ -8,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import get_settings
 from app.cache.manager import cache as cache_manager
 from app.core.security import create_access_token
-from app.core.exceptions import BizError, AuthError, NotFoundError
+from app.core.exceptions import BizError, AuthError, NotFoundError, ParamError
 from app.models import User
 from app.services.blacklist_service import add_to_blacklist
 
@@ -99,6 +100,44 @@ class UserService:
                 "nickname": user.nickname,
                 "avatar": user.avatar,
             },
+        }
+
+    async def register_device(self, device_id: str) -> dict:
+        """匿名设备注册：device_id 稳定映射到同一个 C 端游客账号，返回双令牌。
+
+        为什么要哈希：device_id 是客户端安装标识，原样落库会扩大可识别面；用
+        SHA-256 派生 openid 后，服务端只保留不可逆标识，且同一设备重复注册幂等。
+        access token 用 user 型（现有接口鉴权口径），refresh token 用 app_refresh 型
+        （T06958 已支持刷新），让 app 首次拿到可轮换凭据。
+        与微信账号的合并：本期不做自动合并，游客账号 openid 前缀固定为 app_，
+        后续如接入微信绑定，可按 openid 映射或显式迁移，不在此处隐式合并。
+        """
+        raw = device_id.strip()
+        if len(raw) < 8:
+            raise ParamError("device_id 不能为空且至少 8 位")
+        openid = "app_" + hashlib.sha256(raw.encode("utf-8")).hexdigest()[:32]
+        result = await self.db.execute(select(User).where(User.openid == openid))
+        user = result.scalar_one_or_none()
+        created = user is None
+        if user is None:
+            user = User(openid=openid)
+            self.db.add(user)
+            await self.db.flush()
+
+        access_token, _access_jti, access_expires_in = create_access_token(
+            str(user.id), token_type="user"
+        )
+        refresh_token, _refresh_jti, _refresh_expires_in = create_access_token(
+            str(user.id), token_type="app_refresh"
+        )
+        await self.db.commit()
+        return {
+            "access_token": access_token,
+            "refresh_token": refresh_token,
+            "expires_in": access_expires_in,
+            "user_id": user.id,
+            "openid": user.openid,
+            "created": created,
         }
 
     async def logout(self, jti: str, exp: int, user_id: int) -> None:

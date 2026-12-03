@@ -24,6 +24,7 @@ class ContentRepository(
     private val local: LocalContentRepository,
     private val remote: RemoteContentSource? = null,
     private val remoteEnabled: () -> Boolean = { true },
+    private val userDataSync: UserDataSync? = null,
 ) {
     private val remoteSyncMutex = Mutex()
     fun channels(): Flow<List<Channel>> = local.channels().map { rows -> rows.map(::toChannel) }
@@ -229,14 +230,17 @@ class ContentRepository(
     }
 
     suspend fun saveProgress(progress: PlayProgress, queue: List<String>) {
+        val previous = local.progressOf(progress.episodeId)
+        val entity = com.morningbrief.core.database.PlayProgressEntity(
+            episodeId = progress.episodeId,
+            positionMs = progress.positionMs,
+            durationMs = progress.durationMs,
+            completed = progress.completed,
+            updatedAt = progress.updatedAt,
+            listenedSeconds = listenedSecondsDelta(previous?.positionMs, progress.positionMs),
+        )
         local.saveProgress(
-            progress = com.morningbrief.core.database.PlayProgressEntity(
-                episodeId = progress.episodeId,
-                positionMs = progress.positionMs,
-                durationMs = progress.durationMs,
-                completed = progress.completed,
-                updatedAt = progress.updatedAt,
-            ),
+            progress = entity,
             queue = queue.mapIndexed { index, id ->
                 com.morningbrief.core.database.QueueItemEntity(
                     episodeId = id,
@@ -245,9 +249,16 @@ class ContentRepository(
                 )
             },
         )
+        // T06999：本地落库后再做远端节流上报；失败转 sync_ops，不阻塞播放。
+        userDataSync?.onProgressSaved(entity)
     }
 
-    suspend fun toggleFavorite(episodeId: String): Boolean = local.toggleFavorite(episodeId)
+    suspend fun toggleFavorite(episodeId: String): Boolean {
+        val favorite = local.toggleFavorite(episodeId)
+        // T06999：本地 toggle 立即生效，远端双写失败由 UserDataSync 队列兜底。
+        userDataSync?.onFavoriteChanged(episodeId, favorite)
+        return favorite
+    }
 
     /** 详情页的「下载」入口先入队；真正的下载/校验由 T06369 的 DownloadWorker 消费 QUEUED。 */
     suspend fun requestDownload(episodeId: String) {
@@ -394,6 +405,13 @@ class ContentRepository(
         const val CUE_FIELD_SEPARATOR = "\u001F"
         const val CUE_ROW_SEPARATOR = "\u001E"
     }
+}
+
+internal fun listenedSecondsDelta(previousMs: Long?, currentMs: Long): Long {
+    if (previousMs == null) return 0L
+    val deltaSec = (currentMs - previousMs) / 1000L
+    // 播放器每 5 秒持久化一次；超过 6 秒的跳变视为拖动进度，不计入真实收听时长。
+    return if (deltaSec in 1L..6L) deltaSec else 0L
 }
 
 data class RemoteFavorite(
