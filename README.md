@@ -49,15 +49,15 @@
 | 广告投放位 | 3（开头 head / 中段 mid / 结尾 tail） |
 | 运营后台模块 | 18 个一级模块、45 个页面组件 |
 | 小程序页面 | 18 个 |
-| 后端接口 | 47 个路由模块、243 个端点（按路由装饰器计数） |
+| 后端接口 | 47 个路由模块、247 个端点（按路由装饰器计数） |
 | 数据模型 | 35 张业务表（SQLite WAL） |
 | Android 客户端 | 16 个 Gradle 模块（app + 8 个 core + 7 个 feature），Kotlin + Compose |
-| 质量保障 | pytest 全量回归 1694 个用例，另有前端单测、端到端用例、压测与静态扫描 |
+| 质量保障 | pytest 全量回归 1793 个用例，另有前端单测、端到端用例、压测与静态扫描 |
 
-> 表内数字按下列口径复核（2026-10-30）：后台一级模块 = `src/views/` 子目录数（18），
+> 表内数字按下列口径复核（2026-12-03）：后台一级模块 = `src/views/` 子目录数（18），
 > 页面组件 = `src/views/**/*.vue`（45），路由模块 = `app/routers/**/*.py`（47），
 > 业务表 = `__tablename__` 声明数（35），小程序页面 = `app.json` 的 `pages` + `subPackages`（18），
-> 端点 = 路由装饰器计数（243）；pytest 用例数沿用 `docs/产品介绍/verify_docx.py` 的同一口径，
+> 端点 = 路由装饰器计数（247）；pytest 用例数按 `pytest tests --collect-only` 口径，
 > 与「测试」章节保持一致。素材渠道、投放位、工作流节点口径与需求规格说明书一致；其中「全网搜索采集」为后续新增的可选来源（默认关闭），未计入需求规格说明书的 7 类口径。
 
 ## 核心功能与界面
@@ -210,7 +210,7 @@ Jetpack Compose 构建，跟随系统深浅色与动态取色。
 - **跨端交付**：Vue 3 管理后台（Element Plus）+ 微信小程序（收听/订阅/下载/课程学习）+ Android 原生 App（Compose，后台播放 / 离线 / 车载）+ 云函数。
 - **单机零运维**：SQLite（WAL）+ TTLCache 进程内缓存替代 MySQL/Redis，全局写序列化，单 worker 即可稳定运行。
 - **合规与安全**：内容分级提示（disclaimer）、敏感词内容安全、管理员审计日志、小程序隐私授权（`__usePrivacyCheck__`）。
-- **工程化**：pytest 全量回归（1694 个用例）、管理后台 / 小程序 `node:test` 单测、Playwright e2e、JMeter 压测、SonarQube 接入、GitHub Actions CI。
+- **工程化**：pytest 全量回归（1793 个用例）、管理后台 / 小程序 `node:test` 单测、Playwright e2e、JMeter 压测、SonarQube 接入、GitHub Actions CI。
 
 ## 架构
 
@@ -355,7 +355,7 @@ scripts/build-exe.ps1        # PyInstaller 打包 + Inno Setup 安装包
 ## 测试
 
 ```bash
-# 后端全量回归（1694 个用例，本地 Python 3.12）
+# 后端全量回归（1793 个用例，本地 Python 3.12）
 cd backend && .venv\Scripts\python -m pytest tests/ -q
 
 # 管理后台单元/契约测试（node --test，tests/unit/*.test.mjs）
@@ -410,8 +410,8 @@ Windows PowerShell 里显式指定渠道为 `$env:PW_CHANNEL="chrome"; npm run t
 ├── backend/              # FastAPI 服务（app/ + tests/ + data/ + ffmpeg/）
 │   └── app/workflow/     #   内容生产流水线（含 tts/ 五引擎、stitch/ 拼接）
 ├── docs/                 # 文档与设计源稿（assets-src/ 为社交预览图源文件；
-│   │                     #   assets/product-intro/ 为本 README 功能截图，随源码入库）
-│   └── 产品介绍/          #   对外产品介绍 Markdown 源稿 + build_docx.py（Word 由源稿编译生成）
+│   │                     #   产品介绍/assets/ 为本 README 功能截图，随源码入库）
+│   └── 产品介绍/          #   对外产品介绍 Markdown 与 Word 成品
 ├── release/              # 构建产物：MorningBrief/（PyInstaller 目录）、MorningBrief-Setup-v*.exe、assets/
 ├── runtime/              # 运行时：内网穿透二进制、日志
 ├── scripts/              # 构建 / 启停 / 压测 / 发布脚本
