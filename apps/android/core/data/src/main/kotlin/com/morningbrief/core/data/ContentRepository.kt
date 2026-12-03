@@ -1,5 +1,6 @@
 package com.morningbrief.core.data
 
+import android.util.Log
 import com.morningbrief.core.database.DownloadEntity
 import com.morningbrief.core.database.EpisodeEntity
 import com.morningbrief.core.model.Channel
@@ -132,7 +133,10 @@ class ContentRepository(
         if (!remoteEnabled()) return
         if (!remoteSyncMutex.tryLock()) return
         try {
-            val channels = runCatching { source.channels() }.getOrNull().orEmpty()
+            // T06958：同步失败不再完全静默——本地兜底仍生效，但 logcat 留痕便于联调定位。
+            val channels = runCatching { source.channels() }
+                .onFailure { Log.w(TAG, "channels 同步失败", it) }
+                .getOrNull().orEmpty()
             if (channels.isNotEmpty()) {
                 val subscribedById = local.channels().first().associate { it.id to it.subscribed }
                 local.replaceChannels(
@@ -150,11 +154,15 @@ class ContentRepository(
                 )
             }
             val typeById = channels.associate { it.id to it.type }
-            val today = runCatching { source.today() }.getOrDefault(emptyList())
+            val today = runCatching { source.today() }
+                .onFailure { Log.w(TAG, "今日节目同步失败", it) }
+                .getOrDefault(emptyList())
             today.forEach { upsertMerged(it, typeById) }
             val history = mutableListOf<Episode>()
             for (page in 1..HISTORY_PAGES) {
-                val result = runCatching { source.history(page, HISTORY_PAGE_SIZE) }.getOrNull() ?: break
+                val result = runCatching { source.history(page, HISTORY_PAGE_SIZE) }
+                    .onFailure { Log.w(TAG, "历史节目同步失败 page=$page", it) }
+                    .getOrNull() ?: break
                 history += result.episodes
                 if (result.episodes.isEmpty() || history.size >= result.total) break
             }
@@ -376,6 +384,7 @@ class ContentRepository(
     }
 
     private companion object {
+        private const val TAG = "MBContentSync"
         const val HISTORY_PAGES = 2
         const val HISTORY_PAGE_SIZE = 50
         const val PREFETCH_PER_CHANNEL = 3

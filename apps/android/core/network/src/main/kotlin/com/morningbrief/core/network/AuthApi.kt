@@ -5,6 +5,7 @@ import retrofit2.http.Body
 import retrofit2.http.POST
 
 interface AuthApi {
-    @POST("api/v1/auth/app/refresh")
+    /** baseUrl 已含 /api/v1/，这里用相对路径（T06958：原 "api/v1/..." 会拼出双前缀 404）。 */
+    @POST("auth/app/refresh")
     fun refresh(@Body request: RefreshTokenRequest): Call<ApiEnvelope<TokenPair>>
 }

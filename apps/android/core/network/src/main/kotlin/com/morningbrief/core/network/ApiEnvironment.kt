@@ -11,6 +11,8 @@ object ApiEnvironment {
     const val API_PREFIX = "/api/v1"
     const val DEFAULT_PORT = 8000
 
-    /** 公网兜底入口（Tailscale Funnel 暴露的后台）。 */
-    const val PROD_BASE_URL = "https://win-20260220ins.tailbca47.ts.net/news/api/v1/"
+    /** 公网兜底入口（Tailscale Funnel 暴露的后台）。
+     *  T06958：win-20260220ins 为旧机器已 502，更新为当前 Funnel 节点；
+     *  该域名 /api/health 携带 lan_ips，是引导地址下发（发现优先级 4）的数据源。 */
+    const val PROD_BASE_URL = "https://desktop-g10o4nl.tailbca47.ts.net/news/api/v1/"
 }
