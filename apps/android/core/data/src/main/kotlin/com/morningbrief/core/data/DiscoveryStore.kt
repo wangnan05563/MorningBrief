@@ -1,13 +1,27 @@
 package com.morningbrief.core.data
 
+import com.morningbrief.core.datastore.SettingsDataStore
 import com.morningbrief.core.network.ApiEnvironment
 import com.morningbrief.core.network.DiscoveryPreferenceStore
 import java.net.Inet4Address
 import java.net.NetworkInterface
 
+/** T06998：把服务发现偏好落到 Settings DataStore，跨进程重启保留手动地址与上次成功地址。 */
+class DataStoreDiscoveryStore(
+    private val settings: SettingsDataStore,
+) : DiscoveryPreferenceStore {
+    override suspend fun manualBaseUrl(): String? = settings.current().manualBaseUrl
+
+    override suspend fun setManualBaseUrl(url: String?) = settings.setManualBaseUrl(url)
+
+    override suspend fun lastSuccessBaseUrl(): String? = settings.current().lastSuccessBaseUrl
+
+    override suspend fun setLastSuccessBaseUrl(url: String) = settings.setLastSuccessBaseUrl(url)
+}
+
 /**
  * 服务发现偏好的内存实现：不持久化，冷启动重新发现。
- * 持久化版本（DataStore）待地址发现稳定后接入，避免过早固化 key 结构。
+ * 仅保留给隔离单测使用；应用容器使用 [DataStoreDiscoveryStore]。
  */
 class MemoryDiscoveryStore : DiscoveryPreferenceStore {
     @Volatile

@@ -50,6 +50,14 @@ data class AppSettings(
     val morningOfflineLastSuccess: Boolean = true,
     val morningOfflineLastResult: String = "",
     val morningOfflineEpisodeIds: Set<String> = emptySet(),
+    /** T06998：设置页手动配置的服务端地址（已 normalize），空表示自动发现。 */
+    val manualBaseUrl: String? = null,
+    /** 最近一次探测成功的服务端地址，冷启动优先复用。 */
+    val lastSuccessBaseUrl: String? = null,
+    /** T06998/T07000：最近一次内容同步结果，用于设置页状态展示。 */
+    val serverLastSyncAt: Long = 0L,
+    val serverLastSyncSuccess: Boolean = false,
+    val serverLastSyncMessage: String = "",
 )
 
 object SettingsKeys {
@@ -82,6 +90,11 @@ object SettingsKeys {
     val morningOfflineLastSuccess = booleanPreferencesKey("morning_offline_last_success")
     val morningOfflineLastResult = stringPreferencesKey("morning_offline_last_result")
     val morningOfflineEpisodeIds = stringSetPreferencesKey("morning_offline_episode_ids")
+    val manualBaseUrl = stringPreferencesKey("manual_base_url")
+    val lastSuccessBaseUrl = stringPreferencesKey("last_success_base_url")
+    val serverLastSyncAt = longPreferencesKey("server_last_sync_at")
+    val serverLastSyncSuccess = booleanPreferencesKey("server_last_sync_success")
+    val serverLastSyncMessage = stringPreferencesKey("server_last_sync_message")
 }
 
 class SettingsDataStore(private val context: Context) {
@@ -118,6 +131,20 @@ class SettingsDataStore(private val context: Context) {
         if (value == null) it.remove(SettingsKeys.userJson) else it[SettingsKeys.userJson] = value
     }
 
+    suspend fun setManualBaseUrl(value: String?) = update {
+        if (value == null) it.remove(SettingsKeys.manualBaseUrl) else it[SettingsKeys.manualBaseUrl] = value
+    }
+
+    suspend fun setLastSuccessBaseUrl(value: String) = update {
+        it[SettingsKeys.lastSuccessBaseUrl] = value
+    }
+
+    suspend fun setServerSyncResult(success: Boolean, message: String, at: Long) = update {
+        it[SettingsKeys.serverLastSyncAt] = at
+        it[SettingsKeys.serverLastSyncSuccess] = success
+        it[SettingsKeys.serverLastSyncMessage] = message
+    }
+
     private fun toSettings(preferences: Preferences): AppSettings = AppSettings(
         privacyAccepted = preferences[SettingsKeys.privacyAccepted] ?: false,
         privacyConsent = preferences[SettingsKeys.privacyConsent]
@@ -150,5 +177,10 @@ class SettingsDataStore(private val context: Context) {
         morningOfflineLastSuccess = preferences[SettingsKeys.morningOfflineLastSuccess] ?: true,
         morningOfflineLastResult = preferences[SettingsKeys.morningOfflineLastResult].orEmpty(),
         morningOfflineEpisodeIds = preferences[SettingsKeys.morningOfflineEpisodeIds].orEmpty(),
+        manualBaseUrl = preferences[SettingsKeys.manualBaseUrl]?.takeIf { it.isNotBlank() },
+        lastSuccessBaseUrl = preferences[SettingsKeys.lastSuccessBaseUrl]?.takeIf { it.isNotBlank() },
+        serverLastSyncAt = preferences[SettingsKeys.serverLastSyncAt] ?: 0L,
+        serverLastSyncSuccess = preferences[SettingsKeys.serverLastSyncSuccess] ?: false,
+        serverLastSyncMessage = preferences[SettingsKeys.serverLastSyncMessage].orEmpty(),
     )
 }

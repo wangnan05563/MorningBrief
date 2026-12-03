@@ -26,6 +26,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -45,7 +46,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.text.SimpleDateFormat
@@ -96,6 +100,8 @@ fun SettingsScreen(
     }
     var showClearCache by remember { mutableStateOf(false) }
     var showMore by remember { mutableStateOf(false) }
+    var showServerDialog by remember { mutableStateOf(false) }
+    var effectiveServerUrl by remember { mutableStateOf(container.currentServerBaseUrl) }
     val listState = rememberLazyListState()
 
     LaunchedEffect(focus) {
@@ -346,6 +352,39 @@ fun SettingsScreen(
                 }
             }
 
+            if (BuildConfig.DEBUG) {
+                item { SettingsSectionHeader("开发者选项") }
+                item {
+                    SettingsGroup(Modifier.testTag("settings-group-server")) {
+                        MBSettingRow(
+                            title = "服务器地址",
+                            subtitle = buildServerAddressSubtitle(
+                                manual = settings?.manualBaseUrl,
+                                effective = effectiveServerUrl,
+                            ),
+                            modifier = Modifier.testTag("setting-server-address"),
+                            onClick = { showServerDialog = true },
+                            trailing = { MBShortArrow() },
+                        )
+                        GroupDivider()
+                        MBSettingRow(
+                            title = "最近一次同步",
+                            subtitle = buildServerSyncSubtitle(settings),
+                            modifier = Modifier.testTag("setting-server-sync"),
+                            trailing = {
+                                if ((settings?.serverLastSyncAt ?: 0L) > 0L) {
+                                    Text(
+                                        if (settings?.serverLastSyncSuccess == true) "成功" else "失败",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = if (settings?.serverLastSyncSuccess == true) colors.greenInk else colors.danger,
+                                    )
+                                }
+                            },
+                        )
+                    }
+                }
+            }
+
             item { SettingsSectionHeader("关于") }
             item {
                 SettingsGroup(Modifier.testTag("settings-group-about")) {
@@ -410,6 +449,120 @@ fun SettingsScreen(
             },
         )
     }
+    if (showServerDialog) {
+        ServerAddressDialog(
+            initial = settings?.manualBaseUrl.orEmpty(),
+            effective = effectiveServerUrl,
+            onDismiss = { showServerDialog = false },
+            validate = { input -> input.isBlank() || container.discovery.normalize(input) != null },
+            onSave = { input ->
+                scope.launch {
+                    val result = container.updateManualServerUrl(input)
+                    if (result == null) {
+                        android.widget.Toast.makeText(
+                            context,
+                            "地址格式无效，请检查协议、主机或端口",
+                            android.widget.Toast.LENGTH_SHORT,
+                        ).show()
+                    } else {
+                        effectiveServerUrl = result.effectiveBaseUrl
+                        showServerDialog = false
+                        android.widget.Toast.makeText(
+                            context,
+                            if (result.normalizedBaseUrl == null) {
+                                "已恢复自动发现：${result.effectiveBaseUrl}"
+                            } else {
+                                "已保存并切换：${result.effectiveBaseUrl}"
+                            },
+                            android.widget.Toast.LENGTH_LONG,
+                        ).show()
+                    }
+                }
+            },
+        )
+    }
+}
+
+@Composable
+private fun ServerAddressDialog(
+    initial: String,
+    effective: String,
+    onDismiss: () -> Unit,
+    validate: (String) -> Boolean,
+    onSave: (String) -> Unit,
+) {
+    var input by remember(initial) { mutableStateOf(initial) }
+    var error by remember { mutableStateOf<String?>(null) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("服务器地址") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.xs)) {
+                Text(
+                    "支持 192.168.1.65、host:8000 或完整 http(s) 地址；自动补端口与 /api/v1。",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = LocalMorningBriefColors.current.textSecondary,
+                )
+                OutlinedTextField(
+                    value = input,
+                    onValueChange = {
+                        input = it
+                        error = null
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("setting-server-address-input"),
+                    label = { Text("地址") },
+                    placeholder = { Text("192.168.1.65:8000") },
+                    singleLine = true,
+                    isError = error != null,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Uri,
+                        imeAction = ImeAction.Done,
+                    ),
+                )
+                error?.let {
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = LocalMorningBriefColors.current.danger,
+                    )
+                }
+                Text(
+                    "当前生效：$effective\n留空保存表示恢复自动发现。",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = LocalMorningBriefColors.current.textSecondary,
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    if (!validate(input)) {
+                        error = "地址格式无效"
+                    } else {
+                        onSave(input)
+                    }
+                },
+            ) { Text("保存") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("取消") }
+        },
+    )
+}
+
+private fun buildServerAddressSubtitle(manual: String?, effective: String): String =
+    "当前 $effective · ${if (manual.isNullOrBlank()) "自动发现" else "手动配置"}"
+
+private fun buildServerSyncSubtitle(settings: AppSettings?): String {
+    val at = settings?.serverLastSyncAt ?: 0L
+    if (at <= 0L) return "尚无同步记录"
+    val result = if (settings?.serverLastSyncSuccess == true) "成功" else "失败"
+    val message = settings?.serverLastSyncMessage.orEmpty()
+    return listOf(formatSettingsDate(at), result)
+        .plus(message.takeIf { it.isNotBlank() }.orEmpty())
+        .joinToString(" · ")
 }
 
 @Composable

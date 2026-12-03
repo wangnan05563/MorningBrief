@@ -14,6 +14,13 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+data class ManualServerUpdate(
+    val normalizedBaseUrl: String?,
+    val effectiveBaseUrl: String,
+)
 
 /**
  * 轻量手工容器，避免在骨架阶段引入 Hilt 聚合任务的构建风险。
@@ -39,14 +46,44 @@ class AppDataContainer(
     val settingsDataStore: SettingsDataStore by lazy { SettingsDataStore(appContext) }
     val tokenStore: EncryptedTokenStore by lazy { EncryptedTokenStore(appContext) }
 
-    private val discovery = ServerDiscovery(
-        store = MemoryDiscoveryStore(),
+    private val discoveryStore = DataStoreDiscoveryStore(settingsDataStore)
+    private val discoveryMutex = Mutex()
+
+    // 供设置页展示与手动改址；release 构建内部仍跳过发现直连公网兜底。
+    val discovery = ServerDiscovery(
+        store = discoveryStore,
         isDebugBuild = isDebugBuild,
         lanIpCandidates = { lanIpCandidates() },
     )
 
     /** 后台完成一轮地址发现；失败静默，[contentApi] 侧会回退公网兜底。 */
     private val discoveryJob = downloadScope.launch { runCatching { discovery.discover() } }
+
+    val currentServerBaseUrl: String get() = discovery.currentBaseUrl
+
+    /**
+     * T06998：保存手动服务器地址并立即重新发现。
+     * 空字符串表示清除手动配置，回到自动发现；格式非法返回 null。
+     */
+    suspend fun updateManualServerUrl(raw: String?): ManualServerUpdate? {
+        val trimmed = raw?.trim().orEmpty()
+        val normalized = if (trimmed.isEmpty()) null else discovery.normalize(trimmed) ?: return null
+        discoveryJob.join()
+        return discoveryMutex.withLock {
+            discoveryStore.setManualBaseUrl(normalized)
+            val effective = runCatching { discovery.discover() }.getOrDefault(discovery.currentBaseUrl)
+            // 地址变化后必须丢弃旧 Retrofit 实例，否则仍会向旧 host 发请求。
+            cachedApi = null
+            runCatching {
+                val syncOk = runCatching { contentRepository.refreshFromRemote() }.isSuccess
+                settingsRepository.recordServerSync(
+                    success = syncOk,
+                    message = if (syncOk) "手动地址同步完成" else "手动地址同步失败",
+                )
+            }
+            ManualServerUpdate(normalizedBaseUrl = normalized, effectiveBaseUrl = effective)
+        }
+    }
 
     @Volatile
     private var cachedApi: ContentApi? = null

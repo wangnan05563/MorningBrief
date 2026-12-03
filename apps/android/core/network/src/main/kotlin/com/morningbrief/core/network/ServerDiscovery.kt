@@ -52,12 +52,20 @@ class ServerDiscovery(
             currentBaseUrl = ApiEnvironment.PROD_BASE_URL
             return currentBaseUrl
         }
+        // 手动配置是用户明确指定的入口，必须先独占探测：不能让更快的公网兜底抢赢，
+        // 否则设置页显示保存成功、实际请求却仍走旧地址。
+        val manual = normalize(store.manualBaseUrl())
+        if (manual != null && probe(manual)) {
+            runCatching { store.setLastSuccessBaseUrl(manual) }
+            currentBaseUrl = manual
+            return manual
+        }
+
         val candidates = LinkedHashSet<String>()
         fun add(url: String?) {
             val normalized = normalize(url) ?: return
             candidates += normalized
         }
-        add(store.manualBaseUrl())
         add(store.lastSuccessBaseUrl())
         runCatching { lanIpCandidates() }.getOrDefault(emptyList()).forEach(::add)
         fetchLanIpsFromBootstrap()?.forEach { ip ->
@@ -80,32 +88,45 @@ class ServerDiscovery(
 
     /**
      * 规范化用户/推断出的地址：补协议与端口、补 `/api/v1` 前缀、补末尾斜杠。
+     * 允许输入完整接口路径（如 `/api/v1/episodes/today`）或任意网页路径，统一收敛到 API base；
      * 无法形成可用地址时返回 null。
      */
     fun normalize(input: String?): String? {
-        var url = input?.trim().orEmpty()
-        if (url.isEmpty()) return null
-        if (!url.startsWith("http://") && !url.startsWith("https://")) {
-            // 末尾带 /api/v1 的一般是完整地址；纯 IP:端口 视为开发机明文入口
-            url = if (url.contains("/api/")) "https://$url" else "http://$url"
+        val raw = input?.trim().orEmpty()
+        if (raw.isEmpty()) return null
+        val withScheme = when {
+            raw.startsWith("http://", ignoreCase = true) -> raw
+            raw.startsWith("https://", ignoreCase = true) -> raw
+            raw.contains("://") -> return null
+            else -> "http://$raw"
         }
-        if (url.startsWith("http://") && !url.contains(":${ApiEnvironment.DEFAULT_PORT}") &&
-            url.substringAfter("//").substringBefore('/').none { it == ':' }
-        ) {
-            url = url.replaceFirst("http://", "http://").let {
-                // 纯主机名（IP 或 localhost）补默认端口
-                val host = it.removePrefix("http://").substringBefore('/')
-                it.replaceFirst(host, "$host:${ApiEnvironment.DEFAULT_PORT}")
-            }
-        }
-        if (!url.contains("/api/")) {
-            url = url.trimEnd('/') + ApiEnvironment.API_PREFIX
-        }
-        if (!url.endsWith('/')) url += '/'
-        val host = url.removePrefix("https://").removePrefix("http://").substringBefore('/')
-        val valid = host == "localhost" || host.startsWith("127.0.0.1") || host.matches(IP_REGEX) ||
+        val scheme = withScheme.substringBefore("://").lowercase()
+        if (scheme != "http" && scheme != "https") return null
+        val rest = withScheme.substringAfter("://")
+        val authority = rest.substringBefore('/').substringBefore('?').substringBefore('#')
+        if (authority.isBlank()) return null
+        val host = authority.substringBefore(':').lowercase()
+        val portText = authority.substringAfter(':', "").takeIf { authority.contains(':') }
+        val port = portText?.toIntOrNull()
+        if (portText != null && (port == null || port !in 1..65535)) return null
+        val validHost = host == "localhost" || host.startsWith("127.0.0.1") || host.matches(IP_REGEX) ||
             host.contains('.')
-        return if (valid) url else null
+        if (!validHost) return null
+        val effectivePort = when {
+            port != null -> ":$port"
+            scheme == "http" -> ":${ApiEnvironment.DEFAULT_PORT}"
+            else -> ""
+        }
+        // 保留 /api/v1 之前的部署前缀（如 Tailscale Funnel 的 /news），否则探测会 404；
+        // 若输入的是完整接口路径（/api/v1/episodes/today），前缀取空并收敛到 API base。
+        val rawPath = rest.substringAfter('/', "").substringBefore('?').substringBefore('#')
+        val apiIndex = rawPath.indexOf(ApiEnvironment.API_PREFIX.removePrefix("/"))
+        val prefix = when {
+            apiIndex >= 0 -> rawPath.substring(0, apiIndex).trim('/').let { if (it.isEmpty()) "" else "/$it" }
+            rawPath.isBlank() -> ""
+            else -> rawPath.trim('/').let { if (it.isEmpty()) "" else "/$it" }
+        }
+        return "$scheme://$host$effectivePort$prefix${ApiEnvironment.API_PREFIX}/"
     }
 
     /** 并行探测所有候选，第一个可达的立即胜出；总超时后返回 null。 */

@@ -82,6 +82,13 @@ class SettingsRepository(private val store: SettingsDataStore) {
 
     suspend fun setNotificationsAsked(value: Boolean) = store.update { it[SettingsKeys.notificationsAsked] = value }
 
+    suspend fun setManualBaseUrl(value: String?) = store.setManualBaseUrl(value)
+
+    suspend fun setLastSuccessBaseUrl(value: String) = store.setLastSuccessBaseUrl(value)
+
+    suspend fun recordServerSync(success: Boolean, message: String, at: Long = System.currentTimeMillis()) =
+        store.setServerSyncResult(success, message, at)
+
     suspend fun setMorningOfflineEnabled(value: Boolean) = store.update {
         it[SettingsKeys.morningOfflineEnabled] = value
     }
