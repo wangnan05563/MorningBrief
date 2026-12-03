@@ -72,7 +72,9 @@ class TokenAuthenticatorTest {
         assertEquals("Bearer access-1", original.getHeader("Authorization"))
 
         val refresh = server.takeRequest()
-        assertEquals("/api/v1/auth/app/refresh", refresh.path)
+        // T06958：AuthApi 路径已改为相对路径 auth/app/refresh（baseUrl 含 /api/v1/，
+        // 旧写法会拼出双前缀）；本测试 baseUrl 是 "/"，故最终路径为 /auth/app/refresh。
+        assertEquals("/auth/app/refresh", refresh.path)
         assertTrue(refresh.body.readUtf8().contains("\"refresh_token\":\"refresh-1\""))
 
         val retried = server.takeRequest()
