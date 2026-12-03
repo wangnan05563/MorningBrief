@@ -148,13 +148,13 @@ class ServerDiscovery(
      * 单候选探测：内网 2s、公网 6s（Funnel 需 DNS + TLS + 转发）。
      * 401/403 视为「服务在线、仅未授权」，与小程序口径一致。
      */
-    private fun probe(base: String): Boolean {
+    private suspend fun probe(base: String): Boolean = withContext(Dispatchers.IO) {
         val timeout = if (base.startsWith("https://")) PROBE_TIMEOUT_WAN_MS else PROBE_TIMEOUT_LAN_MS
         val request = Request.Builder()
             .url(base.trimEnd('/') + PROBE_PATH)
             .get()
             .build()
-        return runCatching {
+        runCatching {
             client.newBuilder()
                 .connectTimeout(timeout, TimeUnit.MILLISECONDS)
                 .readTimeout(timeout, TimeUnit.MILLISECONDS)

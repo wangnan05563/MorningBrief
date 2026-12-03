@@ -469,10 +469,13 @@ fun SettingsScreen(
                         showServerDialog = false
                         android.widget.Toast.makeText(
                             context,
-                            if (result.normalizedBaseUrl == null) {
-                                "已恢复自动发现：${result.effectiveBaseUrl}"
-                            } else {
-                                "已保存并切换：${result.effectiveBaseUrl}"
+                            when {
+                                result.normalizedBaseUrl == null ->
+                                    "已恢复自动发现：${result.effectiveBaseUrl}"
+                                result.effectiveBaseUrl == result.normalizedBaseUrl ->
+                                    "已保存并切换：${result.effectiveBaseUrl}"
+                                else ->
+                                    "手动地址不可达，已回退：${result.effectiveBaseUrl}"
                             },
                             android.widget.Toast.LENGTH_LONG,
                         ).show()

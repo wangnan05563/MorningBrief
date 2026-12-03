@@ -76,9 +76,14 @@ class AppDataContainer(
             cachedApi = null
             runCatching {
                 val syncOk = runCatching { contentRepository.refreshFromRemote() }.isSuccess
+                val manualActive = effective == normalized
                 settingsRepository.recordServerSync(
                     success = syncOk,
-                    message = if (syncOk) "手动地址同步完成" else "手动地址同步失败",
+                    message = when {
+                        !syncOk -> "同步失败"
+                        manualActive -> "手动地址同步完成"
+                        else -> "手动地址不可达，已回退自动发现"
+                    },
                 )
             }
             ManualServerUpdate(normalizedBaseUrl = normalized, effectiveBaseUrl = effective)
