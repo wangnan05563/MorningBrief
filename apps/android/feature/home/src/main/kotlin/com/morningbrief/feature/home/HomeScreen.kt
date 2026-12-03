@@ -1,5 +1,6 @@
 package com.morningbrief.feature.home
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -25,9 +26,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -49,6 +53,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import coil.compose.AsyncImage
 import com.morningbrief.core.data.ContentRepository
+import com.morningbrief.core.data.ContentSyncResult
 import com.morningbrief.core.data.SettingsRepository
 import com.morningbrief.core.designsystem.LocalMorningBriefColors
 import com.morningbrief.core.designsystem.MBCapsuleNav
@@ -93,11 +98,18 @@ fun HomeRoute(
         },
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    LaunchedEffect(viewModel) {
+        viewModel.events.collect { message ->
+            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+        }
+    }
     HomeScreen(
         state = state,
         guestMode = guestMode,
         onAcceptPrivacy = onAcceptPrivacy,
         onSelectFilter = viewModel::selectFilter,
+        onRefresh = viewModel::refresh,
         onSearch = onSearch,
         onOpenEpisode = onOpenEpisode,
         onPlayEpisode = onPlayEpisode,
@@ -112,12 +124,14 @@ fun HomeRoute(
     )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     state: HomeUiState,
     guestMode: Boolean,
     onAcceptPrivacy: () -> Unit,
     onSelectFilter: (HomeFilter) -> Unit,
+    onRefresh: () -> Unit = {},
     onSearch: () -> Unit,
     onOpenEpisode: (String) -> Unit,
     onPlayEpisode: (Episode) -> Unit,
@@ -165,6 +179,11 @@ fun HomeScreen(
         .filterNot { it.id in excludedStoryIds }
         .take(4)
 
+    PullToRefreshBox(
+        isRefreshing = state.isRefreshing,
+        onRefresh = onRefresh,
+        modifier = Modifier.fillMaxSize(),
+    ) {
     LazyColumn(
         state = listState,
         modifier = Modifier
@@ -200,6 +219,24 @@ fun HomeScreen(
         }
         if (offline) {
             item { MBOfflineBanner() }
+        } else if (state.syncResult != ContentSyncResult.OK) {
+            item {
+                when (state.syncResult) {
+                    ContentSyncResult.OFFLINE -> MBOfflineBanner(
+                        title = "无法连接服务器",
+                        message = "当前展示本地缓存；播放与收藏仍可用，下拉刷新可重试。",
+                    )
+                    ContentSyncResult.ERROR -> MBOfflineBanner(
+                        title = "服务器返回异常",
+                        message = "当前展示本地缓存；下拉刷新可重试。",
+                    )
+                    ContentSyncResult.PARTIAL -> MBOfflineBanner(
+                        title = "部分内容未更新",
+                        message = "服务器可达，但部分频道或节目未刷新；现有内容仍可播放。",
+                    )
+                    ContentSyncResult.OK -> Unit
+                }
+            }
         }
         item {
             SearchEntry(onSearch = onSearch)
@@ -364,6 +401,7 @@ fun HomeScreen(
                 }
             }
         }
+    }
     }
 }
 

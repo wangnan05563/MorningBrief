@@ -10,10 +10,18 @@ import com.morningbrief.core.model.Episode
 import com.morningbrief.core.model.EpisodeSource
 import com.morningbrief.core.model.PlayProgress
 import com.morningbrief.core.model.ScriptCue
+import com.morningbrief.core.network.ApiException
+import java.io.IOException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * 内容门面：把 Room 实体映射为 UI 可用的领域模型，页面不直接依赖表结构。
@@ -27,6 +35,9 @@ class ContentRepository(
     private val userDataSync: UserDataSync? = null,
 ) {
     private val remoteSyncMutex = Mutex()
+    private val refreshLock = Mutex()
+    private val refreshScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var refreshJob: Deferred<ContentSyncResult>? = null
     fun channels(): Flow<List<Channel>> = local.channels().map { rows -> rows.map(::toChannel) }
 
     fun episodes(): Flow<List<Episode>> = local.episodes().map { rows -> rows.map(::toEpisode) }
@@ -129,43 +140,77 @@ class ContentRepository(
      * 保证首页/更新页卡片可直接起播；更旧的节目在详情页打开时懒加载。
      * 各步骤独立兜底：今日未发布（业务码 2001）不影响历史同步。
      */
-    suspend fun refreshFromRemote() {
-        val source = remote ?: return
-        if (!remoteEnabled()) return
-        if (!remoteSyncMutex.tryLock()) return
+    suspend fun refreshFromRemote(): ContentSyncResult {
+        // 多个入口（启动、首页、设置页）可能同时刷新；共享同一轮网络任务，
+        // 既避免重复请求，也保证每个调用方拿到真实结果而不是“正在同步”的中间态。
+        val job = refreshLock.withLock {
+            val active = refreshJob?.takeIf { it.isActive }
+            active ?: refreshScope.async { doRefreshFromRemote() }.also { refreshJob = it }
+        }
+        return job.await()
+    }
+
+    private suspend fun doRefreshFromRemote(): ContentSyncResult {
+        val source = remote ?: return ContentSyncResult.OFFLINE
+        if (!remoteEnabled()) return ContentSyncResult.OFFLINE
+        remoteSyncMutex.lock()
+        var anySuccess = false
+        var anyFailure = false
+        var connectivityOnly = true
+        fun recordFailure(error: Throwable) {
+            anyFailure = true
+            if (!error.isConnectivityFailure()) connectivityOnly = false
+            Log.w(TAG, "内容同步失败", error)
+        }
         try {
-            // T06958：同步失败不再完全静默——本地兜底仍生效，但 logcat 留痕便于联调定位。
-            val channels = runCatching { source.channels() }
-                .onFailure { Log.w(TAG, "channels 同步失败", it) }
-                .getOrNull().orEmpty()
-            if (channels.isNotEmpty()) {
-                val subscribedById = local.channels().first().associate { it.id to it.subscribed }
-                local.replaceChannels(
-                    channels.map {
-                        com.morningbrief.core.database.ChannelEntity(
-                            id = it.id,
-                            name = it.name,
-                            type = it.type.raw,
-                            coverUrl = it.coverUrl,
-                            description = it.description,
-                            subscribed = subscribedById[it.id] ?: it.subscribed,
-                            updatedAt = System.currentTimeMillis(),
-                        )
-                    },
-                )
+            val channelsResult = runCatching { source.channels() }
+            val channels = channelsResult.getOrNull()
+            if (channels != null) {
+                anySuccess = true
+                if (channels.isNotEmpty()) {
+                    val subscribedById = local.channels().first().associate { it.id to it.subscribed }
+                    local.replaceChannels(
+                        channels.map {
+                            com.morningbrief.core.database.ChannelEntity(
+                                id = it.id,
+                                name = it.name,
+                                type = it.type.raw,
+                                coverUrl = it.coverUrl,
+                                description = it.description,
+                                subscribed = subscribedById[it.id] ?: it.subscribed,
+                                updatedAt = System.currentTimeMillis(),
+                            )
+                        },
+                    )
+                }
+            } else {
+                val error = channelsResult.exceptionOrNull()
+                if (error != null) {
+                    recordFailure(error)
+                    // 连不上服务器时后续请求必然同样失败，立即收口，避免空等多轮重试。
+                    if (error.isConnectivityFailure()) return ContentSyncResult.OFFLINE
+                }
             }
-            val typeById = channels.associate { it.id to it.type }
-            val today = runCatching { source.today() }
-                .onFailure { Log.w(TAG, "今日节目同步失败", it) }
-                .getOrDefault(emptyList())
-            today.forEach { upsertMerged(it, typeById) }
+            val typeById = channels.orEmpty().associate { it.id to it.type }
+            val todayResult = runCatching { source.today() }
+            todayResult.onSuccess { today ->
+                anySuccess = true
+                today.forEach { upsertMerged(it, typeById) }
+            }.onFailure { error ->
+                // 2001 = 今日尚未发布，是正常空态，不视为同步失败。
+                if (!(error is ApiException && error.code == 2001)) recordFailure(error)
+            }
             val history = mutableListOf<Episode>()
             for (page in 1..HISTORY_PAGES) {
                 val result = runCatching { source.history(page, HISTORY_PAGE_SIZE) }
-                    .onFailure { Log.w(TAG, "历史节目同步失败 page=$page", it) }
-                    .getOrNull() ?: break
-                history += result.episodes
-                if (result.episodes.isEmpty() || history.size >= result.total) break
+                val value = result.getOrNull()
+                if (value == null) {
+                    result.exceptionOrNull()?.let(::recordFailure)
+                    break
+                }
+                anySuccess = true
+                history += value.episodes
+                if (value.episodes.isEmpty() || history.size >= value.total) break
             }
             history.forEach { upsertMerged(it, typeById) }
             history.groupBy { it.channelId }.values
@@ -177,6 +222,11 @@ class ContentRepository(
                     }
                     runCatching { source.episode(candidate.id) }.getOrNull()?.let { upsertMerged(it, typeById) }
                 }
+            return when {
+                !anySuccess -> if (connectivityOnly) ContentSyncResult.OFFLINE else ContentSyncResult.ERROR
+                anyFailure -> ContentSyncResult.PARTIAL
+                else -> ContentSyncResult.OK
+            }
         } finally {
             remoteSyncMutex.unlock()
         }
@@ -405,6 +455,29 @@ class ContentRepository(
         const val CUE_FIELD_SEPARATOR = "\u001F"
         const val CUE_ROW_SEPARATOR = "\u001E"
     }
+}
+
+enum class ContentSyncResult {
+    /** 频道、今日与历史均成功。 */
+    OK,
+
+    /** 服务器可达，但部分内容未更新，页面可继续展示本地缓存。 */
+    PARTIAL,
+
+    /** 网络或服务器不可达，页面展示本地缓存。 */
+    OFFLINE,
+
+    /** 服务器返回了非网络类错误（如 5xx / 协议异常）。 */
+    ERROR,
+}
+
+internal fun Throwable.isConnectivityFailure(): Boolean {
+    var current: Throwable? = this
+    while (current != null) {
+        if (current is IOException) return true
+        current = current.cause
+    }
+    return false
 }
 
 internal fun listenedSecondsDelta(previousMs: Long?, currentMs: Long): Long {

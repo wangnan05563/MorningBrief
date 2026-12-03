@@ -78,12 +78,16 @@ class AppDataContainer(
             cachedApi = null
             cachedNetworkClient = null
             runCatching {
-                val syncOk = runCatching { contentRepository.refreshFromRemote() }.isSuccess
+                val syncResult = runCatching { contentRepository.refreshFromRemote() }
+                    .getOrDefault(ContentSyncResult.ERROR)
+                val syncOk = syncResult == ContentSyncResult.OK || syncResult == ContentSyncResult.PARTIAL
                 val manualActive = effective == normalized
                 settingsRepository.recordServerSync(
                     success = syncOk,
                     message = when {
-                        !syncOk -> "同步失败"
+                        syncResult == ContentSyncResult.OFFLINE -> "无法连接服务器"
+                        syncResult == ContentSyncResult.ERROR -> "服务器返回异常"
+                        syncResult == ContentSyncResult.PARTIAL -> "手动地址可达，部分内容同步失败"
                         manualActive -> "手动地址同步完成"
                         else -> "手动地址不可达，已回退自动发现"
                     },

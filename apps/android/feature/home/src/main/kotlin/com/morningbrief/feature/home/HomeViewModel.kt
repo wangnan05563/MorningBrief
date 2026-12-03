@@ -3,6 +3,7 @@ package com.morningbrief.feature.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.morningbrief.core.data.ContentRepository
+import com.morningbrief.core.data.ContentSyncResult
 import com.morningbrief.core.data.SettingsRepository
 import com.morningbrief.core.model.Channel
 import com.morningbrief.core.model.Episode
@@ -17,13 +18,17 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 
 sealed interface HomeFilter {
     data object All : HomeFilter
@@ -58,6 +63,11 @@ data class ChannelSection(
     val total: Int,
 )
 
+data class HomeSyncState(
+    val result: ContentSyncResult = ContentSyncResult.OK,
+    val refreshing: Boolean = false,
+)
+
 data class HomeUiState(
     val loading: Boolean = true,
     val channels: List<Channel> = emptyList(),
@@ -73,15 +83,30 @@ data class HomeUiState(
     val sections: List<ChannelSection> = emptyList(),
     val preferredEmpty: Boolean = false,
     val todayLabel: String = "",
+    val syncResult: ContentSyncResult = ContentSyncResult.OK,
+    val isRefreshing: Boolean = false,
 ) {
     val hasContent: Boolean get() = todayCount > 0
 }
 
 class HomeViewModel(
-    repository: ContentRepository,
-    settingsRepository: SettingsRepository,
+    private val repository: ContentRepository,
+    private val settingsRepository: SettingsRepository,
     private val clock: Clock = Clock.systemDefaultZone(),
 ) : ViewModel() {
+    private val syncState = MutableStateFlow(HomeSyncState())
+    private val _events = MutableSharedFlow<String>(extraBufferCapacity = 1)
+    val events: SharedFlow<String> = _events.asSharedFlow()
+
+    init {
+        // 本地优先：先渲染缓存，再后台拉生产数据写回 Room（隐私同意后才访问网络）。
+        viewModelScope.launch {
+            if (settingsRepository.current().privacyConsent) {
+                refresh(silent = true)
+            }
+        }
+    }
+
     private val filter = MutableStateFlow<HomeFilter>(HomeFilter.All)
 
     private val todayFlow = homeTodayFlow(clock)
@@ -100,14 +125,19 @@ class HomeViewModel(
 
     private val sourceWithToday = combine(sourceContext, todayFlow) { source, today -> source to today }
 
+    private val sourceWithSync = combine(sourceWithToday, syncState) { sourceAndToday, sync ->
+        Triple(sourceAndToday.first, sourceAndToday.second, sync)
+    }
+
     val uiState: StateFlow<HomeUiState> = combine(
         repository.episodes(),
         repository.channels(),
         repository.progress(),
         settingsRepository.settings,
-        sourceWithToday,
-    ) { episodes, channels, progress, settings, sourceAndToday ->
-        val source = sourceAndToday.first
+        sourceWithSync,
+    ) { episodes, channels, progress, settings, sourceAndTodaySync ->
+        val source = sourceAndTodaySync.first
+        val sync = sourceAndTodaySync.third
         buildState(
             allEpisodes = episodes,
             allChannels = channels,
@@ -117,13 +147,42 @@ class HomeViewModel(
             downloadedIds = source.first,
             queueIds = source.second,
             wifiOnlyAutoplay = settings.wifiOnlyAutoplay,
-            today = sourceAndToday.second,
+            today = sourceAndTodaySync.second,
+            sync = sync,
         )
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = HomeUiState(loading = true),
     )
+
+    fun refresh() {
+        refresh(silent = false)
+    }
+
+    private fun refresh(silent: Boolean) {
+        viewModelScope.launch {
+            if (!settingsRepository.current().privacyConsent) {
+                if (!silent) _events.tryEmit("请先同意隐私政策，再刷新在线内容")
+                return@launch
+            }
+            if (syncState.value.refreshing) return@launch
+            syncState.value = syncState.value.copy(refreshing = true)
+            val result = runCatching { repository.refreshFromRemote() }
+                .getOrDefault(ContentSyncResult.ERROR)
+            syncState.value = HomeSyncState(result = result, refreshing = false)
+            if (!silent && result != ContentSyncResult.OK) {
+                _events.tryEmit(syncMessage(result))
+            }
+        }
+    }
+
+    private fun syncMessage(result: ContentSyncResult): String = when (result) {
+        ContentSyncResult.OFFLINE -> "无法连接服务器，已继续使用本地缓存"
+        ContentSyncResult.ERROR -> "服务器返回异常，已继续使用本地缓存"
+        ContentSyncResult.PARTIAL -> "部分内容同步失败，已继续展示本地缓存"
+        ContentSyncResult.OK -> ""
+    }
 
     fun selectFilter(value: HomeFilter) {
         filter.value = value
@@ -139,6 +198,7 @@ class HomeViewModel(
         queueIds: Set<String>,
         wifiOnlyAutoplay: Boolean,
         today: LocalDate,
+        sync: HomeSyncState,
     ): HomeUiState {
         val filteredChannels = when (activeFilter) {
             HomeFilter.All -> allChannels
@@ -190,6 +250,8 @@ class HomeViewModel(
             sections = sections,
             preferredEmpty = preferredEmpty,
             todayLabel = today.format(todayLabelFormatter),
+            syncResult = sync.result,
+            isRefreshing = sync.refreshing,
         )
     }
 }

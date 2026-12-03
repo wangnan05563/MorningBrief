@@ -159,6 +159,7 @@ data class MBBottomTabItem(
 @Composable
 fun MBOfflineBanner(
     modifier: Modifier = Modifier,
+    title: String = "离线模式 · 本地内容优先",
     message: String = "已下载节目仍可播放；在线搜索、评论和下载暂不可用。",
 ) {
     val colors = LocalMorningBriefColors.current
@@ -179,14 +180,14 @@ fun MBOfflineBanner(
                 icon = MBVector.Download,
                 color = colors.brandDeep,
                 size = 20.dp,
-                contentDescription = "离线模式",
+                contentDescription = "内容同步状态",
             )
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.xxs),
             ) {
                 Text(
-                    text = "离线模式 · 本地内容优先",
+                    text = title,
                     style = MaterialTheme.typography.titleSmall,
                     color = colors.textPrimary,
                 )

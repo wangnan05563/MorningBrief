@@ -19,6 +19,8 @@ class ThemeContrastTest {
             Triple("light heroInk/heroEnd", LightMorningBriefColors.heroInk, LightMorningBriefColors.heroEnd),
             Triple("light danger/card", LightMorningBriefColors.danger, LightMorningBriefColors.card),
             Triple("light greenInk/card", LightMorningBriefColors.greenInk, LightMorningBriefColors.card),
+            Triple("light textPrimary/sunriseSoft", LightMorningBriefColors.textPrimary, LightMorningBriefColors.sunriseSoft),
+            Triple("light textSecondary/sunriseSoft", LightMorningBriefColors.textSecondary, LightMorningBriefColors.sunriseSoft),
             Triple("dark textPrimary/card", DarkMorningBriefColors.textPrimary, DarkMorningBriefColors.card),
             Triple("dark textSecondary/page", DarkMorningBriefColors.textSecondary, DarkMorningBriefColors.page),
             Triple("dark textSecondary/card", DarkMorningBriefColors.textSecondary, DarkMorningBriefColors.card),
@@ -26,6 +28,8 @@ class ThemeContrastTest {
             Triple("dark brand/brandSoft", DarkMorningBriefColors.brand, DarkMorningBriefColors.brandSoft),
             Triple("dark heroInk/heroEnd", DarkMorningBriefColors.heroInk, DarkMorningBriefColors.heroEnd),
             Triple("dark danger/card", DarkMorningBriefColors.danger, DarkMorningBriefColors.card),
+            Triple("dark textPrimary/sunriseSoft", DarkMorningBriefColors.textPrimary, DarkMorningBriefColors.sunriseSoft),
+            Triple("dark textSecondary/sunriseSoft", DarkMorningBriefColors.textSecondary, DarkMorningBriefColors.sunriseSoft),
         )
 
         pairs.forEach { (name, foreground, background) ->
