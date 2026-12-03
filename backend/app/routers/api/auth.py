@@ -1,4 +1,6 @@
 """C 端认证路由。"""
+from datetime import datetime, timezone
+
 from fastapi import APIRouter, Depends
 from loguru import logger
 from pydantic import BaseModel, Field
@@ -7,7 +9,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.auth import UserPayload, get_current_user
 from app.core.exceptions import BizError
 from app.core.response import success
+from app.core.security import create_access_token, decode_token
 from app.database import get_db
+from app.models.user import User
+from app.services.blacklist_service import add_to_blacklist, is_in_blacklist
 from app.services.user_service import UserService
 
 router = APIRouter(prefix="/api/v1/auth", tags=["C端-认证"])
@@ -45,3 +50,64 @@ async def logout(
     svc = UserService(db)
     await svc.logout(jti=user.jti, exp=user.exp, user_id=user.user_id)
     return success(data={"success": True})
+
+
+class AppRefreshRequest(BaseModel):
+    """Android 端刷新令牌请求体（app core/network/TokenModels.kt 契约）。"""
+    refresh_token: str = Field(..., min_length=20, max_length=2048)
+
+
+@router.post("/app/refresh")
+async def app_refresh(req: AppRefreshRequest, db: AsyncSession = Depends(get_db)):
+    """Android 端刷新令牌（T06958 补齐契约）：校验旧 refresh_token → 轮换铸新 TokenPair。
+
+    响应 data：{"access_token", "refresh_token", "expires_in"}，与 app TokenPair 字段对齐。
+
+    设计要点：
+    - 接受 type ∈ {user, app_refresh} 的有效 JWT。app 登录链路落地前 C 端仅有 user 型
+      token，两种类型等权（bearer 凭据本身即信任锚，接受 user 型不引入提权面）；
+      app_refresh 供后续 app 专属登录链路签发专用刷新令牌。
+    - 轮换即一次性使用：旧 token 的 jti 立即入黑名单，防重放。
+    - 失败统一 http_status=401，与 app 侧 TokenAuthenticator 的失败处理对齐。
+    """
+    try:
+        payload = decode_token(req.refresh_token)
+    except Exception:
+        # PyJWTError 系（过期/签名错）与格式错误统一按 401 处理，不回显细节
+        raise BizError(code=401, message="refresh_token 无效或已过期", http_status=401)
+
+    token_type = payload.get("type")
+    jti = payload.get("jti")
+    sub = payload.get("sub")
+    if token_type not in ("user", "app_refresh") or not jti or sub is None:
+        raise BizError(code=401, message="token 类型不支持刷新", http_status=401)
+
+    if await is_in_blacklist(str(jti)):
+        raise BizError(code=401, message="refresh_token 已被使用或已失效", http_status=401)
+
+    try:
+        user_id = int(sub)
+    except (TypeError, ValueError):
+        raise BizError(code=401, message="refresh_token 无效", http_status=401)
+    user = await db.get(User, user_id)
+    if user is None:
+        raise BizError(code=401, message="用户不存在", http_status=401)
+
+    # 轮换：旧 token 一次性作废（黑名单 TTL 对齐其剩余有效期；SQLite 存 naive UTC）
+    exp_ts = int(payload["exp"])
+    expires_at = datetime.fromtimestamp(exp_ts, tz=timezone.utc).replace(tzinfo=None)
+    remaining_ttl = max(exp_ts - int(datetime.now(timezone.utc).timestamp()), 1)
+    await add_to_blacklist(str(jti), "user", user.id, expires_at, remaining_ttl)
+
+    access_token, _access_jti, access_expires_in = create_access_token(
+        str(user.id), token_type="user"
+    )
+    refresh_token, _refresh_jti, _ = create_access_token(
+        str(user.id), token_type="user"
+    )
+    logger.info("[app_refresh] 轮换成功 user_id={} old_jti={}", user.id, jti)
+    return success(data={
+        "access_token": access_token,
+        "refresh_token": refresh_token,
+        "expires_in": access_expires_in,
+    })
