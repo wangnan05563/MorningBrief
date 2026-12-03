@@ -49,6 +49,18 @@ class ServerDiscoveryNormalizeTest {
     }
 
     @Test
+    fun bootstrapHealthUrlKeepsDeploymentPrefix() {
+        assertEquals(
+            "https://desktop-g10o4nl.tailbca47.ts.net/news/api/health",
+            ServerDiscovery.bootstrapHealthUrl("https://desktop-g10o4nl.tailbca47.ts.net/news/api/v1/"),
+        )
+        assertEquals(
+            "http://192.168.1.65:8000/api/health",
+            ServerDiscovery.bootstrapHealthUrl("http://192.168.1.65:8000/api/v1/"),
+        )
+    }
+
+    @Test
     fun rejectsMalformedInput() {
         assertNull(discovery.normalize(null))
         assertNull(discovery.normalize("   "))

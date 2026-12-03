@@ -1,5 +1,6 @@
 package com.morningbrief.core.network
 
+import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
@@ -55,6 +56,7 @@ class ServerDiscovery(
         // 手动配置是用户明确指定的入口，必须先独占探测：不能让更快的公网兜底抢赢，
         // 否则设置页显示保存成功、实际请求却仍走旧地址。
         val manual = normalize(store.manualBaseUrl())
+        Log.i(TAG, "discover start manual=$manual lastSuccess=${store.lastSuccessBaseUrl()}")
         if (manual != null && probe(manual)) {
             runCatching { store.setLastSuccessBaseUrl(manual) }
             currentBaseUrl = manual
@@ -68,12 +70,16 @@ class ServerDiscovery(
         }
         add(store.lastSuccessBaseUrl())
         runCatching { lanIpCandidates() }.getOrDefault(emptyList()).forEach(::add)
-        fetchLanIpsFromBootstrap()?.forEach { ip ->
+        val bootstrapIps = fetchLanIpsFromBootstrap()
+        Log.i(TAG, "bootstrap lan_ips=$bootstrapIps")
+        bootstrapIps.forEach { ip ->
             add("http://$ip:${ApiEnvironment.DEFAULT_PORT}${ApiEnvironment.API_PREFIX}/")
         }
         add(ApiEnvironment.PROD_BASE_URL)
 
+        Log.i(TAG, "candidates=${candidates.toList()}")
         val found = raceFirstSuccess(candidates.toList())
+        Log.i(TAG, "winner=$found")
         if (found != null) {
             runCatching { store.setLastSuccessBaseUrl(found) }
             currentBaseUrl = found
@@ -155,7 +161,7 @@ class ServerDiscovery(
             .get()
             .build()
         runCatching {
-            client.newBuilder()
+            val ok = client.newBuilder()
                 .connectTimeout(timeout, TimeUnit.MILLISECONDS)
                 .readTimeout(timeout, TimeUnit.MILLISECONDS)
                 .callTimeout(timeout, TimeUnit.MILLISECONDS)
@@ -163,7 +169,9 @@ class ServerDiscovery(
                 .newCall(request)
                 .execute()
                 .use { response -> response.code in ACCEPTABLE_CODES }
-        }.getOrDefault(false)
+            Log.i(TAG, "probe $base -> $ok")
+            ok
+        }.onFailure { Log.w(TAG, "probe $base failed: ${it.message}") }.getOrDefault(false)
     }
 
     /**
@@ -172,29 +180,42 @@ class ServerDiscovery(
      */
     private suspend fun fetchLanIpsFromBootstrap(): List<String> = withContext(Dispatchers.IO) {
         runCatching {
-            val healthUrl = ApiEnvironment.PROD_BASE_URL
-                .replaceFirst("$ApiEnvironment.API_PREFIX/", "/api/health")
-                .removeSuffix("/")
-            val body = client.newCall(Request.Builder().url(healthUrl).get().build())
+            val healthUrl = bootstrapHealthUrl(ApiEnvironment.PROD_BASE_URL)
+            Log.i(TAG, "bootstrap healthUrl=$healthUrl")
+            val body = client.newBuilder()
+                .callTimeout(BOOTSTRAP_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+                .build()
+                .newCall(Request.Builder().url(healthUrl).get().build())
                 .execute()
                 .use { response ->
+                    Log.i(TAG, "bootstrap health code=${response.code}")
                     if (!response.isSuccessful) return@withContext emptyList()
                     response.body?.string().orEmpty()
                 }
+            Log.i(TAG, "bootstrap body=$body")
             val json = Json { ignoreUnknownKeys = true }
             val root = json.parseToJsonElement(body).jsonObject
             val data = root["data"]?.jsonObject ?: return@withContext emptyList()
             (data["lan_ips"]?.jsonArray ?: return@withContext emptyList())
                 .map { it.jsonPrimitive.content }
-        }.getOrDefault(emptyList())
+        }.onFailure { Log.w(TAG, "bootstrap failed", it) }.getOrDefault(emptyList())
     }
 
     companion object {
+        private const val TAG = "ServerDiscovery"
         private const val PROBE_PATH = "/episodes/today"
         private const val PROBE_TIMEOUT_LAN_MS = 2_000L
         private const val PROBE_TIMEOUT_WAN_MS = 6_000L
+        private const val BOOTSTRAP_TIMEOUT_MS = 4_000L
         private const val DISCOVER_TOTAL_TIMEOUT_MS = 8_000L
         private val ACCEPTABLE_CODES = setOf(200, 401, 403)
         private val IP_REGEX = Regex("""^\d{1,3}(\.\d{1,3}){3}(:\d+)?$""")
+
+        /**
+         * 把 API base 转成同部署前缀下的健康检查地址（T06997：漏了 `${...}` 模板花括号，
+         * `$ApiEnvironment.API_PREFIX/` 会被当成对象引用 + 字面量，导致实际请求到 /api/v1 并 404）。
+         */
+        internal fun bootstrapHealthUrl(baseUrl: String = ApiEnvironment.PROD_BASE_URL): String =
+            baseUrl.replaceFirst("${ApiEnvironment.API_PREFIX}/", "/api/health").removeSuffix("/")
     }
 }

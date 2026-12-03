@@ -1,0 +1,7 @@
+adb reverse --list
+（空）
+
+adb shell ip route get 10.205.175.113
+10.205.175.113 dev swlan0 table 97 src 10.205.175.175 uid 2000
+
+结论：未建立 adb reverse 隧道，手机经 Wi-Fi（swlan0）直连 PC 10.205.175.113。

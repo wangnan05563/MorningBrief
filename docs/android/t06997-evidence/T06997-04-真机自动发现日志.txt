@@ -1,0 +1,24 @@
+12-03 15:37:44.953 I/ServerDiscovery(13142): discover start manual=null lastSuccess=http://10.205.175.113:8000/api/v1/
+12-03 15:37:45.020 I/ServerDiscovery(13142): bootstrap healthUrl=https://desktop-g10o4nl.tailbca47.ts.net/news/api/health
+12-03 15:37:47.078 I/ServerDiscovery(13142): bootstrap health code=200
+12-03 15:37:47.089 I/ServerDiscovery(13142): bootstrap body={"code":0,"message":"success","data":{"status":"ok","services":{"app":"ok","sqlite":"ok","cache":"ok"},"lan_ips":["172.19.240.1","172.24.18.154","10.205.175.113","192.168.56.1"]}}
+12-03 15:37:47.108 I/ServerDiscovery(13142): bootstrap lan_ips=[172.19.240.1, 172.24.18.154, 10.205.175.113, 192.168.56.1]
+12-03 15:37:47.109 I/ServerDiscovery(13142): candidates=[http://10.205.175.113:8000/api/v1/, http://10.232.174.1:8000/api/v1/, http://10.232.174.2:8000/api/v1/, http://10.232.174.3:8000/api/v1/, http://10.232.174.10:8000/api/v1/, http://10.232.174.100:8000/api/v1/, http://10.232.174.101:8000/api/v1/, http://10.232.174.102:8000/api/v1/, http://10.232.174.103:8000/api/v1/, http://10.232.174.104:8000/api/v1/, http://10.232.174.105:8000/api/v1/, http://10.232.174.200:8000/api/v1/, http://127.0.0.1:8000/api/v1/, http://172.19.240.1:8000/api/v1/, http://172.24.18.154:8000/api/v1/, http://192.168.56.1:8000/api/v1/, https://desktop-g10o4nl.tailbca47.ts.net/news/api/v1/]
+12-03 15:37:47.132 W/ServerDiscovery(13142): probe http://127.0.0.1:8000/api/v1/ failed: Failed to connect to /127.0.0.1:8000
+12-03 15:37:47.170 I/ServerDiscovery(13142): probe http://10.205.175.113:8000/api/v1/ -> true
+12-03 15:37:47.627 I/ServerDiscovery(13142): probe https://desktop-g10o4nl.tailbca47.ts.net/news/api/v1/ -> true
+12-03 15:37:49.115 W/ServerDiscovery(13142): probe http://10.232.174.2:8000/api/v1/ failed: timeout
+12-03 15:37:49.116 W/ServerDiscovery(13142): probe http://10.232.174.3:8000/api/v1/ failed: timeout
+12-03 15:37:49.117 W/ServerDiscovery(13142): probe http://10.232.174.1:8000/api/v1/ failed: timeout
+12-03 15:37:49.119 W/ServerDiscovery(13142): probe http://10.232.174.101:8000/api/v1/ failed: timeout
+12-03 15:37:49.120 W/ServerDiscovery(13142): probe http://10.232.174.100:8000/api/v1/ failed: timeout
+12-03 15:37:49.120 W/ServerDiscovery(13142): probe http://10.232.174.103:8000/api/v1/ failed: timeout
+12-03 15:37:49.121 W/ServerDiscovery(13142): probe http://10.232.174.105:8000/api/v1/ failed: timeout
+12-03 15:37:49.122 W/ServerDiscovery(13142): probe http://10.232.174.10:8000/api/v1/ failed: timeout
+12-03 15:37:49.122 W/ServerDiscovery(13142): probe http://10.232.174.200:8000/api/v1/ failed: timeout
+12-03 15:37:49.123 W/ServerDiscovery(13142): probe http://10.232.174.104:8000/api/v1/ failed: timeout
+12-03 15:37:49.123 W/ServerDiscovery(13142): probe http://10.232.174.102:8000/api/v1/ failed: timeout
+12-03 15:37:49.124 W/ServerDiscovery(13142): probe http://192.168.56.1:8000/api/v1/ failed: timeout
+12-03 15:37:49.126 W/ServerDiscovery(13142): probe http://172.19.240.1:8000/api/v1/ failed: timeout
+12-03 15:37:49.126 W/ServerDiscovery(13142): probe http://172.24.18.154:8000/api/v1/ failed: timeout
+12-03 15:37:49.127 I/ServerDiscovery(13142): winner=http://10.205.175.113:8000/api/v1/
