@@ -15,6 +15,7 @@ param(
     [string[]]$Tasks = @(
         ':core:data:testDebugUnitTest',
         ':core:designsystem:testDebugUnitTest',
+        ':feature:detail:testDebugUnitTest',
         ':app:compileDebugAndroidTestKotlin',
         ':app:assembleDebug'
     )

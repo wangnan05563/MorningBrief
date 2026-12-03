@@ -175,7 +175,8 @@ class ContentRepository(
                                 id = it.id,
                                 name = it.name,
                                 type = it.type.raw,
-                                coverUrl = it.coverUrl,
+                                // Room 暂无 icon 列；筛选条圆形头像优先用频道图标，离线仍可复用该字段。
+                                coverUrl = it.iconUrl ?: it.coverUrl,
                                 description = it.description,
                                 subscribed = subscribedById[it.id] ?: it.subscribed,
                                 updatedAt = System.currentTimeMillis(),
@@ -245,6 +246,13 @@ class ContentRepository(
         )
         upsertMerged(enriched, emptyMap())
         return episode(id)
+    }
+
+    /** 详情页图片轮播/插图所需的稿件载荷；失败返回 null，不阻断文稿主流程。 */
+    suspend fun loadScriptPayload(id: String): ScriptPayload? {
+        val source = remote ?: return null
+        if (!remoteEnabled()) return null
+        return runCatching { source.script(id) }.getOrNull()
     }
 
     /** 起播兜底：列表项可能尚无音频地址，先补详情再交给播放器；失败时原样返回。 */

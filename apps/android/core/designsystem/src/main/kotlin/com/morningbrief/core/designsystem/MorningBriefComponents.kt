@@ -208,6 +208,7 @@ fun MBChip(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    leading: (@Composable () -> Unit)? = null,
 ) {
     val colors = LocalMorningBriefColors.current
     Box(
@@ -226,13 +227,15 @@ fun MBChip(
             color = if (selected) colors.brandSoft else Color.Transparent,
             shape = RoundedCornerShape(MorningBriefDimensions.cornerPill),
         ) {
-            Box(
+            Row(
                 modifier = Modifier.padding(
                     horizontal = MorningBriefSpacing.compact,
                     vertical = MorningBriefSpacing.xs,
                 ),
-                contentAlignment = Alignment.Center,
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.xs),
             ) {
+                leading?.invoke()
                 Text(
                     text = label,
                     style = MaterialTheme.typography.labelLarge,

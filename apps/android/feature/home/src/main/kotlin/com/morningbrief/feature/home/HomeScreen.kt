@@ -34,6 +34,9 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -644,6 +647,42 @@ private fun ChannelFilters(state: HomeUiState, onSelectFilter: (HomeFilter) -> U
                 label = channel.name,
                 selected = state.filter == HomeFilter.Channel(channel.id),
                 onClick = { onSelectFilter(HomeFilter.Channel(channel.id)) },
+                leading = { ChannelAvatar(channel) },
+            )
+        }
+    }
+}
+
+/** 频道头像：优先后端 icon_url，再回退 cover_url，缺省/失败回退频道首字圆形占位（同小程序 channels 页）。 */
+@Composable
+private fun ChannelAvatar(channel: com.morningbrief.core.model.Channel) {
+    val colors = LocalMorningBriefColors.current
+    val size = 22.dp
+    val imageUrl = channel.iconUrl?.takeIf { it.isNotBlank() } ?: channel.coverUrl
+    var failed by remember(imageUrl) { mutableStateOf(false) }
+    val shape = RoundedCornerShape(percent = 50)
+    if (!imageUrl.isNullOrBlank() && !failed) {
+        AsyncImage(
+            model = imageUrl,
+            contentDescription = "${channel.name}图标",
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .size(size)
+                .clip(shape),
+            onError = { failed = true },
+        )
+    } else {
+        Box(
+            modifier = Modifier
+                .size(size)
+                .clip(shape)
+                .background(colors.brandSoft),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = channel.name.take(1).ifBlank { "频" },
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.brand,
             )
         }
     }

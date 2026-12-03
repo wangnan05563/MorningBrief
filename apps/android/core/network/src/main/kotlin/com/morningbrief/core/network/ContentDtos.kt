@@ -18,6 +18,7 @@ data class ChannelDto(
     @SerialName("display_order") val displayOrder: Int = 0,
     @SerialName("is_subscribed") val isSubscribed: Boolean = false,
     @SerialName("cover_url") val coverUrl: String? = null,
+    @SerialName("icon_url") val iconUrl: String? = null,
 )
 
 /**
@@ -77,4 +78,6 @@ data class ScriptDto(
     val script: String? = null,
     val segments: List<SegmentDto> = emptyList(),
     val sources: List<SourceDto> = emptyList(),
+    /** 节目级图片集（封面在前、正文顺序、去重且后端截断 9 张；空表示回退正文/分段图）。 */
+    val images: List<String> = emptyList(),
 )

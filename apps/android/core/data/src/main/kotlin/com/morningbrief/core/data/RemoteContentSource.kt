@@ -37,6 +37,10 @@ data class ScriptPayload(
     val paragraphs: List<String>,
     val cues: List<ScriptCue>,
     val sources: List<EpisodeSource>,
+    /** 后端聚合的节目级图片集（封面在前，最多 9 张）。 */
+    val images: List<String> = emptyList(),
+    /** 与 cues / paragraphs 同序的分段封面，空表示该段无配图。 */
+    val segmentCovers: List<String?> = emptyList(),
 )
 
 /**
@@ -55,6 +59,7 @@ class RetrofitRemoteContentSource(private val apiProvider: suspend () -> Content
                 coverUrl = dto.coverUrl,
                 description = dto.description,
                 subscribed = dto.isSubscribed,
+                iconUrl = dto.iconUrl,
             )
         }
 
@@ -103,12 +108,18 @@ class RetrofitRemoteContentSource(private val apiProvider: suspend () -> Content
     )
 
     private fun ScriptDto.toPayload(): ScriptPayload {
-        val paragraphs = segments.map { it.text }.filter { it.isNotBlank() }
+        val visualSegments = segments.filter { it.text.isNotBlank() }
+        val paragraphs = visualSegments.map { it.text }
             .ifEmpty { script.orEmpty().lines().filter { it.isNotBlank() } }
-        val cues = segments.map { ScriptCue(text = it.text, startMs = it.startMs, endMs = it.endMs) }
-            .filter { it.text.isNotBlank() }
+        val cues = visualSegments.map { ScriptCue(text = it.text, startMs = it.startMs, endMs = it.endMs) }
         val mappedSources = sources.map { EpisodeSource(title = it.title, url = it.url, publisher = it.publisher) }
-        return ScriptPayload(paragraphs = paragraphs, cues = cues, sources = mappedSources)
+        return ScriptPayload(
+            paragraphs = paragraphs,
+            cues = cues,
+            sources = mappedSources,
+            images = images.filter { it.isNotBlank() },
+            segmentCovers = visualSegments.map { it.coverUrl?.takeIf(String::isNotBlank) },
+        )
     }
 
     private fun String.toChannelType(): ChannelType =

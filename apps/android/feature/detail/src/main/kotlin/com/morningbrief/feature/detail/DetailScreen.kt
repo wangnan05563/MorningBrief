@@ -4,6 +4,8 @@ import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,6 +22,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -39,6 +44,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -57,10 +63,13 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.ViewModel
@@ -82,6 +91,7 @@ import com.morningbrief.core.designsystem.MorningBriefSpacing
 import com.morningbrief.core.model.Episode
 import com.morningbrief.core.model.EpisodeSource
 import com.morningbrief.core.player.PlaybackState
+import kotlinx.coroutines.delay
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -180,6 +190,8 @@ fun DetailScreen(
                 downloadState = state.downloadState,
                 downloadError = state.downloadError,
                 scriptExpanded = state.scriptExpanded,
+                carouselImages = state.carouselImages,
+                segmentCovers = state.segmentCovers,
                 offline = offline,
                 playback = playback,
                 onPlay = { onPlay(episode) },
@@ -294,6 +306,8 @@ private fun DetailContent(
     downloadState: String?,
     downloadError: String?,
     scriptExpanded: Boolean,
+    carouselImages: List<String>,
+    segmentCovers: List<String?>,
     offline: Boolean,
     playback: PlaybackState?,
     onPlay: () -> Unit,
@@ -378,7 +392,12 @@ private fun DetailContent(
         verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.md),
     ) {
         DetailHeader(episode = episode, channelName = channelName)
-        DetailCover(episode = episode, channelName = channelName)
+        DetailCarousel(
+            images = carouselImages,
+            coverUrl = episode.coverUrl,
+            channelName = channelName,
+            episodeId = episode.id,
+        )
         DetailPlaybackCard(
             episode = episode,
             live = live,
@@ -413,6 +432,7 @@ private fun DetailContent(
             DetailTab.Script -> ScriptCard(
                 episode = episode,
                 expanded = scriptExpanded,
+                segmentCovers = segmentCovers,
                 onToggle = onToggleScript,
                 live = live,
                 onPlay = onPlay,
@@ -482,29 +502,164 @@ private fun DetailHeader(episode: Episode, channelName: String) {
     }
 }
 
+/**
+ * 顶部图片轮播：优先正文内嵌图/节目级 images，无图时回退单张封面，再回退频道占位。
+ * 交互对齐小程序：4 秒自动轮播、手动滑动、点击全屏预览、单图失败只降级该页。
+ */
 @Composable
-private fun DetailCover(episode: Episode, channelName: String) {
-    if (!episode.coverUrl.isNullOrBlank()) {
-        AsyncImage(
-            model = episode.coverUrl,
-            contentDescription = null,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(200.dp)
-                .padding(horizontal = MorningBriefDimensions.pagePadding)
-                .clip(RoundedCornerShape(MorningBriefDimensions.cornerLarge)),
-            contentScale = ContentScale.Crop,
-        )
-    } else {
+private fun DetailCarousel(
+    images: List<String>,
+    coverUrl: String?,
+    channelName: String,
+    episodeId: String,
+) {
+    val urls = images.ifEmpty { listOfNotNull(coverUrl?.takeIf { it.isNotBlank() }) }
+    if (urls.isEmpty()) {
         MBCoverPlaceholder(
-            label = channelName.ifBlank { episode.title },
-            seed = channelName.ifBlank { episode.channelId },
+            label = channelName.ifBlank { "MorningBrief" },
+            seed = channelName.ifBlank { episodeId },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(200.dp)
                 .padding(horizontal = MorningBriefDimensions.pagePadding),
             corner = MorningBriefDimensions.cornerLarge,
             textSize = 56,
+        )
+        return
+    }
+
+    val pagerState = rememberPagerState(pageCount = { urls.size })
+    var previewIndex by remember(urls) { mutableStateOf<Int?>(null) }
+    var aspect by remember(urls) { mutableFloatStateOf(16f / 9f) }
+
+    LaunchedEffect(pagerState, urls.size) {
+        if (urls.size <= 1) return@LaunchedEffect
+        while (true) {
+            delay(CAROUSEL_INTERVAL_MS)
+            if (!pagerState.isScrollInProgress) {
+                pagerState.animateScrollToPage((pagerState.currentPage + 1) % urls.size)
+            }
+        }
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = MorningBriefDimensions.pagePadding)
+            .aspectRatio(aspect.coerceIn(0.75f, 2.4f))
+            .clip(RoundedCornerShape(MorningBriefDimensions.cornerLarge))
+            .testTag("detail-carousel"),
+    ) {
+        HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize()) { page ->
+            var failed by remember(urls[page]) { mutableStateOf(false) }
+            if (failed) {
+                MBCoverPlaceholder(
+                    label = channelName.ifBlank { "图片加载失败" },
+                    seed = urls[page],
+                    modifier = Modifier.fillMaxSize(),
+                    corner = MorningBriefDimensions.cornerLarge,
+                    textSize = 28,
+                )
+            } else {
+                AsyncImage(
+                    model = urls[page],
+                    contentDescription = "节目图片 ${page + 1}/${urls.size}",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clickable { previewIndex = page },
+                    onError = { failed = true },
+                    onSuccess = { success ->
+                        if (page == pagerState.currentPage) {
+                            val drawable = success.result.drawable
+                            val width = drawable.intrinsicWidth
+                            val height = drawable.intrinsicHeight
+                            if (width > 0 && height > 0) {
+                                aspect = width.toFloat() / height.toFloat()
+                            }
+                        }
+                    },
+                )
+            }
+        }
+        if (urls.size > 1) {
+            Text(
+                text = "${pagerState.currentPage + 1}/${urls.size}",
+                style = MaterialTheme.typography.labelSmall,
+                color = Color.White,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(MorningBriefSpacing.sm)
+                    .clip(RoundedCornerShape(MorningBriefDimensions.cornerPill))
+                    .background(Color.Black.copy(alpha = 0.55f))
+                    .padding(horizontal = MorningBriefSpacing.sm, vertical = 2.dp),
+            )
+        }
+    }
+
+    previewIndex?.let { index ->
+        Dialog(
+            onDismissRequest = { previewIndex = null },
+            properties = DialogProperties(usePlatformDefaultWidth = false),
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black)
+                    .clickable { previewIndex = null },
+            ) {
+                AsyncImage(
+                    model = urls[index],
+                    contentDescription = "全屏预览 ${index + 1}/${urls.size}",
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxSize(),
+                )
+                Text(
+                    text = "点击关闭  ${index + 1}/${urls.size}",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = Color.White,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(MorningBriefSpacing.lg),
+                )
+            }
+        }
+    }
+}
+
+private const val CAROUSEL_INTERVAL_MS = 4_000L
+
+/** 文稿内嵌图：宽度铺满卡片，高度按原图比例并由 [heightIn] 钳制，失败时降级为说明块。 */
+@Composable
+private fun InlineScriptImage(url: String) {
+    val colors = LocalMorningBriefColors.current
+    var failed by remember(url) { mutableStateOf(false) }
+    if (failed) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(120.dp)
+                .clip(RoundedCornerShape(MorningBriefDimensions.corner))
+                .background(colors.brandSoft)
+                .testTag("detail-inline-image-failed"),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = "配图加载失败",
+                style = MaterialTheme.typography.labelMedium,
+                color = colors.textSecondary,
+            )
+        }
+    } else {
+        AsyncImage(
+            model = url,
+            contentDescription = "文稿配图",
+            contentScale = ContentScale.FillWidth,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 120.dp, max = 300.dp)
+                .clip(RoundedCornerShape(MorningBriefDimensions.corner)),
+            onError = { failed = true },
         )
     }
 }
@@ -703,11 +858,27 @@ private fun DetailAction(
     enabled: Boolean = true,
 ) {
     val colors = LocalMorningBriefColors.current
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
     Column(
         modifier = Modifier
             .widthIn(min = 72.dp)
+            .heightIn(min = 64.dp)
             .clip(RoundedCornerShape(MorningBriefDimensions.corner))
-            .clickable(enabled = enabled, onClick = onClick)
+            .background(
+                when {
+                    selected -> colors.brandSoft
+                    pressed -> colors.brandSoft.copy(alpha = 0.6f)
+                    else -> Color.Transparent
+                },
+            )
+            .clickable(
+                enabled = enabled,
+                role = Role.Button,
+                interactionSource = interactionSource,
+                indication = null,
+                onClick = onClick,
+            )
             .padding(vertical = MorningBriefSpacing.sm)
             .testTag(tag),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -715,22 +886,14 @@ private fun DetailAction(
     ) {
         MBIconVector(
             icon = icon,
-            color = when {
-                !enabled -> colors.textSecondary.copy(alpha = 0.4f)
-                selected -> colors.brand
-                else -> colors.textPrimary
-            },
+            color = if (enabled) colors.brand else colors.textSecondary.copy(alpha = 0.4f),
             size = 22.dp,
             contentDescription = label,
         )
         Text(
             text = label,
             style = MaterialTheme.typography.labelMedium,
-            color = when {
-                !enabled -> colors.textSecondary.copy(alpha = 0.4f)
-                selected -> colors.brand
-                else -> colors.textSecondary
-            },
+            color = if (enabled) colors.brand else colors.textSecondary.copy(alpha = 0.4f),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -840,6 +1003,7 @@ private fun KeyPointsCard(script: List<String>) {
 private fun ScriptCard(
     episode: Episode,
     expanded: Boolean,
+    segmentCovers: List<String?>,
     onToggle: () -> Unit,
     live: PlaybackState?,
     onPlay: () -> Unit,
@@ -959,10 +1123,16 @@ private fun ScriptCard(
                                 )
                             }
                             Text(
-                                text = cue.text,
+                                text = stripImageMarkup(cue.text).ifBlank { cue.text },
                                 style = MaterialTheme.typography.bodyMedium,
                                 lineHeight = MaterialTheme.typography.bodyLarge.lineHeight,
                             )
+                            buildList {
+                                segmentCovers.getOrNull(index)?.let(::add)
+                                addAll(extractImageUrls(cue.text))
+                            }.distinct().forEach { url ->
+                                InlineScriptImage(url = url)
+                            }
                         }
                     }
                 }
@@ -976,16 +1146,25 @@ private fun ScriptCard(
                     color = colors.textSecondary,
                 )
             } else if (expanded) {
-                episode.script.forEach { paragraph ->
-                    Text(
-                        text = paragraph,
-                        style = MaterialTheme.typography.bodyMedium,
-                        lineHeight = MaterialTheme.typography.bodyLarge.lineHeight,
-                    )
+                episode.script.forEachIndexed { index, paragraph ->
+                    val text = stripImageMarkup(paragraph)
+                    if (text.isNotBlank()) {
+                        Text(
+                            text = text,
+                            style = MaterialTheme.typography.bodyMedium,
+                            lineHeight = MaterialTheme.typography.bodyLarge.lineHeight,
+                        )
+                    }
+                    buildList {
+                        segmentCovers.getOrNull(index)?.let(::add)
+                        addAll(extractImageUrls(paragraph))
+                    }.distinct().forEach { url ->
+                        InlineScriptImage(url = url)
+                    }
                 }
             } else {
                 Text(
-                    text = episode.script.first(),
+                    text = stripImageMarkup(episode.script.first()).ifBlank { episode.script.first() },
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.textSecondary,
                     maxLines = 2,

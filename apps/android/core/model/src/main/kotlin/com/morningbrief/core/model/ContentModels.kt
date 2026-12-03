@@ -8,6 +8,8 @@ data class Channel(
     val coverUrl: String?,
     val description: String,
     val subscribed: Boolean,
+    /** 频道头像（小程序频道页优先；缺省回退 coverUrl，再回退首字占位）。 */
+    val iconUrl: String? = null,
 )
 
 enum class ChannelType(val raw: String, val label: String) {

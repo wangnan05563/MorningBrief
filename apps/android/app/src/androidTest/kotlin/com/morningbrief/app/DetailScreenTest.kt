@@ -6,6 +6,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -54,6 +55,95 @@ class DetailScreenTest {
         aiDisclaimer = "本节目由 AI 汇总公开报道生成，事实请以原始来源为准；本提示必须完整展示，不能被布局裁掉。",
         commentCount = 12,
     )
+
+    @Test
+    fun carouselShowsForEpisodeImages() {
+        rule.setContent {
+            MorningBriefTheme {
+                DetailScreen(
+                    state = DetailUiState(
+                        loading = false,
+                        episode = episode,
+                        channel = Channel("ch-news", "新闻早报", ChannelType.NEWS, null, "", true),
+                        carouselImages = listOf(
+                            "https://example.com/cover-a.jpg",
+                            "https://example.com/cover-b.jpg",
+                        ),
+                    ),
+                    onBack = {},
+                    onPlay = { _ -> },
+                    onToggleScript = {},
+                    onToggleFavorite = {},
+                    onDownload = {},
+                    onOpenComments = {},
+                )
+            }
+        }
+
+        rule.onNodeWithTag("detail-carousel").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText("1/2").assertExists()
+    }
+
+    @Test
+    fun carouselAutoAdvancesAfterFourSeconds() {
+        rule.setContent {
+            MorningBriefTheme {
+                DetailScreen(
+                    state = DetailUiState(
+                        loading = false,
+                        episode = episode,
+                        channel = Channel("ch-news", "新闻早报", ChannelType.NEWS, null, "", true),
+                        carouselImages = listOf(
+                            "https://example.com/cover-a.jpg",
+                            "https://example.com/cover-b.jpg",
+                        ),
+                    ),
+                    onBack = {},
+                    onPlay = { _ -> },
+                    onToggleScript = {},
+                    onToggleFavorite = {},
+                    onDownload = {},
+                    onOpenComments = {},
+                )
+            }
+        }
+        rule.mainClock.advanceTimeBy(5_000)
+        rule.waitForIdle()
+        rule.onNodeWithText("2/2").assertExists()
+    }
+
+    @Test
+    fun scriptInlineImageUsesFallbackWhenLoadFails() {
+        val imageEpisode = episode.copy(
+            script = listOf("第一段文稿 ![配图](https://127.0.0.1:1/t07011.jpg)"),
+        )
+        rule.setContent {
+            MorningBriefTheme {
+                DetailScreen(
+                    state = DetailUiState(
+                        loading = false,
+                        episode = imageEpisode,
+                        channel = Channel("ch-news", "新闻早报", ChannelType.NEWS, null, "", true),
+                        scriptExpanded = true,
+                    ),
+                    onBack = {},
+                    onPlay = { _ -> },
+                    onToggleScript = {},
+                    onToggleFavorite = {},
+                    onDownload = {},
+                    onOpenComments = {},
+                )
+            }
+        }
+
+        rule.onNodeWithTag("detail-tab-script").performScrollTo().performClick()
+        rule.onNodeWithTag("detail-script-toggle").performScrollTo().performClick()
+        rule.waitUntil(timeoutMillis = 10_000) {
+            rule.onAllNodesWithTag("detail-inline-image-failed").fetchSemanticsNodes().isNotEmpty()
+        }
+        rule.onNodeWithTag("detail-inline-image-failed").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText("配图加载失败").assertExists()
+    }
 
     @Test
     fun aiTipIsCompleteAndScriptExpands() {
