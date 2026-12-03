@@ -3,16 +3,24 @@ package com.morningbrief.core.network
 /**
  * 服务端环境常量，与微信小程序端共用同一套后端契约。
  *
- * [PROD_BASE_URL] 是发布版的固定入口。debug 构建不走它，由 [ServerDiscovery] 按
- * 「手动配置 → 上次成功 → 局域网推断 → 引导地址下发 → 公网兜底」的顺序探测，
- * 逻辑与小程序 `utils/server-discovery.js` 对齐。
+ * [PROD_BASE_URLS] 是发布版的公网候选入口，顺序即优先级，可由构建参数
+ * `-Pmorningbrief.prodBaseUrls=<url1>,<url2>` 覆盖，无需改源码。发现层会把候选与
+ * 「上次成功」一起并行竞速，第一个 `/episodes/today` 可达的地址胜出；不再依赖
+ * 某一个固定机器名。debug 构建还会叠加手动配置、局域网推断与引导地址下发。
+ *
+ * 默认只放当前生产节点；历史节点若数据不一致不得加入候选，避免竞速命中旧库。
  */
 object ApiEnvironment {
     const val API_PREFIX = "/api/v1"
     const val DEFAULT_PORT = 8000
 
-    /** 公网兜底入口（Tailscale Funnel 暴露的后台）。
-     *  T06958：win-20260220ins 为旧机器已 502，更新为当前 Funnel 节点；
-     *  该域名 /api/health 携带 lan_ips，是引导地址下发（发现优先级 4）的数据源。 */
-    const val PROD_BASE_URL = "https://desktop-g10o4nl.tailbca47.ts.net/news/api/v1/"
+    private const val DEFAULT_PROD_BASE_URL =
+        "https://desktop-g10o4nl.tailbca47.ts.net/news/api/v1/"
+
+    /** 公网候选（Tailscale Funnel 暴露的后台），按优先级排列。 */
+    val PROD_BASE_URLS: List<String> = BuildConfig.PROD_BASE_URLS
+        .split(',')
+        .map(String::trim)
+        .filter(String::isNotEmpty)
+        .ifEmpty { listOf(DEFAULT_PROD_BASE_URL) }
 }

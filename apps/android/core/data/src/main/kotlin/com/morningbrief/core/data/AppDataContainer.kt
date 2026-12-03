@@ -29,9 +29,9 @@ data class ManualServerUpdate(
  * 页面/服务只通过该入口取依赖，后续可平滑替换为 Hilt Module。
  *
  * 网络接入（契约同小程序端）：debug 构建在后台执行后端地址自动发现
- * （手动配置 → 上次成功 → 局域网推断 → 引导地址下发 → 公网兜底），
- * 发现完成前 API 客户端使用公网兜底地址，完成后切换到探测地址并缓存；
- * release 构建跳过发现，恒走 [com.morningbrief.core.network.ApiEnvironment.PROD_BASE_URL]。
+ * （手动配置 → 上次成功 → 局域网推断 → 引导地址下发 → 公网候选），
+ * 发现完成前 API 客户端使用第一个公网候选地址，完成后切换到探测地址并缓存；
+ * release 构建不做局域网推断，仅在上次成功地址与公网候选之间竞速，避免单节点迁移后失联。
  */
 class AppDataContainer(
     context: Context,

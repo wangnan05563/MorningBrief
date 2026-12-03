@@ -19,40 +19,60 @@ import java.util.concurrent.TimeUnit
  * 后端地址自动发现，逻辑与小程序 `utils/server-discovery.js` 对齐。
  *
  * 候选优先级（去重后并行竞速，第一个可达即采用）：
- * 1. 用户手动配置（设置项持久化）
+ * 1. 用户手动配置（设置项持久化，仅 debug）
  * 2. 上一次探测成功的地址（冷启动复用，省一次广播）
  * 3. 局域网推断：本机 IP 前三段 + 常见主机号后缀（[lanIpCandidates] 由宿主注入）
- * 4. 从公网兜底域名的 `/api/health` 拉取 `lan_ips`，用这些 IP 构建局域网候选
+ * 4. 从公网候选的 `/api/health` 拉取 `lan_ips`，用这些 IP 构建局域网候选
  *    （真机调试模式下手机拿不到电脑 IP 是最常见根因，后端健康检查正好携带）
- * 5. 公网兜底 [ApiEnvironment.PROD_BASE_URL]
+ * 5. 公网候选 [ApiEnvironment.PROD_BASE_URLS]（按配置顺序并行竞速）
  *
  * 探测复用 `GET /episodes/today`：200 视为可用，401/403 也算可达（服务在线、仅未授权，
  * 与小程序端口径一致）；内网 2s、公网 6s 单候选超时，总竞速 8s。
  *
- * 与小程序一致，**非 debug 构建（发布版）跳过全部探测**，直接使用预置兜底地址，
- * 生产环境零打扰、启动更快。
+ * debug 构建执行完整发现；release 构建不做局域网推断，只在上次成功地址与公网候选之间
+ * 竞速，任一候选健康即采用，避免某个 Funnel 节点迁移后整包失联。
  */
 class ServerDiscovery(
     private val store: DiscoveryPreferenceStore,
     private val isDebugBuild: Boolean,
     private val lanIpCandidates: suspend () -> List<String> = { emptyList() },
     private val client: OkHttpClient = OkHttpClient(),
+    private val prodBaseUrls: List<String> = ApiEnvironment.PROD_BASE_URLS,
 ) {
-    /** 最近一次发现的结果。发现完成前为公网兜底，调用方据此构建 Retrofit。 */
+    /** 最近一次发现的结果。发现完成前为第一个公网候选，调用方据此构建 Retrofit。 */
     @Volatile
-    var currentBaseUrl: String = ApiEnvironment.PROD_BASE_URL
+    var currentBaseUrl: String = ApiEnvironment.PROD_BASE_URLS.first()
         private set
 
     /**
      * 执行一轮发现并更新 [currentBaseUrl]。
      *
-     * @return 本次采用的 baseUrl；发布版直接返回公网兜底，debug 构建返回探测结果。
+     * @return 本次采用的 baseUrl；release 构建返回候选竞速结果，debug 构建返回完整探测结果。
      */
     suspend fun discover(): String {
+        val prodCandidates = prodBaseUrls.mapNotNull(::normalize)
+            .ifEmpty { ApiEnvironment.PROD_BASE_URLS.mapNotNull(::normalize) }
+        val firstProd = prodCandidates.firstOrNull() ?: ApiEnvironment.PROD_BASE_URLS.first()
+
         if (!isDebugBuild) {
-            currentBaseUrl = ApiEnvironment.PROD_BASE_URL
+            // release 不做局域网推断，但必须在候选间竞速：单节点迁移后仍能自动切换。
+            val candidates = LinkedHashSet<String>()
+            fun add(url: String?) {
+                val normalized = normalize(url) ?: return
+                candidates += normalized
+            }
+            add(store.lastSuccessBaseUrl())
+            prodCandidates.forEach(::add)
+            Log.i(TAG, "release candidates=${candidates.toList()}")
+            val found = raceFirstSuccess(candidates.toList())
+            Log.i(TAG, "release winner=$found")
+            if (found != null) {
+                runCatching { store.setLastSuccessBaseUrl(found) }
+            }
+            currentBaseUrl = found ?: firstProd
             return currentBaseUrl
         }
+
         // 手动配置是用户明确指定的入口，必须先独占探测：不能让更快的公网兜底抢赢，
         // 否则设置页显示保存成功、实际请求却仍走旧地址。
         val manual = normalize(store.manualBaseUrl())
@@ -70,12 +90,12 @@ class ServerDiscovery(
         }
         add(store.lastSuccessBaseUrl())
         runCatching { lanIpCandidates() }.getOrDefault(emptyList()).forEach(::add)
-        val bootstrapIps = fetchLanIpsFromBootstrap()
+        val bootstrapIps = fetchLanIpsFromBootstrap(prodCandidates)
         Log.i(TAG, "bootstrap lan_ips=$bootstrapIps")
         bootstrapIps.forEach { ip ->
             add("http://$ip:${ApiEnvironment.DEFAULT_PORT}${ApiEnvironment.API_PREFIX}/")
         }
-        add(ApiEnvironment.PROD_BASE_URL)
+        prodCandidates.forEach(::add)
 
         Log.i(TAG, "candidates=${candidates.toList()}")
         val found = raceFirstSuccess(candidates.toList())
@@ -85,9 +105,9 @@ class ServerDiscovery(
             currentBaseUrl = found
             return found
         }
-        // 全部探测失败：回退「上次成功 → 公网兜底」，不再弹窗（移动端没有可挂起的对话框宿主，
+        // 全部探测失败：回退「上次成功 → 第一个公网候选」，不再弹窗（移动端没有可挂起的对话框宿主，
         // 手动配置入口在设置页，写回 store 后下一次 discover 自然生效）。
-        val fallback = store.lastSuccessBaseUrl() ?: ApiEnvironment.PROD_BASE_URL
+        val fallback = store.lastSuccessBaseUrl() ?: firstProd
         currentBaseUrl = fallback
         return fallback
     }
@@ -175,31 +195,51 @@ class ServerDiscovery(
     }
 
     /**
-     * 从公网兜底域名的 `/api/health` 拉取 `data.lan_ips`，用于构建局域网候选。
-     * 兜底域名不可达时返回空列表，不影响后续探测。
+     * 从公网候选的 `/api/health` 拉取 `data.lan_ips`，用于构建局域网候选。
+     * 多个候选并行请求，第一个成功响应即采用（`lan_ips` 为空也算成功）；
+     * 全部失败时返回空列表，不影响后续探测。
      */
-    private suspend fun fetchLanIpsFromBootstrap(): List<String> = withContext(Dispatchers.IO) {
-        runCatching {
-            val healthUrl = bootstrapHealthUrl(ApiEnvironment.PROD_BASE_URL)
-            Log.i(TAG, "bootstrap healthUrl=$healthUrl")
-            val body = client.newBuilder()
-                .callTimeout(BOOTSTRAP_TIMEOUT_MS, TimeUnit.MILLISECONDS)
-                .build()
-                .newCall(Request.Builder().url(healthUrl).get().build())
-                .execute()
-                .use { response ->
-                    Log.i(TAG, "bootstrap health code=${response.code}")
-                    if (!response.isSuccessful) return@withContext emptyList()
-                    response.body?.string().orEmpty()
+    private suspend fun fetchLanIpsFromBootstrap(bootstrapCandidates: List<String>): List<String> =
+        coroutineScope {
+            if (bootstrapCandidates.isEmpty()) return@coroutineScope emptyList()
+            val winners = Channel<List<String>>(capacity = 1)
+            val probes = bootstrapCandidates.map { base ->
+                async(Dispatchers.IO) {
+                    val lanIps = fetchLanIpsFromCandidate(base)
+                    if (lanIps != null) winners.trySend(lanIps)
                 }
-            Log.i(TAG, "bootstrap body=$body")
-            val json = Json { ignoreUnknownKeys = true }
-            val root = json.parseToJsonElement(body).jsonObject
-            val data = root["data"]?.jsonObject ?: return@withContext emptyList()
-            (data["lan_ips"]?.jsonArray ?: return@withContext emptyList())
-                .map { it.jsonPrimitive.content }
-        }.onFailure { Log.w(TAG, "bootstrap failed", it) }.getOrDefault(emptyList())
-    }
+            }
+            val result = withTimeoutOrNull(BOOTSTRAP_TIMEOUT_MS) { winners.receive() }
+                ?: emptyList()
+            probes.forEach { it.cancel() }
+            winners.close()
+            result
+        }
+
+    /** 单个候选的健康检查；请求失败或响应非 2xx 时返回 null。 */
+    private suspend fun fetchLanIpsFromCandidate(base: String): List<String>? =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val healthUrl = bootstrapHealthUrl(base)
+                Log.i(TAG, "bootstrap healthUrl=$healthUrl")
+                val body = client.newBuilder()
+                    .callTimeout(BOOTSTRAP_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+                    .build()
+                    .newCall(Request.Builder().url(healthUrl).get().build())
+                    .execute()
+                    .use { response ->
+                        Log.i(TAG, "bootstrap health code=${response.code} base=$base")
+                        if (!response.isSuccessful) return@runCatching null
+                        response.body?.string().orEmpty()
+                    }
+                Log.i(TAG, "bootstrap body=$body")
+                val json = Json { ignoreUnknownKeys = true }
+                val root = json.parseToJsonElement(body).jsonObject
+                val data = root["data"]?.jsonObject ?: return@runCatching emptyList()
+                (data["lan_ips"]?.jsonArray ?: return@runCatching emptyList())
+                    .map { it.jsonPrimitive.content }
+            }.onFailure { Log.w(TAG, "bootstrap failed base=$base", it) }.getOrNull()
+        }
 
     companion object {
         private const val TAG = "ServerDiscovery"
@@ -215,7 +255,7 @@ class ServerDiscovery(
          * 把 API base 转成同部署前缀下的健康检查地址（T06997：漏了 `${...}` 模板花括号，
          * `$ApiEnvironment.API_PREFIX/` 会被当成对象引用 + 字面量，导致实际请求到 /api/v1 并 404）。
          */
-        internal fun bootstrapHealthUrl(baseUrl: String = ApiEnvironment.PROD_BASE_URL): String =
+        internal fun bootstrapHealthUrl(baseUrl: String = ApiEnvironment.PROD_BASE_URLS.first()): String =
             baseUrl.replaceFirst("${ApiEnvironment.API_PREFIX}/", "/api/health").removeSuffix("/")
     }
 }
