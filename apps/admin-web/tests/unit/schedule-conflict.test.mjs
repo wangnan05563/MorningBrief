@@ -172,7 +172,7 @@ test('视图不再自带覆盖式整形：改为引用 scheduleMap，避免逻�
 test('D24 在 PRD 里有归属条目与验收条款（可追溯性）', () => {
   // 审计时发现 D24 与 C56 原本连 FR 覆盖行都没有：修了代码但需求侧无从核对，
   // 等于下一期没人知道这两条已被处理。
-  const prd = readFileSync(new URL('../../../../docs/需求规格说明书-UX优化.md', import.meta.url), 'utf8')
+  const prd = readFileSync(new URL('../../../../docs/requirements/admin/需求规格说明书-UX优化-v1.0.md', import.meta.url), 'utf8')
   const fr202 = prd.split('\n').find((l) => l.startsWith('| FR-UX-202 '))
   assert.ok(fr202, 'PRD 中应存在 FR-UX-202 需求行')
   assert.match(fr202, /D24/, 'D24 需挂在 FR-UX-202 覆盖条目下')

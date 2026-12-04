@@ -19,7 +19,7 @@ const read = (relUrl) => readFileSync(new URL(relUrl, import.meta.url), 'utf8')
 
 const vueSrc = read('../../src/views/channel/MaterialLibrary.vue')
 const pySrc = read('../../../../backend/app/routers/admin/materials.py')
-const prd = read('../../../../docs/需求规格说明书-UX优化.md')
+const prd = read('../../../../docs/requirements/admin/需求规格说明书-UX优化-v1.0.md')
 
 // 只取编辑这段函数体，避免整份文件里别的 trim() 误判成「已有校验」
 function slice(src, startMarker, endMarker) {

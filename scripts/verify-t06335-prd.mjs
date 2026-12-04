@@ -14,7 +14,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const docName = process.argv[2] || 'MorningBrief-安卓App-PRD-v1.2-20261124.md';
+const docName = process.argv[2] || 'product/android/MorningBrief-安卓App-PRD-v1.2-20261124.md';
 const docPath = path.join(root, 'docs', docName);
 
 const failures = [];

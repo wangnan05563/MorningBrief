@@ -1,6 +1,6 @@
 # Android UI V2 五页高保真稿 · 评审记录
 
-- 基线：`docs/prd/android-ui-v2/MorningBrief-Android-UI-V2-Final-PRD.md` + `MorningBrief-Android-UI-V2-Final-Demo.html`
+- 基线：`docs/product/android-ui-v2/MorningBrief-Android-UI-V2-Final-PRD.md` + `MorningBrief-Android-UI-V2-Final-Demo.html`
 - 视口：390×844（单文件 DEMO 手机壳内截图，2× 输出）
 - 状态：五页视觉与降级态完成 AI 自检；正式视觉签收仍以项目负责人确认为准。
 

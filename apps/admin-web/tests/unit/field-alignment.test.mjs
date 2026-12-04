@@ -5,7 +5,7 @@
  *   (a) 模型声明字段 ← scripts/field_audit/out/backend_models.json（pydantic 运行时反射）
  *   (b) 前端提交字段 ← scripts/field_audit/out/frontend_payloads.json（AST 解析调用点）
  *   (c) ORM 可写列   ← backend_models.json 的 ormModels
- *   登记表            ← scripts/field_audit/out/field_registry.json + docs/请求字段对齐登记表.md
+ *   登记表            ← scripts/field_audit/out/field_registry.json + docs/standards/请求字段对齐登记表.md
  * 任何一份重跑后与登记表脱节 → 红。这样「文档说做了、代码没做」（M80 那一类）就过不了关。
  */
 import { readFileSync, existsSync, statSync } from 'node:fs'
@@ -168,7 +168,7 @@ test('载荷静态不可定的调用点必须逐条列出，不许折叠成「�
 })
 
 test('登记表 Markdown 里出现的每个端点都在明细里（防止文档与数据两张皮）', () => {
-  const md = readFileSync(path.join(ROOT, 'docs/请求字段对齐登记表.md'), 'utf-8')
+  const md = readFileSync(path.join(ROOT, 'docs/standards/请求字段对齐登记表.md'), 'utf-8')
   const mentioned = [...md.matchAll(/`((?:GET|POST|PUT|PATCH|DELETE) [^`]+)`/g)].map((m) => m[1])
   assert.ok(mentioned.length >= rows.length, '文档里一个端点都没提到')
   for (const ep of new Set(mentioned)) {

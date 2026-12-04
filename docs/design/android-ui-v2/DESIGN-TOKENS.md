@@ -1,6 +1,6 @@
 # Android UI V2 设计令牌
 
-> 来源：`docs/prd/android-ui-v2/MorningBrief-Android-UI-V2-Final-PRD.md` 5.2–5.4；实现：`apps/android/core/designsystem/src/main/kotlin/com/morningbrief/core/designsystem/MorningBriefTheme.kt`。
+> 来源：`docs/product/android-ui-v2/MorningBrief-Android-UI-V2-Final-PRD.md` 5.2–5.4；实现：`apps/android/core/designsystem/src/main/kotlin/com/morningbrief/core/designsystem/MorningBriefTheme.kt`。
 
 ## 语义色
 

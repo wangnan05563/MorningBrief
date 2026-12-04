@@ -221,7 +221,7 @@ describe('T02613：一份卡片，移动端与 PC 两端共用', () => {
 })
 
 describe('PRD 落档：并发判重的实测记录不能被改成「想当然」', () => {
-  const prd = () => repoFile('docs/需求规格说明书-UX优化.md')
+  const prd = () => repoFile('docs/requirements/admin/需求规格说明书-UX优化-v1.0.md')
 
   it('§9.2 记下了改前的实测形态（两击都 already=false + 审计 2 条 + 立刻 locked）', () => {
     const src = prd()

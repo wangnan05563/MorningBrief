@@ -361,7 +361,7 @@ test('M84：文档里的脚本命令必须能在磁盘上找到文件', () => {
 // ============================================================ §10.1 追溯：M4 条目不得成孤儿
 
 test('M4 全部 24 条高危都有 FR 归属或被显式判否', () => {
-  const prd = read(`${REPO}docs/需求规格说明书-UX优化.md`)
+  const prd = read(`${REPO}docs/requirements/admin/需求规格说明书-UX优化-v1.0.md`)
   const row = prd.split('\n').find((l) => /^\| M4 \| 24 \|/.test(l))
   assert.ok(row, '§10.1 的 M4 行找不到，追溯门失去意义')
   const ids = row
@@ -391,7 +391,7 @@ test('M4 全部 24 条高危都有 FR 归属或被显式判否', () => {
 })
 
 test('M4 里程碑行的 FR 数与 §4 实际 FR 行数一致', () => {
-  const prd = read(`${REPO}docs/需求规格说明书-UX优化.md`)
+  const prd = read(`${REPO}docs/requirements/admin/需求规格说明书-UX优化-v1.0.md`)
   const milestone = prd.split('\n').find((l) => /^\| M4 \|.*一致性/.test(l))
   const declared = Number(milestone.split('|')[4].trim())
   const frRows = prd

@@ -89,7 +89,7 @@ describe('M80 数据库维护帮助文案与代码一致', () => {
 
 describe('M80 在 PRD 里只记一次主归属', () => {
   const PRD = readFileSync(
-    new URL('../../../../docs/需求规格说明书-UX优化.md', import.meta.url),
+    new URL('../../../../docs/requirements/admin/需求规格说明书-UX优化-v1.0.md', import.meta.url),
     'utf8',
   )
 

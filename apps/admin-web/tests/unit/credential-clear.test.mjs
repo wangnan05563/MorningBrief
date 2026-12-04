@@ -161,7 +161,7 @@ describe('T02919 后端四类凭据都有对应清除范围', () => {
 
 describe('T02919 在 PRD 里可追溯', () => {
   const PRD = readFileSync(
-    new URL('../../../../docs/需求规格说明书-UX优化.md', import.meta.url),
+    new URL('../../../../docs/requirements/admin/需求规格说明书-UX优化-v1.0.md', import.meta.url),
     'utf8',
   )
 

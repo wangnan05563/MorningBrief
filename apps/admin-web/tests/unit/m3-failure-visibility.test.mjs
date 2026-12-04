@@ -244,7 +244,7 @@ for (const w of RETRY_WIRING) {
 
 // -------------------------------------------------------------- PRD 追溯
 test('PRD：M3 的 25 条覆盖清单与本批交付点对得上', () => {
-  const prd = read('../../../../docs/需求规格说明书-UX优化.md')
+  const prd = read('../../../../docs/requirements/admin/需求规格说明书-UX优化-v1.0.md')
   const row = prd.split('\n').find((l) => l.startsWith('| M3 | 25 |'))
   assert.ok(row, '里程碑覆盖表里的 M3 行不见了')
   const ids = row.split('|')[3].trim().split('、')
@@ -255,7 +255,7 @@ test('PRD：M3 的 25 条覆盖清单与本批交付点对得上', () => {
 })
 
 test('FR-UX-302 的覆盖条目里必须包含本批接入错误态的页面', () => {
-  const prd = read('../../../../docs/需求规格说明书-UX优化.md')
+  const prd = read('../../../../docs/requirements/admin/需求规格说明书-UX优化-v1.0.md')
   const line = prd.split('\n').find((l) => l.startsWith('| FR-UX-302 |'))
   assert.ok(line, 'FR-UX-302 需求行不见了')
   const covered = frCoverage(line)
@@ -265,7 +265,7 @@ test('FR-UX-302 的覆盖条目里必须包含本批接入错误态的页面', (
 })
 
 test('FR-UX-305 认领「界面不得声称未发生的事」这一组', () => {
-  const prd = read('../../../../docs/需求规格说明书-UX优化.md')
+  const prd = read('../../../../docs/requirements/admin/需求规格说明书-UX优化-v1.0.md')
   const line = prd.split('\n').find((l) => l.startsWith('| FR-UX-305 |'))
   assert.ok(line, 'FR-UX-305 需求行不见了：本批的静默破坏类交付点将无 FR 可归')
   const covered = frCoverage(line)
@@ -279,7 +279,7 @@ test('FR-UX-305 认领「界面不得声称未发生的事」这一组', () => {
 })
 
 test('M3 的 25 条高危每条都要能在某个 FR 行的覆盖条目里找到（无孤儿）', () => {
-  const prd = read('../../../../docs/需求规格说明书-UX优化.md')
+  const prd = read('../../../../docs/requirements/admin/需求规格说明书-UX优化-v1.0.md')
   const m3Row = prd.split('\n').find((l) => l.startsWith('| M3 | 25 |'))
   assert.ok(m3Row, '§10 追溯表里的 M3 行不见了')
   const ids = m3Row.split('|')[3].trim().split('、')

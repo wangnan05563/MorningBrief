@@ -1140,7 +1140,7 @@ async function openApiDocs() {
   try {
     const info = await getAbout()
     if (!info?.docs_enabled) {
-      ElMessage.info('当前环境未开放交互式 API 文档（仅开发环境挂载）；接口清单见 docs/详细设计说明书.md。')
+      ElMessage.info('当前环境未开放交互式 API 文档（仅开发环境挂载）；接口清单见 docs/architecture/小程序详细设计说明书-v1.2.md。')
       return
     }
     window.open(API_DOCS_PATH, '_blank', 'noopener,noreferrer')

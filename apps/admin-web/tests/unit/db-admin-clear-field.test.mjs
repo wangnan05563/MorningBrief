@@ -78,7 +78,7 @@ describe('M16 清空字段的跨端契约', () => {
 
 describe('M16 在 PRD 里可追溯', () => {
   const PRD = readFileSync(
-    new URL('../../../../docs/需求规格说明书-UX优化.md', import.meta.url),
+    new URL('../../../../docs/requirements/admin/需求规格说明书-UX优化-v1.0.md', import.meta.url),
     'utf8',
   )
   const fr = slice(PRD, '| FR-UX-101 |', '\n')

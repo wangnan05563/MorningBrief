@@ -10,7 +10,7 @@
 
 输出：
   scripts/field_audit/out/field_registry.json
-  docs/请求字段对齐登记表.md
+  docs/standards/请求字段对齐登记表.md
 """
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = Path(__file__).resolve().parent / "out"
-DOC = ROOT / "docs" / "请求字段对齐登记表.md"
+DOC = ROOT / "docs" / "standards" / "请求字段对齐登记表.md"
 
 # 这些名字在几乎每张表里都有，参与打分会让每张表都得高分，必须先剔除
 COMMON_COLUMNS = {"id", "created_at", "updated_at", "create_time", "update_time"}

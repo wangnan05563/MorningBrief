@@ -9,14 +9,14 @@ on:
     branches: [main]
     paths:
       - 'apps/android/**'
-      - 'docs/MorningBrief-安卓App-PRD-v1.2-20261124.md'
+      - 'docs/product/android/MorningBrief-安卓App-PRD-v1.2-20261124.md'
       - 'README.md'
       - '.github/workflows/android-ci.yml'
   push:
     branches: [main]
     paths:
       - 'apps/android/**'
-      - 'docs/MorningBrief-安卓App-PRD-v1.2-20261124.md'
+      - 'docs/product/android/MorningBrief-安卓App-PRD-v1.2-20261124.md'
       - 'README.md'
       - '.github/workflows/android-ci.yml'
   workflow_dispatch:

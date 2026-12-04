@@ -16,7 +16,7 @@ import { describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('../../../../', import.meta.url))
-const prd = readFileSync(join(root, 'docs', '需求规格说明书-UX优化.md'), 'utf8')
+const prd = readFileSync(join(root, 'docs', 'requirements', 'admin', '需求规格说明书-UX优化-v1.0.md'), 'utf8')
 const router = readFileSync(
   join(root, 'backend', 'app', 'routers', 'admin', 'db_admin.py'),
   'utf8',

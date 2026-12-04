@@ -82,7 +82,7 @@ describe('越界值由后端拒绝，而不是靠页面拦', () => {
 
 describe('网关实测结论落档（DEC-UX-003）', () => {
   it('PRD 的 DEC-UX-003 已写成实测结论，且原始数字在档（第一版只断言了汇总句，探针 P2 因此存活）', () => {
-    const doc = repoFile('docs/需求规格说明书-UX优化.md')
+    const doc = repoFile('docs/requirements/admin/需求规格说明书-UX优化-v1.0.md')
     assert.match(doc, /DEC-UX-003[\s\S]{0,200}已闭/)
     assert.doesNotMatch(doc, /\| DEC-UX-003 \| 公网网关超时 \| 需实测/, '待决策原样留着＝这条口子还没闭')
     // 只写「300 秒不断流」的结论句是可以被凭空编出来的，实测记录要带当时那行原始输出
@@ -105,6 +105,6 @@ describe('网关实测结论落档（DEC-UX-003）', () => {
     const src = repoFile('apps/admin-web/src/api/aiChat.js')
     assert.match(src, /status === 502 \|\| status === 503 \|\| status === 504/)
     assert.match(src, /网关到后端的连接中断/)
-    assert.match(repoFile('docs/需求规格说明书-UX优化.md'), /HTTP=502 Bad Gateway[\s\S]{0,120}Content-Length: 0/, '断流形态没落档')
+    assert.match(repoFile('docs/requirements/admin/需求规格说明书-UX优化-v1.0.md'), /HTTP=502 Bad Gateway[\s\S]{0,120}Content-Length: 0/, '断流形态没落档')
   })
 })

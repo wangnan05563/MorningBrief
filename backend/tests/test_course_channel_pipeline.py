@@ -1,6 +1,6 @@
 """业务范围扩展 MVP —— 课程(course)频道流水线验收测试。
 
-对齐 docs/业务范围扩展实施计划.md §四 验收标准：
+对齐 docs/decisions/业务范围扩展实施计划.md §四 验收标准：
   #1  course 频道能走通 上传文档 → outline 选题 → 课程模板改写 →
       课程开场/结尾文案，且不注入"今天是X月X日"的日期播报（inject_date=False）。
   #3  selection_strategy='outline' 时按文档章节顺序（素材 id 升序）生成，非热度。

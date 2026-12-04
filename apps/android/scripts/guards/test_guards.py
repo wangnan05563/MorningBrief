@@ -95,7 +95,7 @@ class GuardSelfTest(unittest.TestCase):
     def test_g12_injected_doc_violations_fail(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
-            write(repo / "docs/MorningBrief-安卓App-PRD-v1.2-20261124.md", "TODO\nlocalhost\n與\n永久免费\n[缺失](missing.md)\n")
+            write(repo / "docs/product/android/MorningBrief-安卓App-PRD-v1.2-20261124.md", "TODO\nlocalhost\n與\n永久免费\n[缺失](missing.md)\n")
             write(repo / "docs/README.md", "文档索引\n")
             write(repo / "README.md", "正常\n")
             write(repo / "apps/android/README.md", "正常\n")
@@ -108,7 +108,7 @@ class GuardSelfTest(unittest.TestCase):
     def test_g12_clean_docs_pass(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
-            write(repo / "docs/MorningBrief-安卓App-PRD-v1.2-20261124.md", "PRD 正文\n")
+            write(repo / "docs/product/android/MorningBrief-安卓App-PRD-v1.2-20261124.md", "PRD 正文\n")
             write(repo / "docs/README.md", "文档索引\n")
             write(repo / "README.md", "MorningBrief\n")
             write(repo / "apps/android/README.md", "Android\n")

@@ -1,6 +1,6 @@
 """T03321 门禁：口径内的高危审计写入点必须带 reason。
 
-口径来源：`docs/T02909_审计读口权限裁决与类别登记.md` 第 6 节 +
+口径来源：`docs/standards/T02909_审计读口权限裁决与类别登记.md` 第 6 节 +
 `app/core/audit_reason.py` 的 `NO_REASON_REQUIRED`。
 
 用法：
@@ -109,7 +109,7 @@ def report(sites):
     unused = sorted(set(NO_REASON_REQUIRED) - used)
 
     lines = [
-        "T03321 审计 reason 门禁（口径见 docs/T02909_审计读口权限裁决与类别登记.md 第 6 节）",
+        "T03321 审计 reason 门禁（口径见 docs/standards/T02909_审计读口权限裁决与类别登记.md 第 6 节）",
         f"写入点总数: {len(sites)}",
         f"口径内应带 reason: {len(required)}",
         f"已带 reason: {len(required) - len(missing)}",
