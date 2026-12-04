@@ -27,6 +27,7 @@ SCRIPTS = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(SCRIPTS)
 BAT = os.path.join(SCRIPTS, "一键发布.bat")
 PY = os.path.join(SCRIPTS, "publish-release.py")
+ANDROID_PS1 = os.path.join(SCRIPTS, "build-android-release.ps1")
 
 
 def check(cond, msg):
@@ -62,6 +63,16 @@ def main():
     check("pause >nul\r\nexit /b 0" in text,
           "contains 'pause >nul CRLF exit /b 0' tail")
 
+    # ---- 1b) Android segment is wired into the same one-click flow ----
+    check("build-android-release.ps1" in text,
+          "bat invokes build-android-release.ps1")
+    check("MB_SKIP_ANDROID" in text,
+          "bat exposes MB_SKIP_ANDROID escape hatch")
+    check("MorningBrief-Android-v%VER%.apk" in text
+          and "MorningBrief-Android-v%VER%.aab" in text,
+          "bat publishes Android APK + AAB assets")
+    check(os.path.isfile(ANDROID_PS1), "build-android-release.ps1 exists")
+
     # ---- 2) publish-release.py compiles ----
     py_compile.compile(PY, doraise=True)
     print("[PASS] publish-release.py compiles")
@@ -81,6 +92,22 @@ def main():
         check(r.returncode == 0, "publish-release.py DRY_RUN exits 0 (rc=%d)" % r.returncode)
         check("DRY-RUN" in out, "publish-release.py prints DRY-RUN plan")
         check("test/repo" in out and "1.0.0" in out, "DRY-RUN plan shows repo+tag")
+
+    # ---- 3b) Android helper DRY_RUN (plan only: no Gradle, no file written) ----
+    r = subprocess.run(
+        ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ANDROID_PS1,
+         "-Version", "1.0.20260101.001", "-DryRun"],
+        capture_output=True, encoding="gbk", errors="replace", timeout=180)
+    aout = (r.stdout or "") + (r.stderr or "")
+    if r.returncode == 0:
+        check("versionName=1.0.0-20260101-001" in aout,
+              "Android DRY_RUN maps desktop version to Android versionName")
+        check("(no build, no file written)" in aout,
+              "Android DRY_RUN promises no build and no write")
+    elif "JDK 17" in aout:
+        print("[SKIP] Android DRY_RUN needs JDK 17 on this host")
+    else:
+        check(False, "build-android-release.ps1 DRY_RUN exits 0 (rc=%d)" % r.returncode)
 
     # ---- 4) cmd.exe smoke of the full bat (build skipped, upload skipped) ----
     # The notes-generation branch only runs when no curated notes file exists for
@@ -104,6 +131,7 @@ def main():
     try:
         before = set(os.listdir(REPO))
         env = dict(os.environ, GH_DRY_RUN="1", MB_SKIP_BUILD="1",
+                   MB_SKIP_ANDROID="1",
                    GH_REPO="wangnan05563/MorningBrief", GH_TAG=ver)
         # cmd.exe runs under chcp 936 (GBK); decode console output as GBK.
         # A loaded machine can take several seconds per child process; the bat
@@ -113,7 +141,7 @@ def main():
             capture_output=True, encoding="gbk", errors="replace", env=env, timeout=600)
         out = (r.stdout or "") + (r.stderr or "")
         check(r.returncode == 0, "cmd.exe smoke of 一键发布.bat exits 0 (rc=%d)" % r.returncode)
-        check("[0/4] Preflight checks" in out,
+        check("[0/5] Preflight checks" in out,
               "smoke reaches preflight checks")
         check("[OK]   git version" in out and "[OK]   PowerShell available" in out
               and "[OK]   Python:" in out,
@@ -127,6 +155,10 @@ def main():
         check("DRY-RUN" in out, "smoke reaches DRY-RUN publish step")
         check("Locating installer" in out and "Version :" in out,
               "smoke locates installer + parses version")
+        check("[3/5] Building Android release" in out and "MB_SKIP_ANDROID set" in out,
+              "smoke reaches Android step and honours MB_SKIP_ANDROID")
+        check("[5/5] Publishing" in out,
+              "smoke reaches the multi-asset publish step")
         check("Publish Complete" in out, "smoke reaches Publish Complete")
         check(os.path.isfile(auto), "smoke wrote generated notes to %s" % os.path.basename(auto))
         check(not os.path.isfile(plain), "generated notes did not land in the curated .md")
