@@ -27,11 +27,6 @@ fun MorningBriefApp(container: AppDataContainer, player: PlayerController) {
     LaunchedEffect(Unit) {
         container.settingsRepository.ensureDeviceId()
     }
-    LaunchedEffect(settings?.introSeen) {
-        if (BuildConfig.DEBUG && settings?.introSeen == true) {
-            DemoContent.seedIfEmpty(container.contentRepository)
-        }
-    }
 
     when (val state = settings) {
         null -> LoadingScreen()
@@ -65,7 +60,10 @@ fun MorningBriefApp(container: AppDataContainer, player: PlayerController) {
                 player = player,
                 guestMode = !state.privacyConsent,
                 onAcceptPrivacy = {
-                    scope.launch { container.settingsRepository.setPrivacyAccepted(true) }
+                    scope.launch {
+                        container.settingsRepository.setPrivacyAccepted(true)
+                        runCatching { container.contentRepository.refreshFromRemote() }
+                    }
                 },
             )
         }

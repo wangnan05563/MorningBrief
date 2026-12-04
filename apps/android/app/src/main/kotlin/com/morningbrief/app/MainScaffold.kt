@@ -30,6 +30,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -57,6 +58,7 @@ import com.morningbrief.feature.detail.DetailRoute
 import com.morningbrief.feature.home.HomeRoute
 import com.morningbrief.feature.player.PlayerRoute
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
 
 private data class MainTab(
     val route: String,
@@ -89,6 +91,7 @@ fun MainScaffold(
     val wifiAvailable = networkStatus.isWifi
     val updatesScreenState = rememberUpdatesScreenState()
     val startupReported = remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
 
     LaunchedEffect(playback.episode?.id) {
         if (playback.episode != null) {
@@ -189,32 +192,41 @@ fun MainScaffold(
                     onSearch = { navController.navigate("search") },
                     onOpenEpisode = { id -> navController.navigate("episode/${Uri.encode(id)}") },
                     onPlayEpisode = { episode ->
-                        player.play(episode)
-                        navController.navigate("episode/${Uri.encode(episode.id)}")
+                        scope.launch {
+                            // 列表项可能尚无音频地址：起播前先补详情，失败则原样交给播放器报错兜底。
+                            val ready = runCatching { container.contentRepository.ensurePlayable(episode) }.getOrDefault(episode)
+                            player.play(ready)
+                            navController.navigate("episode/${Uri.encode(ready.id)}")
+                        }
                     },
                     onProfile = { navController.navigate("profile") },
                     onMorningListen = { candidates, autoPlay ->
-                        val alreadyQueued = player.state.value.queue.map { it.id }.toSet()
-                        val fresh = candidates.filter { it.id !in alreadyQueued }
-                        if (fresh.isEmpty()) {
-                            Toast.makeText(context, "今日节目已在队列中", Toast.LENGTH_SHORT).show()
-                        } else {
-                            fresh.forEach(player::enqueue)
-                            if (autoPlay) {
-                                val targetIndex = player.state.value.queue
-                                    .indexOfFirst { it.id == fresh.first().id }
-                                if (targetIndex >= 0) player.playAt(targetIndex)
-                                Toast.makeText(
-                                    context,
-                                    "已开始晨听 · 加入 ${fresh.size} 条",
-                                    Toast.LENGTH_SHORT,
-                                ).show()
+                        scope.launch {
+                            val resolved = candidates.map { candidate ->
+                                runCatching { container.contentRepository.ensurePlayable(candidate) }.getOrDefault(candidate)
+                            }
+                            val alreadyQueued = player.state.value.queue.map { it.id }.toSet()
+                            val fresh = resolved.filter { it.id !in alreadyQueued }
+                            if (fresh.isEmpty()) {
+                                Toast.makeText(context, "今日节目已在队列中", Toast.LENGTH_SHORT).show()
                             } else {
-                                Toast.makeText(
-                                    context,
-                                    "已加入队列 ${fresh.size} 条 · 非 Wi-Fi 网络下未自动播放",
-                                    Toast.LENGTH_SHORT,
-                                ).show()
+                                fresh.forEach(player::enqueue)
+                                if (autoPlay) {
+                                    val targetIndex = player.state.value.queue
+                                        .indexOfFirst { it.id == fresh.first().id }
+                                    if (targetIndex >= 0) player.playAt(targetIndex)
+                                    Toast.makeText(
+                                        context,
+                                        "已开始晨听 · 加入 ${fresh.size} 条",
+                                        Toast.LENGTH_SHORT,
+                                    ).show()
+                                } else {
+                                    Toast.makeText(
+                                        context,
+                                        "已加入队列 ${fresh.size} 条 · 非 Wi-Fi 网络下未自动播放",
+                                        Toast.LENGTH_SHORT,
+                                    ).show()
+                                }
                             }
                         }
                     },
@@ -238,7 +250,12 @@ fun MainScaffold(
                     settingsRepository = container.settingsRepository,
                     screenState = updatesScreenState,
                     onOpenEpisode = { id -> navController.navigate("episode/${Uri.encode(id)}") },
-                    onPlayEpisode = { episode -> player.play(episode) },
+                    onPlayEpisode = { episode ->
+                        scope.launch {
+                            val ready = runCatching { container.contentRepository.ensurePlayable(episode) }.getOrDefault(episode)
+                            player.play(ready)
+                        }
+                    },
                     onOpenPlayer = { navController.navigate("player") },
                     onSearch = { navController.navigate("search") },
                     onProfile = { navController.navigate("profile") },
@@ -363,7 +380,12 @@ fun MainScaffold(
                     episodeId = id,
                     downloadManager = container.downloadManager,
                     onBack = navController::popBackStack,
-                    onPlay = player::play,
+                    onPlay = { episode ->
+                        scope.launch {
+                            val ready = runCatching { container.contentRepository.ensurePlayable(episode) }.getOrDefault(episode)
+                            player.play(ready)
+                        }
+                    },
                     onOpenComments = { navController.navigate("comments/${Uri.encode(id)}") },
                     onOpenEpisode = { targetId ->
                         if (targetId != id) {
@@ -385,7 +407,12 @@ fun MainScaffold(
                             },
                         )
                     },
-                    onAddToQueue = player::enqueue,
+                    onAddToQueue = { episode ->
+                        scope.launch {
+                            val ready = runCatching { container.contentRepository.ensurePlayable(episode) }.getOrDefault(episode)
+                            player.enqueue(ready)
+                        }
+                    },
                     offline = !networkAvailable,
                 )
             }
