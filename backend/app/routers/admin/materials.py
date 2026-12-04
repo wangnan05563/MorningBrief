@@ -5,6 +5,7 @@
 - 详情查询：返回单条素材全文
 - 新增/编辑/删除：手动维护素材，需 admin 权限
 """
+import asyncio
 import csv
 import io
 import json
@@ -17,6 +18,7 @@ from sqlalchemy import select, func, case
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.cache.manager import cache
 from app.core.audit_reason import audit_detail
 from app.core.auth import AdminPayload, get_current_admin, require_admin
 from app.core.exceptions import NotFoundError, BizError
@@ -510,6 +512,11 @@ async def export_materials_csv(
     )
 
 
+# 聚合视图缓存：全表 GROUP BY 不适合按请求执行；15s 陈旧对素材管理页可接受
+_AGGREGATE_CACHE_TTL = 15
+_aggregate_cache_lock = asyncio.Lock()
+
+
 @router.get("/aggregate")
 async def aggregate_materials(
     channel_id: int = Query(None, description="按频道 ID 过滤（素材是频道级素材池，聚合视图须先选频道）"),
@@ -527,7 +534,34 @@ async def aggregate_materials(
     （点书名进入明细时用 ?source=书名 精确过滤，列表项据此全部命中同一本书）。
 
     注意：本路由必须声明在 `/{material_id}` 之前，否则路径会被当作素材 ID 解析。
+
+    性能：count(distinct) + group_by 是两次全表聚合（压测单并发 p50 130ms、50 并发
+    p95 2.3s），运营浏览允许 15s 陈旧，故加短 TTL 缓存；写路径不主动失效，
+    15s 内看到旧聚合对素材管理页可接受。
     """
+    cache_key = (
+        f"materials:aggregate:{channel_id}:{keyword or ''}:{status or ''}:{page}:{size}"
+    )
+    data = await cache.get(cache_key)
+    if data is None:
+        # 单飞：TTL 到期时有 N 个并发同时 miss，不加锁会各跑一遍全表聚合
+        async with _aggregate_cache_lock:
+            data = await cache.get(cache_key)
+            if data is None:
+                data = await _load_material_aggregate(db, channel_id, keyword, status, page, size)
+                await cache.set(cache_key, data, ttl=_AGGREGATE_CACHE_TTL)
+    return success(data=data)
+
+
+async def _load_material_aggregate(
+    db: AsyncSession,
+    channel_id: Optional[int],
+    keyword: Optional[str],
+    status: Optional[str],
+    page: int,
+    size: int,
+) -> dict:
+    """执行聚合查询（缓存未命中时调用）。"""
     conds = []
     if channel_id is not None:
         conds.append(Material.channel_id == channel_id)
@@ -562,7 +596,7 @@ async def aggregate_materials(
         .limit(size)
     )).all()
 
-    return success(data={
+    return {
         "total": int(total),
         "list": [
             {
@@ -577,7 +611,7 @@ async def aggregate_materials(
             }
             for src, ch, pd, sid, cat, latest, cid, ap in rows
         ],
-    })
+    }
 
 
 @router.get("/{material_id}")

@@ -1179,6 +1179,8 @@ async def lifespan(app: FastAPI):  # NOSONAR S3776: 生命周期初始化含多�
         log_file_max_mb=settings.LOG_FILE_MAX_MB,
         retention_days=settings.LOG_RETENTION_DAYS,
         dir_max_mb=settings.LOG_DIR_MAX_MB,
+        # 每个 worker 进程都会走到这里；多进程时按 pid 分文件，避免同文件并发交错
+        multi_process=int(settings.UVICORN_WORKERS or 1) > 1,
     )
 
     # 注册事件循环异常处理器：过滤浏览器提前断开连接导致的 WinError 10054 噪声

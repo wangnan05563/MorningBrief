@@ -584,17 +584,28 @@ class Settings(BaseSettings):
     def sqlite_url(self) -> str:
         """SQLAlchemy 异步 SQLite DSN（aiosqlite 驱动）。
 
-        路径解析优先用 paths.py（区分打包态/开发态），
-        回退到 SQLITE_DB_PATH 配置项。
+        路径优先级：
+        1. 显式配置的 SQLITE_DB_PATH（环境变量 / .env）——这是压测、预发切换
+           副本库的唯一开关。相对路径按 app 根目录解析（开发态 backend/、
+           打包态 exe 同级），与默认路径语义一致；绝对路径直接使用。
+        2. 留空时才回退 paths.resolve_db_path()。
+
+        为什么必须让配置生效：旧实现无条件优先 resolve_db_path()，SQLITE_DB_PATH
+        只在导入异常的回退分支被读取，导致环境变量设了副本库仍连主库
+       （压测隔离失效、写测试污染生产数据的真实事故）。
         """
-        try:
-            from app.paths import resolve_db_path
-            db_path = str(resolve_db_path())
-        except Exception:
-            # 测试或 paths.py 不可用时回退到配置值
-            db_path = self.SQLITE_DB_PATH
-        # aiosqlite 驱动要求路径前加 /
-        return f"sqlite+aiosqlite:///{db_path}"
+        raw = (self.SQLITE_DB_PATH or "").strip()
+        if raw:
+            # 延迟导入：paths 模块反向依赖 config，模块级导入会形成循环依赖
+            from app.paths import get_app_root
+
+            db_path = Path(raw).expanduser()
+            if not db_path.is_absolute():
+                db_path = get_app_root() / db_path
+            return f"sqlite+aiosqlite:///{db_path}"
+        from app.paths import resolve_db_path
+
+        return f"sqlite+aiosqlite:///{resolve_db_path()}"
 
     @property
     def is_dev(self) -> bool:

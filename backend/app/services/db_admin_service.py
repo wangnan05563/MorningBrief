@@ -17,6 +17,7 @@
 - 敏感字段脱敏：password_hash / API key 类字段
 - 危险操作确认：删除/批量删除/导入须手输确认文本，服务端配置只作总开关
 """
+import asyncio
 import csv
 import io
 import json
@@ -29,6 +30,7 @@ from typing import Any, Optional
 from sqlalchemy import bindparam, inspect, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.cache.manager import cache
 from app.config import get_settings
 from app.core.audit_reason import audit_detail
 from app.core.exceptions import BizError, NotFoundError, ParamError
@@ -58,6 +60,13 @@ ALLOWED_TABLES: dict[str, str] = {
     "ai_config": "AI 配置",
     "ai_usage_log": "AI 用量日志",
 }
+
+# 表清单缓存：COUNT(*) 全表扫描不适合按请求执行，60s 陈旧对运维列表无影响
+_TABLES_CACHE_KEY = "db_admin:tables"
+_TABLES_CACHE_TTL = 60
+# 缓存击穿保护：TTL 到期瞬间若有 N 个并发请求同时 miss，不加锁会让 N 个请求
+# 各跑一遍 16 次全表 COUNT（压测实测 p95 仍达 4.4s）；单飞后仅 1 个回源。
+_tables_cache_lock = asyncio.Lock()
 
 # ---- 表关系映射（级联删除预览用） ----
 # key: 被删主表, value: [{table: 关联表, fk: 外键列, action: cascade|set_null, label: 描述}]
@@ -315,18 +324,33 @@ class DbAdminService:
     # ---- 表浏览 ----
 
     async def list_tables(self) -> list[dict]:
-        """列出所有白名单表及行数。"""
-        tables = []
-        for name, label in ALLOWED_TABLES.items():
-            try:
-                result = await self.db.execute(text(f"SELECT COUNT(*) FROM {name}"))
-                rows = result.scalar() or 0
-            except Exception as e:
-                # 表不存在时容错（首次启动未建表）
-                logger.warning("统计表 %s 行数失败: %s", name, e)
-                rows = 0
-            tables.append({"name": name, "label": label, "rows": rows})
-        return tables
+        """列出所有白名单表及行数。
+
+        16 次 COUNT(*) 都是全表扫描：压测 50 并发下该端点 p95 达 4s，且单请求长时间
+        占用连接，拖累同轮其它 20 个 B 端端点（混合吞吐反低于 20 并发）。
+        行数只是列表展示、无需秒级实时，故加 60s 短 TTL 缓存；行 CRUD 后的 60s 内
+        可能看到旧行数，属于可接受的展示陈旧。
+        """
+        cached = await cache.get(_TABLES_CACHE_KEY)
+        if cached is not None:
+            return cached
+        # 单飞：并发 miss 时只让一个请求回源，其余等锁后直接读缓存
+        async with _tables_cache_lock:
+            cached = await cache.get(_TABLES_CACHE_KEY)
+            if cached is not None:
+                return cached
+            tables = []
+            for name, label in ALLOWED_TABLES.items():
+                try:
+                    result = await self.db.execute(text(f"SELECT COUNT(*) FROM {name}"))
+                    rows = result.scalar() or 0
+                except Exception as e:
+                    # 表不存在时容错（首次启动未建表）
+                    logger.warning("统计表 %s 行数失败: %s", name, e)
+                    rows = 0
+                tables.append({"name": name, "label": label, "rows": rows})
+            await cache.set(_TABLES_CACHE_KEY, tables, ttl=_TABLES_CACHE_TTL)
+            return tables
 
     async def get_table_schema(self, table: str) -> dict:
         """反射表结构（SQLAlchemy Inspector）。"""

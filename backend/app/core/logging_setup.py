@@ -40,6 +40,9 @@ NOISY_LOGGERS: tuple[str, ...] = (
     "aiosqlite",      # 驱动层 DEBUG 把 cursor.execute(sql, params) 整参回显（实测含明文配置值）
     "cos",            # COS SDK 打整条 Authorization 签名
     "qcloud",
+    # 实际命名空间是 qcloud_cos（下划线），"qcloud" 不是它的父级；
+    # 压测期间 qcloud_cos.cos_auth 的签名 DEBUG 仍持续落盘（15 分钟近 10MB 日志的主因）
+    "qcloud_cos",
     "httpx",
     "httpcore",
     "urllib3",
@@ -304,6 +307,7 @@ def setup_logging(
     log_file_max_mb: int = 10,
     retention_days: int = 7,
     dir_max_mb: int = 200,
+    multi_process: bool = False,
 ) -> None:
     """全局初始化日志系统：控制台（彩色）+ 文件（纯文本滚动）。
 
@@ -317,6 +321,9 @@ def setup_logging(
         dir_max_mb: 日志目录总量上限（MB），超出时从最旧的分片开始删。
             与 retention 构成双保险：retention 只看单文件年龄，
             压测等高频场景可在数小时内刷出数十个当日分片（年龄全在窗口内）。
+        multi_process: 是否多进程运行（UVICORN_WORKERS>1）。为 True 时文件名带 pid：
+            多个 worker 各写一个文件，避免同文件并发追加交错；单进程保持原文件名，
+            不改变既有运维查看习惯。
     """
     global _configured
     if _configured:
@@ -353,8 +360,16 @@ def setup_logging(
     if log_dir:
         log_path = Path(log_dir)
         log_path.mkdir(parents=True, exist_ok=True)
+        # 多进程时按 pid 分文件：4 个 worker 同写一个文件会交错（本次压测尾部未见损坏，
+        # 但高负载下单行撕裂风险随日志量上升）；pid 是 f-string 固定值，
+        # {time} 必须保留为 loguru 占位符，故用双花括号转义。
+        log_name = (
+            f"MorningBrief_{{time:YYYY-MM-DD}}_pid{os.getpid()}.log"
+            if multi_process
+            else "MorningBrief_{time:YYYY-MM-DD}.log"
+        )
         logger.add(
-            log_path / "MorningBrief_{time:YYYY-MM-DD}.log",
+            log_path / log_name,
             filter=_admin_log_filter,
             level="DEBUG",
             format=(

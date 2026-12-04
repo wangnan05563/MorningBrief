@@ -142,15 +142,18 @@ async def add_favorite(
             .on_conflict_do_nothing(index_elements=["user_id", "episode_id"])
         )
         was_inserted = bool(inserted.rowcount)
-        await db.commit()
-    favorite_id = (
-        await db.execute(
-            select(Favorite.id).where(
-                Favorite.user_id == openid,
-                Favorite.episode_id == req.episode_id,
+        # id 必须在锁内、commit 前读取：DELETE 也要拿同一把锁，放到锁外会让
+        # 「插入→读取」之间被并发取消收藏删掉该行，scalar_one() 抛 NoResultFound
+        # → 500（压测实测 3/2580 次，是真实并发缺陷而非工具误报）。
+        favorite_id = (
+            await db.execute(
+                select(Favorite.id).where(
+                    Favorite.user_id == openid,
+                    Favorite.episode_id == req.episode_id,
+                )
             )
-        )
-    ).scalar_one()
+        ).scalar_one()
+        await db.commit()
     # T01579：写后失效该用户全部列表页缓存
     await cache_manager.delete_pattern(f"fav:list:{openid}:*")
     return success(data={

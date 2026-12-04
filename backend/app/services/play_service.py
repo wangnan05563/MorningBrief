@@ -100,10 +100,32 @@ class PlayService:
         })
 
     async def get_progress(self, user_id: int, episode_id: int) -> dict | None:
-        """查询播放进度：优先读 COS 对象，回退查 SQLite play_progress 表。"""
-        # 1. 读 COS 对象（主路径）
+        """查询播放进度：优先查本地 SQLite，未命中再回退 COS。
+
+        为什么反转顺序：COS 是跨设备续播的主路径，但每次查询都是一次外部网络调用
+        （压测实测单请求 p50 88ms，是 C 端最慢读端点），而进度上报本身也写 SQLite
+        （PlayWriteBuffer ≤1s 批量落库），本地命中率接近 100%。只有本地无记录
+        （换机/库重建）时才值得付一次 COS 往返。
+        """
+        # 1. 本地表优先（命中即返回，不把外部网络延迟叠加到高频读路径）
+        result = await self.db.execute(
+            select(PlayProgress).where(
+                PlayProgress.user_id == user_id,
+                PlayProgress.episode_id == episode_id,
+            )
+        )
+        progress = result.scalar_one_or_none()
+        if progress is not None:
+            return {
+                "episode_id": episode_id,
+                "position": progress.position,
+                "completed": bool(progress.completed),
+                "updated_at": progress.updated_at.isoformat() if progress.updated_at else None,
+            }
+
+        # 2. 本地未命中回退 COS（跨设备续播 / 本地库重建场景）
+        cos_key = f"play_progress/{user_id}/{episode_id}.json"
         try:
-            cos_key = f"play_progress/{user_id}/{episode_id}.json"
             body = await cos_client.get_object_bytes(cos_key)
             if body is not None:
                 try:
@@ -118,28 +140,12 @@ class PlayService:
                     pass
         except Exception as e:
             # 区分日志级别：未配置→DEBUG（与 report_progress 一致）；
-            # 已配置但失败→WARNING（COS 是主路径，读取异常会导致回退查 SQLite，影响响应延迟）
+            # 已配置但失败→WARNING（COS 是跨设备兜底路径，读取异常会导致续播位置回退为空）
             if is_cos_configured():
                 logger.warning("COS get_object_bytes 失败（已配置但读取异常）key={}: {}", cos_key, e)
             else:
                 logger.debug("COS get_object_bytes 跳过（未配置）key={}: {}", cos_key, e)
-
-        # 2. 回退查 SQLite play_progress 表
-        result = await self.db.execute(
-            select(PlayProgress).where(
-                PlayProgress.user_id == user_id,
-                PlayProgress.episode_id == episode_id,
-            )
-        )
-        progress = result.scalar_one_or_none()
-        if progress is None:
-            return None
-        return {
-            "episode_id": episode_id,
-            "position": progress.position,
-            "completed": bool(progress.completed),
-            "updated_at": progress.updated_at.isoformat() if progress.updated_at else None,
-        }
+        return None
 
     async def flush_playlog_queue(self) -> int:
         """批量落库：从 COS 拉取 playlogs/ 前缀对象，写入 play_log 表后删除。"""

@@ -172,6 +172,8 @@ def main():
         log_level=settings.LOG_LEVEL,
         log_dir=log_dir,
         log_file_max_mb=settings.LOG_FILE_MAX_MB,
+        # 多 worker 时按 pid 分文件（launcher 与各 worker 各写各的），避免同文件交错
+        multi_process=int(settings.UVICORN_WORKERS or 1) > 1,
     )
 
     import uvicorn
