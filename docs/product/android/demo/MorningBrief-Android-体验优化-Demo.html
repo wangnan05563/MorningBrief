@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MorningBrief · Android 体验优化 DEMO</title>
+<style>
+  :root{
+    --shell:#0a141d;
+    --shell-2:#101d28;
+    --shell-line:rgba(255,255,255,.09);
+    --shell-text:#eef4f8;
+    --shell-muted:#8fa3b3;
+    --shell-accent:#f5c16c;
+    --phone-page:#f1f0ed;
+    --phone-card:#ffffff;
+    --phone-ink:#18222b;
+    --phone-muted:#6b747c;
+    --phone-line:#e4e3df;
+    --phone-soft:#eaf1f5;
+    --phone-sun:#fff3dd;
+    --brand:#3f6c8f;
+    --brand-deep:#24485f;
+    --brand-ink:#ffffff;
+    --green:#0b7a43;
+    --green-soft:#e8f8ef;
+    --danger:#b33a32;
+    --shadow:0 18px 40px rgba(11,23,32,.22);
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    background:
+      radial-gradient(900px 520px at 70% -10%, rgba(245,193,108,.14), transparent 60%),
+      radial-gradient(700px 600px at 10% 90%, rgba(63,108,143,.22), transparent 60%),
+      var(--shell);
+    color:var(--shell-text);
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC","Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+
+  .app{
+    display:grid;
+    grid-template-columns:236px minmax(520px,1fr) 306px;
+    gap:0;
+    min-height:100vh;
+  }
+
+  /* ===== 左侧导航 ===== */
+  .sidebar{
+    position:sticky;
+    top:0;
+    height:100vh;
+    padding:28px 22px 22px;
+    border-right:1px solid var(--shell-line);
+    background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01));
+    display:flex;
+    flex-direction:column;
+    gap:26px;
+    z-index:5;
+  }
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand-mark{
+    width:38px;height:38px;border-radius:12px;
+    display:grid;place-items:center;
+    background:linear-gradient(145deg,#5d8dad,#24485f);
+    color:#fff;font-weight:800;font-size:13px;letter-spacing:.04em;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);
+  }
+  .brand-name{font-size:15px;font-weight:700;letter-spacing:-.02em}
+  .brand-sub{display:block;margin-top:3px;color:var(--shell-muted);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase}
+  .nav-label{font-size:9.5px;letter-spacing:.16em;color:#6f8494;margin:0 0 9px 4px}
+  .nav{display:flex;flex-direction:column;gap:4px}
+  .nav-item{
+    appearance:none;border:0;background:transparent;color:#b6c6d2;
+    display:flex;align-items:center;gap:11px;
+    width:100%;min-height:42px;padding:8px 10px;border-radius:10px;
+    font:inherit;font-size:12px;text-align:left;cursor:pointer;
+    transition:background .18s ease,color .18s ease,transform .18s ease;
+  }
+  .nav-item .icon{width:17px;height:17px;opacity:.7}
+  .nav-item:hover{background:rgba(255,255,255,.06);color:#fff;transform:translateX(1px)}
+  .nav-item.active{background:rgba(245,193,108,.11);color:#fff;box-shadow:inset 0 0 0 1px rgba(245,193,108,.18)}
+  .nav-item.active .icon{opacity:1;color:var(--shell-accent)}
+  .nav-item .num{margin-left:auto;font-size:9px;color:#6f8494;letter-spacing:.06em}
+  .sidebar-rule{height:1px;background:var(--shell-line);margin:2px 0}
+  .verdict{
+    border:1px solid rgba(245,193,108,.22);
+    background:linear-gradient(160deg,rgba(245,193,108,.1),rgba(255,255,255,.02));
+    border-radius:12px;padding:13px 12px;
+  }
+  .verdict-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .verdict-badge{font-size:10px;color:#ffdda0;border:1px solid rgba(245,193,108,.3);padding:3px 7px;border-radius:999px;letter-spacing:.06em}
+  .verdict-score{font-size:21px;font-weight:750;color:#fff;letter-spacing:-.04em}
+  .verdict-score span{font-size:10px;color:var(--shell-muted);font-weight:400;margin-left:2px}
+  .verdict p{margin:8px 0 0;font-size:10.5px;line-height:1.65;color:#9fb1bf}
+  .side-foot{margin-top:auto;color:#728696;font-size:10px;line-height:1.7}
+  .side-foot strong{color:#b9c8d2;font-weight:500}
+
+  /* ===== 中间舞台 ===== */
+  .stage{
+    min-width:0;
+    padding:28px 26px 22px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:16px;
+  }
+  .stage-head{
+    width:100%;max-width:860px;
+    display:flex;align-items:flex-end;justify-content:space-between;gap:16px;
+  }
+  .eyebrow{font-size:9.5px;letter-spacing:.18em;color:#8fa3b3;text-transform:uppercase}
+  .stage-title{font-size:22px;line-height:1.25;letter-spacing:-.04em;margin:7px 0 0;font-weight:650}
+  .stage-title em{font-style:normal;color:var(--shell-accent)}
+  .toolbar{display:flex;align-items:center;gap:7px;flex-shrink:0}
+  .tool{
+    appearance:none;border:1px solid var(--shell-line);background:rgba(255,255,255,.045);
+    color:#c5d3dd;border-radius:9px;padding:8px 10px;font:inherit;font-size:10.5px;
+    display:inline-flex;align-items:center;gap:6px;cursor:pointer;transition:.18s;
+  }
+  .tool:hover{background:rgba(255,255,255,.09);color:#fff}
+  .tool .icon{width:14px;height:14px}
+  .tool[aria-pressed="true"]{border-color:rgba(245,193,108,.3);color:#ffdca0;background:rgba(245,193,108,.09)}
+
+  .phone-wrap{
+    position:relative;
+    padding:14px;
+    border-radius:52px;
+    background:linear-gradient(160deg,#25343f,#0b151e 55%,#17252f);
+    box-shadow:0 40px 100px rgba(0,0,0,.46),inset 0 0 0 1px rgba(255,255,255,.10);
+  }
+  .phone-wrap::before{
+    content:"";position:absolute;inset:-2px;border-radius:54px;
+    background:linear-gradient(135deg,rgba(245,193,108,.26),transparent 35%,rgba(124,166,194,.2));
+    z-index:-1;filter:blur(12px);
+  }
+  .phone{
+    position:relative;
+    width:390px;height:844px;
+    border-radius:40px;overflow:hidden;
+    background:var(--phone-page);
+    color:var(--phone-ink);
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);
+    font-size:13px;
+  }
+  .phone.dark{
+    --phone-page:#111213;
+    --phone-card:#1b1d1e;
+    --phone-ink:#f2f3f4;
+    --phone-muted:#9a9fa3;
+    --phone-line:#2a2d2f;
+    --phone-soft:#1c2a33;
+    --phone-sun:#3d3322;
+    --brand:#9cc7e8;
+    --brand-deep:#c7e2f5;
+    --brand-ink:#102a3a;
+    --green:#6fd3a8;
+    --green-soft:#123326;
+    --danger:#ffb4ab;
+  }
+  .island{
+    position:absolute;top:11px;left:50%;transform:translateX(-50%);
+    width:112px;height:26px;border-radius:18px;background:#061016;z-index:60;
+    display:flex;align-items:center;justify-content:flex-end;padding-right:10px;
+  }
+  .island i{display:block;width:6px;height:6px;border-radius:50%;background:#10212c;box-shadow:inset 0 0 0 1px #22333d}
+  .statusbar{
+    position:absolute;top:0;left:0;right:0;height:44px;z-index:50;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:0 20px;font-size:10px;font-weight:650;letter-spacing:.02em;
+    color:var(--phone-ink);pointer-events:none;
+  }
+  .status-icons{display:flex;align-items:center;gap:5px;opacity:.8}
+  .status-icons .icon{width:13px;height:13px}
+  .screens{position:absolute;inset:0}
+  .screen{
+    position:absolute;inset:0;display:none;flex-direction:column;
+    padding-top:44px;background:var(--phone-page);color:var(--phone-ink);
+    overflow:hidden;
+  }
+  .screen.active{display:flex}
+  .scroll{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+  .scroll::-webkit-scrollbar{width:0;height:0}
+  .ic{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .ic .icon{display:block}
+  .icon{width:18px;height:18px;color:currentColor}
+  .icon-sm{width:15px;height:15px}
+  .icon-lg{width:24px;height:24px}
+  .icon-xl{width:30px;height:30px}
+
+  /* ===== 通用按钮 ===== */
+  .btn{
+    appearance:none;border:0;font:inherit;cursor:pointer;border-radius:12px;
+    min-height:44px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    transition:transform .16s ease,filter .16s ease,background .16s ease;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn-primary{background:var(--brand);color:#fff;font-weight:650;box-shadow:0 8px 18px rgba(36,72,95,.18)}
+  .btn-primary:hover{filter:brightness(1.04)}
+  .btn-sun{background:var(--phone-sun);color:#5a4218;font-weight:650}
+  .btn-quiet{background:transparent;color:var(--phone-muted)}
+  .btn-outline{background:transparent;color:var(--brand);box-shadow:inset 0 0 0 1px var(--phone-line)}
+  .btn-sm{min-height:34px;padding:0 11px;border-radius:10px;font-size:11px}
+  .round-btn{
+    appearance:none;border:0;background:transparent;color:var(--phone-ink);
+    width:44px;height:44px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+    cursor:pointer;transition:background .16s ease,transform .16s ease;
+  }
+  .round-btn:hover{background:rgba(127,145,155,.12)}
+  .round-btn:active{transform:scale(.94)}
+  .round-btn.solid{background:var(--brand);color:#fff}
+  .play-toggle{position:relative}
+  .play-toggle .pause-icon{display:none}
+  .play-toggle.playing .play-icon{display:none}
+  .play-toggle.playing .pause-icon{display:inline-flex}
+  .play-toggle.playing{background:var(--brand)!important;color:#fff!important}
+
+  /* ===== 首页 ===== */
+  .appbar{
+    height:54px;padding:0 18px;display:flex;align-items:center;gap:8px;
+    flex:0 0 auto;
+  }
+  .appbar .brand-mark{width:32px;height:32px;border-radius:10px;font-size:11px}
+  .appbar-center{flex:1;text-align:center;font-size:15px;font-weight:650;letter-spacing:-.01em}
+  .appbar-actions{display:flex;align-items:center;gap:0}
+  .appbar .round-btn{width:38px;height:38px}
+  .home-body{padding:0 0 120px}
+  .greeting{padding:3px 18px 15px}
+  .greeting .date{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--phone-muted);letter-spacing:.02em}
+  .date-dot{width:5px;height:5px;border-radius:50%;background:var(--shell-accent)}
+  .greeting h1{margin:9px 0 6px;font-size:27px;line-height:1.22;letter-spacing:-.05em;font-weight:750}
+  .greeting h1 em{font-style:normal;color:var(--brand)}
+  .greeting p{margin:0;font-size:11.5px;line-height:1.6;color:var(--phone-muted)}
+  .hero{
+    position:relative;margin:0 18px;border-radius:18px;overflow:hidden;
+    min-height:238px;padding:20px;
+    background:
+      radial-gradient(170px 150px at 86% 15%,rgba(245,193,108,.55),transparent 65%),
+      radial-gradient(220px 200px at 100% 95%,rgba(255,255,255,.12),transparent 60%),
+      linear-gradient(135deg,#c9a36b 0%,#728b82 38%,#24485f 100%);
+    color:#f8fbfc;
+    box-shadow:0 18px 34px rgba(36,72,95,.19);
+    isolation:isolate;
+  }
+  .hero::before{
+    content:"";position:absolute;width:210px;height:210px;right:-68px;top:-60px;border-radius:50%;
+    border:1px solid rgba(255,243,221,.34);box-shadow:0 0 0 18px rgba(255,243,221,.07),0 0 0 62px rgba(255,243,221,.04);
+    z-index:-1;
+  }
+  .hero::after{
+    content:"10";position:absolute;right:8px;bottom:-34px;font-size:112px;line-height:1;font-weight:800;
+    color:rgba(255,255,255,.11);letter-spacing:-.1em;z-index:-1;
+  }
+  .hero-content{position:relative;z-index:2;width:76%}
+  .hero-kicker{display:flex;align-items:center;gap:6px;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.8)}
+  .hero-kicker i{width:5px;height:5px;border-radius:50%;background:var(--shell-accent);box-shadow:0 0 0 4px rgba(245,193,108,.15)}
+  .hero h2{margin:14px 0 8px;font-size:29px;line-height:1.14;letter-spacing:-.06em;font-weight:800}
+  .hero p{margin:0;font-size:11.5px;line-height:1.7;color:rgba(255,255,255,.82);max-width:240px}
+  .hero-meta{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:10px;color:rgba(255,255,255,.72)}
+  .hero-meta .pill{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.14);padding:3px 7px;border-radius:999px}
+  .hero-actions{display:flex;align-items:center;gap:8px;margin-top:16px}
+  .hero-actions .btn{min-height:40px;border-radius:11px;padding:0 14px;font-size:11.5px}
+  .hero-actions .btn-primary{background:#f7f3e9;color:#243d4d;box-shadow:none}
+  .hero-actions .btn-quiet{color:rgba(255,255,255,.8);padding:0 8px}
+  .hero-art{position:absolute;right:20px;top:64px;width:104px;height:104px;color:rgba(255,255,255,.82);z-index:1}
+  .hero-art .icon{width:78px;height:78px;position:absolute;left:12px;top:14px}
+  .hero-art .ring{position:absolute;inset:0;border:1px solid rgba(255,255,255,.17);border-radius:50%}
+  .hero-art .small{position:absolute;right:-10px;bottom:-4px;font-size:9px;letter-spacing:.14em;color:rgba(255,255,255,.6);transform:rotate(90deg);transform-origin:right bottom}
+
+  .chip-row{display:flex;align-items:center;gap:8px;padding:12px 18px 2px;overflow-x:auto;scrollbar-width:none}
+  .chip-row::-webkit-scrollbar{display:none}
+  .chip-label{font-size:9px;letter-spacing:.1em;color:var(--phone-muted);flex:0 0 auto;text-transform:uppercase}
+  .chip{
+    flex:0 0 auto;border:1px solid var(--phone-line);background:transparent;color:var(--phone-muted);
+    font:inherit;font-size:10.5px;border-radius:999px;min-height:32px;padding:0 11px;cursor:pointer;
+  }
+  .chip.active{background:var(--brand);border-color:var(--brand);color:#fff}
+  .block-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 8px}
+  .block-head h3{margin:0;font-size:13px;font-weight:700;letter-spacing:-.02em}
+  .block-head a{font-size:10px;color:var(--brand);text-decoration:none}
+  .block-head .hint{font-size:9px;color:var(--phone-muted);letter-spacing:.04em}
+  .continue-card{
+    margin:0 18px;background:var(--phone-card);border:1px solid var(--phone-line);border-radius:14px;
+    padding:12px;display:flex;align-items:center;gap:11px;box-shadow:0 6px 18px rgba(20,36,48,.045);
+    cursor:pointer;
+  }
+  .continue-card .cover-mini{width:46px;height:46px;border-radius:10px;font-size:16px}
+  .continue-main{flex:1;min-width:0}
+  .continue-top{display:flex;align-items:center;gap:8px}
+  .continue-top .title{font-size:12px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .continue-top .remain{margin-left:auto;font-size:9px;color:var(--phone-muted);flex:0 0 auto}
+  .continue-meta{font-size:9.5px;color:var(--phone-muted);margin:4px 0 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar{height:3px;border-radius:3px;background:var(--phone-line);overflow:hidden}
+  .bar > i{display:block;height:100%;border-radius:3px;background:var(--shell-accent)}
+  .continue-card .btn-sm{background:var(--brand);color:#fff;font-weight:600;min-width:52px}
+
+  .brief-card{margin:0 18px;background:var(--phone-card);border:1px solid var(--phone-line);border-radius:14px;overflow:hidden}
+  .brief-row{display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:50px;border-bottom:1px solid var(--phone-line)}
+  .brief-row:last-child{border-bottom:0}
+  .brief-no{font-size:9px;color:var(--phone-muted);width:18px;flex:0 0 auto;font-variant-numeric:tabular-nums}
+  .cover-xs{width:30px;height:30px;border-radius:8px;font-size:11px}
+  .brief-copy{flex:1;min-width:0}
+  .brief-copy .t{font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brief-copy .m{font-size:9px;color:var(--phone-muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brief-row .icon{width:13px;height:13px;color:var(--phone-line)}
+
+  .story-row{display:flex;align-items:center;gap:11px;padding:10px 18px;background:var(--phone-card);border-bottom:1px solid var(--phone-line)}
+  .story-row:first-child{border-top-left-radius:14px;border-top-right-radius:14px}
+  .story-row:last-child{border-bottom-left-radius:14px;border-bottom-right-radius:14px;border-bottom:0}
+  .story-row .cover-mini{width:44px;height:44px;border-radius:9px;font-size:15px}
+  .story-copy .t{font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .story-copy .m{font-size:9px;color:var(--phone-muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .story-row .icon{width:14px;height:14px;color:var(--phone-line);margin-left:auto}
+
+  .preference{
+    margin:14px 18px 2px;border:1px dashed var(--phone-line);border-radius:14px;
+    padding:11px 12px;display:flex;align-items:center;gap:10px;cursor:pointer;
+  }
+  .preference .pref-icon{width:34px;height:34px;border-radius:10px;background:var(--phone-soft);display:grid;place-items:center;color:var(--brand)}
+  .preference .t{font-size:10.5px;font-weight:650}
+  .preference .m{font-size:9px;color:var(--phone-muted);margin-top:2px}
+  .preference .icon{width:14px;height:14px;margin-left:auto;color:var(--phone-muted)}
+
+  .mini-player{
+    flex:0 0 auto;background:var(--phone-card);border-top:1px solid var(--phone-line);
+    position:relative;cursor:pointer;z-index:10;
+  }
+  .mini-progress{height:3px;background:var(--phone-line)}
+  .mini-progress i{display:block;height:100%;width:36%;background:var(--shell-accent);border-radius:0 2px 2px 0}
+  .mini-row{display:flex;align-items:center;gap:10px;min-height:62px;padding:7px 14px 6px}
+  .mini-row .cover-mini{width:38px;height:38px;border-radius:9px;font-size:13px}
+  .mini-copy{flex:1;min-width:0}
+  .mini-copy .t{font-size:11px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mini-copy .m{font-size:9px;color:var(--phone-muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mini-row .play-toggle{width:40px;height:40px;border-radius:50%;background:var(--brand);color:#fff}
+  .mini-row .play-toggle .icon{width:17px;height:17px}
+  .mini-row .next{width:34px;height:34px;color:var(--phone-muted)}
+  .tabbar{
+    flex:0 0 auto;height:62px;background:var(--phone-card);border-top:1px solid var(--phone-line);
+    display:flex;align-items:center;justify-content:space-around;padding:0 16px 4px;z-index:11;
+  }
+  .tab{appearance:none;border:0;background:transparent;color:var(--phone-muted);font:inherit;font-size:9px;
+    display:flex;flex-direction:column;align-items:center;gap:4px;min-width:58px;cursor:pointer;padding:4px 8px}
+  .tab .icon{width:19px;height:19px}
+  .tab.active{color:var(--brand)}
+
+  /* ===== 播放器 ===== */
+  .screen.player{background:linear-gradient(170deg,#152a39 0%,#0d1822 58%,#0a1219 100%);color:#f3f8fb}
+  .phone.player-mode .statusbar{color:#fff}
+  .player .statusbar{color:#f3f8fb;opacity:.9}
+  .player-head{height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;flex:0 0 auto}
+  .player-head .round-btn{color:#f3f8fb}
+  .player-head-title{text-align:center;font-size:10px;letter-spacing:.12em;color:rgba(243,248,251,.62)}
+  .player-body{flex:1;overflow-y:auto;padding:4px 22px 18px;scrollbar-width:none}
+  .player-body::-webkit-scrollbar{width:0}
+  .player-cover{
+    position:relative;width:100%;aspect-ratio:1/1;max-height:262px;border-radius:22px;overflow:hidden;
+    background:
+      radial-gradient(220px 180px at 70% 20%,rgba(245,193,108,.58),transparent 66%),
+      radial-gradient(260px 220px at 18% 94%,rgba(89,138,143,.32),transparent 60%),
+      linear-gradient(140deg,#a98a5b 0%,#4b6f72 42%,#1e3d53 100%);
+    box-shadow:0 24px 50px rgba(0,0,0,.3);
+  }
+  .player-cover::before{content:"";position:absolute;width:190px;height:190px;right:-58px;top:-44px;border-radius:50%;border:1px solid rgba(255,243,221,.34);box-shadow:0 0 0 20px rgba(255,243,221,.06),0 0 0 70px rgba(255,243,221,.04)}
+  .player-cover .big{position:absolute;left:23px;bottom:17px;font-size:74px;line-height:1;font-weight:800;letter-spacing:-.1em;color:rgba(255,255,255,.92)}
+  .player-cover .tag{position:absolute;left:24px;top:20px;font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.7)}
+  .player-cover .art{position:absolute;right:22px;top:28px;width:98px;height:98px;color:rgba(255,255,255,.72)}
+  .player-cover .art .icon{width:76px;height:76px;position:absolute;left:10px;top:8px}
+  .player-cover .art .ring{position:absolute;inset:0;border:1px solid rgba(255,255,255,.17);border-radius:50%}
+  .player-cover .caption{position:absolute;right:20px;bottom:18px;font-size:8px;letter-spacing:.16em;color:rgba(255,255,255,.5);text-align:right;line-height:1.5}
+  .player-kicker{margin-top:18px;font-size:9px;letter-spacing:.12em;color:rgba(245,193,108,.9)}
+  .player-title{margin:7px 0 5px;font-size:25px;line-height:1.2;letter-spacing:-.05em;font-weight:750}
+  .player-sub{font-size:11px;color:rgba(243,248,251,.58)}
+  .player-time{display:flex;justify-content:space-between;font-size:9px;color:rgba(243,248,251,.5);margin-top:18px;font-variant-numeric:tabular-nums}
+  .range{
+    width:100%;appearance:none;-webkit-appearance:none;height:20px;background:transparent;margin:0;cursor:pointer;
+  }
+  .range::-webkit-slider-runnable-track{height:3px;border-radius:3px;background:linear-gradient(90deg,#f5c16c var(--fill,42%),rgba(255,255,255,.18) var(--fill,42%))}
+  .range::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#f5c16c;margin-top:-5.5px;box-shadow:0 0 0 5px rgba(245,193,108,.12)}
+  .range::-moz-range-track{height:3px;border-radius:3px;background:rgba(255,255,255,.18)}
+  .range::-moz-range-progress{height:3px;background:#f5c16c}
+  .range::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:#f5c16c}
+  .player-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
+  .player-controls .round-btn{width:46px;height:46px;color:rgba(243,248,251,.72)}
+  .player-controls .play-main{width:66px;height:66px;border-radius:50%;background:#f7f3e9;color:#1b3441}
+  .player-controls .play-main .icon{width:28px;height:28px}
+  .player-controls .play-main.playing{background:#f5c16c!important;color:#203644!important}
+  .player-controls .skip-label{font-size:8px;color:rgba(243,248,251,.58);text-align:center;line-height:1.2}
+  .player-controls .skip-icon{position:relative}
+  .player-controls .skip-icon .icon{width:23px;height:23px}
+  .player-chips{display:flex;gap:8px;margin-top:16px;overflow-x:auto;scrollbar-width:none}
+  .player-chips::-webkit-scrollbar{display:none}
+  .player-chip{
+    flex:0 0 auto;appearance:none;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.075);
+    color:rgba(243,248,251,.8);border-radius:999px;min-height:36px;padding:0 11px;font:inherit;font-size:9.5px;
+    display:inline-flex;align-items:center;gap:5px;cursor:pointer;
+  }
+  .player-chip .icon{width:13px;height:13px}
+  .player-chip .strong{color:#fff;font-weight:650}
+  .player-chip:hover{background:rgba(255,255,255,.12);color:#fff}
+  .next-card{margin-top:16px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.055);border-radius:14px;padding:11px;display:flex;align-items:center;gap:10px;cursor:pointer}
+  .next-card .cover-mini{width:40px;height:40px;border-radius:9px;font-size:13px}
+  .next-card .t{font-size:10.5px;font-weight:600;color:rgba(255,255,255,.85)}
+  .next-card .m{font-size:8.5px;color:rgba(255,255,255,.46);margin-top:3px}
+  .next-card .icon{width:14px;height:14px;color:rgba(255,255,255,.5);margin-left:auto}
+  .player-note{margin-top:16px;padding-top:13px;border-top:1px solid rgba(255,255,255,.12)}
+  .player-note .label{font-size:8px;letter-spacing:.15em;color:rgba(245,193,108,.8);text-transform:uppercase}
+  .player-note p{margin:6px 0 0;font-size:10px;line-height:1.75;color:rgba(243,248,251,.58)}
+  .player-note .source{display:flex;gap:5px;margin-top:9px}
+  .player-note .source span{border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:4px 7px;font-size:8px;color:rgba(243,248,251,.58)}
+
+  /* ===== 详情 ===== */
+  .screen-head{height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;flex:0 0 auto;background:var(--phone-page);z-index:8}
+  .screen-head .title{font-size:14px;font-weight:650}
+  .screen-head .round-btn{width:40px;height:40px}
+  .detail-body{flex:1;overflow-y:auto;scrollbar-width:none;padding-bottom:22px}
+  .detail-body::-webkit-scrollbar{width:0}
+  .detail-meta{padding:5px 18px 12px}
+  .channel-pill{display:inline-flex;align-items:center;gap:5px;background:var(--phone-soft);color:var(--brand);border-radius:999px;padding:4px 8px;font-size:9px;font-weight:600}
+  .channel-pill i{width:5px;height:5px;border-radius:50%;background:var(--brand)}
+  .detail-title{margin:10px 0 7px;font-size:23px;line-height:1.28;letter-spacing:-.045em;font-weight:750}
+  .detail-sub{font-size:9.5px;color:var(--phone-muted);display:flex;gap:7px;flex-wrap:wrap}
+  .detail-cover{
+    position:relative;height:188px;margin:0 18px;border-radius:18px;overflow:hidden;
+    background:
+      radial-gradient(180px 180px at 85% 25%,rgba(255,243,221,.22),transparent 62%),
+      linear-gradient(135deg,#6e4b36 0%,#b08255 52%,#d2a36d 100%);
+    color:#fff;
+  }
+  .detail-cover::after{content:"";position:absolute;width:170px;height:170px;right:-44px;top:-58px;border-radius:50%;border:1px solid rgba(255,255,255,.25);box-shadow:0 0 0 18px rgba(255,255,255,.06)}
+  .detail-cover .big{position:absolute;left:20px;bottom:13px;font-size:54px;line-height:1;font-weight:800;letter-spacing:-.08em}
+  .detail-cover .tag{position:absolute;left:21px;top:17px;font-size:8px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.7)}
+  .detail-cover .art{position:absolute;right:20px;bottom:15px;width:92px;height:64px;color:rgba(255,255,255,.55)}
+  .detail-cover .art .icon{width:88px;height:58px}
+  .play-card{
+    position:relative;z-index:3;margin:-27px 18px 0;background:var(--phone-card);border:1px solid var(--phone-line);
+    border-radius:14px;box-shadow:0 12px 26px rgba(20,36,48,.09);padding:10px 11px;
+  }
+  .play-card-row{display:flex;align-items:center;gap:9px}
+  .play-card .cover-mini{width:40px;height:40px;border-radius:9px;font-size:13px}
+  .play-copy{flex:1;min-width:0}
+  .play-copy .t{font-size:10.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .play-copy .m{font-size:8.5px;color:var(--phone-muted);margin-top:2px}
+  .play-card .bar{margin-top:7px}
+  .play-card .play-toggle{width:42px;height:42px;border-radius:50%;background:var(--brand);color:#fff}
+  .play-card .play-toggle .icon{width:17px;height:17px}
+  .speed-pill{font-size:8px;color:var(--phone-muted);border:1px solid var(--phone-line);border-radius:999px;padding:5px 7px;white-space:nowrap}
+  .action-row{display:flex;align-items:center;gap:4px;padding:9px 16px 4px}
+  .action{
+    appearance:none;border:0;background:transparent;font:inherit;color:var(--phone-muted);
+    flex:1;min-height:54px;border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+    font-size:9px;cursor:pointer;position:relative;
+  }
+  .action .icon{width:19px;height:19px;color:var(--phone-ink);opacity:.78}
+  .action:hover{background:var(--phone-soft)}
+  .action.selected{color:var(--brand);background:var(--phone-soft)}
+  .action.selected .icon{color:var(--brand);opacity:1}
+  .action .dot{position:absolute;right:22%;top:9px;width:4px;height:4px;border-radius:50%;background:var(--brand);display:none}
+  .action.selected .dot{display:block}
+  .tabs{display:flex;gap:20px;padding:14px 18px 0;border-bottom:1px solid var(--phone-line);margin-top:2px}
+  .tab-btn{appearance:none;border:0;background:transparent;font:inherit;color:var(--phone-muted);font-size:11px;padding:0 0 9px;position:relative;cursor:pointer}
+  .tab-btn.active{color:var(--brand);font-weight:650}
+  .tab-btn.active::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px;background:var(--brand)}
+  .tab-panel{padding:14px 18px 0}
+  .tab-panel p{margin:0 0 11px;font-size:13px;line-height:1.85;color:var(--phone-ink)}
+  .tab-panel .quote{padding:10px 12px;border-left:3px solid var(--shell-accent);background:var(--phone-sun);border-radius:0 8px 8px 0;font-size:11px;line-height:1.7;color:#6b583c}
+  .bullet{display:flex;gap:8px;font-size:11px;line-height:1.65;color:var(--phone-muted);margin:8px 0}
+  .bullet i{width:4px;height:4px;border-radius:50%;background:var(--shell-accent);margin-top:7px;flex:0 0 auto}
+  .author{display:flex;align-items:center;gap:8px;margin-top:15px;color:var(--phone-muted);font-size:9px}
+  .avatar{width:24px;height:24px;border-radius:50%;background:var(--phone-soft);display:grid;place-items:center;color:var(--brand);font-size:8px;font-weight:650}
+  .focus-cta{margin-top:12px;border:1px solid var(--phone-line);border-radius:12px;padding:11px 12px;display:flex;align-items:center;gap:10px;cursor:pointer}
+  .focus-cta .icon{width:20px;height:20px;color:var(--brand)}
+  .focus-cta .t{font-size:11px;font-weight:650}
+  .focus-cta .m{font-size:8.5px;color:var(--phone-muted);margin-top:2px}
+  .focus-cta .go{margin-left:auto;font-size:9px;color:var(--brand)}
+  .more-popover{
+    position:absolute;right:18px;bottom:78px;z-index:40;background:var(--phone-card);border:1px solid var(--phone-line);
+    border-radius:13px;box-shadow:0 16px 34px rgba(20,36,48,.18);padding:5px;display:none;min-width:150px;
+  }
+  .more-popover.show{display:block;animation:pop .16s ease}
+  .more-item{border:0;background:transparent;font:inherit;font-size:11px;color:var(--phone-ink);width:100%;padding:9px 10px;text-align:left;border-radius:8px;display:flex;align-items:center;gap:8px;cursor:pointer}
+  .more-item:hover{background:var(--phone-soft)}
+  .more-item .icon{width:16px;height:16px;color:var(--phone-muted)}
+  @keyframes pop{from{opacity:0;transform:translateY(5px) scale(.98)}to{opacity:1;transform:none}}
+
+  /* ===== 专注阅读 ===== */
+  .screen.reading{background:#f7f5f0}
+  .phone.dark .screen.reading{background:#151718}
+  .reading-head{height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;flex:0 0 auto;background:inherit}
+  .reading-head .round-btn{width:40px;height:40px}
+  .reading-head .title{font-size:11px;color:var(--phone-muted);letter-spacing:.08em}
+  .reading-progress{height:2px;background:var(--phone-line);margin:0 18px}
+  .reading-progress i{display:block;height:100%;width:38%;background:var(--brand)}
+  .reading-body{flex:1;overflow-y:auto;padding:18px 20px 28px;scrollbar-width:none}
+  .reading-kicker{font-size:9px;letter-spacing:.14em;color:var(--phone-muted);text-transform:uppercase}
+  .reading-title{margin:8px 0 8px;font-size:27px;line-height:1.25;letter-spacing:-.05em;font-weight:750}
+  .reading-sub{font-size:10px;color:var(--phone-muted);margin-bottom:18px}
+  .reading-copy{font-size:var(--read-size,15px);line-height:1.95;color:var(--phone-ink)}
+  .reading-copy p{margin:0 0 15px}
+  .reading-copy p.lead{font-size:calc(var(--read-size,15px) + 1px);line-height:1.85;color:var(--phone-ink);font-weight:500}
+  .inline-image{height:112px;border-radius:12px;margin:16px 0;background:linear-gradient(135deg,#6e4b36,#b08255 58%,#d2a36d);position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:10px 13px;color:#fff}
+  .inline-image .big{font-size:29px;font-weight:800;letter-spacing:-.06em}
+  .inline-image .cap{font-size:8px;margin-left:auto;color:rgba(255,255,255,.7)}
+  .reading-quote{margin:17px 0;padding:11px 13px;border-left:3px solid var(--shell-accent);background:rgba(245,193,108,.12);font-size:calc(var(--read-size,15px) - 1px);line-height:1.8;color:#6b583c}
+  .font-panel{
+    position:absolute;right:14px;top:45px;z-index:25;display:none;gap:4px;align-items:center;
+    background:var(--phone-card);border:1px solid var(--phone-line);border-radius:12px;padding:4px;box-shadow:var(--shadow);
+  }
+  .font-panel.show{display:flex}
+  .font-btn{appearance:none;border:0;background:transparent;font:inherit;color:var(--phone-muted);border-radius:8px;min-width:34px;height:30px;font-size:11px;cursor:pointer}
+  .font-btn.active{background:var(--phone-soft);color:var(--brand);font-weight:700}
+  .reading-foot{display:flex;gap:8px;margin-top:20px;color:var(--phone-muted);font-size:9px;align-items:center}
+
+  /* ===== 收听计划 ===== */
+  .queue-body{flex:1;overflow-y:auto;padding:0 18px 18px;scrollbar-width:none}
+  .queue-summary{display:flex;align-items:center;justify-content:space-between;padding:4px 0 12px}
+  .queue-summary .t{font-size:17px;font-weight:750;letter-spacing:-.03em}
+  .queue-summary .m{font-size:9px;color:var(--phone-muted);margin-top:4px}
+  .queue-summary .btn{min-height:32px;border-radius:9px;font-size:9px;padding:0 9px}
+  .queue-list{display:flex;flex-direction:column;gap:8px}
+  .queue-item{background:var(--phone-card);border:1px solid var(--phone-line);border-radius:12px;padding:10px;display:flex;align-items:center;gap:8px}
+  .queue-item.current{border-color:rgba(63,108,143,.4);box-shadow:0 7px 18px rgba(36,72,95,.08)}
+  .queue-item .handle{color:var(--phone-muted);width:18px;display:grid;place-items:center}
+  .queue-item .cover-mini{width:40px;height:40px;border-radius:9px;font-size:13px}
+  .queue-copy{flex:1;min-width:0}
+  .queue-copy .t{font-size:10.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .queue-copy .m{font-size:8.5px;color:var(--phone-muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .queue-copy .now{display:inline-flex;align-items:center;gap:3px;font-size:8px;color:var(--brand);margin-top:4px}
+  .queue-copy .now i{width:4px;height:4px;border-radius:50%;background:var(--brand)}
+  .queue-item .remove{width:32px;height:32px;color:var(--phone-muted);border-radius:8px}
+  .queue-empty{padding:42px 18px;text-align:center;color:var(--phone-muted);font-size:11px;line-height:1.8}
+  .queue-tip{margin-top:14px;padding:10px 38px 10px 11px;border-radius:10px;background:var(--phone-soft);font-size:9px;line-height:1.7;color:var(--phone-muted)}
+
+  /* ===== 状态库 ===== */
+  .states-body{flex:1;overflow-y:auto;padding:2px 18px 22px;scrollbar-width:none}
+  .states-intro{margin:2px 0 14px;font-size:11px;line-height:1.7;color:var(--phone-muted)}
+  .state-card{background:var(--phone-card);border:1px solid var(--phone-line);border-radius:13px;padding:12px;margin-bottom:9px}
+  .state-top{display:flex;align-items:flex-start;gap:9px}
+  .state-icon{width:34px;height:34px;border-radius:10px;background:var(--phone-soft);display:grid;place-items:center;color:var(--brand);flex:0 0 auto}
+  .state-icon .icon{width:18px;height:18px}
+  .state-copy{flex:1;min-width:0}
+  .state-copy .t{font-size:11px;font-weight:650}
+  .state-copy .m{font-size:9px;line-height:1.65;color:var(--phone-muted);margin-top:3px}
+  .state-actions{display:flex;gap:6px;margin-top:9px;padding-left:43px}
+  .state-actions .btn{min-height:28px;border-radius:8px;font-size:9px;padding:0 9px}
+  .skeleton{height:7px;border-radius:5px;background:linear-gradient(90deg,var(--phone-line),var(--phone-soft),var(--phone-line));background-size:200% 100%;animation:shimmer 1.8s linear infinite}
+  .skeleton.w80{width:80%;margin-bottom:6px}.skeleton.w55{width:55%;margin-bottom:6px}.skeleton.w35{width:35%}
+  @keyframes shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+
+  /* ===== 首启 ===== */
+  .screen.onboarding{background:var(--phone-page)}
+  .onboard-head{height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;flex:0 0 auto}
+  .onboard-brand{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700}
+  .onboard-brand .brand-mark{width:28px;height:28px;border-radius:9px;font-size:10px}
+  .skip{appearance:none;border:0;background:transparent;font:inherit;color:var(--phone-muted);font-size:10px;cursor:pointer;padding:8px}
+  .onboard-progress{display:flex;align-items:center;gap:7px;padding:0 22px;font-size:8px;color:var(--phone-muted);letter-spacing:.04em}
+  .onboard-progress .done{width:16px;height:16px;border-radius:50%;background:var(--green-soft);color:var(--green);display:grid;place-items:center;font-size:8px}
+  .onboard-progress .line{height:1px;flex:1;background:var(--phone-line)}
+  .onboard-progress .now{color:var(--brand);font-weight:650}
+  .onboard-main{flex:1;padding:14px 22px 0;display:flex;flex-direction:column;min-height:0;overflow-y:auto;scrollbar-width:none}
+  .onboard-slide{display:none;flex:1;min-height:0}
+  .onboard-slide.active{display:flex;flex-direction:column;opacity:1}
+  @keyframes slideIn{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
+  .onboard-card{
+    position:relative;flex:1;min-height:390px;border-radius:22px;overflow:hidden;padding:20px;
+    display:flex;flex-direction:column;justify-content:center;
+    color:#f8fbfc;background:linear-gradient(145deg,#c2a06a 0%,#69877e 38%,#24485f 100%);
+    box-shadow:0 18px 40px rgba(36,72,95,.18);isolation:isolate;
+  }
+  .onboard-card.green{background:linear-gradient(145deg,#c7c99a 0%,#708f75 40%,#254d47 100%)}
+  .onboard-card.blue{background:linear-gradient(145deg,#b9c8bc 0%,#6a8e9a 40%,#2d536a 100%)}
+  .onboard-card::before{content:"";position:absolute;width:230px;height:230px;right:-75px;top:-40px;border-radius:50%;border:1px solid rgba(255,243,221,.34);box-shadow:0 0 0 20px rgba(255,243,221,.06),0 0 0 70px rgba(255,243,221,.04)}
+  .onboard-card .serial{position:absolute;right:20px;top:18px;font-size:9px;letter-spacing:.12em;color:rgba(255,255,255,.58)}
+  .onboard-card .time{position:absolute;left:20px;top:18px;font-size:9px;letter-spacing:.12em;color:rgba(255,255,255,.7)}
+  .onboard-art{height:108px;margin-top:0;display:flex;align-items:center}
+  .onboard-art .orb{width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center;border:1px solid rgba(255,255,255,.16)}
+  .onboard-art .icon{width:38px;height:38px;color:rgba(255,255,255,.86)}
+  .onboard-copy{margin-top:22px}
+  .onboard-copy .k{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+  .onboard-copy h2{margin:8px 0 9px;font-size:29px;line-height:1.12;letter-spacing:-.06em;font-weight:800}
+  .onboard-copy p{margin:0;font-size:11.5px;line-height:1.72;color:rgba(255,255,255,.8);max-width:250px}
+  .onboard-tags{display:flex;gap:6px;margin-top:14px}
+  .onboard-tag{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.14);border-radius:999px;padding:6px 9px;font-size:9px;color:rgba(255,255,255,.82)}
+  .onboard-dots{display:flex;justify-content:center;gap:6px;padding:14px 0 12px}
+  .onboard-dots i{width:5px;height:5px;border-radius:50%;background:var(--phone-line)}
+  .onboard-dots i.on{width:18px;border-radius:4px;background:var(--brand)}
+  .onboard-actions{padding:0 22px 20px;flex:0 0 auto}
+  .onboard-actions .btn{width:100%;border-radius:14px}
+  .onboard-actions .peek{margin-top:8px;text-align:center;font-size:9px;color:var(--phone-muted)}
+  .onboard-actions .peek button{appearance:none;border:0;background:transparent;font:inherit;color:var(--brand);cursor:pointer;padding:4px}
+
+  /* ===== 标注与提示 ===== */
+  [data-pin]{position:relative}
+  .pin{
+    position:absolute;z-index:30;width:24px;height:24px;border-radius:50%;
+    background:#f5c16c;color:#2a2415;font-size:10px;font-weight:750;display:grid;place-items:center;
+    box-shadow:0 0 0 5px rgba(245,193,108,.16),0 6px 14px rgba(0,0,0,.16);
+    cursor:pointer;border:1px solid rgba(255,255,255,.55);
+    right:8px;top:8px;
+  }
+  .pin::after{content:"";position:absolute;width:5px;height:5px;background:#2a2415;border-radius:50%;opacity:.25;right:3px;top:3px}
+  .phone.hide-pins .pin{display:none!important}
+  .mini-player .pin{top:-10px;right:12px}
+  .action-row .pin{right:50%;top:-12px;transform:translateX(50%)}
+  .queue-tip .pin{width:20px;height:20px;font-size:9px;right:8px;top:8px}
+  .btn:focus-visible,.round-btn:focus-visible,.chip:focus-visible,.tab-btn:focus-visible,
+  .nav-item:focus-visible,.action:focus-visible,.player-chip:focus-visible,.more-item:focus-visible,
+  .tool:focus-visible,.skip:focus-visible,.queue-item .remove:focus-visible{
+    outline:2px solid var(--shell-accent);outline-offset:2px;
+  }
+  .snackbar{
+    position:absolute;left:14px;right:14px;bottom:16px;z-index:70;
+    background:#182630;color:#fff;border-radius:12px;padding:10px 11px;display:none;
+    align-items:center;gap:8px;box-shadow:0 12px 26px rgba(0,0,0,.25);font-size:10px;
+  }
+  .snackbar.show{display:flex;animation:snack .22s ease}
+  .snackbar span{flex:1;line-height:1.5}
+  .snackbar button{appearance:none;border:0;background:transparent;color:#f5c16c;font:inherit;font-size:10px;font-weight:650;cursor:pointer;padding:4px}
+  @keyframes snack{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  /* ===== 右侧评审栏 ===== */
+  .inspector{
+    border-left:1px solid var(--shell-line);padding:28px 22px 22px;display:flex;flex-direction:column;gap:18px;
+    background:linear-gradient(180deg,rgba(255,255,255,.03),transparent);
+    position:sticky;top:0;height:100vh;overflow-y:auto;scrollbar-width:none;
+  }
+  .inspector::-webkit-scrollbar{width:0}
+  .inspect-title{margin:6px 0 0;font-size:16px;line-height:1.35;letter-spacing:-.03em;font-weight:650}
+  .id-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+  .id-chip{font-size:9px;letter-spacing:.05em;color:#ffdca0;border:1px solid rgba(245,193,108,.23);border-radius:999px;padding:4px 7px;background:rgba(245,193,108,.08)}
+  .inspect-section{border-top:1px solid var(--shell-line);padding-top:13px}
+  .inspect-section h3{margin:0 0 7px;font-size:9px;letter-spacing:.15em;color:#8096a6;text-transform:uppercase;font-weight:500}
+  .inspect-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px}
+  .inspect-list li{display:flex;gap:7px;font-size:10.5px;line-height:1.65;color:#b9c8d2}
+  .inspect-list li i{width:4px;height:4px;border-radius:50%;background:var(--shell-accent);margin-top:7px;flex:0 0 auto}
+  .review-note{
+    margin-top:2px;padding:10px 11px;border-radius:10px;background:rgba(255,255,255,.04);
+    border:1px solid var(--shell-line);font-size:10px;line-height:1.75;color:#aebfca;
+  }
+  .review-note strong{color:#ffdca0;font-weight:600}
+  .legend{display:flex;flex-wrap:wrap;gap:8px;font-size:9px;color:#7890a0}
+  .legend span{display:inline-flex;align-items:center;gap:4px}
+  .legend i{width:7px;height:7px;border-radius:50%}
+  .legend .amber{background:#f5c16c}.legend .blue{background:#84b6d6}.legend .red{background:#df8078}
+  .stage-foot{width:100%;max-width:860px;display:flex;justify-content:space-between;align-items:center;gap:12px;color:#8298a8;font-size:10px;line-height:1.6}
+  .stage-foot .chips{display:flex;gap:5px;flex-wrap:wrap}
+  .stage-foot .chips span{border:1px solid var(--shell-line);border-radius:999px;padding:4px 7px;color:#b4c4ce}
+  .stage-foot .hint{color:#718797;text-align:right}
+
+  /* ===== 响应式 ===== */
+  @media (max-width:1180px){
+    .app{grid-template-columns:220px minmax(0,1fr)}
+    .inspector{display:none}
+  }
+  @media (max-width:880px){
+    .app{grid-template-columns:1fr}
+    .sidebar{position:relative;height:auto;display:block;padding:18px 18px 12px;border-right:0;border-bottom:1px solid var(--shell-line)}
+    .nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+    .nav-label,.sidebar-rule,.side-foot,.verdict{display:none}
+    .stage{padding:18px 12px 24px}
+    .stage-head{display:block}
+    .toolbar{margin-top:12px;flex-wrap:wrap}
+    .stage-title{font-size:19px}
+    .phone-wrap{padding:10px;border-radius:44px}
+    .phone{width:min(390px,calc(100vw - 44px));height:min(844px,calc(100vh - 190px))}
+    .stage-foot{display:block}
+    .stage-foot .hint{text-align:left;margin-top:7px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== SVG 图标库 ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 15.5 21 21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.2 20c.7-4 3-5.7 6.8-5.7S18.1 16 18.8 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8.2 5.7v12.6L19 12 8.2 5.7Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="7.4" y="5.5" width="3.1" height="13" rx="1" fill="currentColor" stroke="none"/><rect x="13.5" y="5.5" width="3.1" height="13" rx="1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m5.5 5.7 9 6.3-9 6.3V5.7Z" fill="currentColor" stroke="none"/><rect x="16.2" y="5.6" width="2.2" height="12.8" rx="1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="m18.5 5.7-9 6.3 9 6.3V5.7Z" fill="currentColor" stroke="none"/><rect x="5.6" y="5.6" width="2.2" height="12.8" rx="1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-queue" viewBox="0 0 24 24"><path d="M4 6.5h12M4 11h9M4 15.5h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M18.5 12.5v6.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="m16.6 14.2 1.9-1.9 1.9 1.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="m8.2 10.6 3.8 3.8 3.8-3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M5 19h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6.5 4.8h11v15.2l-5.5-3.4-5.5 3.4V4.8Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.1" fill="currentColor"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/><circle cx="18" cy="12" r="1.1" fill="currentColor"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 8v4.4l3 1.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 15.2A8 8 0 0 1 8.8 4.5 8.2 8.2 0 1 0 19.5 15.2Z" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3.3v2M12 18.7v2M3.3 12h2M18.7 12h2M5.8 5.8l1.4 1.4M16.8 16.8l1.4 1.4M18.2 5.8l-1.4 1.4M7.2 16.8l-1.4 1.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-wifi-off" viewBox="0 0 24 24"><path d="M4 6.8c4.8-3.2 11.2-3.2 16 0M7 10.6c2.9-1.8 7.1-1.8 10 0M9.8 14.3c1.4-.8 2.9-.8 4.4 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="m4.5 4.5 15 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="18.2" r="1.1" fill="currentColor"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19 8.2A7.6 7.6 0 1 0 19.2 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M19 4.8v3.7h-3.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.8 7.2h14.4M9 7.2V4.8h6v2.4M7 7.2l.7 12.5h8.6L17 7.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-grip" viewBox="0 0 24 24"><circle cx="8" cy="7" r="1" fill="currentColor"/><circle cx="16" cy="7" r="1" fill="currentColor"/><circle cx="8" cy="12" r="1" fill="currentColor"/><circle cx="16" cy="12" r="1" fill="currentColor"/><circle cx="8" cy="17" r="1" fill="currentColor"/><circle cx="16" cy="17" r="1" fill="currentColor"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.4 4.3L19 7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-headphones" viewBox="0 0 24 24"><path d="M5 13v-1.4A7 7 0 0 1 19 11.6V13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M5 12.8h2.2v5.4H5.7c-.4 0-.7-.3-.7-.7v-4.7ZM19 12.8h-2.2v5.4h1.5c.4 0 .7-.3.7-.7v-4.7Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5 13.6 9l5.4 1.6-5.4 1.6L12 17.7l-1.6-5.5L5 10.6 10.4 9 12 3.5Z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M19 15.8v3.8M17.1 17.7h3.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 8H5v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M5.2 8.2A7.4 7.4 0 1 1 5 15.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M4 7.2c4.8-3 11.2-3 16 0M7 11c2.9-1.8 7.1-1.8 10 0M9.8 14.6c1.4-.8 2.9-.8 4.4 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="18.2" r="1" fill="currentColor"/></symbol>
+  <symbol id="i-battery" viewBox="0 0 24 24"><rect x="3" y="8" width="15" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="5" y="10" width="9" height="4" rx="1" fill="currentColor"/><path d="M20 10.5v3" stroke="currentColor" stroke-width="1.4"/></symbol>
+  <symbol id="i-factory" viewBox="0 0 100 64"><path d="M4 58h92M10 58V30l18 8V26l18 8V24l18 8V58M10 30l18 -8M28 58v-15h14v15M52 58v-12h12v12" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M64 24V14h10v10M68 14V8M19 20v-8h6v8" fill="none" stroke="currentColor" stroke-width="1.2"/></symbol>
+</svg>
+
+<div class="app">
+  <!-- ===== 侧栏 ===== -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">MB</div>
+      <div>
+        <div class="brand-name">MorningBrief</div>
+        <span class="brand-sub">Android · PRD Demo</span>
+      </div>
+    </div>
+
+    <div>
+      <p class="nav-label">Screens / 07</p>
+      <div class="nav" id="nav">
+        <button class="nav-item active" data-go="home"><span class="ic"><svg class="icon"><use href="#i-sun"/></svg></span>首页 · 今日焦点<span class="num">01</span></button>
+        <button class="nav-item" data-go="player"><span class="ic"><svg class="icon"><use href="#i-headphones"/></svg></span>全屏播放器<span class="num">02</span></button>
+        <button class="nav-item" data-go="detail"><span class="ic"><svg class="icon"><use href="#i-bookmark"/></svg></span>详情 · 主次操作<span class="num">03</span></button>
+        <button class="nav-item" data-go="reading"><span class="ic"><svg class="icon"><use href="#i-spark"/></svg></span>专注阅读<span class="num">04</span></button>
+        <button class="nav-item" data-go="queue"><span class="ic"><svg class="icon"><use href="#i-queue"/></svg></span>收听计划<span class="num">05</span></button>
+        <button class="nav-item" data-go="states"><span class="ic"><svg class="icon"><use href="#i-wifi-off"/></svg></span>状态库<span class="num">06</span></button>
+        <button class="nav-item" data-go="onboarding"><span class="ic"><svg class="icon"><use href="#i-spark"/></svg></span>首启 · 先体验<span class="num">07</span></button>
+      </div>
+    </div>
+
+    <div class="verdict">
+      <div class="verdict-top">
+        <span class="verdict-badge">通过 · 可排期</span>
+        <span class="verdict-score">8.5<span>/10</span></span>
+      </div>
+      <p>V1.1 已修复阻断项与执行口径：现状证据、首启迁移矩阵、埋点与基线均已补齐，S1–S3 可进入排期。</p>
+    </div>
+
+    <div class="sidebar-rule"></div>
+    <div class="side-foot">
+      <strong>PRD V1.1</strong> · 2026-12-04<br>
+      390 × 844 · 交互样例<br>
+      数据为演示样例，非生产接口
+    </div>
+  </aside>
+
+  <!-- ===== 舞台 ===== -->
+  <main class="stage">
+    <header class="stage-head">
+      <div>
+        <div class="eyebrow">PRD V1.1 · Interface study</div>
+        <h1 class="stage-title">把「今天听什么」<em>放回第一屏</em></h1>
+      </div>
+      <div class="toolbar">
+        <button class="tool" id="toggleAnnotations" aria-pressed="true"><svg class="icon"><use href="#i-spark"/></svg>标注</button>
+        <button class="tool" id="toggleTheme"><svg class="icon"><use href="#i-moon"/></svg>深色</button>
+        <button class="tool" id="resetDemo"><svg class="icon"><use href="#i-refresh"/></svg>重置</button>
+      </div>
+    </header>
+
+    <div class="phone-wrap">
+      <div class="phone" id="phone">
+        <div class="island"><i></i></div>
+        <div class="statusbar">
+          <span>07:30</span>
+          <span class="status-icons"><svg class="icon"><use href="#i-wifi"/></svg><svg class="icon"><use href="#i-battery"/></svg></span>
+        </div>
+
+        <div class="screens">
+          <!-- ===== 01 首页 ===== -->
+          <section class="screen active" id="screen-home" data-screen="home">
+            <div class="appbar">
+              <div class="brand-mark">MB</div>
+              <div class="appbar-center">今日</div>
+              <div class="appbar-actions">
+                <button class="round-btn" aria-label="搜索节目、频道、文稿" data-action="search"><svg class="icon"><use href="#i-search"/></svg></button>
+                <button class="round-btn" aria-label="打开我的" data-action="profile"><svg class="icon"><use href="#i-user"/></svg></button>
+              </div>
+            </div>
+
+            <div class="home-body scroll">
+              <div class="greeting">
+                <div class="date"><span class="date-dot"></span>12 月 4 日 · 星期五</div>
+                <h1>早上好，<br>今天听 <em>3</em> 条就够</h1>
+                <p>为你挑好三条，慢慢听，刚好一个早餐的时间。</p>
+              </div>
+
+              <article class="hero" data-pin="01">
+                <div class="hero-content">
+                  <div class="hero-kicker"><i></i>今日焦点 · AI 通识课堂</div>
+                  <h2>把世界，<br>听成十分钟</h2>
+                  <p>AI 汇总昨夜新闻、学习与书单，出门前刚好听完。</p>
+                  <div class="hero-meta"><span>12 分钟</span><span class="pill">07:00 更新</span></div>
+                  <div class="hero-actions">
+                    <button class="btn btn-primary play-toggle" data-action="start"><span class="play-icon"><svg class="icon"><use href="#i-play"/></svg></span><span class="pause-icon"><svg class="icon"><use href="#i-pause"/></svg></span><span class="js-play-label">开始听</span></button>
+                    <button class="btn btn-quiet" data-go="detail">看详情 <svg class="icon icon-sm"><use href="#i-chevron"/></svg></button>
+                  </div>
+                </div>
+                <div class="hero-art" aria-hidden="true">
+                  <span class="ring"></span>
+                  <svg class="icon"><use href="#i-headphones"/></svg>
+                  <span class="small">MORNING 01</span>
+                </div>
+              </article>
+
+              <div class="chip-row">
+                <span class="chip-label">常听</span>
+                <button class="chip active">全部</button>
+                <button class="chip">科技</button>
+                <button class="chip">城市</button>
+                <button class="chip">商业</button>
+                <button class="chip">科学</button>
+              </div>
+
+              <div class="block-head"><h3>继续收听</h3><a href="#" data-go="player">全部</a></div>
+              <div class="continue-card" data-go="player">
+                <div class="cover-mini cover-tech">AI</div>
+                <div class="continue-main">
+                  <div class="continue-top"><span class="title">AI 周报：端侧模型与轻量智能体</span><span class="remain">还剩 11:35</span></div>
+                  <div class="continue-meta">AI 周报 · 20 分钟 · 已听 42%</div>
+                  <div class="bar"><i style="width:42%"></i></div>
+                </div>
+                <button class="btn btn-sm play-toggle" data-action="resume"><span class="play-icon"><svg class="icon icon-sm"><use href="#i-play"/></svg></span><span class="pause-icon"><svg class="icon icon-sm"><use href="#i-pause"/></svg></span>继续</button>
+              </div>
+
+              <div class="block-head"><h3>今日速览</h3><span class="hint">3 条 · 约 8 分钟</span></div>
+              <div class="brief-card">
+                <div class="brief-row" data-go="detail">
+                  <span class="brief-no">01</span>
+                  <div class="cover-xs cover-city">城</div>
+                  <div class="brief-copy"><div class="t">城市更新：把旧厂房变成周末目的地</div><div class="m">城市观察 · 18:00 · 今天 06:45</div></div>
+                  <svg class="icon"><use href="#i-chevron"/></svg>
+                </div>
+                <div class="brief-row" data-go="detail">
+                  <span class="brief-no">02</span>
+                  <div class="cover-xs cover-science">科</div>
+                  <div class="brief-copy"><div class="t">为什么睡眠不足时，特别想吃甜的</div><div class="m">科学现场 · 9:20 · 今天 06:30</div></div>
+                  <svg class="icon"><use href="#i-chevron"/></svg>
+                </div>
+                <div class="brief-row" data-go="detail">
+                  <span class="brief-no">03</span>
+                  <div class="cover-xs cover-business">商</div>
+                  <div class="brief-copy"><div class="t">一家小公司，如何把慢做成竞争力</div><div class="m">商业慢慢说 · 11:10 · 今天 06:10</div></div>
+                  <svg class="icon"><use href="#i-chevron"/></svg>
+                </div>
+              </div>
+
+              <div class="block-head"><h3>为你精选</h3><a href="#" data-go="detail">全部精选 <svg class="icon icon-sm"><use href="#i-chevron"/></svg></a></div>
+              <div>
+                <div class="story-row" data-go="detail">
+                  <div class="cover-mini cover-tech">AI</div>
+                  <div class="story-copy"><div class="t">端侧模型，正在把 AI 放回你的口袋</div><div class="m">AI 通识课堂 · 12:00 · 今天 07:00</div></div>
+                  <svg class="icon"><use href="#i-chevron"/></svg>
+                </div>
+                <div class="story-row" data-go="detail">
+                  <div class="cover-mini cover-city">城</div>
+                  <div class="story-copy"><div class="t">一条老街的复兴，为什么先要留住菜市场</div><div class="m">城市观察 · 18:00 · 昨天 06:45</div></div>
+                  <svg class="icon"><use href="#i-chevron"/></svg>
+                </div>
+              </div>
+
+              <div class="preference" data-action="preference">
+                <div class="pref-icon"><svg class="icon"><use href="#i-headphones"/></svg></div>
+                <div><div class="t">让首页更懂你</div><div class="m">选择常听频道，随时可以改 · 先体验，后设置</div></div>
+                <svg class="icon"><use href="#i-chevron"/></svg>
+              </div>
+            </div>
+
+            <div class="mini-player" data-go="player" data-pin="02">
+              <div class="mini-progress"><i id="miniProgress"></i></div>
+              <div class="mini-row">
+                <div class="cover-mini cover-tech">AI</div>
+                <div class="mini-copy">
+                  <div class="t">AI 周报：端侧模型与轻量智能体</div>
+                  <div class="m js-play-status">已暂停 · 08:25 / 20:00</div>
+                </div>
+                <button class="round-btn play-toggle" aria-label="播放或暂停" data-action="toggle"><span class="play-icon"><svg class="icon"><use href="#i-play"/></svg></span><span class="pause-icon"><svg class="icon"><use href="#i-pause"/></svg></span></button>
+                <button class="round-btn next" aria-label="下一集" data-go="player"><svg class="icon"><use href="#i-next"/></svg></button>
+              </div>
+            </div>
+
+            <nav class="tabbar">
+              <button class="tab active"><svg class="icon"><use href="#i-sun"/></svg>今日</button>
+              <button class="tab" data-action="updates"><svg class="icon"><use href="#i-refresh"/></svg>更新</button>
+              <button class="tab" data-action="profile"><svg class="icon"><use href="#i-user"/></svg>我的</button>
+            </nav>
+          </section>
+
+          <!-- ===== 02 播放器 ===== -->
+          <section class="screen player" id="screen-player" data-screen="player">
+            <div class="player-head">
+              <button class="round-btn" aria-label="收起播放器" data-go="home"><svg class="icon"><use href="#i-down"/></svg></button>
+              <div class="player-head-title">正在播放</div>
+              <button class="round-btn" aria-label="打开收听计划" data-go="queue"><svg class="icon"><use href="#i-queue"/></svg></button>
+            </div>
+            <div class="player-body">
+              <div class="player-cover">
+                <span class="tag">Morning Brief · 128</span>
+                <span class="big">10</span>
+                <div class="art"><span class="ring"></span><svg class="icon"><use href="#i-headphones"/></svg></div>
+                <span class="caption">AUDIO<br>FOR A<br>QUIET MORNING</span>
+              </div>
+              <div class="player-kicker">AI 通识课堂 · 第 128 期</div>
+              <h2 class="player-title">把世界，听成十分钟</h2>
+              <div class="player-sub">今日晨间简报 · 12 分钟 · 2026.12.04</div>
+              <div class="player-time"><span id="seekNow">08:25</span><span>20:00</span></div>
+              <input class="range" id="seek" type="range" min="0" max="1200" value="505" aria-label="播放进度">
+              <div class="player-controls">
+                <button class="round-btn" aria-label="上一首"><svg class="icon"><use href="#i-prev"/></svg></button>
+                <div><div class="skip-icon"><svg class="icon"><use href="#i-undo"/></svg></div><div class="skip-label">15 秒</div></div>
+                <button class="round-btn play-main play-toggle" data-action="toggle" aria-label="播放或暂停"><span class="play-icon"><svg class="icon"><use href="#i-play"/></svg></span><span class="pause-icon"><svg class="icon"><use href="#i-pause"/></svg></span></button>
+                <div><div class="skip-icon"><svg class="icon"><use href="#i-refresh"/></svg></div><div class="skip-label">30 秒</div></div>
+                <button class="round-btn" aria-label="下一首"><svg class="icon"><use href="#i-next"/></svg></button>
+              </div>
+              <div class="player-chips" data-pin="03">
+                <button class="player-chip" data-action="speed"><span class="strong">1.0×</span> 倍速</button>
+                <button class="player-chip" data-action="sleep"><svg class="icon"><use href="#i-moon"/></svg> 睡眠定时</button>
+                <button class="player-chip" data-go="queue"><svg class="icon"><use href="#i-queue"/></svg> <span class="strong">接下来 2 条</span></button>
+              </div>
+              <div class="next-card" data-go="queue">
+                <div class="cover-mini cover-city">城</div>
+                <div class="t">城市更新：把旧厂房变成周末目的地<div class="m">城市观察 · 18:00 · 下一集</div></div>
+                <svg class="icon"><use href="#i-chevron"/></svg>
+              </div>
+              <div class="player-note">
+                <div class="label">About this episode / 本期简介</div>
+                <p>从一条旧厂房开始，聊聊空间更新如何不抹掉记忆，也不变成另一个打卡点。</p>
+                <div class="source"><span>AI 生成</span><span>来源 3</span><span>已校对</span></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ===== 03 详情 ===== -->
+          <section class="screen" id="screen-detail" data-screen="detail">
+            <div class="screen-head">
+              <button class="round-btn" aria-label="返回首页" data-go="home"><svg class="icon"><use href="#i-back"/></svg></button>
+              <div class="title">详情</div>
+              <button class="round-btn" aria-label="更多操作" data-action="more"><svg class="icon"><use href="#i-more"/></svg></button>
+            </div>
+            <div class="detail-body">
+              <div class="detail-meta">
+                <span class="channel-pill"><i></i>城市观察</span>
+                <h1 class="detail-title">城市更新：把旧厂房变成周末目的地</h1>
+                <div class="detail-sub"><span>今天 06:45</span><span>·</span><span>18:00</span><span>·</span><span>3.8k 次收听</span></div>
+              </div>
+              <div class="detail-cover">
+                <span class="tag">City / 014</span>
+                <span class="big">城</span>
+                <div class="art"><svg class="icon"><use href="#i-factory"/></svg></div>
+              </div>
+              <div class="play-card">
+                <div class="play-card-row">
+                  <div class="cover-mini cover-city">城</div>
+                  <div class="play-copy"><div class="t">城市更新：把旧厂房变成周末目的地</div><div class="m">城市观察 · 已听 11:10 / 18:00</div></div>
+                  <button class="round-btn play-toggle" data-action="toggle" aria-label="播放或暂停"><span class="play-icon"><svg class="icon"><use href="#i-play"/></svg></span><span class="pause-icon"><svg class="icon"><use href="#i-pause"/></svg></span></button>
+                  <span class="speed-pill">1.0×</span>
+                </div>
+                <div class="bar"><i style="width:62%"></i></div>
+              </div>
+              <div class="action-row" data-pin="08">
+                <button class="action" data-action="favorite"><svg class="icon"><use href="#i-bookmark"/></svg>收藏<span class="dot"></span></button>
+                <button class="action" data-action="download"><svg class="icon"><use href="#i-download"/></svg>下载<span class="dot"></span></button>
+                <button class="action" data-action="more"><svg class="icon"><use href="#i-more"/></svg>更多<span class="dot"></span></button>
+              </div>
+              <div class="tabs">
+                <button class="tab-btn active" data-tab="overview">概览</button>
+                <button class="tab-btn" data-tab="script">文稿</button>
+                <button class="tab-btn" data-tab="comments">评论 18</button>
+              </div>
+              <div class="tab-panel" id="panel-overview">
+                <p>一片建于上世纪七十年代的旧厂房，如何在保留工业记忆的同时，变成城市周末的新目的地？本期走访改造现场，聊聊空间、商业与社区之间那条不太好走的平衡线。</p>
+                <div class="quote">保留结构记忆，比复制网红外立面更重要。</div>
+                <div class="bullet"><i></i><span>周末目的地的关键不是拍照点，而是可持续的日常客流。</span></div>
+                <div class="bullet"><i></i><span>社区参与决定更新项目的长期温度。</span></div>
+                <div class="author"><span class="avatar">林</span><span>林深 · 8 分钟前</span></div>
+              </div>
+              <div class="tab-panel" id="panel-script" style="display:none">
+                <p>旧厂房不是一张空白画布。它有自己的结构、气味和记忆，改造的第一步，是承认这些东西的存在。</p>
+                <div class="focus-cta" data-go="reading">
+                  <svg class="icon"><use href="#i-spark"/></svg>
+                  <div><div class="t">专注阅读</div><div class="m">隐藏页面干扰，字号可调，保留阅读位置</div></div>
+                  <span class="go">进入 →</span>
+                </div>
+                <div class="bullet"><i></i><span>阅读模式只保留标题、正文与进度，不改变文稿内容。</span></div>
+              </div>
+              <div class="tab-panel" id="panel-comments" style="display:none">
+                <p>“听完想去现场走走，但又怕它变成另一个拍照打卡点。”</p>
+                <div class="author"><span class="avatar">周</span><span>周舟 · 2 分钟前</span></div>
+                <div class="bullet"><i></i><span>评论入口仍在「更多」中；是否前置，建议用可用性测试决定。</span></div>
+              </div>
+            </div>
+            <div class="more-popover" id="detailMore">
+              <button class="more-item" data-action="queue-add"><svg class="icon"><use href="#i-queue"/></svg>加入收听计划</button>
+              <button class="more-item" data-action="comment-jump"><svg class="icon"><use href="#i-more"/></svg>查看评论</button>
+              <button class="more-item" data-action="share"><svg class="icon"><use href="#i-chevron"/></svg>分享这期节目</button>
+            </div>
+          </section>
+
+          <!-- ===== 04 专注阅读 ===== -->
+          <section class="screen reading" id="screen-reading" data-screen="reading">
+            <div class="reading-head">
+              <button class="round-btn" aria-label="返回详情" data-go="detail"><svg class="icon"><use href="#i-back"/></svg></button>
+              <div class="title">专注阅读</div>
+              <button class="round-btn" aria-label="调整字号" data-action="font"><span style="font-size:13px;font-weight:700">Aa</span></button>
+            </div>
+            <div class="reading-progress"><i></i></div>
+            <div class="reading-body" id="readingBody" data-pin="09">
+              <div class="reading-kicker">城市观察 · 文稿</div>
+              <h1 class="reading-title">城市更新：把旧厂房变成周末目的地</h1>
+              <div class="reading-sub">林深 · 今天 06:45 · 预计阅读 6 分钟</div>
+              <div class="reading-copy">
+                <p class="lead">一片建于上世纪七十年代的旧厂房，如何在保留工业记忆的同时，变成城市周末的新目的地？</p>
+                <p>改造团队没有急着拆掉屋顶。他们先做了三件事：测量每一跨梁的尺寸，记录墙面被雨水冲刷出的纹理，再把老工人请回现场，听他们讲哪一间车间曾经最吵。</p>
+                <div class="inline-image"><span class="big">城</span><span class="cap">旧厂房改造现场 · 示意</span></div>
+                <p>这些看似“不产出”的动作，后来决定了整个项目的空间节奏。新的商业空间没有覆盖旧结构，而是沿着原来的生产动线生长；周末市集、社区食堂和小型展览，被安排在曾经的分拣区和仓库里。</p>
+                <div class="reading-quote">周末目的地的关键，不是制造一个拍照点，而是让人们在不同的时间来，都能找到一件值得做的事。</div>
+                <p>从试运营的数据看，工作日傍晚的到访量已经接近周末的一半。这或许比任何一张精修照片，都更能说明更新是否真的融入了日常。</p>
+              </div>
+              <div class="reading-foot"><span class="avatar">林</span><span>林深 · 城市观察主笔</span><span style="margin-left:auto">38%</span></div>
+            </div>
+            <div class="font-panel" id="fontPanel">
+              <button class="font-btn" data-font="14">小</button>
+              <button class="font-btn active" data-font="15">中</button>
+              <button class="font-btn" data-font="17">大</button>
+            </div>
+          </section>
+
+          <!-- ===== 05 收听计划 ===== -->
+          <section class="screen" id="screen-queue" data-screen="queue">
+            <div class="screen-head">
+              <button class="round-btn" aria-label="返回播放器" data-go="player"><svg class="icon"><use href="#i-back"/></svg></button>
+              <div class="title">收听计划</div>
+              <button class="round-btn" aria-label="添加节目" data-action="queue-add"><svg class="icon"><use href="#i-queue"/></svg></button>
+            </div>
+            <div class="queue-body">
+              <div class="queue-summary">
+                <div><div class="t">接下来</div><div class="m" id="queueSummary">3 条 · 约 28 分钟</div></div>
+                <button class="btn btn-sm btn-outline" data-action="queue-add">添加节目</button>
+              </div>
+              <div class="queue-list" id="queueList"></div>
+              <div class="queue-tip" data-pin="07">提示：队列是「第二首页」还是播放器附属功能，PRD 需要先定义清楚；DEMO 仅演示可编辑、可撤销的交互。</div>
+            </div>
+          </section>
+
+          <!-- ===== 06 状态库 ===== -->
+          <section class="screen" id="screen-states" data-screen="states">
+            <div class="screen-head">
+              <button class="round-btn" aria-label="返回首页" data-go="home"><svg class="icon"><use href="#i-back"/></svg></button>
+              <div class="title">状态库</div>
+              <button class="round-btn" aria-label="刷新状态" data-action="refresh"><svg class="icon"><use href="#i-refresh"/></svg></button>
+            </div>
+            <div class="states-body">
+              <p class="states-intro">同一套状态语言，覆盖加载、空、错误、离线、未登录。每个状态都需要标题、说明、主动作与次动作，而不是每页各写一套。</p>
+              <div data-pin="04">
+                <div class="state-card">
+                  <div class="state-top">
+                    <div class="state-icon"><svg class="icon"><use href="#i-refresh"/></svg></div>
+                    <div class="state-copy"><div class="t">加载中</div><div class="m">骨架屏保持版式结构，避免白屏和跳动。</div></div>
+                  </div>
+                  <div style="padding:9px 0 2px 43px"><div class="skeleton w80"></div><div class="skeleton w55"></div><div class="skeleton w35"></div></div>
+                </div>
+                <div class="state-card">
+                  <div class="state-top">
+                    <div class="state-icon"><svg class="icon"><use href="#i-bookmark"/></svg></div>
+                    <div class="state-copy"><div class="t">还没有收藏</div><div class="m">收藏喜欢的节目，之后在这里继续听。</div></div>
+                  </div>
+                  <div class="state-actions"><button class="btn btn-sm btn-primary" data-action="explore">去发现节目</button></div>
+                </div>
+                <div class="state-card">
+                  <div class="state-top">
+                    <div class="state-icon"><svg class="icon"><use href="#i-wifi-off"/></svg></div>
+                    <div class="state-copy"><div class="t">连接超时</div><div class="m">网络不稳定，已展示本地内容。错误码 ERR_NETWORK。</div></div>
+                  </div>
+                  <div class="state-actions"><button class="btn btn-sm btn-primary" data-action="retry">重试</button><button class="btn btn-sm btn-quiet" data-action="offline-help">查看下载</button></div>
+                </div>
+                <div class="state-card">
+                  <div class="state-top">
+                    <div class="state-icon"><svg class="icon"><use href="#i-download"/></svg></div>
+                    <div class="state-copy"><div class="t">当前离线</div><div class="m">已下载节目仍可播放；新下载、评论和在线搜索暂不可用。</div></div>
+                  </div>
+                  <div class="state-actions"><button class="btn btn-sm btn-primary" data-action="offline-play">播放已下载</button></div>
+                </div>
+                <div class="state-card" data-pin="12">
+                  <div class="state-top">
+                    <div class="state-icon"><svg class="icon"><use href="#i-user"/></svg></div>
+                    <div class="state-copy"><div class="t">仅本机</div><div class="m">未登录账号，队列与进度只保存在这台设备；登录后再同步。</div></div>
+                  </div>
+                  <div class="state-actions"><button class="btn btn-sm btn-outline" data-action="login">了解同步</button></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ===== 07 首启 ===== -->
+          <section class="screen onboarding" id="screen-onboarding" data-screen="onboarding">
+            <div class="onboard-head">
+              <div class="onboard-brand"><div class="brand-mark">MB</div>MorningBrief</div>
+              <button class="skip" data-action="skip">跳过</button>
+            </div>
+            <div class="onboard-progress">
+              <span class="done"><svg class="icon icon-sm"><use href="#i-check"/></svg></span>
+              <span>隐私已同意</span>
+              <span class="line"></span>
+              <span class="now">了解产品</span>
+              <span class="line"></span>
+              <span>开始使用</span>
+            </div>
+            <div class="onboard-main" data-pin="05">
+              <div class="onboard-slide active" data-slide="0">
+                <div class="onboard-card">
+                  <span class="time">每天 06:30</span><span class="serial">01 / 03</span>
+                  <div class="onboard-art"><div class="orb"><svg class="icon"><use href="#i-headphones"/></svg></div></div>
+                  <div class="onboard-copy">
+                    <div class="k">Morning, briefly</div>
+                    <h2>把世界，<br>听成十分钟</h2>
+                    <p>AI 汇总新闻、学习与书单，出门前刚好听完。</p>
+                    <div class="onboard-tags"><span class="onboard-tag">今日速览</span><span class="onboard-tag">智能编排</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="onboard-slide" data-slide="1">
+                <div class="onboard-card green">
+                  <span class="time">地铁 / 步行</span><span class="serial">02 / 03</span>
+                  <div class="onboard-art"><div class="orb"><svg class="icon"><use href="#i-download"/></svg></div></div>
+                  <div class="onboard-copy">
+                    <div class="k">Offline, on time</div>
+                    <h2>离线，<br>也从容</h2>
+                    <p>提前下载今天的节目，弱网和飞行模式也能接着听。</p>
+                    <div class="onboard-tags"><span class="onboard-tag">自动下载</span><span class="onboard-tag">地铁续听</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="onboard-slide" data-slide="2">
+                <div class="onboard-card blue">
+                  <span class="time">明天见</span><span class="serial">03 / 03</span>
+                  <div class="onboard-art"><div class="orb"><svg class="icon"><use href="#i-bookmark"/></svg></div></div>
+                  <div class="onboard-copy">
+                    <div class="k">Pick up where you left</div>
+                    <h2>收藏与进度，<br>都在</h2>
+                    <p>喜欢的节目、听到哪里，回来就能接着听。</p>
+                    <div class="onboard-tags"><span class="onboard-tag">本机保存</span><span class="onboard-tag">稍后接着听</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="onboard-dots" id="onboardDots"><i class="on"></i><i></i><i></i></div>
+            <div class="onboard-actions">
+              <button class="btn btn-primary" id="onboardNext" data-action="onboard-next">下一步</button>
+              <div class="peek"><button data-action="skip">先看看首页</button></div>
+            </div>
+          </section>
+        </div>
+
+        <div class="snackbar" id="snackbar"><span id="snackText"></span><button id="snackAction" hidden></button></div>
+      </div>
+    </div>
+
+    <div class="stage-foot">
+      <div>交互提示：点击首页卡片进入详情 · 点击迷你播放器打开全屏 · 「标注」可切换评审标记</div>
+      <div class="chips"><span>UX-01</span><span>UX-02</span><span>UX-03</span><span>UX-08</span><span>UX-09</span><span>UX-07</span><span>UX-04</span><span>UX-05</span></div>
+    </div>
+  </main>
+
+  <!-- ===== 右侧评审 ===== -->
+  <aside class="inspector">
+    <div>
+      <div class="eyebrow">Current screen</div>
+      <h2 class="inspect-title" id="inspectTitle">首页 · 今日焦点</h2>
+      <div class="id-row" id="inspectIds"><span class="id-chip">UX-01</span><span class="id-chip">UX-02</span><span class="id-chip">UX-07</span></div>
+    </div>
+
+    <div class="inspect-section">
+      <h3>这个 DEMO 表达什么</h3>
+      <ul class="inspect-list" id="inspectPoints"></ul>
+    </div>
+
+    <div class="inspect-section">
+      <h3>评审提醒</h3>
+      <div class="review-note" id="inspectNote"></div>
+    </div>
+
+    <div class="inspect-section">
+      <h3>图例</h3>
+      <div class="legend"><span><i class="amber"></i>P0 建议</span><span><i class="blue"></i>P1 建议</span><span><i class="red"></i>需修订</span></div>
+    </div>
+
+    <div class="inspect-section">
+      <h3>DEMO 边界</h3>
+      <div class="review-note">这是高保真交互样例，不是生产实现：数据、封面、评论均为演示内容；未接入真实播放器、下载、账号与埋点。</div>
+    </div>
+  </aside>
+</div>
+
+<script>
+  const state = {
+    screen: 'home',
+    playing: false,
+    position: 505,
+    duration: 1200,
+    liked: false,
+    downloaded: false,
+    annotations: true,
+    theme: 'light',
+    onboardPage: 0,
+    readSize: 15,
+    queue: [
+      {id:'q1', title:'把世界，听成十分钟', meta:'AI 通识课堂 · 12 分钟', cover:'cover-tech', label:'AI', current:true},
+      {id:'q2', title:'城市更新：把旧厂房变成周末目的地', meta:'城市观察 · 10 分钟', cover:'cover-city', label:'城', current:false},
+      {id:'q3', title:'为什么睡眠不足时，特别想吃甜的', meta:'科学现场 · 6 分钟', cover:'cover-science', label:'科', current:false}
+    ]
+  };
+
+  const meta = {
+    home: {
+      title:'首页 · 今日焦点',
+      ids:['UX-01','UX-02','UX-07'],
+      points:[
+        '搜索收进图标，频道 chips 移到 Hero 之后，首屏先回答「今天听什么」。',
+        'Hero 保留「今日焦点 / 开始听」，把「开始听」做成唯一内容主 CTA。',
+        '迷你播放器常驻，上滑打开全屏；队列入口在下一屏播放器中前置。'
+      ],
+      note:'现有 HeroCard 已有「今日焦点」和「开始收听」；UX-01 是层级重排与推荐理由补充，不是从零新增。另需定义「唯一主 CTA」是否包含迷你播放器与「继续收听」。'
+    },
+    player: {
+      title:'全屏播放器 · 封面与队列',
+      ids:['UX-03','UX-07','UI-03'],
+      points:[
+        '封面/标题/频道为第一层，进度与播放键为第二层。',
+        '倍速、睡眠、队列收为一行 chip；队列 chip 直接显示「接下来 2 条」。',
+        '点击队列 chip 进入独立的「收听计划」，而不是藏在底部弹层里。'
+      ],
+      note:'队列摘要需要真实数据源与空态；「接下来 2 条」在只有 0/1 条时怎么显示，PRD 未定义。上滑/下滑手势在此 DEMO 未实现。'
+    },
+    detail: {
+      title:'详情 · 主次操作',
+      ids:['UX-08','UX-10'],
+      points:[
+        '播放是唯一 filled 主操作；收藏、下载为次级图标；队列/评论收进「更多」。',
+        '详情封面延续频道色，播放卡浮在封面上，减少首屏重复信息。',
+        '「更多」菜单承载队列与评论，避免四个同权按钮并列。'
+      ],
+      note:'把评论收进「更多」会降低发现率，建议在可用性测试中对比「四个按钮」与「主次分层」两种方案；PRD 目前只写了截屏验收，缺任务成功指标。'
+    },
+    reading: {
+      title:'专注阅读 · 文稿模式',
+      ids:['UX-09'],
+      points:[
+        '隐藏页面操作与导航，只保留标题、正文和阅读进度。',
+        '字号三档可调，图片与引用仍按文稿顺序出现。',
+        '返回详情时保留原来的 tab 与滚动位置（实现时需状态托管）。'
+      ],
+      note:'PRD 未定义专注阅读与现有「文稿」tab、`scriptExpanded` 的关系；也未写退出后滚动位置恢复的验收。DEMO 仅用返回按钮模拟，没有实现位置记忆。'
+    },
+    queue: {
+      title:'收听计划 · 可编辑队列',
+      ids:['UX-07','UX-11'],
+      points:[
+        '队列从播放器附属弹层升级为独立可编辑页。',
+        '支持移除、撤销、当前项标记；空队列有单独空态。',
+        '队列摘要与迷你播放器「下一首」使用同一数据源。'
+      ],
+      note:'PRD 说「首页与播放器都可进入」，但没定义首页入口位置与队列数据模型；删除当前播放项的行为、跨设备同步也未定义。'
+    },
+    states: {
+      title:'状态库 · 五种状态',
+      ids:['UX-04','UX-12'],
+      points:[
+        '加载、空、错误、离线、未登录共用同一套结构。',
+        '每个状态都有标题、说明、主动作与次动作。',
+        '「仅本机」明确不承诺未上线的云同步。'
+      ],
+      note:'缺少逐页状态矩阵：哪个页面用哪个状态、空态与离线的优先级、重试是否退避、骨架屏形状都未定义；UX-12 的「同步中/失败」还依赖账号体系。'
+    },
+    onboarding: {
+      title:'首启 · 先体验、后设置',
+      ids:['UX-05'],
+      points:[
+        '隐私之后只保留三页走马灯，然后直接进首页。',
+        '绑定、频道、通知后置为首页「完善收听偏好」卡片。',
+        '保留跳过，未设置频道也能播放默认内容。'
+      ],
+      note:'与 T07037 刚验收的实现冲突：当前仍是五步，走马灯第 3 页有「继续设置常听频道」；PRD 未写迁移方案、`OnboardingCarouselTest` 回归和隐私拒绝路径。'
+    }
+  };
+
+  const phone = document.getElementById('phone');
+  const nav = document.getElementById('nav');
+  const inspectTitle = document.getElementById('inspectTitle');
+  const inspectIds = document.getElementById('inspectIds');
+  const inspectPoints = document.getElementById('inspectPoints');
+  const inspectNote = document.getElementById('inspectNote');
+  const snackbar = document.getElementById('snackbar');
+  const snackText = document.getElementById('snackText');
+  const snackAction = document.getElementById('snackAction');
+  let snackTimer = null;
+
+  function icon(id, cls='icon'){
+    return '<svg class="'+cls+'"><use href="#'+id+'"/></svg>';
+  }
+
+  function go(name, fromHash){
+    if(!meta[name]) return;
+    state.screen = name;
+    document.querySelectorAll('.screen').forEach(s => {
+      s.classList.toggle('active', s.dataset.screen === name);
+    });
+    document.querySelectorAll('.nav-item').forEach(b => {
+      b.classList.toggle('active', b.dataset.go === name);
+    });
+    if(name === 'queue') renderQueue();
+    if(name === 'onboarding'){ state.onboardPage = 0; renderOnboarding(); }
+    phone.classList.toggle('player-mode', name === 'player');
+    updateInspector();
+    if(!fromHash){
+      try{ history.replaceState(null, '', '#' + name); }catch(e){}
+    }
+    closeMore();
+  }
+
+  function updateInspector(){
+    const m = meta[state.screen] || meta.home;
+    inspectTitle.textContent = m.title;
+    inspectIds.innerHTML = m.ids.map(id => '<span class="id-chip">'+id+'</span>').join('');
+    inspectPoints.innerHTML = m.points.map(p => '<li><i></i><span>'+p+'</span></li>').join('');
+    inspectNote.innerHTML = m.note;
+  }
+
+  function setPlaying(next){
+    state.playing = next;
+    document.querySelectorAll('.play-toggle').forEach(b => {
+      b.classList.toggle('playing', state.playing);
+      b.setAttribute('aria-pressed', state.playing ? 'true' : 'false');
+    });
+    document.querySelectorAll('.js-play-label').forEach(el => el.textContent = state.playing ? '暂停' : '开始听');
+    document.querySelectorAll('.js-play-status').forEach(el => {
+      el.textContent = (state.playing ? '正在播放' : '已暂停') + ' · ' + fmt(state.position) + ' / ' + fmt(state.duration);
+    });
+    const mini = document.getElementById('miniProgress');
+    if(mini) mini.style.width = (state.position / state.duration * 100).toFixed(1) + '%';
+  }
+
+  function togglePlay(){
+    setPlaying(!state.playing);
+    if(state.playing) toast('已开始播放（演示）');
+  }
+
+  function startPlay(){
+    if(!state.playing) setPlaying(true);
+    toast('正在播放今日焦点');
+    setTimeout(() => go('player'), 160);
+  }
+
+  function fmt(sec){
+    const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+    return String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+  }
+
+  function updateSeek(){
+    const seek = document.getElementById('seek');
+    if(!seek) return;
+    state.position = Number(seek.value);
+    seek.style.setProperty('--fill', (state.position / state.duration * 100).toFixed(2) + '%');
+    const now = document.getElementById('seekNow');
+    if(now) now.textContent = fmt(state.position);
+    const mini = document.getElementById('miniProgress');
+    if(mini) mini.style.width = (state.position / state.duration * 100).toFixed(1) + '%';
+    document.querySelectorAll('.js-play-status').forEach(el => {
+      el.textContent = (state.playing ? '正在播放' : '已暂停') + ' · ' + fmt(state.position) + ' / ' + fmt(state.duration);
+    });
+  }
+
+  function toast(msg, actionLabel, actionFn){
+    snackText.textContent = msg;
+    snackbar.classList.add('show');
+    if(actionLabel && actionFn){
+      snackAction.hidden = false;
+      snackAction.textContent = actionLabel;
+      snackAction.onclick = () => { actionFn(); hideToast(); };
+    }else{
+      snackAction.hidden = true;
+      snackAction.onclick = null;
+    }
+    clearTimeout(snackTimer);
+    snackTimer = setTimeout(hideToast, 3200);
+  }
+
+  function hideToast(){
+    snackbar.classList.remove('show');
+    clearTimeout(snackTimer);
+  }
+
+  function showPinNote(note){
+    const notes = {
+      '01':'标注 01：Hero 已存在，UX-01 应写成「层级重排 + 推荐理由」',
+      '02':'标注 02：迷你播放器已存在，需定义「唯一主 CTA」边界',
+      '03':'标注 03：队列摘要需补 0/1 条空态',
+      '04':'标注 04：状态库需要逐页矩阵',
+      '05':'标注 05：首启改造与 T07037 现有验收冲突',
+      '07':'标注 07：队列需要独立数据模型与首页入口',
+      '08':'标注 08：评论收进更多，需可用性测试',
+      '09':'标注 09：阅读模式需定义与 tab、滚动位置的关系',
+      '12':'标注 12：同步状态依赖账号体系'
+    };
+    toast(notes[note] || '查看右侧评审提醒');
+  }
+
+  // ===== 队列 =====
+  function renderQueue(){
+    const list = document.getElementById('queueList');
+    const summary = document.getElementById('queueSummary');
+    if(!list) return;
+    const total = state.queue.reduce((sum, item) => {
+      const m = item.meta.match(/(\d+)\s*分钟/);
+      return sum + (m ? Number(m[1]) : 0);
+    }, 0);
+    if(summary) summary.textContent = state.queue.length + ' 条 · 约 ' + (total || 0) + ' 分钟';
+    if(state.queue.length === 0){
+      list.innerHTML = '<div class="queue-empty">收听计划还是空的。<br>从首页或详情把节目加进来，下一次通勤就能接着听。</div>';
+      addPins();
+      return;
+    }
+    list.innerHTML = state.queue.map((item, i) => {
+      return '<div class="queue-item '+(item.current ? 'current' : '')+'" data-id="'+item.id+'">'
+        + '<span class="handle">'+icon('i-grip')+'</span>'
+        + '<div class="cover-mini '+item.cover+'">'+item.label+'</div>'
+        + '<div class="queue-copy"><div class="t">'+item.title+'</div><div class="m">'+item.meta+'</div>'
+        + (item.current ? '<div class="now"><i></i>正在播放</div>' : '')
+        + '</div>'
+        + '<button class="round-btn remove" data-remove="'+item.id+'" aria-label="移除 '+item.title+'">'+icon('i-trash')+'</button>'
+        + '</div>';
+    }).join('');
+    addPins();
+  }
+
+  function removeQueue(id){
+    const index = state.queue.findIndex(i => i.id === id);
+    if(index < 0) return;
+    const item = state.queue[index];
+    const wasCurrent = item.current;
+    state.queue.splice(index, 1);
+    if(wasCurrent && state.queue.length > 0) state.queue[0].current = true;
+    renderQueue();
+    toast('已移除「'+item.title.slice(0, 12)+'…」', '撤销', () => {
+      state.queue.splice(index, 0, item);
+      if(wasCurrent) state.queue.forEach((q, i) => q.current = i === index);
+      renderQueue();
+    });
+  }
+
+  // ===== 详情 =====
+  function switchTab(name){
+    const panels = {overview:'panel-overview', script:'panel-script', comments:'panel-comments'};
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    Object.keys(panels).forEach(k => {
+      const p = document.getElementById(panels[k]);
+      if(p) p.style.display = k === name ? 'block' : 'none';
+    });
+  }
+
+  function toggleMore(force){
+    const el = document.getElementById('detailMore');
+    if(!el) return;
+    const show = typeof force === 'boolean' ? force : !el.classList.contains('show');
+    el.classList.toggle('show', show);
+  }
+  function closeMore(){ const el = document.getElementById('detailMore'); if(el) el.classList.remove('show'); }
+
+  function toggleFavorite(){
+    state.liked = !state.liked;
+    const btn = document.querySelector('[data-action="favorite"]');
+    if(btn){ btn.classList.toggle('selected', state.liked); btn.innerHTML = icon('i-bookmark') + (state.liked ? '已收藏' : '收藏') + '<span class="dot"></span>'; }
+    toast(state.liked ? '已收藏（演示）' : '已取消收藏（演示）');
+  }
+
+  function toggleDownload(){
+    state.downloaded = !state.downloaded;
+    const btn = document.querySelector('[data-action="download"]');
+    if(btn){ btn.classList.toggle('selected', state.downloaded); btn.innerHTML = icon('i-download') + (state.downloaded ? '已下载' : '下载') + '<span class="dot"></span>'; }
+    toast(state.downloaded ? '已加入下载队列（演示）' : '已取消下载（演示）');
+  }
+
+  function addQueue(){
+    const exists = state.queue.some(q => q.title.indexOf('城市更新') === 0);
+    if(exists){ toast('这期节目已经在收听计划里'); return; }
+    state.queue.push({id:'q'+Date.now(), title:'城市更新：把旧厂房变成周末目的地', meta:'城市观察 · 10 分钟', cover:'cover-city', label:'城', current:false});
+    renderQueue();
+    toast('已加入收听计划', '查看', () => go('queue'));
+    closeMore();
+  }
+
+  // ===== 首启 =====
+  function renderOnboarding(){
+    document.querySelectorAll('.onboard-slide').forEach(s => s.classList.toggle('active', Number(s.dataset.slide) === state.onboardPage));
+    const dots = document.getElementById('onboardDots');
+    if(dots) dots.innerHTML = [0,1,2].map(i => '<i class="'+(i === state.onboardPage ? 'on' : '')+'"></i>').join('');
+    const btn = document.getElementById('onboardNext');
+    if(btn) btn.textContent = state.onboardPage === 2 ? '开始使用' : '下一步';
+  }
+
+  function nextOnboard(){
+    if(state.onboardPage < 2){
+      state.onboardPage++;
+      renderOnboarding();
+    }else{
+      toast('已跳过绑定、频道与通知设置');
+      setTimeout(() => go('home'), 120);
+    }
+  }
+
+  // ===== 事件 =====
+  nav.addEventListener('click', e => {
+    const btn = e.target.closest('.nav-item');
+    if(btn) go(btn.dataset.go);
+  });
+
+  document.addEventListener('click', e => {
+    const pinEl = e.target.closest('.pin');
+    if(pinEl){ e.preventDefault(); e.stopPropagation(); showPinNote(pinEl.textContent.trim()); return; }
+    const goEl = e.target.closest('[data-go]');
+    if(goEl){
+      e.preventDefault();
+      e.stopPropagation();
+      go(goEl.dataset.go);
+      return;
+    }
+    const tabBtn = e.target.closest('.tab-btn');
+    if(tabBtn){ switchTab(tabBtn.dataset.tab); return; }
+
+    const actionEl = e.target.closest('[data-action]');
+    if(!actionEl) return;
+    const action = actionEl.dataset.action;
+    if(action === 'toggle'){ e.stopPropagation(); togglePlay(); return; }
+    if(action === 'start'){ e.stopPropagation(); startPlay(); return; }
+    if(action === 'resume'){ e.stopPropagation(); setPlaying(true); toast('继续播放（演示）'); return; }
+    if(action === 'search'){ toast('搜索入口：PRD 要求收进顶部图标'); return; }
+    if(action === 'profile' || action === 'updates'){ toast('本 DEMO 未展开「我的 / 更新」页'); return; }
+    if(action === 'more'){ e.stopPropagation(); toggleMore(); return; }
+    if(action === 'favorite'){ toggleFavorite(); return; }
+    if(action === 'download'){ toggleDownload(); return; }
+    if(action === 'queue-add'){ e.stopPropagation(); addQueue(); return; }
+    if(action === 'comment-jump'){ switchTab('comments'); closeMore(); return; }
+    if(action === 'share'){ toast('已打开系统分享（演示）'); closeMore(); return; }
+    if(action === 'speed'){ toast('倍速面板：0.8× / 1.0× / 1.25× / 1.5× / 2.0×'); return; }
+    if(action === 'sleep'){ toast('睡眠定时：10 / 20 / 30 分钟 / 播完本集'); return; }
+    if(action === 'font'){ document.getElementById('fontPanel').classList.toggle('show'); return; }
+    if(action === 'onboard-next'){ nextOnboard(); return; }
+    if(action === 'skip'){ toast('已跳过设置，进入首页'); setTimeout(() => go('home'), 120); return; }
+    if(action === 'preference'){ toast('偏好设置：选择常听频道（演示）'); return; }
+    if(action === 'retry'){ toast('正在重试（演示）'); return; }
+    if(action === 'refresh'){ toast('状态已刷新（演示）'); return; }
+    if(action === 'login'){ toast('账号体系未上线：当前只展示「仅本机」'); return; }
+    if(action === 'explore'){ go('home'); return; }
+    if(action === 'offline-help'){ toast('打开下载管理（演示）'); return; }
+    if(action === 'offline-play'){ toast('播放已下载节目（演示）'); return; }
+  });
+
+  document.getElementById('queueList').addEventListener('click', e => {
+    const remove = e.target.closest('[data-remove]');
+    if(remove){ e.stopPropagation(); removeQueue(remove.dataset.remove); }
+  });
+
+  const seek = document.getElementById('seek');
+  if(seek) seek.addEventListener('input', updateSeek);
+
+  const fontPanel = document.getElementById('fontPanel');
+  if(fontPanel){
+    fontPanel.addEventListener('click', e => {
+      const btn = e.target.closest('[data-font]');
+      if(!btn) return;
+      state.readSize = Number(btn.dataset.font);
+      document.getElementById('readingBody').style.setProperty('--read-size', state.readSize + 'px');
+      fontPanel.querySelectorAll('.font-btn').forEach(b => b.classList.toggle('active', b === btn));
+    });
+  }
+
+  document.getElementById('toggleAnnotations').addEventListener('click', e => {
+    state.annotations = !state.annotations;
+    phone.classList.toggle('hide-pins', !state.annotations);
+    e.currentTarget.setAttribute('aria-pressed', state.annotations ? 'true' : 'false');
+  });
+
+  document.getElementById('toggleTheme').addEventListener('click', e => {
+    state.theme = state.theme === 'light' ? 'dark' : 'light';
+    phone.classList.toggle('dark', state.theme === 'dark');
+    e.currentTarget.innerHTML = state.theme === 'dark' ? icon('i-sun','icon') + '浅色' : icon('i-moon','icon') + '深色';
+  });
+
+  document.getElementById('resetDemo').addEventListener('click', () => {
+    state.playing = false; state.position = 505; state.liked = false; state.downloaded = false;
+    state.theme = 'light'; state.annotations = true; state.onboardPage = 0;
+    state.readSize = 15;
+    state.queue = [
+      {id:'q1', title:'把世界，听成十分钟', meta:'AI 通识课堂 · 12 分钟', cover:'cover-tech', label:'AI', current:true},
+      {id:'q2', title:'城市更新：把旧厂房变成周末目的地', meta:'城市观察 · 10 分钟', cover:'cover-city', label:'城', current:false},
+      {id:'q3', title:'为什么睡眠不足时，特别想吃甜的', meta:'科学现场 · 6 分钟', cover:'cover-science', label:'科', current:false}
+    ];
+    phone.classList.remove('dark','hide-pins');
+    document.getElementById('toggleAnnotations').setAttribute('aria-pressed','true');
+    document.getElementById('toggleTheme').innerHTML = icon('i-moon','icon') + '深色';
+    const seekEl = document.getElementById('seek'); if(seekEl) seekEl.value = 505;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'overview'));
+    ['overview','script','comments'].forEach(k => { const p = document.getElementById('panel-'+k); if(p) p.style.display = k === 'overview' ? 'block' : 'none'; });
+    document.querySelectorAll('.action').forEach(b => b.classList.remove('selected'));
+    setPlaying(false); updateSeek(); renderOnboarding(); renderQueue();
+    document.getElementById('readingBody').style.setProperty('--read-size','15px');
+    fontPanel.classList.remove('show');
+    go('home'); toast('已重置 DEMO');
+  });
+
+  // 生成评审标注：把 data-pin 数字变成可点击的小圆点
+  function addPins(){
+    document.querySelectorAll('[data-pin]').forEach(el => {
+      if(el.querySelector('.pin')) return;
+      const pin = document.createElement('span');
+      pin.className = 'pin';
+      pin.textContent = el.dataset.pin;
+      pin.title = '查看评审注记';
+      el.appendChild(pin);
+    });
+  }
+
+  // 初始化：支持 #player / #detail / #states 等直接截图；#home:dark 直接进入深色
+  const hashParts = (location.hash || '#home').replace('#','').split(':');
+  const initial = hashParts[0];
+  if(hashParts[1] === 'dark'){
+    state.theme = 'dark';
+    phone.classList.add('dark');
+    document.getElementById('toggleTheme').innerHTML = icon('i-sun','icon') + '浅色';
+  }
+  if(meta[initial]) go(initial, true);
+  renderQueue();
+  setPlaying(false);
+  updateSeek();
+  renderOnboarding();
+</script>
+</body>
+</html>
+
