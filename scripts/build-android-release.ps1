@@ -328,8 +328,19 @@ foreach ($pair in @(@($apkSource, $ApkOut), @($aabSource, $AabOut))) {
     Move-Item -LiteralPath $tmp -Destination $dst -Force
 }
 
-$apkHash = (Get-FileHash -LiteralPath $ApkOut -Algorithm SHA256).Hash.ToLowerInvariant()
-$aabHash = (Get-FileHash -LiteralPath $AabOut -Algorithm SHA256).Hash.ToLowerInvariant()
+function Get-Sha256Hex([string]$Path) {
+    # 不用 Get-FileHash：从 cmd 子进程调用时 Utility 模块可能未自动加载（实测报 CommandNotFound）
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    try {
+        $fs = [System.IO.File]::OpenRead($Path)
+        try { $bytes = $sha.ComputeHash($fs) } finally { $fs.Dispose() }
+    }
+    finally { $sha.Dispose() }
+    return ([System.BitConverter]::ToString($bytes) -replace '-', '').ToLowerInvariant()
+}
+
+$apkHash = Get-Sha256Hex $ApkOut
+$aabHash = Get-Sha256Hex $AabOut
 @(
     "$apkHash  $ApkOutName"
     "$aabHash  $AabOutName"
