@@ -1,0 +1,208 @@
+# ============================================================================
+# MorningBrief 性能测试配置（jmeter-performance-test 技能）
+# 目标：本机独立沙箱实例 http://127.0.0.1:8011（DB 为 backend/data/news.db 快照副本）
+# 说明：
+#   - 无 JMeter CLI（仅 JDK），使用技能内置 Python 回放引擎
+#   - 沙箱实例由编排层手动拉起/回收（sandbox.enabled=false），参数与启动命令见 perf/README 段
+#   - 令牌由环境变量 PERF_TOKEN 注入：B 端阶段用 admin token，C 端阶段用 user token
+# ============================================================================
+
+mode: python_replay
+
+jmeter:
+  bin: ""
+  java_home: ""
+  jvm_args: []
+  properties_file: ""
+  cli_extra_args: ""
+
+sandbox:
+  enabled: false
+  cwd: ""
+  startup_cmd: ""
+  pkg: ""
+  port: 8011
+  health_path: "/api/health"
+  health_retries: 30
+  port_kill_retries: 0
+  require_new_instance: false
+  env_overrides: {}
+  preflight:
+    enabled: false
+    rate_limit_burst: 0
+    burst_path: ""
+    abort_on_rate_limit: true
+  min_output_lines: 10
+
+resource_monitor:
+  enabled: true
+  match:
+    mode: "pid_file"
+    pid_file: "perf/config/sut.pid"
+    name: ""
+    cmd_substr: ""
+  sample_interval_sec: 2
+  duration_samples: 0
+  metrics: ["rss_mb", "private_mb", "cpu_percent", "threads", "handles"]
+  output_csv: "perf/results/sut_resource.csv"
+  alert:
+    enabled: true
+    max_rss_mb: 2048
+    on_exceed: warn
+
+target:
+  base_url: "http://127.0.0.1:8011"
+  default_timeout_sec: 15
+  ramp_stagger: true
+  fixed_headers:
+    Accept: "application/json"
+  auth:
+    type: bearer
+    header_name: "Authorization"
+    token_source: env
+    token_env: "PERF_TOKEN"
+    udv_names: []
+
+defect_rules:
+  defect_codes: ["000", "405"]
+  defect_prefixes: ["5"]
+  expected_codes: ["400", "401", "404", "422"]
+  assertion_mismatch_is_defect: false
+
+comparison:
+  enabled: false
+  baseline_jtl: ""
+  key_endpoints: []
+  baseline_integrity:
+    enforce_same_endpoints: false
+    doc_fallback_allowed: true
+
+analysis:
+  enabled: false
+  inputs: []
+  endpoint_groups: []
+  percentiles: [50, 90, 95, 99]
+  output_report: "perf/results/comparison_report.md"
+
+report:
+  formats: ["markdown"]
+  output_dir: "perf/results"
+  percentiles: [50, 90, 95, 99]
+  endpoint_table: true
+  group_label_prefixes: []
+
+results:
+  output_dir: "perf/results"
+  format: csv
+  keep_count: 20
+
+logging:
+  level: INFO
+  file: "perf/results/perf.log"
+  verbose: false
+
+# ---------------------------------------------------------------------------
+# 阶段：每个线程档独立阶段（共享 JMX，threads_override 控制并发）
+# 执行顺序由编排脚本控制：B 端阶段用 admin token，C 端阶段用 user token
+# ---------------------------------------------------------------------------
+phases:
+  - { name: "b_reads_t1",   jmx: "jmx/b_reads.jmx", enabled: true, threads_override: 1,   duration_override: 30 }
+  - { name: "b_reads_t5",   jmx: "jmx/b_reads.jmx", enabled: true, threads_override: 5,   duration_override: 30 }
+  - { name: "b_reads_t20",  jmx: "jmx/b_reads.jmx", enabled: true, threads_override: 20,  duration_override: 45 }
+  - { name: "b_reads_t50",  jmx: "jmx/b_reads.jmx", enabled: true, threads_override: 50,  duration_override: 45 }
+  - { name: "b_reads_t100", jmx: "jmx/b_reads.jmx", enabled: true, threads_override: 100, duration_override: 45 }
+  - { name: "c_reads_t1",   jmx: "jmx/c_reads.jmx", enabled: true, threads_override: 1,   duration_override: 30 }
+  - { name: "c_reads_t5",   jmx: "jmx/c_reads.jmx", enabled: true, threads_override: 5,   duration_override: 30 }
+  - { name: "c_reads_t20",  jmx: "jmx/c_reads.jmx", enabled: true, threads_override: 20,  duration_override: 45 }
+  - { name: "c_reads_t50",  jmx: "jmx/c_reads.jmx", enabled: true, threads_override: 50,  duration_override: 45 }
+  - { name: "c_reads_t100", jmx: "jmx/c_reads.jmx", enabled: true, threads_override: 100, duration_override: 45 }
+  - { name: "c_writes_t5",  jmx: "jmx/c_writes.jmx", enabled: true, threads_override: 5,  duration_override: 30 }
+  - { name: "soak_c_t10",   jmx: "jmx/c_reads.jmx", enabled: true, threads_override: 10,  duration_override: 900 }
+  - { name: "soak_b_t5",    jmx: "jmx/b_reads.jmx", enabled: true, threads_override: 5,   duration_override: 300 }
+
+  # ---- 优化后复测（同一批 JMX，与改造前数据同构对比）----
+  - { name: "c_reads_t1_after",   jmx: "jmx/c_reads.jmx", enabled: true, threads_override: 1,   duration_override: 30 }
+  - { name: "c_reads_t50_after",  jmx: "jmx/c_reads.jmx", enabled: true, threads_override: 50,  duration_override: 45 }
+  - { name: "b_reads_t20_after",  jmx: "jmx/b_reads.jmx", enabled: true, threads_override: 20,  duration_override: 45 }
+  - { name: "b_reads_t50_after",  jmx: "jmx/b_reads.jmx", enabled: true, threads_override: 50,  duration_override: 45 }
+  - { name: "c_writes_t5_after",  jmx: "jmx/c_writes.jmx", enabled: true, threads_override: 5,   duration_override: 30 }
+
+  # ---- 多 worker 对照（同 JMX、同并发，仅 UVICORN_WORKERS 不同）----
+  - { name: "c_reads_t50_w1",  jmx: "jmx/c_reads.jmx", enabled: true, threads_override: 50, duration_override: 45 }
+  - { name: "c_reads_t50_w4",  jmx: "jmx/c_reads.jmx", enabled: true, threads_override: 50, duration_override: 45 }
+  # 4 worker 冷启动（实例就绪后立即执行）与写路径验证
+  - { name: "c_reads_t50_w4_cold", jmx: "jmx/c_reads.jmx", enabled: true, threads_override: 50, duration_override: 20 }
+  - { name: "c_writes_t5_w4",      jmx: "jmx/c_writes.jmx", enabled: true, threads_override: 5,  duration_override: 30 }
+
+# ---------------------------------------------------------------------------
+# 场景生成：端点集合全部配置化，生成 perf/config/jmx/*.jmx
+# 采样器命名规则 <组>_<端点>，报告按 label 聚合
+# ---------------------------------------------------------------------------
+scenarios:
+  enabled: true
+  output_jmx_dir: "jmx"
+  default_protocol: "http"
+  default_method: "GET"
+  fixtures: {}
+  thread_profiles:
+    smoke:   { threads: 1,   ramp: 1,  duration: 30 }
+    load10:  { threads: 10,  ramp: 5,  duration: 300 }
+    load50:  { threads: 50,  ramp: 5,  duration: 45 }
+    load100: { threads: 100, ramp: 10, duration: 45 }
+  list:
+    - name: "c_reads"
+      profile: "load50"
+      samplers:
+        - { name: "c_health",            path: "/api/health" }
+        - { name: "c_channels",          path: "/api/v1/channels" }
+        - { name: "c_episodes_today",    path: "/api/v1/episodes/today" }
+        - { name: "c_episode_detail",    path: "/api/v1/episodes/100" }
+        - { name: "c_episode_script",    path: "/api/v1/episodes/100/script" }
+        - { name: "c_episodes_history",  path: "/api/v1/episodes/history", params: { page: 1, size: 20, channel_id: 13 } }
+        - { name: "c_favorites",         path: "/api/v1/favorites",        params: { page: 1, size: 20 } }
+        - { name: "c_favorite_check",    path: "/api/v1/favorites/check/100" }
+        - { name: "c_playlogs_recent",   path: "/api/v1/playlogs/recent",  params: { page: 1, size: 20 } }
+        - { name: "c_progress",          path: "/api/v1/playlogs/progress/100" }
+        - { name: "c_subscriptions",     path: "/api/v1/subscriptions/channels" }
+        - { name: "c_sub_templates",     path: "/api/v1/subscriptions/templates" }
+        - { name: "c_course_progress",   path: "/api/v1/courses/13/progress" }
+        - { name: "c_user_stats",        path: "/api/v1/users/stats" }
+        - { name: "c_account_data",      path: "/api/v1/account/data" }
+        - { name: "c_comments",          path: "/api/v1/comments",         params: { episode_id: 100, page: 1, size: 50 } }
+    - name: "b_reads"
+      profile: "load50"
+      samplers:
+        - { name: "b_reviews",              path: "/admin/api/v1/reviews",              params: { page: 1, size: 20 } }
+        - { name: "b_review_detail",        path: "/admin/api/v1/reviews/112" }
+        - { name: "b_materials",            path: "/admin/api/v1/materials",            params: { page: 1, size: 20 } }
+        - { name: "b_material_detail",      path: "/admin/api/v1/materials/5081" }
+        - { name: "b_material_aggregate",   path: "/admin/api/v1/materials/aggregate",  params: { page: 1, size: 20 } }
+        - { name: "b_channels",             path: "/admin/api/v1/channels" }
+        - { name: "b_book_pool",            path: "/admin/api/v1/channels/13/book-pool" }
+        - { name: "b_queue_tasks",          path: "/admin/api/v1/queue/tasks",          params: { page: 1, size: 20 } }
+        - { name: "b_workflows",            path: "/admin/api/v1/workflows",            params: { page: 1, size: 20 } }
+        - { name: "b_workflow_today",       path: "/admin/api/v1/workflows/today" }
+        - { name: "b_workflow_detail",      path: "/admin/api/v1/workflows/wf-20261124-0014" }
+        - { name: "b_stats_overview",       path: "/admin/api/v1/stats/overview",       params: { date: "2026-11-24" } }
+        - { name: "b_stats_trend",          path: "/admin/api/v1/stats/trend",          params: { metric: "dau", range: "7d" } }
+        - { name: "b_stats_channel_health", path: "/admin/api/v1/stats/channel-health", params: { range_days: 7 } }
+        - { name: "b_db_tables",            path: "/admin/api/v1/db-admin/tables" }
+        - { name: "b_users",                path: "/admin/api/v1/users",                params: { page: 1, size: 20 } }
+        - { name: "b_feedbacks",            path: "/admin/api/v1/feedbacks",            params: { page: 1, size: 20 } }
+        - { name: "b_auto_review_history",  path: "/admin/api/v1/auto-review/history",  params: { page: 1, size: 20 } }
+        - { name: "b_m_dashboard",          path: "/admin/api/v1/m/dashboard-summary" }
+        - { name: "b_script_detail",        path: "/admin/api/v1/scripts/131" }
+        - { name: "b_audit_logs",           path: "/admin/api/v1/audit-logs",           params: { page: 1, size: 20 } }
+    # 写场景：只选幂等/可自平衡的 C 端写端点，跑 30 秒验证写路径吞吐
+    # playlog progress 是 upsert；收藏/订阅成对出现（add → del），净数据量不增长
+    - name: "c_writes"
+      profile: "load10"
+      samplers:
+        - { name: "w_progress",     path: "/api/v1/playlogs/progress", method: "POST",
+            body: '{"episode_id":100,"position":12,"duration":300,"completed":false,"listened_seconds":1}' }
+        - { name: "w_fav_add",      path: "/api/v1/favorites", method: "POST", body: '{"episode_id":100}' }
+        - { name: "w_fav_del",      path: "/api/v1/favorites/100", method: "DELETE" }
+        - { name: "w_sub_add",      path: "/api/v1/subscriptions/channels/13", method: "POST" }
+        - { name: "w_sub_del",      path: "/api/v1/subscriptions/channels/13", method: "DELETE" }
+        - { name: "w_client_report", path: "/api/v1/client/report", method: "POST",
+            body: '{"category":"perf_probe","message":"load test","payload":{},"client_ts":0}' }

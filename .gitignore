@@ -321,3 +321,13 @@ vite.config.ts.timestamp-*.mjs
 
 # Android Kotlin 编译诊断缓存
 apps/android/.kotlin/
+
+# ---------- 压测目录 perf/ 运行产物（2026-12-04） ----------
+# 原始采样：每轮由 perf/scripts/probe_endpoints.py 与 JMeter 重新生成，
+# 单轮 90KB~4.4MB，全部入库会让仓库迅速膨胀，故只保留 results/ 下的报告与汇总。
+perf/results/*.jsonl
+# 清理前数据库快照：44MB 二进制且含业务数据，绝不入库（可由 perf/config 重建）
+perf/results/*pre_cleanup_backup
+perf/results/*.bak
+perf/results/*.bak.*
+

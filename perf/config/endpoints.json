@@ -1,0 +1,3058 @@
+{
+ "meta": {
+  "base_url": "http://127.0.0.1:8011",
+  "total": 243,
+  "by_kind": {
+   "read": 49,
+   "write": 59,
+   "ext": 79,
+   "risky": 56
+  },
+  "by_auth": {
+   "admin": 204,
+   "public": 19,
+   "user": 20
+  }
+ },
+ "endpoints": [
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/about",
+   "summary": "Get About",
+   "auth": "admin",
+   "kind": "read",
+   "params": [],
+   "tags": [
+    "关于"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/about/check-update",
+   "summary": "Check Update",
+   "auth": "admin",
+   "kind": "read",
+   "params": [],
+   "tags": [
+    "关于"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/about/upgrade",
+   "summary": "Trigger Upgrade",
+   "auth": "admin",
+   "kind": "write",
+   "params": [],
+   "tags": [
+    "关于"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/about/upgrade/status",
+   "summary": "Upgrade Status",
+   "auth": "admin",
+   "kind": "read",
+   "params": [],
+   "tags": [
+    "关于"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/ads/materials",
+   "summary": "List Materials",
+   "auth": "admin",
+   "kind": "read",
+   "params": [
+    "page",
+    "size",
+    "keyword"
+   ],
+   "tags": [
+    "B端-广告"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/ads/materials",
+   "summary": "Create Material",
+   "auth": "admin",
+   "kind": "write",
+   "params": [],
+   "tags": [
+    "B端-广告"
+   ]
+  },
+  {
+   "method": "DELETE",
+   "path": "/admin/api/v1/ads/materials/{material_id}",
+   "summary": "Delete Material",
+   "auth": "admin",
+   "kind": "write",
+   "params": [
+    "material_id",
+    "reason"
+   ],
+   "tags": [
+    "B端-广告"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/ads/placements",
+   "summary": "List Placements",
+   "auth": "admin",
+   "kind": "read",
+   "params": [
+    "page",
+    "size",
+    "enabled"
+   ],
+   "tags": [
+    "B端-广告"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/ads/placements",
+   "summary": "Create Placement",
+   "auth": "admin",
+   "kind": "write",
+   "params": [],
+   "tags": [
+    "B端-广告"
+   ]
+  },
+  {
+   "method": "DELETE",
+   "path": "/admin/api/v1/ads/placements/{placement_id}",
+   "summary": "Delete Placement",
+   "auth": "admin",
+   "kind": "write",
+   "params": [
+    "placement_id",
+    "reason"
+   ],
+   "tags": [
+    "B端-广告"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/admin/api/v1/ads/placements/{placement_id}",
+   "summary": "Update Placement",
+   "auth": "admin",
+   "kind": "write",
+   "params": [
+    "placement_id"
+   ],
+   "tags": [
+    "B端-广告"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/ads/schedule",
+   "summary": "Get Schedule",
+   "auth": "admin",
+   "kind": "read",
+   "params": [
+    "month"
+   ],
+   "tags": [
+    "B端-广告"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/ai/audio-profile",
+   "summary": "Get Audio Profile",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "B端-AI服务"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/ai/budget",
+   "summary": "Get Budget",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "B端-AI服务"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/ai/budget/reset",
+   "summary": "Reset Budget Endpoint",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [],
+   "tags": [
+    "B端-AI服务"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/ai/chat",
+   "summary": "Chat",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "B端-AI服务"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/ai/config",
+   "summary": "Get Config",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "B端-AI服务"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/admin/api/v1/ai/config",
+   "summary": "Save Config",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "B端-AI服务"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/ai/download-tts-models",
+   "summary": "Download Tts Models",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "B端-AI服务"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/ai/download-tts-models/status",
+   "summary": "Download Tts Models Status",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [
+    "provider"
+   ],
+   "tags": [
+    "B端-AI服务"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/ai/models",
+   "summary": "Fetch Models",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "B端-AI服务"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/ai/presets",
+   "summary": "Get Presets",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [],
+   "tags": [
+    "B端-AI服务"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/ai/preview-tts",
+   "summary": "Preview Tts",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "B端-AI服务"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/ai/reset-config",
+   "summary": "Reset Config",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [
+    "scope",
+    "reason"
+   ],
+   "tags": [
+    "B端-AI服务"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/ai/selected-model",
+   "summary": "Get Selected Model",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "B端-AI服务"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/ai/selected-model",
+   "summary": "Set Selected Model",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "B端-AI服务"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/ai/test-image",
+   "summary": "Test Image",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "B端-AI服务"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/ai/test-llm",
+   "summary": "Test Llm",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "B端-AI服务"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/ai/test-tts",
+   "summary": "Test Tts",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "B端-AI服务"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/ai/usage",
+   "summary": "Get Usage",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "B端-AI服务"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/ai/voices",
+   "summary": "Get Voices",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [
+    "provider"
+   ],
+   "tags": [
+    "B端-AI服务"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/ai/voices/meta",
+   "summary": "Get Voices Meta",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [
+    "provider"
+   ],
+   "tags": [
+    "B端-AI服务"
+   ]
+  },
+  {
+   "method": "DELETE",
+   "path": "/admin/api/v1/ai/voices/sync",
+   "summary": "Reset Voices Cache",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [
+    "provider"
+   ],
+   "tags": [
+    "B端-AI服务"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/ai/voices/sync",
+   "summary": "Sync Voices",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "B端-AI服务"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/assistant/actions",
+   "summary": "List Actions",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "B端-智能助手"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/assistant/execute",
+   "summary": "Execute",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "B端-智能助手"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/assistant/plan",
+   "summary": "Plan",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "B端-智能助手"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/audit-logs",
+   "summary": "List Audit Logs",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [
+    "category",
+    "action",
+    "start",
+    "end",
+    "page",
+    "page_size"
+   ],
+   "tags": [
+    "B端-审计日志"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/audit-logs/categories",
+   "summary": "Audit Categories",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [],
+   "tags": [
+    "B端-审计日志"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/auth/change-password",
+   "summary": "Change Password",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [],
+   "tags": [
+    "B端-认证"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/auth/login",
+   "summary": "Login",
+   "auth": "admin",
+   "kind": "write",
+   "params": [],
+   "tags": [
+    "B端-认证"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/auth/logout",
+   "summary": "Logout",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [],
+   "tags": [
+    "B端-认证"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/auth/users",
+   "summary": "List Admin Users",
+   "auth": "admin",
+   "kind": "read",
+   "params": [
+    "keyword",
+    "page",
+    "size"
+   ],
+   "tags": [
+    "B端-认证"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/auth/users",
+   "summary": "Create Admin User",
+   "auth": "admin",
+   "kind": "write",
+   "params": [],
+   "tags": [
+    "B端-认证"
+   ]
+  },
+  {
+   "method": "DELETE",
+   "path": "/admin/api/v1/auth/users/{admin_id}",
+   "summary": "Delete Admin User",
+   "auth": "admin",
+   "kind": "write",
+   "params": [
+    "admin_id",
+    "reason"
+   ],
+   "tags": [
+    "B端-认证"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/admin/api/v1/auth/users/{admin_id}",
+   "summary": "Update Admin User",
+   "auth": "admin",
+   "kind": "write",
+   "params": [
+    "admin_id"
+   ],
+   "tags": [
+    "B端-认证"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/auto-review/config",
+   "summary": "Get Config",
+   "auth": "admin",
+   "kind": "read",
+   "params": [],
+   "tags": [
+    "B端-自动审批"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/admin/api/v1/auto-review/config",
+   "summary": "Update Config",
+   "auth": "admin",
+   "kind": "write",
+   "params": [],
+   "tags": [
+    "B端-自动审批"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/auto-review/history",
+   "summary": "List History",
+   "auth": "admin",
+   "kind": "read",
+   "params": [
+    "page",
+    "size",
+    "success"
+   ],
+   "tags": [
+    "B端-自动审批"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/auto-review/retry/{stat_id}",
+   "summary": "Retry Failed Auto Review",
+   "auth": "admin",
+   "kind": "write",
+   "params": [
+    "stat_id",
+    "reason"
+   ],
+   "tags": [
+    "B端-自动审批"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/auto-review/stats",
+   "summary": "Get Stats",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [
+    "start_date",
+    "end_date"
+   ],
+   "tags": [
+    "B端-自动审批"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/backups",
+   "summary": "List Backups",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [],
+   "tags": [
+    "B端-数据库备份"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/backups",
+   "summary": "Create Backup",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [],
+   "tags": [
+    "B端-数据库备份"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/backups/cleanup",
+   "summary": "Cleanup Backups",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [
+    "keep_days",
+    "max_files",
+    "reason"
+   ],
+   "tags": [
+    "B端-数据库备份"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/backups/restore",
+   "summary": "Restore Backup",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [],
+   "tags": [
+    "B端-数据库备份"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/channels",
+   "summary": "List Channels",
+   "auth": "admin",
+   "kind": "read",
+   "params": [
+    "active_only"
+   ],
+   "tags": [
+    "B端-频道管理"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/channels",
+   "summary": "Create Channel",
+   "auth": "admin",
+   "kind": "write",
+   "params": [],
+   "tags": [
+    "B端-频道管理"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/channels/bgm/list",
+   "summary": "List Bgm",
+   "auth": "admin",
+   "kind": "read",
+   "params": [],
+   "tags": [
+    "B端-频道管理"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/channels/bgm/upload",
+   "summary": "Upload Bgm",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "B端-频道管理"
+   ]
+  },
+  {
+   "method": "DELETE",
+   "path": "/admin/api/v1/channels/bgm/{path}",
+   "summary": "Delete Bgm",
+   "auth": "admin",
+   "kind": "write",
+   "params": [
+    "path",
+    "reason"
+   ],
+   "tags": [
+    "B端-频道管理"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/channels/book-rss/sources",
+   "summary": "List Book Rss Sources",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "B端-频道管理"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/channels/cover-presets",
+   "summary": "List Cover Presets",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [],
+   "tags": [
+    "B端-频道管理"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/channels/rss/sources",
+   "summary": "List Rss Sources",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "B端-频道管理"
+   ]
+  },
+  {
+   "method": "DELETE",
+   "path": "/admin/api/v1/channels/{channel_id}",
+   "summary": "Delete Channel",
+   "auth": "admin",
+   "kind": "write",
+   "params": [
+    "channel_id",
+    "reason"
+   ],
+   "tags": [
+    "B端-频道管理"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/admin/api/v1/channels/{channel_id}",
+   "summary": "Update Channel",
+   "auth": "admin",
+   "kind": "write",
+   "params": [
+    "channel_id"
+   ],
+   "tags": [
+    "B端-频道管理"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/channels/{channel_id}/book-pool",
+   "summary": "List Pool",
+   "auth": "admin",
+   "kind": "read",
+   "params": [
+    "channel_id"
+   ],
+   "tags": [
+    "admin-book-pool"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/channels/{channel_id}/book-pool/candidates",
+   "summary": "List Candidates",
+   "auth": "admin",
+   "kind": "read",
+   "params": [
+    "channel_id",
+    "keyword",
+    "page",
+    "size"
+   ],
+   "tags": [
+    "admin-book-pool"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/channels/{channel_id}/book-pool/items",
+   "summary": "Add Books",
+   "auth": "admin",
+   "kind": "write",
+   "params": [
+    "channel_id"
+   ],
+   "tags": [
+    "admin-book-pool"
+   ]
+  },
+  {
+   "method": "DELETE",
+   "path": "/admin/api/v1/channels/{channel_id}/book-pool/items/{item_id}",
+   "summary": "Remove Item",
+   "auth": "admin",
+   "kind": "write",
+   "params": [
+    "channel_id",
+    "item_id"
+   ],
+   "tags": [
+    "admin-book-pool"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/channels/{channel_id}/book-pool/items/{item_id}/move",
+   "summary": "Move Item",
+   "auth": "admin",
+   "kind": "write",
+   "params": [
+    "channel_id",
+    "item_id",
+    "direction"
+   ],
+   "tags": [
+    "admin-book-pool"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/admin/api/v1/channels/{channel_id}/book-pool/order",
+   "summary": "Reorder",
+   "auth": "admin",
+   "kind": "write",
+   "params": [
+    "channel_id"
+   ],
+   "tags": [
+    "admin-book-pool"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/channels/{channel_id}/book-pool/pick-preview",
+   "summary": "Pick Preview",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [
+    "channel_id"
+   ],
+   "tags": [
+    "admin-book-pool"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/channels/{channel_id}/book-pool/progress/reset",
+   "summary": "Reset Progress",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [
+    "channel_id"
+   ],
+   "tags": [
+    "admin-book-pool"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/channels/{channel_id}/delete-preview",
+   "summary": "Delete Channel Preview",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [
+    "channel_id"
+   ],
+   "tags": [
+    "B端-频道管理"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/channels/{channel_id}/generate-prompts",
+   "summary": "Generate Prompts",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [
+    "channel_id"
+   ],
+   "tags": [
+    "B端-频道管理"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/channels/{channel_id}/icon",
+   "summary": "Upload Channel Icon",
+   "auth": "admin",
+   "kind": "write",
+   "params": [
+    "channel_id"
+   ],
+   "tags": [
+    "B端-频道管理"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/channels/{channel_id}/icon/ai-generate",
+   "summary": "Ai Generate Channel Icon",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [
+    "channel_id"
+   ],
+   "tags": [
+    "B端-频道管理"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/channels/{channel_id}/recommend-bgm",
+   "summary": "Recommend Bgm",
+   "auth": "admin",
+   "kind": "write",
+   "params": [
+    "channel_id"
+   ],
+   "tags": [
+    "B端-频道管理"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/channels/{channel_id}/recommend-sources",
+   "summary": "Recommend Sources",
+   "auth": "admin",
+   "kind": "write",
+   "params": [
+    "channel_id"
+   ],
+   "tags": [
+    "B端-频道管理"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/channels/{channel_id}/script-mode",
+   "summary": "Get Script Mode",
+   "auth": "admin",
+   "kind": "read",
+   "params": [
+    "channel_id"
+   ],
+   "tags": [
+    "admin-book-pool"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/admin/api/v1/channels/{channel_id}/script-mode",
+   "summary": "Set Script Mode",
+   "auth": "admin",
+   "kind": "write",
+   "params": [
+    "channel_id"
+   ],
+   "tags": [
+    "admin-book-pool"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/admin/api/v1/channels/{channel_id}/script-mode/schedule",
+   "summary": "Update Schedule",
+   "auth": "admin",
+   "kind": "write",
+   "params": [
+    "channel_id"
+   ],
+   "tags": [
+    "admin-book-pool"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/cos/config",
+   "summary": "Get Config",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "B端-云端存储"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/admin/api/v1/cos/config",
+   "summary": "Save Config",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "B端-云端存储"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/cos/download",
+   "summary": "Get Download",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [
+    "key",
+    "expired"
+   ],
+   "tags": [
+    "B端-云端存储"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/cos/exists",
+   "summary": "Check Exists",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [
+    "key"
+   ],
+   "tags": [
+    "B端-云端存储"
+   ]
+  },
+  {
+   "method": "DELETE",
+   "path": "/admin/api/v1/cos/folder",
+   "summary": "Delete Folder",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [
+    "prefix"
+   ],
+   "tags": [
+    "B端-云端存储"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/cos/folder",
+   "summary": "Create Folder",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "B端-云端存储"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/cos/metadata",
+   "summary": "Get Metadata",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [
+    "key"
+   ],
+   "tags": [
+    "B端-云端存储"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/cos/move",
+   "summary": "Move Object",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "B端-云端存储"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/cos/move-preview",
+   "summary": "Move Preview",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [
+    "source_key",
+    "dest_key"
+   ],
+   "tags": [
+    "B端-云端存储"
+   ]
+  },
+  {
+   "method": "DELETE",
+   "path": "/admin/api/v1/cos/object",
+   "summary": "Delete Object",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [
+    "key"
+   ],
+   "tags": [
+    "B端-云端存储"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/cos/objects",
+   "summary": "List Objects",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [
+    "prefix"
+   ],
+   "tags": [
+    "B端-云端存储"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/cos/reset-config",
+   "summary": "Reset Config",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [
+    "reason"
+   ],
+   "tags": [
+    "B端-云端存储"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/cos/restore",
+   "summary": "Restore Snapshot",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [],
+   "tags": [
+    "B端-云端存储"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/cos/restore-preview",
+   "summary": "Restore Preview",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [
+    "backup_key"
+   ],
+   "tags": [
+    "B端-云端存储"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/cos/status",
+   "summary": "Get Status",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "B端-云端存储"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/cos/test-connection",
+   "summary": "Test Connection",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "B端-云端存储"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/cos/upload",
+   "summary": "Upload File",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "B端-云端存储"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/db-admin/audit-log",
+   "summary": "List Audit Logs",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [
+    "limit"
+   ],
+   "tags": [
+    "B端-数据库维护"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/db-admin/tables",
+   "summary": "List Tables",
+   "auth": "admin",
+   "kind": "read",
+   "params": [],
+   "tags": [
+    "B端-数据库维护"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/db-admin/tables/{table}/cascade-preview",
+   "summary": "Cascade Preview",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [
+    "table"
+   ],
+   "tags": [
+    "B端-数据库维护"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/db-admin/tables/{table}/export",
+   "summary": "Export Rows",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [
+    "table",
+    "format"
+   ],
+   "tags": [
+    "B端-数据库维护"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/db-admin/tables/{table}/import",
+   "summary": "Import Rows",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [
+    "table"
+   ],
+   "tags": [
+    "B端-数据库维护"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/db-admin/tables/{table}/import/preview",
+   "summary": "Preview Import",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [
+    "table"
+   ],
+   "tags": [
+    "B端-数据库维护"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/db-admin/tables/{table}/rows",
+   "summary": "List Rows",
+   "auth": "admin",
+   "kind": "read",
+   "params": [
+    "table",
+    "limit",
+    "offset",
+    "order_by",
+    "order_dir",
+    "search"
+   ],
+   "tags": [
+    "B端-数据库维护"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/db-admin/tables/{table}/rows",
+   "summary": "Create Row",
+   "auth": "admin",
+   "kind": "write",
+   "params": [
+    "table"
+   ],
+   "tags": [
+    "B端-数据库维护"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/db-admin/tables/{table}/rows/batch-delete",
+   "summary": "Batch Delete",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [
+    "table"
+   ],
+   "tags": [
+    "B端-数据库维护"
+   ]
+  },
+  {
+   "method": "DELETE",
+   "path": "/admin/api/v1/db-admin/tables/{table}/rows/{pk_value}",
+   "summary": "Delete Row",
+   "auth": "admin",
+   "kind": "write",
+   "params": [
+    "table",
+    "pk_value",
+    "confirm_text",
+    "reason"
+   ],
+   "tags": [
+    "B端-数据库维护"
+   ]
+  },
+  {
+   "method": "PATCH",
+   "path": "/admin/api/v1/db-admin/tables/{table}/rows/{pk_value}",
+   "summary": "Update Row",
+   "auth": "admin",
+   "kind": "write",
+   "params": [
+    "table",
+    "pk_value"
+   ],
+   "tags": [
+    "B端-数据库维护"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/db-admin/tables/{table}/schema",
+   "summary": "Get Table Schema",
+   "auth": "admin",
+   "kind": "read",
+   "params": [
+    "table"
+   ],
+   "tags": [
+    "B端-数据库维护"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/ebooks/categories",
+   "summary": "List Categories",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [
+    "force"
+   ],
+   "tags": [
+    "admin-ebooks"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/ebooks/draft-material",
+   "summary": "Create Draft Material",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "admin-ebooks"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/ebooks/index/rebuild",
+   "summary": "Rebuild Ebook Index",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "admin-ebooks"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/ebooks/index/status",
+   "summary": "Ebook Index Status",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "admin-ebooks"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/ebooks/random",
+   "summary": "Random Ebooks",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [
+    "limit"
+   ],
+   "tags": [
+    "admin-ebooks"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/ebooks/search",
+   "summary": "Search Ebooks",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [
+    "keyword",
+    "category",
+    "limit"
+   ],
+   "tags": [
+    "admin-ebooks"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/events/stream",
+   "summary": "Event Stream",
+   "auth": "admin",
+   "kind": "read",
+   "params": [
+    "token"
+   ],
+   "tags": [
+    "B端-事件流"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/feedbacks",
+   "summary": "List Feedbacks",
+   "auth": "admin",
+   "kind": "read",
+   "params": [
+    "status",
+    "page",
+    "size"
+   ],
+   "tags": [
+    "B端-用户反馈"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/admin/api/v1/feedbacks/{feedback_id}/status",
+   "summary": "Update Feedback Status",
+   "auth": "admin",
+   "kind": "write",
+   "params": [
+    "feedback_id"
+   ],
+   "tags": [
+    "B端-用户反馈"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/m/dashboard-summary",
+   "summary": "Dashboard Summary",
+   "auth": "admin",
+   "kind": "read",
+   "params": [],
+   "tags": [
+    "B端-移动端"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/m/device/register",
+   "summary": "Device Register",
+   "auth": "admin",
+   "kind": "write",
+   "params": [],
+   "tags": [
+    "B端-移动端"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/m/emergency/audit",
+   "summary": "Emergency Audit",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [
+    "limit"
+   ],
+   "tags": [
+    "B端-移动端"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/m/emergency/resume",
+   "summary": "Emergency Resume",
+   "auth": "admin",
+   "kind": "write",
+   "params": [],
+   "tags": [
+    "B端-移动端"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/m/emergency/stop",
+   "summary": "Emergency Stop",
+   "auth": "admin",
+   "kind": "write",
+   "params": [],
+   "tags": [
+    "B端-移动端"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/m/inbox",
+   "summary": "Get Inbox",
+   "auth": "admin",
+   "kind": "read",
+   "params": [
+    "page",
+    "page_size",
+    "unread_only"
+   ],
+   "tags": [
+    "B端-移动端"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/m/inbox/mark-read",
+   "summary": "Mark Read",
+   "auth": "admin",
+   "kind": "write",
+   "params": [],
+   "tags": [
+    "B端-移动端"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/m/maintenance-status",
+   "summary": "Maintenance Status",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [],
+   "tags": [
+    "B端-移动端"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/m/push/register",
+   "summary": "Push Register",
+   "auth": "admin",
+   "kind": "write",
+   "params": [],
+   "tags": [
+    "B端-移动端"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/maintenance/cache",
+   "summary": "Cleanup Cache",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [],
+   "tags": [
+    "B端-系统清理"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/maintenance/database",
+   "summary": "Cleanup Database",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [],
+   "tags": [
+    "B端-系统清理"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/maintenance/logs",
+   "summary": "Cleanup Logs",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [],
+   "tags": [
+    "B端-系统清理"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/maintenance/status",
+   "summary": "Get Status",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [],
+   "tags": [
+    "B端-系统清理"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/maintenance/tasks/{task_id}",
+   "summary": "Get Task",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [
+    "task_id"
+   ],
+   "tags": [
+    "B端-系统清理"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/maintenance/workflow-chain",
+   "summary": "Cleanup Workflow Chain",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [],
+   "tags": [
+    "B端-系统清理"
+   ]
+  },
+  {
+   "method": "DELETE",
+   "path": "/admin/api/v1/materials",
+   "summary": "Delete Materials By Source",
+   "auth": "admin",
+   "kind": "write",
+   "params": [
+    "source",
+    "channel_id",
+    "reason"
+   ],
+   "tags": [
+    "B端-素材管理"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/materials",
+   "summary": "List Materials",
+   "auth": "admin",
+   "kind": "read",
+   "params": [
+    "workflow_id",
+    "channel_id",
+    "keyword",
+    "status",
+    "material_id",
+    "source",
+    "source_type",
+    "media_type",
+    "page",
+    "size"
+   ],
+   "tags": [
+    "B端-素材管理"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/materials",
+   "summary": "Create Material",
+   "auth": "admin",
+   "kind": "write",
+   "params": [],
+   "tags": [
+    "B端-素材管理"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/materials/aggregate",
+   "summary": "Aggregate Materials",
+   "auth": "admin",
+   "kind": "read",
+   "params": [
+    "channel_id",
+    "keyword",
+    "status",
+    "page",
+    "size"
+   ],
+   "tags": [
+    "B端-素材管理"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/materials/batch-delete",
+   "summary": "Batch Delete Materials",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [],
+   "tags": [
+    "B端-素材管理"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/materials/export",
+   "summary": "Export Materials Csv",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [
+    "workflow_id",
+    "channel_id",
+    "keyword",
+    "status",
+    "material_id",
+    "source",
+    "source_type",
+    "media_type"
+   ],
+   "tags": [
+    "B端-素材管理"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/materials/import-cos",
+   "summary": "Import From Cos",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [],
+   "tags": [
+    "B端-素材管理"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/materials/import-url",
+   "summary": "Import From Url",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [],
+   "tags": [
+    "B端-素材管理"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/materials/share",
+   "summary": "Share Preview",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "B端-素材管理"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/materials/upload",
+   "summary": "Upload Document",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "B端-素材管理"
+   ]
+  },
+  {
+   "method": "DELETE",
+   "path": "/admin/api/v1/materials/{material_id}",
+   "summary": "Delete Material",
+   "auth": "admin",
+   "kind": "write",
+   "params": [
+    "material_id",
+    "reason"
+   ],
+   "tags": [
+    "B端-素材管理"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/materials/{material_id}",
+   "summary": "Get Material",
+   "auth": "admin",
+   "kind": "read",
+   "params": [
+    "material_id"
+   ],
+   "tags": [
+    "B端-素材管理"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/admin/api/v1/materials/{material_id}",
+   "summary": "Update Material",
+   "auth": "admin",
+   "kind": "write",
+   "params": [
+    "material_id"
+   ],
+   "tags": [
+    "B端-素材管理"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/notification/config",
+   "summary": "Get Config",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "B端-通知管理"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/admin/api/v1/notification/config",
+   "summary": "Save Config",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "B端-通知管理"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/notification/logs",
+   "summary": "List Logs",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [
+    "page",
+    "page_size",
+    "event_type",
+    "status"
+   ],
+   "tags": [
+    "B端-通知管理"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/notification/logs/{log_id}/resend",
+   "summary": "Resend Log",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [
+    "log_id"
+   ],
+   "tags": [
+    "B端-通知管理"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/notification/templates",
+   "summary": "List Templates",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "B端-通知管理"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/admin/api/v1/notification/templates/{template_id}",
+   "summary": "Update Template",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [
+    "template_id"
+   ],
+   "tags": [
+    "B端-通知管理"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/notification/templates/{template_id}/preview",
+   "summary": "Preview Template",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [
+    "template_id"
+   ],
+   "tags": [
+    "B端-通知管理"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/notification/test",
+   "summary": "Test Send",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "B端-通知管理"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/queue/config",
+   "summary": "Get Queue Config",
+   "auth": "admin",
+   "kind": "read",
+   "params": [],
+   "tags": [
+    "B端-队列管理"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/admin/api/v1/queue/config",
+   "summary": "Update Queue Config",
+   "auth": "admin",
+   "kind": "write",
+   "params": [],
+   "tags": [
+    "B端-队列管理"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/queue/stats",
+   "summary": "Get Queue Stats",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "B端-队列管理"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/queue/tasks",
+   "summary": "List Queue Tasks",
+   "auth": "admin",
+   "kind": "read",
+   "params": [
+    "status",
+    "channel_id",
+    "priority",
+    "page",
+    "size",
+    "sort_by",
+    "sort_order"
+   ],
+   "tags": [
+    "B端-队列管理"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/queue/tasks/batch-delete",
+   "summary": "Batch Delete Tasks",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [],
+   "tags": [
+    "B端-队列管理"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/queue/tasks/{workflow_id}/cancel",
+   "summary": "Cancel Task",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [
+    "workflow_id",
+    "reason"
+   ],
+   "tags": [
+    "B端-队列管理"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/admin/api/v1/queue/tasks/{workflow_id}/priority",
+   "summary": "Update Priority",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [
+    "workflow_id"
+   ],
+   "tags": [
+    "B端-队列管理"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/queue/tasks/{workflow_id}/retry",
+   "summary": "Retry Task",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [
+    "workflow_id",
+    "reason"
+   ],
+   "tags": [
+    "B端-队列管理"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/reviews",
+   "summary": "List Reviews",
+   "auth": "admin",
+   "kind": "read",
+   "params": [
+    "status",
+    "workflow_id",
+    "reviewer",
+    "date_from",
+    "date_to",
+    "channel_id",
+    "page",
+    "size"
+   ],
+   "tags": [
+    "B端-审核"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/reviews/batch-action",
+   "summary": "Batch Handle Action",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "B端-审核"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/reviews/{review_id}",
+   "summary": "Get Review",
+   "auth": "admin",
+   "kind": "read",
+   "params": [
+    "review_id"
+   ],
+   "tags": [
+    "B端-审核"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/reviews/{review_id}/action",
+   "summary": "Handle Action",
+   "auth": "admin",
+   "kind": "write",
+   "params": [
+    "review_id"
+   ],
+   "tags": [
+    "B端-审核"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/scripts",
+   "summary": "Get Script By Workflow",
+   "auth": "admin",
+   "kind": "read",
+   "params": [
+    "workflow_id"
+   ],
+   "tags": [
+    "B端-稿件管理"
+   ]
+  },
+  {
+   "method": "DELETE",
+   "path": "/admin/api/v1/scripts/{script_id}",
+   "summary": "Delete Script",
+   "auth": "admin",
+   "kind": "write",
+   "params": [
+    "script_id",
+    "reason"
+   ],
+   "tags": [
+    "B端-稿件管理"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/scripts/{script_id}",
+   "summary": "Get Script",
+   "auth": "admin",
+   "kind": "read",
+   "params": [
+    "script_id"
+   ],
+   "tags": [
+    "B端-稿件管理"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/admin/api/v1/scripts/{script_id}/segments",
+   "summary": "Update Segments",
+   "auth": "admin",
+   "kind": "write",
+   "params": [
+    "script_id"
+   ],
+   "tags": [
+    "B端-稿件管理"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/stats/channel-health",
+   "summary": "Get Channel Health",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [
+    "range_days"
+   ],
+   "tags": [
+    "B端-统计"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/stats/llm-metrics",
+   "summary": "Get Llm Metrics",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "B端-统计"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/stats/overview",
+   "summary": "Get Overview",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [
+    "date"
+   ],
+   "tags": [
+    "B端-统计"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/stats/rss-health",
+   "summary": "Get Rss Health",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [
+    "refresh"
+   ],
+   "tags": [
+    "B端-统计"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/stats/trend",
+   "summary": "Get Trend",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [
+    "metric",
+    "range"
+   ],
+   "tags": [
+    "B端-统计"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/system/ffmpeg-install",
+   "summary": "Install Ffmpeg",
+   "auth": "admin",
+   "kind": "write",
+   "params": [],
+   "tags": [
+    "系统管理"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/system/ffmpeg-status",
+   "summary": "Get Ffmpeg Status",
+   "auth": "admin",
+   "kind": "read",
+   "params": [],
+   "tags": [
+    "系统管理"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/tunnel/cloudflare/create",
+   "summary": "Cloudflare Create",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "B端-内网穿透"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/tunnel/cloudflare/login",
+   "summary": "Cloudflare Login",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "B端-内网穿透"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/tunnel/cloudflare/login/status",
+   "summary": "Cloudflare Login Status",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "B端-内网穿透"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/tunnel/cloudflare/route-dns",
+   "summary": "Cloudflare Route Dns",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "B端-内网穿透"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/tunnel/config",
+   "summary": "Tunnel Config Get",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "B端-内网穿透"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/tunnel/config",
+   "summary": "Tunnel Config Save",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "B端-内网穿透"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/tunnel/start",
+   "summary": "Tunnel Start",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "B端-内网穿透"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/tunnel/status",
+   "summary": "Tunnel Status",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "B端-内网穿透"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/tunnel/stop",
+   "summary": "Tunnel Stop",
+   "auth": "admin",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "B端-内网穿透"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/users",
+   "summary": "List Users",
+   "auth": "admin",
+   "kind": "read",
+   "params": [
+    "keyword",
+    "disabled",
+    "page",
+    "size"
+   ],
+   "tags": [
+    "B端-终端用户管理"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/users/{user_id}/toggle-status",
+   "summary": "Toggle User Status",
+   "auth": "admin",
+   "kind": "write",
+   "params": [
+    "user_id"
+   ],
+   "tags": [
+    "B端-终端用户管理"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/workflows",
+   "summary": "List Workflows",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [
+    "page",
+    "size",
+    "channel_id",
+    "episode_date",
+    "status",
+    "source"
+   ],
+   "tags": [
+    "B端-工作流"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/workflows/batch-delete",
+   "summary": "Batch Delete Workflows",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [],
+   "tags": [
+    "B端-工作流"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/workflows/batch-delete/preview",
+   "summary": "Batch Delete Workflows Preview",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [],
+   "tags": [
+    "B端-工作流"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/workflows/today",
+   "summary": "Get Today Workflow",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [],
+   "tags": [
+    "B端-工作流"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/workflows/trigger",
+   "summary": "Trigger Workflow",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [],
+   "tags": [
+    "B端-工作流"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/workflows/trigger-all",
+   "summary": "Trigger All Workflows",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [
+    "reason"
+   ],
+   "tags": [
+    "B端-工作流"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/workflows/{workflow_id}",
+   "summary": "Get Workflow",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [
+    "workflow_id"
+   ],
+   "tags": [
+    "B端-工作流"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/workflows/{workflow_id}/audio",
+   "summary": "List Audio",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [
+    "workflow_id"
+   ],
+   "tags": [
+    "B端-音频管理"
+   ]
+  },
+  {
+   "method": "DELETE",
+   "path": "/admin/api/v1/workflows/{workflow_id}/audio/episode",
+   "summary": "Delete Episode",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [
+    "workflow_id",
+    "reason"
+   ],
+   "tags": [
+    "B端-音频管理"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/workflows/{workflow_id}/audio/episode",
+   "summary": "Stream Episode",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [
+    "workflow_id"
+   ],
+   "tags": [
+    "B端-音频管理"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/workflows/{workflow_id}/audio/proxy",
+   "summary": "Proxy Audio",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [
+    "workflow_id",
+    "url"
+   ],
+   "tags": [
+    "B端-音频管理"
+   ]
+  },
+  {
+   "method": "DELETE",
+   "path": "/admin/api/v1/workflows/{workflow_id}/audio/tts/{filename}",
+   "summary": "Delete Tts",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [
+    "workflow_id",
+    "filename",
+    "reason"
+   ],
+   "tags": [
+    "B端-音频管理"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/admin/api/v1/workflows/{workflow_id}/audio/tts/{filename}",
+   "summary": "Stream Tts",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [
+    "workflow_id",
+    "filename"
+   ],
+   "tags": [
+    "B端-音频管理"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/admin/api/v1/workflows/{workflow_id}/retry",
+   "summary": "Retry Workflow",
+   "auth": "admin",
+   "kind": "risky",
+   "params": [
+    "workflow_id"
+   ],
+   "tags": [
+    "B端-工作流"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/health",
+   "summary": "Health Check",
+   "auth": "public",
+   "kind": "read",
+   "params": [],
+   "tags": [
+    "health"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/health/live",
+   "summary": "Liveness",
+   "auth": "public",
+   "kind": "read",
+   "params": [],
+   "tags": [
+    "health"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/health/ready",
+   "summary": "Readiness",
+   "auth": "public",
+   "kind": "read",
+   "params": [],
+   "tags": [
+    "health"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/internal/workflow/trigger",
+   "summary": "Trigger Workflow",
+   "auth": "public",
+   "kind": "risky",
+   "params": [],
+   "tags": [
+    "内部-工作流"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/internal/workflow/{workflow_id}",
+   "summary": "Get Workflow",
+   "auth": "public",
+   "kind": "risky",
+   "params": [
+    "workflow_id"
+   ],
+   "tags": [
+    "内部-工作流"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/internal/workflow/{workflow_id}/publish",
+   "summary": "Publish Workflow",
+   "auth": "public",
+   "kind": "risky",
+   "params": [
+    "workflow_id"
+   ],
+   "tags": [
+    "内部-工作流"
+   ]
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/v1/account/data",
+   "summary": "Purge My Data",
+   "auth": "user",
+   "kind": "write",
+   "params": [],
+   "tags": [
+    "C端-账号"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/account/data",
+   "summary": "Preview My Data",
+   "auth": "user",
+   "kind": "read",
+   "params": [],
+   "tags": [
+    "C端-账号"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/auth/login",
+   "summary": "Login",
+   "auth": "public",
+   "kind": "write",
+   "params": [],
+   "tags": [
+    "C端-认证"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/auth/logout",
+   "summary": "Logout",
+   "auth": "user",
+   "kind": "risky",
+   "params": [],
+   "tags": [
+    "C端-认证"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/channels",
+   "summary": "List Channels",
+   "auth": "public",
+   "kind": "read",
+   "params": [],
+   "tags": [
+    "C端-频道"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/client/report",
+   "summary": "Report Client Event",
+   "auth": "user",
+   "kind": "write",
+   "params": [],
+   "tags": [
+    "C端-客户端告警"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/comments",
+   "summary": "List Comments",
+   "auth": "public",
+   "kind": "read",
+   "params": [
+    "episode_id",
+    "page",
+    "size"
+   ],
+   "tags": [
+    "C端-评论"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/comments",
+   "summary": "Create Comment",
+   "auth": "public",
+   "kind": "write",
+   "params": [],
+   "tags": [
+    "C端-评论"
+   ]
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/v1/comments/{comment_id}/like",
+   "summary": "Unlike Comment",
+   "auth": "public",
+   "kind": "write",
+   "params": [
+    "comment_id"
+   ],
+   "tags": [
+    "C端-评论"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/comments/{comment_id}/like",
+   "summary": "Like Comment",
+   "auth": "public",
+   "kind": "write",
+   "params": [
+    "comment_id"
+   ],
+   "tags": [
+    "C端-评论"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/cos/presign-upload",
+   "summary": "Presign Upload",
+   "auth": "public",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "C端-云端存储"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/courses/{channel_id}/progress",
+   "summary": "Get Course Progress",
+   "auth": "public",
+   "kind": "read",
+   "params": [
+    "channel_id"
+   ],
+   "tags": [
+    "C端-课程"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/episodes/history",
+   "summary": "Get History",
+   "auth": "public",
+   "kind": "read",
+   "params": [
+    "page",
+    "size",
+    "channel_id",
+    "sort_order"
+   ],
+   "tags": [
+    "C端-节目"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/episodes/search",
+   "summary": "Search Episodes",
+   "auth": "public",
+   "kind": "ext",
+   "params": [
+    "keyword",
+    "page",
+    "size",
+    "channel_type"
+   ],
+   "tags": [
+    "C端-节目"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/episodes/today",
+   "summary": "Get Today Episode",
+   "auth": "public",
+   "kind": "read",
+   "params": [
+    "channel_id"
+   ],
+   "tags": [
+    "C端-节目"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/episodes/{episode_id}",
+   "summary": "Get Episode",
+   "auth": "public",
+   "kind": "read",
+   "params": [
+    "episode_id"
+   ],
+   "tags": [
+    "C端-节目"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/episodes/{episode_id}/script",
+   "summary": "Get Script",
+   "auth": "public",
+   "kind": "read",
+   "params": [
+    "episode_id"
+   ],
+   "tags": [
+    "C端-节目"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/favorites",
+   "summary": "List Favorites",
+   "auth": "user",
+   "kind": "read",
+   "params": [
+    "page",
+    "size",
+    "channel_type"
+   ],
+   "tags": [
+    "C端-收藏"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/favorites",
+   "summary": "Add Favorite",
+   "auth": "user",
+   "kind": "write",
+   "params": [],
+   "tags": [
+    "C端-收藏"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/favorites/check/{episode_id}",
+   "summary": "Check Favorite",
+   "auth": "user",
+   "kind": "read",
+   "params": [
+    "episode_id"
+   ],
+   "tags": [
+    "C端-收藏"
+   ]
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/v1/favorites/{episode_id}",
+   "summary": "Remove Favorite",
+   "auth": "user",
+   "kind": "write",
+   "params": [
+    "episode_id"
+   ],
+   "tags": [
+    "C端-收藏"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/feedbacks",
+   "summary": "Submit Feedback",
+   "auth": "user",
+   "kind": "write",
+   "params": [],
+   "tags": [
+    "C端-反馈"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/playlogs/progress",
+   "summary": "Report Progress",
+   "auth": "user",
+   "kind": "write",
+   "params": [],
+   "tags": [
+    "C端-播放进度"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/playlogs/progress/{episode_id}",
+   "summary": "Get Progress",
+   "auth": "user",
+   "kind": "read",
+   "params": [
+    "episode_id"
+   ],
+   "tags": [
+    "C端-播放进度"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/playlogs/recent",
+   "summary": "Get Recent Playlogs",
+   "auth": "user",
+   "kind": "read",
+   "params": [
+    "page",
+    "size",
+    "channel_id",
+    "channel_type"
+   ],
+   "tags": [
+    "C端-播放进度"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/subscriptions/channels",
+   "summary": "List My Subscribed Channels",
+   "auth": "user",
+   "kind": "read",
+   "params": [],
+   "tags": [
+    "C端-订阅"
+   ]
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/v1/subscriptions/channels/{channel_id}",
+   "summary": "Unsubscribe Channel",
+   "auth": "user",
+   "kind": "write",
+   "params": [
+    "channel_id"
+   ],
+   "tags": [
+    "C端-订阅"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/subscriptions/channels/{channel_id}",
+   "summary": "Subscribe Channel",
+   "auth": "user",
+   "kind": "write",
+   "params": [
+    "channel_id"
+   ],
+   "tags": [
+    "C端-订阅"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/subscriptions/message",
+   "summary": "Record Message Subscription",
+   "auth": "user",
+   "kind": "write",
+   "params": [],
+   "tags": [
+    "C端-订阅"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/subscriptions/templates",
+   "summary": "List Subscribe Templates",
+   "auth": "user",
+   "kind": "read",
+   "params": [],
+   "tags": [
+    "C端-订阅"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/users/avatar",
+   "summary": "Upload Avatar",
+   "auth": "user",
+   "kind": "write",
+   "params": [],
+   "tags": [
+    "C端-用户"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/users/profile",
+   "summary": "Update Profile",
+   "auth": "user",
+   "kind": "write",
+   "params": [],
+   "tags": [
+    "C端-用户"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/users/stats",
+   "summary": "Get User Stats",
+   "auth": "user",
+   "kind": "ext",
+   "params": [],
+   "tags": [
+    "C端-用户"
+   ]
+  }
+ ]
+}
