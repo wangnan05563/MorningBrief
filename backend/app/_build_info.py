@@ -5,6 +5,6 @@
 """
 from __future__ import annotations
 
-__version__ = "1.0.20261117.003"
-build_date = "2026-11-30"
-git_sha = "1fef8ce"
+__version__ = "1.0.20261204.002"
+build_date = "2026-12-04"
+git_sha = "3c318ec"
