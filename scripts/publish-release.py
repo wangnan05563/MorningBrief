@@ -31,8 +31,10 @@ Example (run from repo root):
 """
 import json
 import os
+import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.parse
@@ -196,6 +198,95 @@ def get_existing_release_by_tag(tag):
     return None
 
 
+def upload_asset_via_curl(upload_url, asset, display_name):
+    """Stream the asset with curl.exe.
+
+    Why: urllib sends the whole file as one Content-Length POST and some local
+    proxy chains stall large uploads (asset stays in "starter" with zero
+    throughput). curl streams and survives slow links. Token is passed through
+    a curl config read from stdin so it never shows up in the process argv.
+
+    Returns True on success, False on a definitive failure, None when curl is
+    unavailable (caller falls back to urllib).
+    """
+    curl = shutil.which("curl.exe") or shutil.which("curl")
+    if not curl:
+        return None
+
+    tmp = tempfile.NamedTemporaryFile(delete=False, suffix=".json")
+    tmp.close()
+    cfg = (
+        'header = "Authorization: Bearer %s"\n'
+        'header = "Accept: application/vnd.github+json"\n'
+        'header = "User-Agent: publish-release"\n'
+        'header = "Content-Type: application/octet-stream"\n' % TOKEN
+    )
+    cmd = [
+        curl, "-sS", "-X", "POST", "-K", "-",
+        "--data-binary", "@" + asset,
+        "-o", tmp.name, "-w", "%{http_code}",
+        upload_url,
+    ]
+    try:
+        proc = subprocess.run(cmd, input=cfg, capture_output=True, text=True, timeout=7200)
+        code = (proc.stdout or "").strip()
+        body = ""
+        try:
+            with open(tmp.name, encoding="utf-8", errors="replace") as f:
+                body = f.read()
+        except OSError:
+            pass
+        if code[:1] == "2":
+            try:
+                j = json.loads(body)
+                print("asset uploaded:", code, j.get("name"), j.get("size"),
+                      j.get("browser_download_url"))
+            except Exception:
+                print("asset uploaded:", code)
+            return True
+        print("  curl upload failed:", code or "(no code)", (proc.stderr or "")[:200], body[:200])
+        return False
+    except Exception as e:  # timeout / curl missing at runtime
+        print("  curl upload exception:", str(e)[:200])
+        return False
+    finally:
+        try:
+            os.remove(tmp.name)
+        except OSError:
+            pass
+
+
+def upload_asset(upload_url, asset, display_name):
+    size = os.path.getsize(asset)
+    print("uploading", display_name, f"{size} bytes ...")
+
+    if upload_asset_via_curl(upload_url, asset, display_name):
+        return
+
+    data = open(asset, "rb").read()
+    last = None
+    for attempt in range(4):
+        try:
+            req = urllib.request.Request(
+                upload_url, data=data, method="POST",
+                headers={
+                    "Authorization": "Bearer " + TOKEN,
+                    "Accept": "application/vnd.github+json",
+                    "User-Agent": "publish-release",
+                    "Content-Type": "application/octet-stream",
+                    "Content-Length": str(size),
+                })
+            with urllib.request.urlopen(req, timeout=1800) as r:
+                j = json.loads(r.read().decode("utf-8"))
+                print("asset uploaded:", r.status, j.get("name"), j.get("size"), j.get("browser_download_url"))
+            return
+        except Exception as e:
+            last = e
+            print(f"  upload attempt {attempt + 1} failed: {str(e)[:200]}")
+            time.sleep(15)
+    sys.exit(f"asset upload failed: {last}")
+
+
 def main():
     if len(sys.argv) < 3:
         sys.exit("usage: python publish-release.py <asset-path> <notes-md-path> [asset-display-name]")
@@ -275,30 +366,7 @@ def main():
         return
 
     upload_url = release["upload_url"].split("{")[0] + "?name=" + urllib.parse.quote(display_name)
-    size = os.path.getsize(asset)
-    data = open(asset, "rb").read()
-    print("uploading", display_name, f"{size} bytes ...")
-    last = None
-    for attempt in range(4):
-        try:
-            req = urllib.request.Request(
-                upload_url, data=data, method="POST",
-                headers={
-                    "Authorization": "Bearer " + TOKEN,
-                    "Accept": "application/vnd.github+json",
-                    "User-Agent": "publish-release",
-                    "Content-Type": "application/octet-stream",
-                    "Content-Length": str(size),
-                })
-            with urllib.request.urlopen(req, timeout=1800) as r:
-                j = json.loads(r.read().decode("utf-8"))
-                print("asset uploaded:", r.status, j.get("name"), j.get("size"), j.get("browser_download_url"))
-            return
-        except Exception as e:
-            last = e
-            print(f"  upload attempt {attempt + 1} failed: {str(e)[:200]}")
-            time.sleep(15)
-    sys.exit(f"asset upload failed: {last}")
+    upload_asset(upload_url, asset, display_name)
 
 
 if __name__ == "__main__":
