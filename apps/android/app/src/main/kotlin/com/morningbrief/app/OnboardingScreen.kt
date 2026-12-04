@@ -66,6 +66,7 @@ fun OnboardingScreen(
     onGuestContinue: () -> Unit,
     onBindingOnboarded: () -> Unit,
     onFinish: (Set<String>) -> Unit,
+    autoAdvanceCarousel: Boolean = true,
 ) {
     var step by rememberSaveable { mutableIntStateOf(if (privacyAccepted) 1 else 0) }
     var selectedChannels by remember { mutableStateOf(emptySet<String>()) }
@@ -73,8 +74,10 @@ fun OnboardingScreen(
     BackHandler {
         when (step) {
             0 -> onGuestContinue()
-            1, 2, 4 -> step = 4
-            3 -> onFinish(selectedChannels)
+            1 -> onFinish(emptySet())
+            2 -> step = 1
+            3 -> step = 2
+            4 -> step = 3
         }
     }
 
@@ -99,7 +102,11 @@ fun OnboardingScreen(
                 BrandMark()
                 if (step in 1..4) {
                     TextButton(onClick = {
-                        if (step == 3) onFinish(selectedChannels) else step = 4
+                        when {
+                            step == 1 -> onFinish(emptySet())
+                            step == 3 -> onFinish(selectedChannels)
+                            else -> step = 4
+                        }
                     }) {
                         Text("跳过")
                     }
@@ -116,7 +123,11 @@ fun OnboardingScreen(
                     },
                     onDecline = onGuestContinue,
                 )
-                1 -> ValueStep(onContinue = { step = 2 })
+                1 -> OnboardingFeatureCarousel(
+                    autoAdvance = autoAdvanceCarousel,
+                    onContinueSetup = { step = 2 },
+                    onFinish = { onFinish(emptySet()) },
+                )
                 2 -> BindingStep(
                     onContinue = {
                         onBindingOnboarded()
@@ -225,31 +236,6 @@ private fun PrivacyStep(onAccept: () -> Unit, onDecline: () -> Unit) {
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
-    }
-}
-
-@Composable
-private fun ValueStep(onContinue: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.md)) {
-        Text("你的晨间收听空间", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-        Text(
-            "把每天的重要信息，压缩成一段可以边走边听的时间。",
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        listOf(
-            "后台播放" to "锁屏、通勤、做早餐时都能继续听。",
-            "离线下载" to "地铁与弱网环境自动切到本地文件。",
-            "多端同步" to "与小程序共享收藏与播放进度。",
-        ).forEach { (title, body) ->
-            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-                Column(modifier = Modifier.padding(MorningBriefSpacing.md)) {
-                    Text(title, fontWeight = FontWeight.SemiBold)
-                    Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-        }
-        PrimaryButton(text = "继续", onClick = onContinue)
     }
 }
 
