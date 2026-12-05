@@ -1,0 +1,32 @@
+{
+  "profiles": [
+    "1080x2340",
+    "390x844",
+    "360x800"
+  ],
+  "max_mae": 1.0,
+  "max_diff_ratio": 0.0015,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "owner": "@android-ui",
+  "pixel_threshold": 10,
+  "screens": [
+    "01-home",
+    "02-updates",
+    "03-profile",
+    "04-settings",
+    "05-detail",
+    "06-home-empty",
+    "07-home-error",
+    "08-home-offline",
+    "09-detail-loading",
+    "10-detail-error",
+    "11-detail-offline",
+    "12-focus",
+    "13-player",
+    "14-player-error",
+    "15-player-queue-empty"
+  ]
+}
