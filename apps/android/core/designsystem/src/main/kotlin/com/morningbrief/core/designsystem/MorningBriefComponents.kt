@@ -4,7 +4,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -40,7 +41,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -550,23 +554,30 @@ fun MBMiniPlayer(
                     .fillMaxWidth()
                     .heightIn(min = MorningBriefDimensions.miniPlayerHeight)
                     .pointerInput(onClick, onNext, onPrevious) {
-                        var dx = 0f
-                        var dy = 0f
-                        detectDragGestures(
-                            onDragStart = {
-                                dx = 0f
-                                dy = 0f
-                            },
-                            onDragCancel = {
-                                dx = 0f
-                                dy = 0f
-                            },
-                            onDrag = { change, dragAmount ->
-                                change.consume()
-                                dx += dragAmount.x
-                                dy += dragAmount.y
-                            },
-                            onDragEnd = {
+                        awaitEachGesture {
+                            // 在 Initial 阶段接管纵向/横向拖动，避免子级 clickable 先消费
+                            // 手势导致上滑被列表滚动或点击吞掉。轻点仍交给子级处理。
+                            val down = awaitFirstDown(
+                                requireUnconsumed = false,
+                                pass = PointerEventPass.Initial,
+                            )
+                            var dx = 0f
+                            var dy = 0f
+                            var dragging = false
+                            while (true) {
+                                val event = awaitPointerEvent(PointerEventPass.Initial)
+                                val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                                if (change.changedToUpIgnoreConsumed()) break
+                                val delta = change.positionChange()
+                                dx += delta.x
+                                dy += delta.y
+                                if (!dragging) {
+                                    dragging = abs(dx) > viewConfiguration.touchSlop ||
+                                        abs(dy) > viewConfiguration.touchSlop
+                                }
+                                if (dragging) change.consume()
+                            }
+                            if (dragging) {
                                 val upThreshold = 48.dp.toPx()
                                 val horizontalThreshold = 72.dp.toPx()
                                 when {
@@ -575,11 +586,10 @@ fun MBMiniPlayer(
                                         if (dx < 0f) onNext?.invoke() else onPrevious?.invoke()
                                     }
                                 }
-                                dx = 0f
-                                dy = 0f
-                            },
-                        )
+                            }
+                        }
                     }
+                    .testTag("mini-player")
                     .semantics {
                         contentDescription =
                             "迷你播放器，$status，$title；上滑打开播放器，左滑下一集，右滑上一集"
