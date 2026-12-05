@@ -146,6 +146,39 @@ class DetailScreenTest {
     }
 
     @Test
+    fun scriptInlineImageOpensFullScreenPreview() {
+        val imageEpisode = episode.copy(
+            script = listOf("第一段文稿 ![配图](android.resource://com.morningbrief.app.debug/mipmap/ic_launcher)"),
+        )
+        rule.setContent {
+            MorningBriefTheme {
+                DetailScreen(
+                    state = DetailUiState(
+                        loading = false,
+                        episode = imageEpisode,
+                        channel = Channel("ch-news", "新闻早报", ChannelType.NEWS, null, "", true),
+                        scriptExpanded = true,
+                    ),
+                    onBack = {},
+                    onPlay = { _ -> },
+                    onToggleScript = {},
+                    onToggleFavorite = {},
+                    onDownload = {},
+                    onOpenComments = {},
+                )
+            }
+        }
+
+        rule.onNodeWithTag("detail-tab-script").performScrollTo().performClick()
+        rule.onNodeWithTag("detail-script-toggle").performScrollTo().performClick()
+        rule.waitUntil(timeoutMillis = 10_000) {
+            rule.onAllNodesWithTag("detail-inline-image").fetchSemanticsNodes().isNotEmpty()
+        }
+        rule.onNodeWithTag("detail-inline-image").performScrollTo().performClick()
+        rule.onNodeWithTag("detail-inline-image-preview").assertExists()
+    }
+
+    @Test
     fun aiTipIsCompleteAndScriptExpands() {
         rule.setContent {
             MorningBriefTheme {

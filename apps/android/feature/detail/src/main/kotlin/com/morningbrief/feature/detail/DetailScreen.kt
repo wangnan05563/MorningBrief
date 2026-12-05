@@ -178,8 +178,6 @@ fun DetailScreen(
     val episode = state.episode
     val colors = LocalMorningBriefColors.current
     var focusMode by rememberSaveable(episode?.id) { mutableStateOf(false) }
-    // 专注阅读是详情页内的子状态：系统返回先退出专注，而不是直接弹出到首页。
-    BackHandler(enabled = focusMode) { focusMode = false }
     Column(modifier = Modifier.fillMaxSize().background(colors.page)) {
         if (!focusMode) {
             DetailTopBar(
@@ -360,6 +358,21 @@ private fun DetailContent(
     var selectedTab by rememberSaveable(episode.id) { mutableStateOf(DetailTab.Overview) }
     // 专注阅读与正文共用同一滚动状态，退出后回到原阅读位置。
     val scrollState = rememberScrollState()
+    var focusEntryFraction by rememberSaveable(episode.id) { mutableFloatStateOf(0f) }
+    var restoreFraction by rememberSaveable(episode.id) { mutableStateOf<Float?>(null) }
+    val exitFocus = {
+        restoreFraction = focusEntryFraction
+        onFocusChange(false)
+    }
+    // 专注阅读是详情页内的子状态：系统返回先退出专注，而不是直接弹出到首页。
+    BackHandler(enabled = focusMode) { exitFocus() }
+    LaunchedEffect(focusMode, scrollState.maxValue, restoreFraction) {
+        val target = restoreFraction
+        if (!focusMode && target != null && scrollState.maxValue > 0) {
+            scrollState.scrollTo((target * scrollState.maxValue).toInt().coerceIn(0, scrollState.maxValue))
+            restoreFraction = null
+        }
+    }
     if (focusMode) {
         FocusReading(
             episode = episode,
@@ -367,7 +380,7 @@ private fun DetailContent(
             commentCount = episode.commentCount,
             offline = offline,
             onOpenComments = onOpenComments,
-            onExit = { onFocusChange(false) },
+            onExit = exitFocus,
         )
         return
     }
@@ -471,7 +484,14 @@ private fun DetailContent(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             TextButton(
-                onClick = { onFocusChange(true) },
+                onClick = {
+                    focusEntryFraction = if (scrollState.maxValue > 0) {
+                        scrollState.value.toFloat() / scrollState.maxValue
+                    } else {
+                        0f
+                    }
+                    onFocusChange(true)
+                },
                 modifier = Modifier
                     .heightIn(min = 48.dp)
                     .testTag("detail-focus-entry"),
@@ -942,6 +962,7 @@ private const val CAROUSEL_INTERVAL_MS = 4_000L
 private fun InlineScriptImage(url: String) {
     val colors = LocalMorningBriefColors.current
     var failed by remember(url) { mutableStateOf(false) }
+    var preview by remember(url) { mutableStateOf(false) }
     if (failed) {
         Box(
             modifier = Modifier
@@ -966,9 +987,40 @@ private fun InlineScriptImage(url: String) {
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 120.dp, max = 300.dp)
-                .clip(RoundedCornerShape(MorningBriefDimensions.corner)),
+                .clip(RoundedCornerShape(MorningBriefDimensions.corner))
+                .clickable { preview = true }
+                .testTag("detail-inline-image"),
             onError = { failed = true },
         )
+    }
+    if (preview) {
+        Dialog(
+            onDismissRequest = { preview = false },
+            properties = DialogProperties(usePlatformDefaultWidth = false),
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black)
+                    .clickable { preview = false }
+                    .testTag("detail-inline-image-preview"),
+            ) {
+                AsyncImage(
+                    model = url,
+                    contentDescription = "文稿配图全屏预览",
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxSize(),
+                )
+                Text(
+                    text = "点击关闭",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = Color.White,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(MorningBriefSpacing.lg),
+                )
+            }
+        }
     }
 }
 
