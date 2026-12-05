@@ -38,7 +38,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -290,8 +289,6 @@ private fun ProfileTabPanel(
     ) {
         when (tab) {
             ProfileTab.Listen -> {
-                val context = LocalContext.current
-                val messenger = com.morningbrief.core.designsystem.LocalMBMessenger.current
                 ProfilePanelNote(
                     text = "前往收听记录，找找听过的节目",
                     onClick = { onLibrary("recent") },
@@ -306,20 +303,6 @@ private fun ProfileTabPanel(
                     },
                     muted = true,
                     modifier = Modifier.testTag("profile-note-unsubscribed"),
-                )
-                ProfileActionRow(
-                    text = "退出登录",
-                    modifier = Modifier.testTag("profile-action-logout"),
-                    onClick = {
-                        messenger?.show("演示环境：退出登录")
-                    },
-                )
-                ProfileActionRow(
-                    text = "编辑个人资料",
-                    modifier = Modifier.testTag("profile-action-edit"),
-                    onClick = {
-                        messenger?.show("演示环境：编辑个人资料")
-                    },
                 )
             }
             ProfileTab.News -> {
@@ -391,39 +374,6 @@ private fun ProfilePanelNote(
             border = BorderStroke(1.dp, colors.divider),
             modifier = modifier.fillMaxWidth(),
         ) { body() }
-    }
-}
-
-@Composable
-private fun ProfileActionRow(
-    text: String,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit,
-) {
-    val colors = LocalMorningBriefColors.current
-    Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(10.dp),
-        color = colors.card,
-        border = BorderStroke(1.dp, colors.divider),
-        modifier = modifier
-            .fillMaxWidth()
-            .height(52.dp),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 14.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(text = text, color = colors.textPrimary, fontSize = 15.sp)
-            MBIconVector(
-                icon = MBIcon.Chevron,
-                color = colors.textSecondary.copy(alpha = 0.55f),
-                size = 15.dp,
-            )
-        }
     }
 }
 

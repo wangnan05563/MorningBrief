@@ -3,10 +3,12 @@ package com.morningbrief.app
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -160,7 +162,7 @@ class ProfileScreenTest {
     }
 
     @Test
-    fun listenPanelShowsWhiteCardActions() {
+    fun listenPanelShowsLocalOnlyActions() {
         val container = (ApplicationProvider.getApplicationContext() as MorningBriefApplication).container
         rule.setContent {
             MorningBriefTheme {
@@ -181,11 +183,12 @@ class ProfileScreenTest {
         listOf(
             "profile-action-recent",
             "profile-note-unsubscribed",
-            "profile-action-logout",
-            "profile-action-edit",
         ).forEach { tag ->
             rule.onNodeWithTag("profile-screen").performScrollToNode(hasTestTag(tag))
             rule.onNodeWithTag(tag).assertIsDisplayed()
         }
+        // UX-12a：账号体系（T07003）上线前不暴露任何登录/资料入口，避免暗示云账号能力。
+        rule.onAllNodesWithTag("profile-action-logout").assertCountEquals(0)
+        rule.onAllNodesWithTag("profile-action-edit").assertCountEquals(0)
     }
 }
