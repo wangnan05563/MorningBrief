@@ -103,9 +103,9 @@ def resolve_python() -> str:
 
 
 JAVA_FALLBACKS = (
-    "D:/code/Java/zulu17.52.17-ca-jdk17.0.12-win_x64",
-    "D:/code/Java/jdk-25.0.1",
-    "D:/code/Java/jdk1.8.0_341",
+    "D:/tools/Java/zulu17.52.17-ca-jdk17.0.12-win_x64",
+    "D:/tools/Java/jdk-25.0.1",
+    "D:/tools/Java/jdk1.8.0_341",
 )
 
 

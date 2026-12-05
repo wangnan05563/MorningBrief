@@ -10,7 +10,7 @@
 #   pwsh -File apps/android/scripts/verify-debug.ps1 -AllowBuildCache
 #   pwsh -File apps/android/scripts/verify-debug.ps1 -Tasks :app:assembleDebug
 param(
-    [string]$JdkHome = 'D:\code\Java\zulu17.52.17-ca-jdk17.0.12-win_x64',
+    [string]$JdkHome = 'D:\tools\Java\zulu17.52.17-ca-jdk17.0.12-win_x64',
     [switch]$AllowBuildCache,
     [string[]]$Tasks = @(
         ':core:data:testDebugUnitTest',

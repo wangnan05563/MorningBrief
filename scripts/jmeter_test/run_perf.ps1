@@ -4,7 +4,7 @@
 
 $ErrorActionPreference = "Stop"
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-$jmeter = "D:\code\Jmeter\apache-jmeter-5.6.3\bin\jmeter.bat"
+$jmeter = "D:\tools\Jmeter\apache-jmeter-5.6.3\bin\jmeter.bat"
 $jmx = Join-Path $scriptDir "morningbrief_perf_plan.jmx"
 $props = Join-Path $scriptDir "jmeter.properties"
 $tokenFile = Join-Path $scriptDir "test_token.txt"

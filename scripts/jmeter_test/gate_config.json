@@ -6,7 +6,7 @@
     "health_timeout_sec": 120
   },
   "jmeter": {
-    "bin": "D:/code/Jmeter/apache-jmeter-5.6.3/bin/jmeter.bat",
+    "bin": "D:/tools/Jmeter/apache-jmeter-5.6.3/bin/jmeter.bat",
     "plan": "morningbrief_perf_plan.jmx",
     "properties": "jmeter.properties",
     "episode_id": 57
