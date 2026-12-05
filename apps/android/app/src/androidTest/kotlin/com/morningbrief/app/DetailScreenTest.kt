@@ -1,9 +1,12 @@
 package com.morningbrief.app
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -15,6 +18,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
+import androidx.compose.ui.unit.Density
 import com.morningbrief.core.designsystem.MorningBriefTheme
 import com.morningbrief.core.model.Channel
 import com.morningbrief.core.model.ChannelType
@@ -176,6 +180,39 @@ class DetailScreenTest {
         }
         rule.onNodeWithTag("detail-inline-image").performScrollTo().performClick()
         rule.onNodeWithTag("detail-inline-image-preview").assertExists()
+        rule.onNodeWithTag("detail-inline-image-preview").performClick()
+        rule.onNodeWithTag("detail-inline-image").assertExists()
+    }
+
+    @Test
+    fun focusReadingUsesSystemFontAt200Percent() {
+        rule.setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(
+                LocalDensity provides Density(density.density, fontScale = 2f),
+            ) {
+                MorningBriefTheme {
+                    DetailScreen(
+                        state = DetailUiState(
+                            loading = false,
+                            episode = episode,
+                            channel = Channel("ch-news", "新闻早报", ChannelType.NEWS, null, "", true),
+                        ),
+                        onBack = {},
+                        onPlay = { _ -> },
+                        onToggleScript = {},
+                        onToggleFavorite = {},
+                        onDownload = {},
+                        onOpenComments = {},
+                    )
+                }
+            }
+        }
+
+        rule.onNodeWithTag("detail-focus-entry").performScrollTo().performClick()
+        rule.onAllNodesWithTag("focus-font-15").assertCountEquals(0)
+        rule.onNodeWithTag("detail-focus-root").assertExists()
+        rule.onNodeWithTag("focus-progress").assertExists()
     }
 
     @Test
