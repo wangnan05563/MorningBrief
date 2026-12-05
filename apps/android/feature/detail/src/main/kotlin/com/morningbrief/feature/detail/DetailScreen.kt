@@ -2,8 +2,6 @@ package com.morningbrief.feature.detail
 
 import android.content.Intent
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -60,7 +58,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -98,6 +95,7 @@ import com.morningbrief.core.designsystem.MBStateView
 import com.morningbrief.core.designsystem.MorningBriefDimensions
 import com.morningbrief.core.designsystem.MorningBriefFontWeights
 import com.morningbrief.core.designsystem.MorningBriefSpacing
+import com.morningbrief.core.designsystem.mbSharedBounds
 import com.morningbrief.core.model.Episode
 import com.morningbrief.core.model.EpisodeSource
 import com.morningbrief.core.player.PlaybackState
@@ -134,6 +132,7 @@ fun DetailRoute(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     DetailScreen(
         state = state,
+        episodeId = episodeId,
         onBack = onBack,
         onPlay = { episode -> onPlay(episode) },
         onOpenComments = onOpenComments,
@@ -154,6 +153,7 @@ fun DetailRoute(
 @Composable
 fun DetailScreen(
     state: DetailUiState,
+    episodeId: String = "",
     onBack: () -> Unit,
     onPlay: (Episode) -> Unit,
     onOpenComments: () -> Unit,
@@ -170,8 +170,34 @@ fun DetailScreen(
     onAddToQueue: (Episode) -> Unit = {},
 ) {
     if (state.loading) {
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            MBStateView(state = MBContentState.Loading, title = "正在加载节目")
+        val loadingColors = LocalMorningBriefColors.current
+        Column(modifier = Modifier.fillMaxSize().background(loadingColors.page)) {
+            DetailTopBar(
+                channelName = "",
+                onBack = onBack,
+                shareTitle = null,
+                shareText = null,
+            )
+            // T07201：详情数据还在路上时先放同 key 的封面占位，保证共享元素在目标页
+            // 首帧就存在；数据到达后由轮播图无缝接管。
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = MorningBriefDimensions.pagePadding, vertical = MorningBriefSpacing.sm)
+                    .height(200.dp)
+                    .mbSharedBounds("hero-$episodeId-cover"),
+            ) {
+                MBCoverPlaceholder(
+                    label = "正在加载节目",
+                    seed = episodeId.ifBlank { "MorningBrief" },
+                    modifier = Modifier.fillMaxSize(),
+                    corner = MorningBriefDimensions.cornerLarge,
+                    textSize = 40,
+                )
+            }
+            Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                MBStateView(state = MBContentState.Loading, title = "正在加载节目")
+            }
         }
         return
     }
@@ -776,6 +802,7 @@ private fun DetailHeader(episode: Episode, channelName: String) {
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = MorningBriefFontWeights.semiBold,
             color = colors.textPrimary,
+            modifier = Modifier.mbSharedBounds("hero-${episode.id}-title"),
         )
         Text(
             text = buildString {
@@ -815,6 +842,7 @@ private fun DetailCarousel(
                     .fillMaxWidth()
                     .height(200.dp)
                     .padding(horizontal = MorningBriefDimensions.pagePadding)
+                    .mbSharedBounds("hero-$episodeId-cover")
                     .clip(RoundedCornerShape(MorningBriefDimensions.cornerLarge)),
                 onError = { iconFailed = true },
             )
@@ -825,7 +853,8 @@ private fun DetailCarousel(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(200.dp)
-                    .padding(horizontal = MorningBriefDimensions.pagePadding),
+                    .padding(horizontal = MorningBriefDimensions.pagePadding)
+                    .mbSharedBounds("hero-$episodeId-cover"),
                 corner = MorningBriefDimensions.cornerLarge,
                 textSize = 56,
             )
@@ -836,27 +865,6 @@ private fun DetailCarousel(
     val pagerState = rememberPagerState(pageCount = { urls.size })
     var previewIndex by remember(urls) { mutableStateOf<Int?>(null) }
     var aspect by remember(urls) { mutableFloatStateOf(16f / 9f) }
-    // T07184：从首页卡片进入时，封面做一次轻微放大回落 + 淡入，替代生硬切换。
-    val motionContext = LocalContext.current
-    val reduceMotion = remember {
-        android.provider.Settings.Global.getFloat(
-            motionContext.contentResolver,
-            android.provider.Settings.Global.ANIMATOR_DURATION_SCALE,
-            1f,
-        ) == 0f
-    }
-    var entered by remember(episodeId) { mutableStateOf(false) }
-    LaunchedEffect(episodeId) { entered = true }
-    val coverScale by animateFloatAsState(
-        targetValue = if (entered) 1f else 1.035f,
-        animationSpec = tween(if (reduceMotion) 0 else 320),
-        label = "detail-cover-scale",
-    )
-    val coverAlpha by animateFloatAsState(
-        targetValue = if (entered) 1f else 0f,
-        animationSpec = tween(if (reduceMotion) 0 else 240),
-        label = "detail-cover-alpha",
-    )
 
     LaunchedEffect(pagerState, urls.size) {
         if (urls.size <= 1) return@LaunchedEffect
@@ -873,11 +881,7 @@ private fun DetailCarousel(
             .fillMaxWidth()
             .padding(horizontal = MorningBriefDimensions.pagePadding)
             .aspectRatio(aspect.coerceIn(0.75f, 2.4f))
-            .graphicsLayer {
-                scaleX = coverScale
-                scaleY = coverScale
-                alpha = coverAlpha
-            }
+            .mbSharedBounds("hero-$episodeId-cover")
             .clip(RoundedCornerShape(MorningBriefDimensions.cornerLarge))
             .testTag("detail-carousel"),
     ) {

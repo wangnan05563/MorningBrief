@@ -6,6 +6,9 @@ import android.net.Uri
 import android.os.SystemClock
 import android.provider.Settings
 import android.widget.Toast
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -58,13 +61,16 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.morningbrief.core.data.AppDataContainer
 import com.morningbrief.core.designsystem.LocalMorningBriefColors
+import com.morningbrief.core.designsystem.LocalMBAnimatedVisibilityScope
 import com.morningbrief.core.designsystem.LocalMBMessenger
+import com.morningbrief.core.designsystem.LocalMBSharedTransitionScope
 import com.morningbrief.core.designsystem.MBBottomTabBar
 import com.morningbrief.core.designsystem.MBBottomTabItem
 import com.morningbrief.core.designsystem.MBCoverArtwork
 import com.morningbrief.core.designsystem.MBIconVector
 import com.morningbrief.core.designsystem.MBMessenger
 import com.morningbrief.core.designsystem.MBMiniPlayer
+import com.morningbrief.core.designsystem.MBProvideNavTransitionScope
 import com.morningbrief.core.designsystem.MBVector
 import com.morningbrief.core.designsystem.MorningBriefColors
 import com.morningbrief.core.designsystem.MorningBriefSpacing
@@ -89,6 +95,7 @@ private val tabs = listOf(
     MainTab("profile", "我的", MBVector.Person),
 )
 
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun MainScaffold(
     container: AppDataContainer,
@@ -155,6 +162,8 @@ fun MainScaffold(
     }
 
     CompositionLocalProvider(LocalMBMessenger provides messenger) {
+    SharedTransitionLayout {
+        CompositionLocalProvider(LocalMBSharedTransitionScope provides this) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -172,8 +181,13 @@ fun MainScaffold(
                     .background(colors.card)
                     .windowInsetsPadding(WindowInsets.navigationBars),
             ) {
-                if (!route.startsWith("player") && route != "drive" && route != "profile" && !route.startsWith("settings") && !route.startsWith("episode/") && playback.episode != null) {
+                if (route != "drive" && route != "profile" && !route.startsWith("settings") && !route.startsWith("episode/") && playback.episode != null) {
                     val title = playback.episode?.title.orEmpty()
+                    AnimatedVisibility(
+                        visible = !route.startsWith("player"),
+                        enter = fadeIn(tween(motion(180))),
+                        exit = fadeOut(tween(motion(160))),
+                    ) {
                     MBMiniPlayer(
                         title = title,
                         status = when {
@@ -204,7 +218,10 @@ fun MainScaffold(
                         isPlaying = playback.isPlaying,
                         onNext = player::next,
                         onPrevious = player::previous,
+                        sharedElementKey = playback.episode?.id?.let { "player-$it" },
+                        sharedAnimatedVisibilityScope = this,
                     )
+                    }
                 }
                 if (isTab) {
                     MBBottomTabBar(
@@ -248,6 +265,7 @@ fun MainScaffold(
             popExitTransition = { fadeOut(tween(motion(140))) + slideOutHorizontally(tween(motion(220))) { it / 14 } },
         ) {
             composable("home") {
+                MBProvideNavTransitionScope(this) {
                 HomeRoute(
                     repository = container.contentRepository,
                     settingsRepository = container.settingsRepository,
@@ -303,6 +321,7 @@ fun MainScaffold(
                         }
                     },
                 )
+                }
             }
             composable("updates") {
                 UpdatesScreen(
@@ -435,6 +454,7 @@ fun MainScaffold(
             }
             composable("episode/{id}") { entry ->
                 val id = entry.arguments?.getString("id").orEmpty()
+                MBProvideNavTransitionScope(this) {
                 DetailRoute(
                     repository = container.contentRepository,
                     episodeId = id,
@@ -475,6 +495,7 @@ fun MainScaffold(
                     },
                     offline = !networkAvailable,
                 )
+                }
             }
             composable("comments/{id}") { entry ->
                 CommentsScreen(
@@ -505,6 +526,7 @@ fun MainScaffold(
                 popEnterTransition = { fadeIn(tween(motion(180))) },
                 popExitTransition = { slideOutVertically(tween(motion(260))) { it } + fadeOut(tween(motion(160))) },
             ) { entry ->
+                MBProvideNavTransitionScope(this) {
                 PlayerRoute(
                     state = playback,
                     controller = player,
@@ -514,8 +536,12 @@ fun MainScaffold(
                     channelName = playingChannel?.name.orEmpty(),
                     channelIconUrl = playingChannel?.coverUrl,
                     openQueueInitially = entry.arguments?.getBoolean("openQueue") == true,
+                    sharedElementKey = playback.episode?.id?.let { "player-$it" },
                 )
+                }
             }
+        }
+    }
         }
     }
     }

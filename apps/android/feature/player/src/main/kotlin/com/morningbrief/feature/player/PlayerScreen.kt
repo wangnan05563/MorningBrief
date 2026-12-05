@@ -64,6 +64,7 @@ import com.morningbrief.core.designsystem.MBIconVector
 import com.morningbrief.core.designsystem.MorningBriefDimensions
 import com.morningbrief.core.designsystem.MorningBriefFontWeights
 import com.morningbrief.core.designsystem.MorningBriefSpacing
+import com.morningbrief.core.designsystem.mbSharedBounds
 import com.morningbrief.core.model.Episode
 import com.morningbrief.core.player.PlaybackErrorKind
 import com.morningbrief.core.player.PlaybackState
@@ -87,6 +88,7 @@ fun PlayerRoute(
     channelName: String = "",
     channelIconUrl: String? = null,
     openQueueInitially: Boolean = false,
+    sharedElementKey: String? = null,
 ) {
     var showQueue by remember { mutableStateOf(openQueueInitially) }
     var showSpeed by remember { mutableStateOf(false) }
@@ -97,6 +99,16 @@ fun PlayerRoute(
     var dragging by remember { mutableStateOf(false) }
     var dragPosition by remember { mutableFloatStateOf(0f) }
     val colors = LocalMorningBriefColors.current
+    val coverSharedModifier = if (sharedElementKey != null) {
+        Modifier.mbSharedBounds("$sharedElementKey-cover")
+    } else {
+        Modifier
+    }
+    val titleSharedModifier = if (sharedElementKey != null) {
+        Modifier.mbSharedBounds("$sharedElementKey-title")
+    } else {
+        Modifier
+    }
 
     LaunchedEffect(state.positionMs, dragging) {
         if (!dragging) dragPosition = state.positionMs.toFloat()
@@ -193,7 +205,8 @@ fun PlayerRoute(
             Box(
                 modifier = Modifier
                     .size(200.dp)
-                    .clip(RoundedCornerShape(MorningBriefDimensions.cornerLarge)),
+                    .clip(RoundedCornerShape(MorningBriefDimensions.cornerLarge))
+                    .then(coverSharedModifier),
             ) {
                 MBCoverArtwork(
                     coverUrl = state.episode?.coverUrl,
@@ -212,7 +225,9 @@ fun PlayerRoute(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 color = colors.textPrimary,
-                modifier = Modifier.testTag("playerTitle"),
+                modifier = Modifier
+                    .then(titleSharedModifier)
+                    .testTag("playerTitle"),
             )
             Text(
                 text = buildString {

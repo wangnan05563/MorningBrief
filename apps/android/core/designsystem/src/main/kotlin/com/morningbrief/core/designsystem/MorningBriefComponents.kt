@@ -1,5 +1,6 @@
 package com.morningbrief.core.designsystem
 
+import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -535,8 +536,20 @@ fun MBMiniPlayer(
     isPlaying: Boolean,
     onNext: (() -> Unit)? = null,
     onPrevious: (() -> Unit)? = null,
+    sharedElementKey: String? = null,
+    sharedAnimatedVisibilityScope: AnimatedVisibilityScope? = null,
 ) {
     val colors = LocalMorningBriefColors.current
+    val coverSharedModifier = if (sharedElementKey != null) {
+        Modifier.mbSharedBounds("$sharedElementKey-cover", sharedAnimatedVisibilityScope)
+    } else {
+        Modifier
+    }
+    val titleSharedModifier = if (sharedElementKey != null) {
+        Modifier.mbSharedBounds("$sharedElementKey-title", sharedAnimatedVisibilityScope)
+    } else {
+        Modifier
+    }
     Surface(
         modifier = modifier.fillMaxWidth(),
         color = colors.card,
@@ -604,7 +617,7 @@ fun MBMiniPlayer(
                         .clickable(onClick = onClick),
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        cover()
+                        Box(modifier = coverSharedModifier) { cover() }
                         Spacer(Modifier.width(MorningBriefSpacing.compact))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
@@ -613,6 +626,7 @@ fun MBMiniPlayer(
                                 color = colors.textPrimary,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
+                                modifier = titleSharedModifier.testTag("mini-player-title"),
                             )
                             Text(
                                 status,

@@ -71,6 +71,7 @@ import com.morningbrief.core.designsystem.MBContinueCard
 import com.morningbrief.core.designsystem.MBCoverArtwork
 import com.morningbrief.core.designsystem.MBCoverPlaceholder
 import com.morningbrief.core.designsystem.MBHeroCard
+import com.morningbrief.core.designsystem.mbSharedBounds
 import com.morningbrief.core.designsystem.MBIcon
 import com.morningbrief.core.designsystem.MBIconButton
 import com.morningbrief.core.designsystem.MBIconVector
@@ -848,7 +849,9 @@ private fun HeroCard(
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.SemiBold,
                     color = colors.heroInk,
-                    modifier = Modifier.testTag("hero-title"),
+                    modifier = Modifier
+                        .mbSharedBounds("hero-${episode.id}-title")
+                        .testTag("hero-title"),
                 )
                 Text(
                     text = "${formatDate(episode.date)} · ${formatDuration(episode.durationMs)}",
@@ -887,7 +890,12 @@ private fun HeroCard(
                 episode = episode,
                 channelName = channelName,
                 channelIconUrl = channelIconUrl,
-                modifier = Modifier.size(104.dp),
+                modifier = Modifier
+                    .size(104.dp)
+                    .mbSharedBounds(
+                        key = "hero-${episode.id}-cover",
+                        renderInOverlay = false,
+                    ),
                 corner = 12.dp,
                 textSize = 24,
             )
