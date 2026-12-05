@@ -321,6 +321,10 @@ vite.config.ts.timestamp-*.mjs
 
 # Android Kotlin 编译诊断缓存
 apps/android/.kotlin/
+# Android 调试安装包与自动化截图（构建/验证产物，可重建，不入库）
+*.apk
+*.aab
+apps/android/**/screenshots/
 
 # ---------- 压测目录 perf/ 运行产物（2026-12-04） ----------
 # 原始采样：每轮由 perf/scripts/probe_endpoints.py 与 JMeter 重新生成，
