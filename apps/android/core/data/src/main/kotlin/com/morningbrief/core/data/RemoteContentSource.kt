@@ -55,8 +55,10 @@ class RetrofitRemoteContentSource(
 ) : RemoteContentSource {
 
     override suspend fun channels(): List<Channel> {
+        // 先拿到 api：apiProvider 内部会等待地址发现完成，之后读取 baseUrl 才是本次实际请求的地址。
+        val api = apiProvider()
         val baseUrl = baseUrlProvider()
-        return apiProvider().channels().requireData().list.map { dto ->
+        return api.channels().requireData().list.map { dto ->
             Channel(
                 id = dto.id.toString(),
                 name = dto.name,
@@ -70,20 +72,23 @@ class RetrofitRemoteContentSource(
     }
 
     override suspend fun today(): List<Episode> {
+        val api = apiProvider()
         val baseUrl = baseUrlProvider()
-        return apiProvider().today().requireData().map { it.toEpisode().withAssets(baseUrl) }
+        return api.today().requireData().map { it.toEpisode().withAssets(baseUrl) }
     }
 
     override suspend fun history(page: Int, size: Int): HistoryPage {
+        val api = apiProvider()
         val baseUrl = baseUrlProvider()
-        val dto = apiProvider().history(page, size).requireData()
+        val dto = api.history(page, size).requireData()
         return HistoryPage(episodes = dto.list.map { it.toEpisode().withAssets(baseUrl) }, total = dto.total)
     }
 
     override suspend fun episode(id: String): Episode? {
         val numeric = id.toIntOrNull() ?: return null
+        val api = apiProvider()
         val baseUrl = baseUrlProvider()
-        return runCatching { apiProvider().episode(numeric).requireData().toEpisode().withAssets(baseUrl) }
+        return runCatching { api.episode(numeric).requireData().toEpisode().withAssets(baseUrl) }
             .onFailure { if (it is SerializationException) throw it }
             .getOrNull()
     }

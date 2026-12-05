@@ -49,7 +49,7 @@ import com.morningbrief.core.data.ContentRepository
 import com.morningbrief.core.data.SettingsRepository
 import com.morningbrief.core.designsystem.LocalMorningBriefColors
 import com.morningbrief.core.designsystem.MBCapsuleNav
-import com.morningbrief.core.designsystem.MBCoverPlaceholder
+import com.morningbrief.core.designsystem.MBCoverArtwork
 import com.morningbrief.core.designsystem.MBContentState
 import com.morningbrief.core.designsystem.MBIcon
 import com.morningbrief.core.designsystem.MBIconVector
@@ -536,11 +536,14 @@ internal fun UpdatesScreen(
                                 .testTag("updates-feed-${episode.id}"),
                             onClick = { onOpenEpisode(episode.id) },
                             leading = {
-                                MBCoverPlaceholder(
+                                MBCoverArtwork(
+                                    coverUrl = episode.coverUrl,
+                                    iconUrl = channelIconUrl(state.channels, episode.channelId),
                                     label = channelName(state.channels, episode.channelId),
                                     seed = episode.channelId,
                                     modifier = Modifier.size(56.dp),
                                     corner = 12.dp,
+                                    textSize = 18,
                                 )
                             },
                         )
@@ -783,6 +786,9 @@ private fun progressRatio(episode: Episode, progress: PlayProgress?): Float {
 
 private fun channelName(channels: List<Channel>, channelId: String): String =
     channels.firstOrNull { it.id == channelId }?.name.orEmpty().ifBlank { channelId }
+
+private fun channelIconUrl(channels: List<Channel>, channelId: String): String? =
+    channels.firstOrNull { it.id == channelId }?.let { it.iconUrl ?: it.coverUrl }
 
 private fun formatUpdateDate(raw: String): String {
     return runCatching {
