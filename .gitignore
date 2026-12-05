@@ -339,3 +339,14 @@ perf/results/*pre_cleanup_backup
 perf/results/*.bak
 perf/results/*.bak.*
 
+# ---------- T07202 视觉矩阵过程产物（2026-12-05） ----------
+# 90 张实际截图与逐轮调试目录可由一键脚本重建；只保留 baseline、差异报告和总览图。
+docs/verification/T07202/actual/
+docs/verification/T07202/run*/
+docs/verification/T07202/states/
+docs/verification/T07202/dark*/
+docs/verification/T07202/390-light/
+docs/verification/T07202/360-light/
+docs/verification/T07202/*.log
+docs/verification/T07202-debug*.png
+

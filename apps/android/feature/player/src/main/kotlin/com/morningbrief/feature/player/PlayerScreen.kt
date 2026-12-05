@@ -551,10 +551,21 @@ private fun ListeningPlanSheet(
                 color = colors.textPrimary,
             )
             Text(
-                "当前 ${state.queueIndex + 1}/${state.queueSize.coerceAtLeast(state.queue.size)}；拖动排序，删除当前项会自动播下一首，6 秒内可撤销。",
+                if (state.queue.isEmpty()) {
+                    "收听计划是空的"
+                } else {
+                    "当前 ${state.queueIndex + 1}/${state.queueSize.coerceAtLeast(state.queue.size)}；拖动排序，删除当前项会自动播下一首，6 秒内可撤销。"
+                },
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.textSecondary,
             )
+            if (state.queue.isEmpty()) {
+                Text(
+                    "从节目详情加入队列后，可在这里连续收听。",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.textSecondary,
+                )
+            }
             LazyColumn(
                 state = listState,
                 modifier = Modifier

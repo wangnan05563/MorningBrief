@@ -102,6 +102,8 @@ fun MainScaffold(
     player: PlayerController,
     guestMode: Boolean,
     onAcceptPrivacy: () -> Unit,
+    contentWindowInsets: WindowInsets = WindowInsets.systemBars,
+    networkAvailableOverride: Boolean? = null,
 ) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -122,8 +124,8 @@ fun MainScaffold(
     fun motion(ms: Int): Int = if (reduceMotion) 0 else ms
     val colors = LocalMorningBriefColors.current
     val networkStatus = rememberNetworkStatus()
-    val networkAvailable = networkStatus.available
-    val wifiAvailable = networkStatus.isWifi
+    val networkAvailable = networkAvailableOverride ?: networkStatus.available
+    val wifiAvailable = if (networkAvailableOverride != null) false else networkStatus.isWifi
     val updatesScreenState = rememberUpdatesScreenState()
     val startupReported = remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -170,7 +172,7 @@ fun MainScaffold(
         // T06840：edge-to-edge 下内容必须按系统栏 inset 让位。显式传 systemBars 而不是
         // 依赖版本默认值——顶部状态栏、横屏/折叠屏展开后的左右刘海都由它统一避让；
         // 底部由 bottomBar 自己处理（见下方），Scaffold 不会重复叠加。
-        contentWindowInsets = WindowInsets.systemBars,
+        contentWindowInsets = contentWindowInsets,
         bottomBar = {
             Column(
                 modifier = Modifier

@@ -154,6 +154,7 @@ fun DetailRoute(
 fun DetailScreen(
     state: DetailUiState,
     episodeId: String = "",
+    initialFocusMode: Boolean = false,
     onBack: () -> Unit,
     onPlay: (Episode) -> Unit,
     onOpenComments: () -> Unit,
@@ -203,7 +204,7 @@ fun DetailScreen(
     }
     val episode = state.episode
     val colors = LocalMorningBriefColors.current
-    var focusMode by rememberSaveable(episode?.id) { mutableStateOf(false) }
+    var focusMode by rememberSaveable(episode?.id) { mutableStateOf(initialFocusMode) }
     Column(modifier = Modifier.fillMaxSize().background(colors.page)) {
         if (!focusMode) {
             DetailTopBar(

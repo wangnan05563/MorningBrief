@@ -614,6 +614,7 @@ fun MBMiniPlayer(
                     modifier = Modifier
                         .weight(1f)
                         .heightIn(min = 48.dp)
+                        .testTag("mini-player-open")
                         .clickable(onClick = onClick),
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {

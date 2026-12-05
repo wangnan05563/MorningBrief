@@ -819,6 +819,7 @@ private fun HeroCard(
     MBHeroCard(
         modifier = Modifier
             .padding(horizontal = MorningBriefDimensions.pagePadding)
+            .testTag("hero-card")
             .clickable(onClick = onOpen),
     ) {
         Row(
