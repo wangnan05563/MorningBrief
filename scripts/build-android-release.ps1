@@ -10,7 +10,7 @@
       1) 解析版本：把桌面版的 1.0.YYYYMMDD.NNN 映射成 Android 的 patch YYYYMMDD-NNN
          （versionName=1.0.0-<patch>，versionCode=yyMMdd*1000+NNN，与 apps/android
          的 build.gradle.kts 约定一致）
-      2) 定位 JDK 17 与 Android SDK：本机在 E:\Android\jdk17 / E:\Android\sdk；
+      2) 定位 JDK 17 与 Android SDK：本机在 D:\Tools\Android\jdk17 / D:\Tools\Android\sdk；
          也接受 JAVA_HOME / ANDROID_HOME / ANDROID_SDK_ROOT / local.properties
       3) 调用 apps\android\scripts\android\build.ps1 -Release -Bundle 完成签名构建、
          aapt 回读校验（包名/versionName/versionCode/minSdk/targetSdk）
@@ -20,7 +20,8 @@
     签名材料只从以下位置读取，绝不打印密码：
       - 参数 -KeystoreFile/-KeystorePassword/-KeyAlias/-KeyPassword
       - 环境变量 MORNINGBRIEF_KEYSTORE_FILE/_PASSWORD/_ALIAS/_KEY_PASSWORD
-      - 仓库外 D:\tools\keys\morningbrief-release.properties（首选）
+      - 仓库外 D:\Tools\Android\keys\morningbrief-release.properties（首选）
+      - 仓库外 D:\tools\keys\morningbrief-release.properties
         （键名 storeFile/storePassword/keyAlias/keyPassword）
       - 旧位置 E:\Android\keys\morningbrief-release.properties（迁移前的兼容回退）
 
@@ -126,18 +127,18 @@ $resolvedJdk = ''
 $candidates = @()
 if ($JavaHome) { $candidates += $JavaHome }
 if ($env:JAVA_HOME) { $candidates += $env:JAVA_HOME }
-if (Test-Path -LiteralPath 'E:\Android\jdk17') {
-    $candidates += @(Get-ChildItem -LiteralPath 'E:\Android\jdk17' -Directory -ErrorAction SilentlyContinue |
+if (Test-Path -LiteralPath 'D:\Tools\Android\jdk17') {
+    $candidates += @(Get-ChildItem -LiteralPath 'D:\Tools\Android\jdk17' -Directory -ErrorAction SilentlyContinue |
         Where-Object { $_.Name -match '^jdk-17' } |
         Sort-Object Name -Descending |
         Select-Object -ExpandProperty FullName)
-    if (Test-Path -LiteralPath 'E:\Android\jdk17\bin\java.exe') { $candidates += 'E:\Android\jdk17' }
+    if (Test-Path -LiteralPath 'D:\Tools\Android\jdk17\bin\java.exe') { $candidates += 'D:\Tools\Android\jdk17' }
 }
 foreach ($candidate in $candidates) {
     if (Test-Jdk17 $candidate) { $resolvedJdk = $candidate.Trim('"').TrimEnd('\'); break }
 }
 if (-not $resolvedJdk) {
-    Fail '未找到 JDK 17：请用 -JavaHome 指定，或把 JAVA_HOME 指向 JDK 17，或安装到 E:\Android\jdk17。'
+    Fail '未找到 JDK 17：请用 -JavaHome 指定，或把 JAVA_HOME 指向 JDK 17，或安装到 D:\Tools\Android\jdk17。'
 }
 Write-Info "JDK 17：$resolvedJdk"
 
@@ -153,7 +154,7 @@ if (-not $sdk -and (Test-Path -LiteralPath $localProperties)) {
         $sdk = $sdkLine.Substring('sdk.dir='.Length).Trim().Replace('\\', '\').Replace('\:', ':')
     }
 }
-if (-not $sdk -and (Test-Path -LiteralPath 'E:\Android\sdk')) { $sdk = 'E:\Android\sdk' }
+if (-not $sdk -and (Test-Path -LiteralPath 'D:\Tools\Android\sdk')) { $sdk = 'D:\Tools\Android\sdk' }
 if (-not $sdk) { Fail '未找到 Android SDK：请设置 ANDROID_HOME/ANDROID_SDK_ROOT 或 local.properties 的 sdk.dir。' }
 $sdk = $sdk.TrimEnd('\')
 Write-Info "Android SDK：$sdk"
@@ -185,6 +186,7 @@ function Read-PropsFile([string]$Path) {
 }
 
 $propsCandidates = @(
+    'D:\Tools\Android\keys\morningbrief-release.properties',
     'D:\tools\keys\morningbrief-release.properties',
     'E:\Android\keys\morningbrief-release.properties'
 )

@@ -145,8 +145,8 @@ function Resolve-Jdk17 {
     $candidates = @()
     if ($JavaHome) { $candidates += $JavaHome }
     if ($env:JAVA_HOME) { $candidates += $env:JAVA_HOME }
-    if (Test-Path -LiteralPath 'E:\Android\jdk17') {
-        $candidates += (Get-ChildItem -LiteralPath 'E:\Android\jdk17' -Directory |
+    if (Test-Path -LiteralPath 'D:\Tools\Android\jdk17') {
+        $candidates += (Get-ChildItem -LiteralPath 'D:\Tools\Android\jdk17' -Directory |
             Where-Object { $_.Name -match '^jdk-17' } |
             Sort-Object Name -Descending |
             Select-Object -ExpandProperty FullName)

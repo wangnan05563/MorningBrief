@@ -115,10 +115,10 @@ if defined MB_SKIP_ANDROID goto :android_checked
 if not exist "%~dp0build-android-release.ps1" ( echo [FAIL] missing build-android-release.ps1 & goto :fail )
 if not exist "%ROOT%\apps\android\gradlew.bat" ( echo [FAIL] missing apps\android\gradlew.bat & goto :fail )
 echo   [OK]   Android build script + gradlew present
-if exist "E:\Android\jdk17" (
-    echo   [OK]   JDK 17 toolchain found under E:\Android\jdk17
+if exist "D:\Tools\Android\jdk17" (
+    echo   [OK]   JDK 17 toolchain found under D:\Tools\Android\jdk17
 ) else (
-    echo   [WARN] E:\Android\jdk17 not found - build falls back to JAVA_HOME
+    echo   [WARN] D:\Tools\Android\jdk17 not found - build falls back to JAVA_HOME
 )
 :android_checked
 echo.
