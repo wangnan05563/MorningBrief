@@ -27,6 +27,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -37,6 +41,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -45,6 +50,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import kotlin.math.abs
 
 /**
@@ -771,6 +777,46 @@ fun MBEmptyState(
 }
 
 /** 无封面时的品牌占位：频道渐变 + 首字 + 同心圆纹理，首页/详情/更新共用。 */
+@Composable
+fun MBCoverArtwork(
+    coverUrl: String?,
+    iconUrl: String?,
+    label: String,
+    seed: String,
+    modifier: Modifier = Modifier,
+    corner: Dp = MorningBriefDimensions.corner,
+    textSize: Int = 20,
+) {
+    var coverFailed by remember(coverUrl) { mutableStateOf(false) }
+    var iconFailed by remember(iconUrl) { mutableStateOf(false) }
+    val cover = coverUrl?.takeIf { it.isNotBlank() }
+    val icon = iconUrl?.takeIf { it.isNotBlank() }
+    when {
+        cover != null && !coverFailed -> AsyncImage(
+            model = cover,
+            contentDescription = null,
+            modifier = modifier.clip(RoundedCornerShape(corner)),
+            contentScale = ContentScale.Crop,
+            onError = { coverFailed = true },
+        )
+        // T07188：封面缺省/加载失败时先用频道图标兜底，最后才落到品牌渐变占位。
+        icon != null && !iconFailed -> AsyncImage(
+            model = icon,
+            contentDescription = "${label.ifBlank { seed }}频道图标",
+            modifier = modifier.clip(RoundedCornerShape(corner)),
+            contentScale = ContentScale.Crop,
+            onError = { iconFailed = true },
+        )
+        else -> MBCoverPlaceholder(
+            label = label,
+            seed = seed,
+            modifier = modifier,
+            corner = corner,
+            textSize = textSize,
+        )
+    }
+}
+
 @Composable
 fun MBCoverPlaceholder(
     label: String,

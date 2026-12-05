@@ -55,7 +55,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.morningbrief.core.designsystem.LocalMorningBriefColors
-import com.morningbrief.core.designsystem.MBCoverPlaceholder
+import com.morningbrief.core.designsystem.MBCoverArtwork
 import com.morningbrief.core.designsystem.MBIcon
 import com.morningbrief.core.designsystem.MBIconButton
 import com.morningbrief.core.designsystem.MBIconVector
@@ -82,6 +82,7 @@ fun PlayerRoute(
     onDriveMode: () -> Unit,
     onOpenDownloads: () -> Unit,
     channelName: String = "",
+    channelIconUrl: String? = null,
     openQueueInitially: Boolean = false,
 ) {
     var showQueue by remember { mutableStateOf(openQueueInitially) }
@@ -185,7 +186,9 @@ fun PlayerRoute(
                     .size(200.dp)
                     .clip(RoundedCornerShape(MorningBriefDimensions.cornerLarge)),
             ) {
-                MBCoverPlaceholder(
+                MBCoverArtwork(
+                    coverUrl = state.episode?.coverUrl,
+                    iconUrl = channelIconUrl,
                     label = state.episode?.title.orEmpty().ifBlank { "MB" },
                     seed = state.episode?.channelId.orEmpty().ifBlank { "MorningBrief" },
                     modifier = Modifier.fillMaxSize(),

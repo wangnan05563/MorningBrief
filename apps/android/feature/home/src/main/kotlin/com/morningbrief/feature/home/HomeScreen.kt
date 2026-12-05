@@ -68,6 +68,7 @@ import com.morningbrief.core.designsystem.MBCapsuleNav
 import com.morningbrief.core.designsystem.MBChip
 import com.morningbrief.core.designsystem.MBContentState
 import com.morningbrief.core.designsystem.MBContinueCard
+import com.morningbrief.core.designsystem.MBCoverArtwork
 import com.morningbrief.core.designsystem.MBCoverPlaceholder
 import com.morningbrief.core.designsystem.MBHeroCard
 import com.morningbrief.core.designsystem.MBIcon
@@ -883,34 +884,15 @@ private fun EpisodeArtwork(
     corner: Dp = MorningBriefDimensions.corner,
     textSize: Int = 20,
 ) {
-    var coverFailed by remember(episode.coverUrl) { mutableStateOf(false) }
-    var iconFailed by remember(channelIconUrl) { mutableStateOf(false) }
-    val cover = episode.coverUrl?.takeIf { it.isNotBlank() }
-    val icon = channelIconUrl?.takeIf { it.isNotBlank() }
-    when {
-        cover != null && !coverFailed -> AsyncImage(
-            model = cover,
-            contentDescription = null,
-            modifier = modifier.clip(RoundedCornerShape(corner)),
-            contentScale = ContentScale.Crop,
-            onError = { coverFailed = true },
-        )
-        // T07188：封面缺省/加载失败时先用频道图标兜底，最后才落到品牌渐变占位。
-        icon != null && !iconFailed -> AsyncImage(
-            model = icon,
-            contentDescription = "${channelName.ifBlank { episode.title }}频道图标",
-            modifier = modifier.clip(RoundedCornerShape(corner)),
-            contentScale = ContentScale.Crop,
-            onError = { iconFailed = true },
-        )
-        else -> MBCoverPlaceholder(
-            label = channelName.ifBlank { episode.title },
-            seed = channelName.ifBlank { episode.channelId },
-            modifier = modifier,
-            corner = corner,
-            textSize = textSize,
-        )
-    }
+    MBCoverArtwork(
+        coverUrl = episode.coverUrl,
+        iconUrl = channelIconUrl,
+        label = channelName.ifBlank { episode.title },
+        seed = channelName.ifBlank { episode.channelId },
+        modifier = modifier,
+        corner = corner,
+        textSize = textSize,
+    )
 }
 
 @Composable

@@ -61,7 +61,7 @@ import com.morningbrief.core.designsystem.LocalMorningBriefColors
 import com.morningbrief.core.designsystem.LocalMBMessenger
 import com.morningbrief.core.designsystem.MBBottomTabBar
 import com.morningbrief.core.designsystem.MBBottomTabItem
-import com.morningbrief.core.designsystem.MBCoverPlaceholder
+import com.morningbrief.core.designsystem.MBCoverArtwork
 import com.morningbrief.core.designsystem.MBIconVector
 import com.morningbrief.core.designsystem.MBMessenger
 import com.morningbrief.core.designsystem.MBMiniPlayer
@@ -100,6 +100,9 @@ fun MainScaffold(
     val backStackEntry by navController.currentBackStackEntryAsState()
     val route = backStackEntry?.destination?.route.orEmpty()
     val playback by player.state.collectAsStateWithLifecycle()
+    val channels by container.localContentRepository.channels()
+        .collectAsStateWithLifecycle(initialValue = emptyList())
+    val playingChannel = channels.firstOrNull { it.id == playback.episode?.channelId }
     val isTab = tabs.any { it.route == route }
     val context = LocalContext.current
     val reduceMotion = remember {
@@ -169,7 +172,7 @@ fun MainScaffold(
                     .background(colors.card)
                     .windowInsetsPadding(WindowInsets.navigationBars),
             ) {
-                if (route != "player" && route != "drive" && route != "profile" && !route.startsWith("settings") && !route.startsWith("episode/") && playback.episode != null) {
+                if (!route.startsWith("player") && route != "drive" && route != "profile" && !route.startsWith("settings") && !route.startsWith("episode/") && playback.episode != null) {
                     val title = playback.episode?.title.orEmpty()
                     MBMiniPlayer(
                         title = title,
@@ -186,11 +189,14 @@ fun MainScaffold(
                             0f
                         },
                         cover = {
-                            MBCoverPlaceholder(
-                                label = title.take(1),
+                            MBCoverArtwork(
+                                coverUrl = playback.episode?.coverUrl,
+                                iconUrl = playingChannel?.coverUrl,
+                                label = title,
                                 seed = playback.episode?.channelId.orEmpty(),
                                 modifier = Modifier.size(44.dp),
                                 corner = 12.dp,
+                                textSize = 16,
                             )
                         },
                         onClick = { navController.navigate("player") },
@@ -505,6 +511,8 @@ fun MainScaffold(
                     onBack = navController::popBackStack,
                     onDriveMode = { navController.navigate("drive") },
                     onOpenDownloads = { navController.navigate("library/downloads") },
+                    channelName = playingChannel?.name.orEmpty(),
+                    channelIconUrl = playingChannel?.coverUrl,
                     openQueueInitially = entry.arguments?.getBoolean("openQueue") == true,
                 )
             }
