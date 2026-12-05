@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -43,6 +44,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -68,6 +70,7 @@ import com.morningbrief.core.player.PlaybackState
 import com.morningbrief.core.player.PlayerController
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import kotlin.math.abs
 
 private val speedOptions = listOf(0.75f, 1.0f, 1.25f, 1.5f, 2.0f, 2.5f, 3.0f)
@@ -489,6 +492,8 @@ private fun ListeningPlanSheet(
 ) {
     val colors = LocalMorningBriefColors.current
     val rowHeightPx = with(LocalDensity.current) { 76.dp.toPx() }
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
     var draggingIndex by remember { mutableStateOf<Int?>(null) }
     var dragOffset by remember { mutableFloatStateOf(0f) }
     var pendingUndo by remember { mutableStateOf<UndoRemoval?>(null) }
@@ -530,6 +535,7 @@ private fun ListeningPlanSheet(
                 color = colors.textSecondary,
             )
             LazyColumn(
+                state = listState,
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(max = 460.dp)
@@ -646,6 +652,12 @@ private fun ListeningPlanSheet(
                                     controller.playAt(undo.index.coerceAtMost(controller.state.value.queue.lastIndex))
                                 }
                                 pendingUndo = null
+                                scope.launch {
+                                    val target = undo.index.coerceAtMost(
+                                        controller.state.value.queue.lastIndex.coerceAtLeast(0),
+                                    )
+                                    listState.animateScrollToItem(target)
+                                }
                             },
                             modifier = Modifier.testTag("queueUndo"),
                         ) { Text("撤销", color = colors.brand) }
