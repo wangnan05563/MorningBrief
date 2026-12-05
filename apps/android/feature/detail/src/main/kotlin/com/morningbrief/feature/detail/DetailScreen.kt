@@ -466,7 +466,9 @@ private fun DetailContent(
         ) {
             TextButton(
                 onClick = { onFocusChange(true) },
-                modifier = Modifier.testTag("detail-focus-entry"),
+                modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .testTag("detail-focus-entry"),
             ) {
                 MBIconVector(icon = MBIcon.Reader, color = colors.brand, size = 18.dp)
                 Spacer(Modifier.width(MorningBriefSpacing.xs))

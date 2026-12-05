@@ -6,6 +6,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -100,15 +101,15 @@ class AcceptanceT06567Test {
             }
         }
 
-        rule.onNodeWithText(dateText).assertIsDisplayed()
-        rule.onNodeWithText("搜索节目、频道、文稿").assertIsDisplayed()
+        rule.onNodeWithText(dateText, substring = true).assertIsDisplayed()
+        rule.onNodeWithContentDescription("搜索节目、频道、文稿").assertIsDisplayed()
         rule.onNodeWithText("全部").assertIsDisplayed()
         rule.onNodeWithTag("home-channels").performScrollToNode(hasText("科技前沿"))
         rule.onNodeWithText("科技前沿").assertExists()
         rule.onNodeWithText(hero.title).assertIsDisplayed()
-        rule.onNodeWithText("开始收听").assertIsDisplayed()
-        rule.onNodeWithTag("home-feed").performScrollToNode(hasText("继续"))
-        rule.onNodeWithText("继续").assertIsDisplayed()
+        rule.onNodeWithText("开始听这期").assertIsDisplayed()
+        rule.onNodeWithTag("home-feed").performScrollToNode(hasText("继续收听"))
+        rule.onNodeWithText("继续收听").assertIsDisplayed()
         rule.onNodeWithTag("home-feed").performScrollToNode(hasText("今日速览"))
         rule.onNodeWithText("今日速览").assertIsDisplayed()
         rule.onNodeWithTag("home-feed").performScrollToNode(hasTestTag("home-brief-row-brief"))

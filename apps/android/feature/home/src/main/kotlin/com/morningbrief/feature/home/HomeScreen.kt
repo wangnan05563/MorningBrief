@@ -347,6 +347,7 @@ fun HomeScreen(
                     TextButton(
                         onClick = onOpenListeningPlan,
                         modifier = Modifier
+                            .heightIn(min = 48.dp)
                             .padding(horizontal = MorningBriefDimensions.pagePadding)
                             .testTag("home-listening-plan"),
                     ) {
