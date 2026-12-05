@@ -156,7 +156,7 @@ _space-test.txt
 # ═══════════════════════════════════════════
 # FFmpeg 相关
 # ═══════════════════════════════════════════
-# 二进制已迁至公共目录（环境变量 FFMPEG_HOME，如 D:\code\Data_ffmpeg），
+# 二进制已迁至公共目录（环境变量 FFMPEG_HOME，如 D:\UserData\Data_ffmpeg），
 # 仓库内不再存放；保留本规则防止历史副本或误放文件被提交
 backend/ffmpeg/
 

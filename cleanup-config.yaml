@@ -272,7 +272,7 @@ preserve_roots:
   - "release/"             # 运行时交付根（含发布 exe 与安装包）
   - "runtime/data/"        # 运行时数据（含 .db 用户数据 / 交付物）
   - "backend/data/"        # 活动库 news.db、素材与备份根
-  # 2026-11-30：ffmpeg 二进制已迁至公共目录（环境变量 FFMPEG_HOME，如 D:\code\Data_ffmpeg），
+  # 2026-11-30：ffmpeg 二进制已迁至公共目录（环境变量 FFMPEG_HOME，如 D:\UserData\Data_ffmpeg），
   # 仓库内不再有 backend/ffmpeg/；若历史副本或误放出现，属可删产物，不再保留。
   - "backend/.venv/"       # 真实运行环境（根 .venv Junction 已断链，见变更记录）
   - "apps/admin-web/node_modules/"   # 前端运行时依赖（不可删）
