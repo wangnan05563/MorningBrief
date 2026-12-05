@@ -1,6 +1,7 @@
 package com.morningbrief.feature.detail
 
 import android.content.Intent
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -177,6 +178,8 @@ fun DetailScreen(
     val episode = state.episode
     val colors = LocalMorningBriefColors.current
     var focusMode by rememberSaveable(episode?.id) { mutableStateOf(false) }
+    // 专注阅读是详情页内的子状态：系统返回先退出专注，而不是直接弹出到首页。
+    BackHandler(enabled = focusMode) { focusMode = false }
     Column(modifier = Modifier.fillMaxSize().background(colors.page)) {
         if (!focusMode) {
             DetailTopBar(
@@ -559,12 +562,15 @@ private fun FocusReading(
         modifier = Modifier
             .fillMaxSize()
             .background(colors.page)
-            .verticalScroll(focusScroll)
-            .padding(horizontal = MorningBriefDimensions.pagePadding, vertical = MorningBriefSpacing.lg)
             .testTag("detail-focus-root"),
-        verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.md),
+        verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = MorningBriefDimensions.pagePadding, vertical = MorningBriefSpacing.sm),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Text(
                 text = "专注阅读",
                 style = MaterialTheme.typography.labelLarge,
@@ -589,9 +595,20 @@ private fun FocusReading(
             progress = { readingProgress },
             modifier = Modifier
                 .fillMaxWidth()
+                .padding(horizontal = MorningBriefDimensions.pagePadding)
                 .testTag("focus-progress-bar"),
         )
-        if (!largeFont) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(focusScroll)
+                .padding(
+                    horizontal = MorningBriefDimensions.pagePadding,
+                    vertical = MorningBriefSpacing.md,
+                ),
+            verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.md),
+        ) {
+            if (!largeFont) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
                 verticalAlignment = Alignment.CenterVertically,
@@ -681,6 +698,7 @@ private fun FocusReading(
                 offline = offline,
                 onOpen = onOpenComments,
             )
+        }
         }
     }
 }
