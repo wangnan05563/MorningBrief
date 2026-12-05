@@ -39,8 +39,7 @@ cd D:\code\otherProjects\MorningBrief\apps\android
 | `player-shared.png` | 迷你播放器 → 全屏 300ms（3× 慢放）：封面从底部放大，标题同步过渡 |
 | `player-full.png` | 全屏播放器落位 |
 | `reduce-motion.png` | `animator_duration_scale=0`，点击 Hero 500ms 后详情已完整显示，无共享元素飞行 |
-| `hero-crash10.log` | 首页 Hero 连续 10 次进入/返回后的 crash buffer，空文件 |
-| `mini-crash10.log` | 迷你播放器连续 10 次展开/收起后的 crash buffer，空文件 |
+| `cycles.txt` | 首页 Hero 与迷你播放器各连续 10 次进出的无崩溃记录，以及 debug 构建帧统计（不作为低端档性能通过依据） |
 
 ## 稳定性与无障碍
 
