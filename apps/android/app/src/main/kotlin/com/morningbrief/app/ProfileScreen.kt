@@ -48,10 +48,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.morningbrief.core.data.AppDataContainer
 import com.morningbrief.core.designsystem.LocalMorningBriefColors
 import com.morningbrief.core.designsystem.MBCapsuleNav
+import com.morningbrief.core.designsystem.MBContentState
 import com.morningbrief.core.designsystem.MBIcon
 import com.morningbrief.core.designsystem.MBIconButton
 import com.morningbrief.core.designsystem.MBIconVector
 import com.morningbrief.core.designsystem.MBOfflineBanner
+import com.morningbrief.core.designsystem.MBStateView
 import com.morningbrief.core.designsystem.MBVector
 import com.morningbrief.core.designsystem.MorningBriefDimensions
 import com.morningbrief.core.designsystem.MorningBriefSpacing
@@ -81,6 +83,7 @@ fun ProfileScreen(
         progress = progress,
         favorites = favorites,
     )
+    val syncFailed = (settings?.serverLastSyncAt ?: 0L) > 0L && settings?.serverLastSyncSuccess == false
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -123,6 +126,27 @@ fun ProfileScreen(
         }
         if (offline) {
             item { MBOfflineBanner() }
+        }
+        if (syncFailed) {
+            item {
+                MBOfflineBanner(
+                    title = "同步失败",
+                    message = settings?.serverLastSyncMessage
+                        ?.takeIf { it.isNotBlank() }
+                        ?: "最近一次同步未完成；收藏和收听进度仍保存在本机。",
+                )
+            }
+        }
+        if (!guestMode) {
+            item {
+                MBStateView(
+                    state = MBContentState.LocalOnly,
+                    title = "仅本机",
+                    body = "未登录账号，收藏、收听进度和下载只保存在这台设备；登录后可跨设备同步（本期未开放）。",
+                    compact = true,
+                    modifier = Modifier.testTag("profile-local-only"),
+                )
+            }
         }
         item {
             ProfileQuickEntries(

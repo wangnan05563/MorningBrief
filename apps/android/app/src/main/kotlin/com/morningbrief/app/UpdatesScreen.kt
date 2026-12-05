@@ -46,6 +46,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.morningbrief.core.data.ContentRepository
+import com.morningbrief.core.data.ContentSyncResult
 import com.morningbrief.core.data.SettingsRepository
 import com.morningbrief.core.designsystem.LocalMorningBriefColors
 import com.morningbrief.core.designsystem.MBCapsuleNav
@@ -75,6 +76,9 @@ private const val CATEGORY_CHANNEL = "channel:"
 internal enum class UpdateView { Feed, History }
 
 internal enum class UpdateSort { Latest, Earliest }
+
+/** T07168：更新页首次无缓存时的同步状态，驱动加载/错误/离线三态。 */
+private enum class UpdatesSyncStatus { Idle, Loading, Ready, Offline, Error }
 
 /**
  * 频道更新的筛选、排序和滚动状态挂在外层，避免进入详情再返回时被重置；
@@ -179,6 +183,30 @@ internal fun UpdatesScreen(
     var filtersInitialized by remember { mutableStateOf(false) }
     var menuOpen by remember { mutableStateOf(false) }
     var notice by remember { mutableStateOf<String?>(null) }
+    var syncStatus by remember { mutableStateOf(UpdatesSyncStatus.Idle) }
+    var syncAttempt by remember { mutableStateOf(0) }
+
+    // T07168：没有本地缓存时主动拉一轮；有缓存时直接展示 Room，不因网络状态阻塞浏览。
+    LaunchedEffect(syncAttempt) {
+        if (episodes.isEmpty()) {
+            syncStatus = UpdatesSyncStatus.Loading
+            syncStatus = runCatching { repository.refreshFromRemote() }.fold(
+                onSuccess = { result ->
+                    when (result) {
+                        ContentSyncResult.OK, ContentSyncResult.PARTIAL -> UpdatesSyncStatus.Ready
+                        ContentSyncResult.OFFLINE -> UpdatesSyncStatus.Offline
+                        ContentSyncResult.ERROR -> UpdatesSyncStatus.Error
+                    }
+                },
+                onFailure = { UpdatesSyncStatus.Error },
+            )
+        } else {
+            syncStatus = UpdatesSyncStatus.Ready
+        }
+    }
+    LaunchedEffect(episodes.isNotEmpty()) {
+        if (episodes.isNotEmpty()) syncStatus = UpdatesSyncStatus.Ready
+    }
 
     val preferredIds = settings?.preferredChannelIds.orEmpty()
     val progressMap = remember(progress) { progress.associateBy(PlayProgress::episodeId) }
@@ -485,16 +513,43 @@ internal fun UpdatesScreen(
                 }
                 if (visibleEpisodes.isEmpty()) {
                     item {
+                        val emptyState = when {
+                            state.episodes.isEmpty() &&
+                                (syncStatus == UpdatesSyncStatus.Idle || syncStatus == UpdatesSyncStatus.Loading) ->
+                                MBContentState.Loading
+                            state.episodes.isEmpty() && syncStatus == UpdatesSyncStatus.Error -> MBContentState.Error
+                            state.episodes.isEmpty() &&
+                                (syncStatus == UpdatesSyncStatus.Offline || offline) -> MBContentState.Offline
+                            else -> MBContentState.Empty
+                        }
                         com.morningbrief.core.designsystem.MBStateView(
-                            state = MBContentState.Empty,
-                            title = "这个分类还没有更新",
-                            body = if (activeCategory.key == CATEGORY_PREFERRED) {
-                                "「我的偏爱」下还没有节目，先去首页选择频道，或查看全部更新。"
-                            } else {
-                                "「${activeCategory.label}」下暂时没有节目，试试其他分类。"
+                            state = emptyState,
+                            title = when (emptyState) {
+                                MBContentState.Loading -> "正在同步更新"
+                                MBContentState.Error -> "更新加载失败"
+                                MBContentState.Offline -> "当前处于离线状态"
+                                else -> "这个分类还没有更新"
                             },
-                            actionLabel = "查看全部",
-                            onAction = ::resetFilters,
+                            body = when (emptyState) {
+                                MBContentState.Loading -> "正在从服务器拉取频道和往期节目，本地缓存会先展示。"
+                                MBContentState.Error -> "服务器暂时不可用，请重试；已缓存的节目仍可浏览。"
+                                MBContentState.Offline -> "网络恢复后可重试；已下载节目仍可离线收听。"
+                                else -> if (activeCategory.key == CATEGORY_PREFERRED) {
+                                    "「我的偏爱」下还没有节目，先去首页选择频道，或查看全部更新。"
+                                } else {
+                                    "「${activeCategory.label}」下暂时没有节目，试试其他分类。"
+                                }
+                            },
+                            actionLabel = when (emptyState) {
+                                MBContentState.Error, MBContentState.Offline -> "重试"
+                                MBContentState.Empty -> "查看全部"
+                                else -> null
+                            },
+                            onAction = when (emptyState) {
+                                MBContentState.Error, MBContentState.Offline -> ({ syncAttempt += 1 })
+                                MBContentState.Empty -> ::resetFilters
+                                else -> null
+                            },
                             compact = true,
                         )
                     }

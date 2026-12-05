@@ -23,10 +23,17 @@ data class DetailUiState(
     val scriptExpanded: Boolean = false,
     val previousEpisodeId: String? = null,
     val nextEpisodeId: String? = null,
+    /** T07168：详情加载失败时展示统一 Error 态，而不是误报「节目不存在」。 */
+    val loadError: Boolean = false,
     /** 顶部轮播：正文内嵌图 + 节目级 images + 分段封面，按小程序口径去重排序。 */
     val carouselImages: List<String> = emptyList(),
     /** 与文稿段落 / 逐句时间轴同序的分段配图，空串表示该段无图。 */
     val segmentCovers: List<String?> = emptyList(),
+)
+
+private data class DetailLoadStatus(
+    val loading: Boolean = true,
+    val error: Boolean = false,
 )
 
 private data class ScriptVisuals(
@@ -39,6 +46,7 @@ class DetailViewModel(
     private val episodeId: String,
 ) : ViewModel() {
     private val scriptVisuals = MutableStateFlow(ScriptVisuals())
+    private val loadStatus = MutableStateFlow(DetailLoadStatus())
 
     init {
         reload()
@@ -48,7 +56,8 @@ class DetailViewModel(
     fun reload() {
         // 历史列表项不含音频/文稿：打开详情时懒加载补齐，写回缓存后 UI 自动更新。
         viewModelScope.launch {
-            runCatching { repository.refreshEpisodeFromRemote(episodeId) }
+            loadStatus.value = DetailLoadStatus(loading = true, error = false)
+            val refreshed = runCatching { repository.refreshEpisodeFromRemote(episodeId) }.getOrNull()
             runCatching { repository.loadScriptPayload(episodeId) }.getOrNull()?.let { payload ->
                 val episode = repository.episodes().firstOrNull()?.firstOrNull { it.id == episodeId }
                 scriptVisuals.value = ScriptVisuals(
@@ -60,6 +69,12 @@ class DetailViewModel(
                     segmentCovers = payload.segmentCovers,
                 )
             }
+            // 有缓存时即使远端刷新失败也继续展示缓存；只有「本地没有 + 远端失败」才算 Error。
+            val hasEpisode = runCatching { repository.episode(episodeId) }.getOrNull() != null
+            loadStatus.value = DetailLoadStatus(
+                loading = false,
+                error = !hasEpisode && refreshed == null,
+            )
         }
     }
 
@@ -92,8 +107,10 @@ class DetailViewModel(
         )
     }
 
-    val uiState: StateFlow<DetailUiState> = combine(contentState, scriptVisuals) { base, visuals ->
+    val uiState: StateFlow<DetailUiState> = combine(contentState, scriptVisuals, loadStatus) { base, visuals, load ->
         base.copy(
+            loading = load.loading,
+            loadError = load.error,
             carouselImages = visuals.carouselImages,
             segmentCovers = visuals.segmentCovers,
         )

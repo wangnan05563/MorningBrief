@@ -195,10 +195,23 @@ fun DetailScreen(
         }
         if (episode == null) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                val emptyState = when {
+                    offline -> MBContentState.Offline
+                    state.loadError -> MBContentState.Error
+                    else -> MBContentState.Empty
+                }
                 MBStateView(
-                    state = MBContentState.Empty,
-                    title = "节目不存在或已下线",
-                    body = "可能已被频道下架，也可能还没同步到本机。",
+                    state = emptyState,
+                    title = when (emptyState) {
+                        MBContentState.Offline -> "当前处于离线状态"
+                        MBContentState.Error -> "节目加载失败"
+                        else -> "节目不存在或已下线"
+                    },
+                    body = when (emptyState) {
+                        MBContentState.Offline -> "网络恢复后可重试；已下载节目仍可从本机播放。"
+                        MBContentState.Error -> "服务器暂时不可用，请重试；已缓存的内容仍可播放。"
+                        else -> "可能已被频道下架，也可能还没同步到本机。"
+                    },
                     actionLabel = "重试",
                     onAction = onRetry,
                     modifier = Modifier.testTag("detail-empty-state"),

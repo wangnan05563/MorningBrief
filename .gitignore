@@ -321,6 +321,10 @@ vite.config.ts.timestamp-*.mjs
 
 # Android Kotlin 编译诊断缓存
 apps/android/.kotlin/
+# JVM / Kotlin daemon 崩溃转储（本机诊断产物，不入库）
+hs_err_pid*.log
+replay_pid*.log
+*.hprof
 # Android 调试安装包与自动化截图（构建/验证产物，可重建，不入库）
 *.apk
 *.aab

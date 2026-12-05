@@ -163,7 +163,13 @@ fun PlayerRoute(
                     modifier = Modifier.testTag("playerCollapse"),
                 )
                 Text(
-                    text = if (state.isPlaying) "正在播放" else if (state.episode != null) "已暂停" else "播放器",
+                    text = when {
+                        state.isBuffering -> "缓冲中"
+                        state.error != null -> "播放失败"
+                        state.isPlaying -> "正在播放"
+                        state.episode != null -> "已暂停"
+                        else -> "播放器"
+                    },
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = MorningBriefFontWeights.semiBold,
                     color = colors.textPrimary,
@@ -260,6 +266,9 @@ fun PlayerRoute(
                 Text(formatTime(dragPosition.toLong()), style = MaterialTheme.typography.labelMedium, color = colors.textSecondary)
                 Text(formatTime(state.durationMs), style = MaterialTheme.typography.labelMedium, color = colors.textSecondary)
             }
+            if (state.isBuffering) {
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth().testTag("playerBuffering"))
+            }
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -329,9 +338,6 @@ fun PlayerRoute(
                 modifier = Modifier.testTag("playerQueueSummary"),
             )
 
-            if (state.isBuffering) {
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-            }
             state.error?.let { error ->
                 val title = when (state.errorKind) {
                     PlaybackErrorKind.OFFLINE -> "当前无网络"

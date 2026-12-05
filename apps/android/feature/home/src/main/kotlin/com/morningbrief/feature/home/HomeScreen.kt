@@ -277,17 +277,37 @@ fun HomeScreen(
                 ?.id
                 ?.let { id -> state.channels.firstOrNull { it.id == id } }
             item {
+                // T07168：无内容时按同步结果展示统一错误/离线态，不再一律当空内容。
+                val emptyState = when {
+                    offline || state.syncResult == ContentSyncResult.OFFLINE -> MBContentState.Offline
+                    state.syncResult == ContentSyncResult.ERROR -> MBContentState.Error
+                    else -> MBContentState.Empty
+                }
                 MBStateView(
-                    state = MBContentState.Empty,
-                    title = activeChannel?.let { "「${it.name}」今天还没有更新" }
-                        ?: "今天还没有更新的节目",
-                    body = if (activeChannel != null) {
-                        "这个频道今天还没有更新，试试其他频道或去频道更新看看。"
-                    } else {
-                        "去频道更新看看历史节目，或稍后下拉刷新。"
+                    state = emptyState,
+                    title = when (emptyState) {
+                        MBContentState.Offline -> "当前处于离线状态"
+                        MBContentState.Error -> "今日内容加载失败"
+                        else -> activeChannel?.let { "「${it.name}」今天还没有更新" }
+                            ?: "今天还没有更新的节目"
                     },
-                    actionLabel = "查看全部频道",
-                    onAction = { onSelectFilter(HomeFilter.All) },
+                    body = when (emptyState) {
+                        MBContentState.Offline -> "网络恢复后可下拉刷新；已下载节目仍可离线收听。"
+                        MBContentState.Error -> "服务器暂时不可用，请重试；已缓存内容仍可浏览。"
+                        else -> if (activeChannel != null) {
+                            "这个频道今天还没有更新，试试其他频道或去频道更新看看。"
+                        } else {
+                            "去频道更新看看历史节目，或稍后下拉刷新。"
+                        }
+                    },
+                    actionLabel = when (emptyState) {
+                        MBContentState.Empty -> "查看全部频道"
+                        else -> "重试"
+                    },
+                    onAction = when (emptyState) {
+                        MBContentState.Empty -> ({ onSelectFilter(HomeFilter.All) })
+                        else -> onRefresh
+                    },
                     compact = true,
                 )
             }
