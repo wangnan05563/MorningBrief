@@ -40,6 +40,18 @@ class SettingsRepository(private val store: SettingsDataStore) {
 
     suspend fun setPreferredChannels(ids: Set<String>) = store.setPreferredChannels(ids)
 
+    suspend fun dismissPreferenceCard() = store.update {
+        it[SettingsKeys.preferenceCardDismissed] = true
+    }
+
+    suspend fun setHomeHiddenModules(ids: Set<String>) = store.update {
+        it[SettingsKeys.homeHiddenModules] = ids
+    }
+
+    suspend fun setListeningPlan(json: String) = store.update {
+        if (json.isBlank()) it.remove(SettingsKeys.listeningPlan) else it[SettingsKeys.listeningPlan] = json
+    }
+
     suspend fun setUserJson(value: String?) = store.setUserJson(value)
 
     suspend fun setSpeed(value: Float) = store.update { it[SettingsKeys.defaultSpeed] = value }

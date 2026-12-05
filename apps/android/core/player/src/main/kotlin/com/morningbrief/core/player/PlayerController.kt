@@ -59,5 +59,15 @@ interface PlayerController {
     /** 冷启动恢复队列但不自动播放：用户主动停止过的播放器不能在后台复活。 */
     fun restoreQueue(episodes: List<Episode>, positionMs: Long = 0L)
 
+    /**
+     * T07177：按完整收听计划恢复（队列顺序 + 当前项 + 进度 + 倍速）。
+     * 默认实现退化为 [restoreQueue]；具备索引能力的播放内核可覆写。
+     */
+    fun restorePlan(plan: ListeningPlan, episodes: List<Episode>) {
+        if (episodes.isEmpty()) return
+        restoreQueue(episodes, plan.positionMs)
+        if (plan.speed != 1f) setSpeed(plan.speed)
+    }
+
     fun release()
 }

@@ -276,7 +276,7 @@ class MediaPlaybackController(
         if (fromIndex !in queue.indices || toIndex !in queue.indices) return
         val currentId = queue.getOrNull(index)?.id
         val position = player.currentPosition
-        val wasPlaying = player.isPlaying
+        val wasPlaying = player.playWhenReady
         val mutable = queue.toMutableList()
         val moved = mutable.removeAt(fromIndex)
         mutable.add(toIndex, moved)
@@ -294,7 +294,7 @@ class MediaPlaybackController(
         if (removedIndex < 0) return
         val removedCurrent = removedIndex == index
         val position = player.currentPosition
-        val wasPlaying = player.isPlaying
+        val wasPlaying = player.playWhenReady
         queue = queue.filterNot { it.id == episodeId }
         if (queue.isEmpty()) {
             index = -1
@@ -312,8 +312,13 @@ class MediaPlaybackController(
         }.coerceIn(0, queue.lastIndex)
         player.setMediaItems(queue.map(::toMediaItem), index, if (removedCurrent) 0L else position)
         player.prepare()
-        player.playWhenReady = wasPlaying && removedCurrent
-        if (removedCurrent) player.play()
+        if (removedCurrent) {
+            // 删除正在播放的条目后按产品约定自动播放下一条；即使删除前是暂停也主动起播。
+            player.play()
+        } else {
+            // 删除其他条目只重建播放列表，保留原来的播放/暂停状态。
+            player.playWhenReady = wasPlaying
+        }
         startTicker()
         publish()
         persist()
@@ -341,6 +346,29 @@ class MediaPlaybackController(
             player.setMediaItems(episodes.map(::toMediaItem), 0, positionMs.coerceAtLeast(0L))
             player.prepare()
             // 进程被系统回收时若上一次是「正在播」，恢复队列后继续播；用户主动暂停则保持暂停。
+            val resume = activePrefs.getBoolean(KEY_ACTIVE, false)
+            player.playWhenReady = resume
+            if (resume) startTicker()
+            publish()
+        }
+    }
+
+    override fun restorePlan(plan: ListeningPlan, episodes: List<Episode>) {
+        if (episodes.isEmpty() || queue.isNotEmpty()) return
+        val normalized = plan.normalized()
+        val ordered = normalized.episodeIds.mapNotNull { id -> episodes.firstOrNull { it.id == id } }
+            .ifEmpty { episodes }
+        val startIndex = ordered.indexOfFirst { it.id == normalized.episodeIds.getOrNull(normalized.currentIndex) }
+            .takeIf { it >= 0 } ?: 0
+        scope.launch {
+            localUris = withContext(Dispatchers.IO) { loadLocalUris() }
+            if (queue.isNotEmpty()) return@launch
+            queue = ordered
+            index = startIndex
+            player.setMediaItems(ordered.map(::toMediaItem), startIndex, normalized.positionMs.coerceAtLeast(0L))
+            player.setPlaybackSpeed(normalized.speed)
+            _state.update { it.copy(speed = normalized.speed) }
+            player.prepare()
             val resume = activePrefs.getBoolean(KEY_ACTIVE, false)
             player.playWhenReady = resume
             if (resume) startTicker()
@@ -412,10 +440,16 @@ class MediaPlaybackController(
     private fun publish() {
         val episode = queue.getOrNull(index)
         val duration = player.duration.takeIf { it > 0 } ?: episode?.durationMs ?: 0L
+        // 缓冲或切歌的瞬间 isPlaying 会短暂为 false；此时 playWhenReady 仍为 true，
+        // 界面不应闪成「已暂停」。只有用户暂停、被音频焦点抑制或播放结束才算暂停。
+        val playing = player.playWhenReady &&
+            player.playbackSuppressionReason == Player.PLAYBACK_SUPPRESSION_REASON_NONE &&
+            player.playbackState != Player.STATE_IDLE &&
+            player.playbackState != Player.STATE_ENDED
         _state.update {
             PlaybackState(
                 episode = episode,
-                isPlaying = player.isPlaying,
+                isPlaying = playing,
                 isBuffering = player.playbackState == Player.STATE_BUFFERING,
                 positionMs = player.currentPosition.coerceAtLeast(0L),
                 durationMs = duration,
@@ -445,8 +479,17 @@ class MediaPlaybackController(
             updatedAt = System.currentTimeMillis(),
         )
         val ids = queue.map { it.id }
+        val settings = settingsRepository
+        val plan = ListeningPlan(
+            episodeIds = ids,
+            currentIndex = index,
+            positionMs = position,
+            speed = player.playbackParameters.speed,
+            updatedAt = progress.updatedAt,
+        )
         scope.launch(Dispatchers.IO) {
             runCatching { repo.saveProgress(progress, ids) }
+            if (settings != null) runCatching { settings.setListeningPlan(plan.encode()) }
         }
     }
 

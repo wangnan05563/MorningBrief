@@ -27,8 +27,9 @@ import kotlin.math.sin
  * 组件只传 [MBVector] 与颜色；避免不同页面混用 emoji/glyph 造成视觉漂移（T06542）。
  */
 enum class MBVector {
-    Play, Pause, Next, Sun, Refresh, Person, Search, Back, More, Close,
-    Download, Heart, Comment, Queue, Chevron, Clock, Book, Chart, Grid, Star,
+    Play, Pause, Next, Previous, Sun, Refresh, Person, Search, Back, More, Close,
+    Download, Heart, Comment, Queue, Chevron, ChevronDown, Reorder, Reader, Headphones,
+    Clock, Book, Chart, Grid, Star,
     Check, Plus, Settings,
 }
 
@@ -36,6 +37,7 @@ object MBIcon {
     val Play = MBVector.Play
     val Pause = MBVector.Pause
     val Next = MBVector.Next
+    val Previous = MBVector.Previous
     val Sun = MBVector.Sun
     val Refresh = MBVector.Refresh
     val Person = MBVector.Person
@@ -48,6 +50,10 @@ object MBIcon {
     val Comment = MBVector.Comment
     val Queue = MBVector.Queue
     val Chevron = MBVector.Chevron
+    val ChevronDown = MBVector.ChevronDown
+    val Reorder = MBVector.Reorder
+    val Reader = MBVector.Reader
+    val Headphones = MBVector.Headphones
     val Clock = MBVector.Clock
     val Book = MBVector.Book
     val Chart = MBVector.Chart
@@ -183,6 +189,59 @@ fun MBIconVector(
                 line(0.2f, 0.73f, 0.5f, 0.73f, thin)
                 line(0.75f, 0.58f, 0.75f, 0.86f, thin)
                 line(0.75f, 0.58f, 0.88f, 0.5f, thin)
+            }
+            MBVector.Previous -> {
+                val path = Path().apply {
+                    moveTo(w * 0.76f, h * 0.28f)
+                    lineTo(w * 0.36f, h * 0.5f)
+                    lineTo(w * 0.76f, h * 0.72f)
+                    close()
+                }
+                drawPath(path, color)
+                line(0.24f, 0.28f, 0.24f, 0.72f)
+            }
+            MBVector.ChevronDown -> {
+                line(0.22f, 0.38f, 0.5f, 0.66f)
+                line(0.5f, 0.66f, 0.78f, 0.38f)
+            }
+            MBVector.Reorder -> {
+                line(0.2f, 0.3f, 0.8f, 0.3f, thin)
+                line(0.2f, 0.5f, 0.8f, 0.5f, thin)
+                line(0.2f, 0.7f, 0.8f, 0.7f, thin)
+                drawCircle(color, w * 0.035f, Offset(w * 0.1f, h * 0.3f))
+                drawCircle(color, w * 0.035f, Offset(w * 0.1f, h * 0.5f))
+                drawCircle(color, w * 0.035f, Offset(w * 0.1f, h * 0.7f))
+            }
+            MBVector.Reader -> {
+                line(0.24f, 0.24f, 0.76f, 0.24f, thin)
+                line(0.24f, 0.42f, 0.76f, 0.42f, thin)
+                line(0.24f, 0.6f, 0.62f, 0.6f, thin)
+                line(0.24f, 0.78f, 0.5f, 0.78f, thin)
+            }
+            MBVector.Headphones -> {
+                drawArc(
+                    color,
+                    180f,
+                    180f,
+                    false,
+                    Offset(w * 0.18f, h * 0.18f),
+                    Size(w * 0.64f, h * 0.64f),
+                    style = Stroke(stroke),
+                )
+                drawRoundRect(
+                    color,
+                    Offset(w * 0.2f, h * 0.48f),
+                    Size(w * 0.12f, h * 0.28f),
+                    CornerRadius(2.dp.toPx()),
+                    style = Stroke(thin),
+                )
+                drawRoundRect(
+                    color,
+                    Offset(w * 0.68f, h * 0.48f),
+                    Size(w * 0.12f, h * 0.28f),
+                    CornerRadius(2.dp.toPx()),
+                    style = Stroke(thin),
+                )
             }
             MBVector.Chevron -> {
                 line(0.2f, 0.5f, 0.8f, 0.5f)

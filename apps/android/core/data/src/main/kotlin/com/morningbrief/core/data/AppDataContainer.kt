@@ -48,8 +48,39 @@ class AppDataContainer(
     val settingsDataStore: SettingsDataStore by lazy { SettingsDataStore(appContext) }
     val tokenStore: EncryptedTokenStore by lazy { EncryptedTokenStore(appContext) }
 
+    /** T07165：本地优先埋点，文件落盘，不阻塞主线程之外的启动流程。 */
+    val analytics: AnalyticsTracker by lazy { AnalyticsTracker(appContext) }
+
     private val discoveryStore = DataStoreDiscoveryStore(settingsDataStore)
     private val discoveryMutex = Mutex()
+
+    /**
+     * T07174：隐私同意的进程内缓存，供非挂起的 remoteEnabled 网关判断。
+     * 默认 false（失败关闭）；设置流一到就同步，撤回同意后所有远端请求立即停。
+     */
+    @Volatile
+    private var privacyConsentGranted: Boolean = false
+
+    /** 首轮地址发现只跑一次；隐私同意前绝不发起探测。 */
+    private val discoveryReady = kotlinx.coroutines.CompletableDeferred<Unit>()
+    @Volatile
+    private var discoveryStarted = false
+
+    private fun launchDiscoveryOnce() {
+        if (discoveryStarted) return
+        discoveryStarted = true
+        downloadScope.launch {
+            runCatching { discovery.discover() }
+            discoveryReady.complete(Unit)
+        }
+    }
+
+    private val privacyObserver = downloadScope.launch {
+        settingsDataStore.settings.collect { settings ->
+            privacyConsentGranted = settings.privacyConsent
+            if (settings.privacyConsent) launchDiscoveryOnce()
+        }
+    }
 
     // 供设置页展示与手动改址；release 构建内部仍跳过发现直连公网兜底。
     val discovery = ServerDiscovery(
@@ -59,7 +90,12 @@ class AppDataContainer(
     )
 
     /** 后台完成一轮地址发现；失败静默，[contentApi] 侧会回退公网兜底。 */
-    private val discoveryJob = downloadScope.launch { runCatching { discovery.discover() } }
+    private suspend fun awaitDiscovery() {
+        if (privacyConsentGranted) {
+            launchDiscoveryOnce()
+            runCatching { kotlinx.coroutines.withTimeoutOrNull(9_000L) { discoveryReady.await() } }
+        }
+    }
 
     val currentServerBaseUrl: String get() = discovery.currentBaseUrl
 
@@ -70,7 +106,16 @@ class AppDataContainer(
     suspend fun updateManualServerUrl(raw: String?): ManualServerUpdate? {
         val trimmed = raw?.trim().orEmpty()
         val normalized = if (trimmed.isEmpty()) null else discovery.normalize(trimmed) ?: return null
-        discoveryJob.join()
+        privacyConsentGranted = runCatching { settingsDataStore.current().privacyConsent }
+            .getOrDefault(privacyConsentGranted)
+        if (!privacyConsentGranted) {
+            // T07174：未同意隐私政策时只落盘地址，不做任何地址探测/内容同步。
+            return discoveryMutex.withLock {
+                discoveryStore.setManualBaseUrl(normalized)
+                ManualServerUpdate(normalizedBaseUrl = normalized, effectiveBaseUrl = normalized ?: discovery.currentBaseUrl)
+            }
+        }
+        awaitDiscovery()
         return discoveryMutex.withLock {
             discoveryStore.setManualBaseUrl(normalized)
             val effective = runCatching { discovery.discover() }.getOrDefault(discovery.currentBaseUrl)
@@ -104,7 +149,7 @@ class AppDataContainer(
     private var cachedNetworkClient: NetworkClient? = null
 
     private suspend fun networkClient(): NetworkClient {
-        discoveryJob.join()
+        awaitDiscovery()
         cachedNetworkClient?.let { return it }
         val baseUrl = discovery.currentBaseUrl
         // 明文只放行 debug 构建 + 实际是 http 的开发地址；release 下 NetworkConfig 自行拒绝
@@ -156,7 +201,7 @@ class AppDataContainer(
         ContentRepository(
             local = localContentRepository,
             remote = RetrofitRemoteContentSource { contentApi() },
-            remoteEnabled = { remoteSyncEnabled },
+            remoteEnabled = { remoteSyncEnabled && privacyConsentGranted },
             userDataSync = userDataSync,
         )
     }

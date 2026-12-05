@@ -28,6 +28,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.morningbrief.core.designsystem.MBIcon
+import com.morningbrief.core.designsystem.MBIconVector
 import com.morningbrief.core.designsystem.MorningBriefDimensions
 import com.morningbrief.core.designsystem.MorningBriefSpacing
 import com.morningbrief.core.player.PlaybackState
@@ -118,10 +120,11 @@ fun DriveScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(modifier = Modifier.padding(end = MorningBriefSpacing.sm)) {
-                        Text(
-                            if (current) "▶" else "·",
-                            style = MaterialTheme.typography.titleLarge,
+                        MBIconVector(
+                            icon = if (current) MBIcon.Play else MBIcon.Headphones,
                             color = MaterialTheme.colorScheme.primary,
+                            size = 20.dp,
+                            contentDescription = if (current) "正在播放" else "待播",
                         )
                     }
                     Text(

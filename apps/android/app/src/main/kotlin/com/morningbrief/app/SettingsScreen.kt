@@ -85,11 +85,12 @@ fun SettingsScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val messenger = com.morningbrief.core.designsystem.LocalMBMessenger.current
     val persistSetting: (suspend () -> Unit) -> Unit = { block ->
         scope.launch {
             runCatching { block() }.onFailure {
                 // 写入失败时 DataStore 不会发出新值，开关自然回到操作前状态；这里只负责提示。
-                android.widget.Toast.makeText(context, "设置保存失败，已恢复原状态", android.widget.Toast.LENGTH_SHORT).show()
+                messenger?.show("设置保存失败，已恢复原状态")
             }
         }
     }
@@ -100,6 +101,7 @@ fun SettingsScreen(
     }
     var showClearCache by remember { mutableStateOf(false) }
     var showMore by remember { mutableStateOf(false) }
+    var showHomeLayout by remember { mutableStateOf(false) }
     var showServerDialog by remember { mutableStateOf(false) }
     var effectiveServerUrl by remember { mutableStateOf(container.currentServerBaseUrl) }
     val listState = rememberLazyListState()
@@ -203,6 +205,18 @@ fun SettingsScreen(
                         modifier = Modifier.testTag("setting-dynamic-color"),
                         onChange = { value ->
                             persistSetting { container.settingsRepository.setDynamicColor(value) }
+                        },
+                    )
+                    GroupDivider()
+                    MBSettingRow(
+                        title = "首页布局",
+                        subtitle = settings?.homeHiddenModules?.let { hidden ->
+                            if (hidden.isEmpty()) "全部模块展示中" else "已隐藏 ${hidden.size} 个模块"
+                        } ?: "全部模块展示中",
+                        modifier = Modifier.testTag("setting-home-layout"),
+                        onClick = { showHomeLayout = true },
+                        trailing = {
+                            Text("调整", style = MaterialTheme.typography.labelLarge, color = colors.brand)
                         },
                     )
                 }
@@ -429,6 +443,48 @@ fun SettingsScreen(
         }
     }
 
+    if (showHomeLayout) {
+        val hidden = settings?.homeHiddenModules.orEmpty()
+        AlertDialog(
+            onDismissRequest = { showHomeLayout = false },
+            title = { Text("首页布局") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.xs)) {
+                    Text(
+                        "关闭后首页不再展示该模块，随时可以在这里恢复。",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.textSecondary,
+                    )
+                    com.morningbrief.feature.home.HomeModuleIds.all.forEach { id ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = com.morningbrief.feature.home.HomeModuleIds.label(id),
+                                modifier = Modifier.weight(1f),
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                            Switch(
+                                checked = id !in hidden,
+                                modifier = Modifier.testTag("home-module-$id"),
+                                onCheckedChange = { visible ->
+                                    persistSetting {
+                                        container.settingsRepository.setHomeHiddenModules(
+                                            if (visible) hidden - id else hidden + id,
+                                        )
+                                    }
+                                },
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showHomeLayout = false }) { Text("完成") }
+            },
+        )
+    }
     if (showClearCache) {
         AlertDialog(
             onDismissRequest = { showClearCache = false },
@@ -440,7 +496,7 @@ fun SettingsScreen(
                         showClearCache = false
                         context.cacheDir.deleteRecursively()
                         context.externalCacheDir?.deleteRecursively()
-                        android.widget.Toast.makeText(context, "缓存已清除", android.widget.Toast.LENGTH_SHORT).show()
+                        messenger?.show("缓存已清除")
                     },
                 ) { Text("清除", color = colors.danger) }
             },
@@ -459,16 +515,11 @@ fun SettingsScreen(
                 scope.launch {
                     val result = container.updateManualServerUrl(input)
                     if (result == null) {
-                        android.widget.Toast.makeText(
-                            context,
-                            "地址格式无效，请检查协议、主机或端口",
-                            android.widget.Toast.LENGTH_SHORT,
-                        ).show()
+                        messenger?.show("地址格式无效，请检查协议、主机或端口")
                     } else {
                         effectiveServerUrl = result.effectiveBaseUrl
                         showServerDialog = false
-                        android.widget.Toast.makeText(
-                            context,
+                        messenger?.show(
                             when {
                                 result.normalizedBaseUrl == null ->
                                     "已恢复自动发现：${result.effectiveBaseUrl}"
@@ -477,8 +528,8 @@ fun SettingsScreen(
                                 else ->
                                     "手动地址不可达，已回退：${result.effectiveBaseUrl}"
                             },
-                            android.widget.Toast.LENGTH_LONG,
-                        ).show()
+                            long = true,
+                        )
                     }
                 }
             },
@@ -743,7 +794,7 @@ private fun SettingSegment(
                 .background(if (selected) colors.brand else Color.Transparent)
                 .padding(horizontal = MorningBriefSpacing.compact, vertical = MorningBriefSpacing.xs),
             style = MaterialTheme.typography.labelLarge,
-            color = if (selected) Color.White else colors.textSecondary,
+            color = if (selected) colors.onBrand else colors.textSecondary,
         )
     }
 }
@@ -837,3 +888,4 @@ private fun buildAccountSubtitle(settings: AppSettings?, guestMode: Boolean, off
 
 private fun formatSettingsDate(millis: Long): String =
     java.text.SimpleDateFormat("MM-dd HH:mm", java.util.Locale.CHINA).format(java.util.Date(millis))
+

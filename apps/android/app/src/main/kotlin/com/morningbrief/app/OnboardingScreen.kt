@@ -20,45 +20,34 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.morningbrief.core.designsystem.MorningBriefColors
 import com.morningbrief.core.designsystem.MorningBriefSpacing
 
-private val ChannelChoices = listOf(
-    "news" to "新闻早报",
-    "books" to "每日听书",
-    "english" to "英语晨读",
-    "tech" to "科技前沿",
-)
-
 /**
- * 首启五步：隐私同意 → 产品价值 → 绑定账号（可跳过）→ 偏爱频道 → 通知/后台说明。
- * 本任务不接真实配对，绑定步骤只做说明与游客入口。
+ * T07172：首启只保留「隐私同意 → 产品价值走马灯」两步，完成或跳过都直达首页。
+ *
+ * 绑定账号与通知权限不再拦截首启：绑定在「我的」里按需完成，通知权限在用户
+ * 真正开启「新节目提醒」时申请；偏爱频道改为首页卡片（先体验，后设置）。
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun OnboardingScreen(
     privacyAccepted: Boolean,
@@ -67,17 +56,22 @@ fun OnboardingScreen(
     onBindingOnboarded: () -> Unit,
     onFinish: (Set<String>) -> Unit,
     autoAdvanceCarousel: Boolean = true,
+    onEvent: (String, Map<String, String>) -> Unit = { _, _ -> },
 ) {
     var step by rememberSaveable { mutableIntStateOf(if (privacyAccepted) 1 else 0) }
-    var selectedChannels by remember { mutableStateOf(emptySet<String>()) }
+
+    fun finish() {
+        onEvent("onboarding_complete", mapOf("step" to step.toString()))
+        onFinish(emptySet())
+    }
 
     BackHandler {
         when (step) {
-            0 -> onGuestContinue()
-            1 -> onFinish(emptySet())
-            2 -> step = 1
-            3 -> step = 2
-            4 -> step = 3
+            0 -> {
+                onEvent("privacy_decline", emptyMap())
+                onGuestContinue()
+            }
+            else -> finish()
         }
     }
 
@@ -85,10 +79,7 @@ fun OnboardingScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                // T06840：首启页不在 MainScaffold 的 content 内，必须自己让位。
-                // safeDrawing = 状态栏 + 导航栏/手势条 + 刘海/挖孔 + ime：
-                // 顶部标题不再压到状态栏下，底部「完成」按钮不被手势条盖住，
-                // 键盘弹出时按钮被顶到键盘之上；折叠屏/分屏的窗口尺寸变化由同一套 inset 适配。
+                .testTag("onboarding-screen")
                 .windowInsetsPadding(WindowInsets.safeDrawing)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = MorningBriefSpacing.lg, vertical = MorningBriefSpacing.xl),
@@ -100,52 +91,44 @@ fun OnboardingScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 BrandMark()
-                if (step in 1..4) {
-                    TextButton(onClick = {
-                        when {
-                            step == 1 -> onFinish(emptySet())
-                            step == 3 -> onFinish(selectedChannels)
-                            else -> step = 4
-                        }
-                    }) {
+                if (step == 1) {
+                    TextButton(
+                        onClick = {
+                            onEvent("onboarding_step", mapOf("step" to "1", "action" to "skip"))
+                            finish()
+                        },
+                        modifier = Modifier.testTag("onboardingSkip"),
+                    ) {
                         Text("跳过")
                     }
                 }
             }
 
-            StepDots(current = step, total = 5)
+            StepDots(current = step, total = 2)
 
             when (step) {
                 0 -> PrivacyStep(
                     onAccept = {
+                        onEvent("onboarding_step", mapOf("step" to "0", "action" to "accept"))
                         onPrivacyAccepted()
                         step = 1
                     },
-                    onDecline = onGuestContinue,
+                    onDecline = {
+                        onEvent("privacy_decline", emptyMap())
+                        onGuestContinue()
+                    },
                 )
                 1 -> OnboardingFeatureCarousel(
                     autoAdvance = autoAdvanceCarousel,
-                    onContinueSetup = { step = 2 },
-                    onFinish = { onFinish(emptySet()) },
-                )
-                2 -> BindingStep(
-                    onContinue = {
-                        onBindingOnboarded()
-                        step = 3
+                    onContinueSetup = {
+                        onEvent("onboarding_step", mapOf("step" to "1", "action" to "experience_first"))
+                        finish()
+                    },
+                    onFinish = {
+                        onEvent("onboarding_step", mapOf("step" to "1", "action" to "finish"))
+                        finish()
                     },
                 )
-                3 -> PreferredStep(
-                    selected = selectedChannels,
-                    onToggle = { id ->
-                        selectedChannels = if (id in selectedChannels) {
-                            selectedChannels - id
-                        } else {
-                            selectedChannels + id
-                        }
-                    },
-                    onContinue = { step = 4 },
-                )
-                4 -> PermissionStep(onFinish = { onFinish(selectedChannels) })
             }
         }
     }
@@ -221,12 +204,15 @@ private fun PrivacyStep(onAccept: () -> Unit, onDecline: () -> Unit) {
         }
         Button(
             onClick = onAccept,
-            modifier = Modifier.fillMaxWidth().height(56.dp),
+            modifier = Modifier.fillMaxWidth().height(56.dp).testTag("privacyAccept"),
             colors = ButtonDefaults.buttonColors(containerColor = MorningBriefColors.BrandBlue),
         ) {
             Text("同意并继续")
         }
-        TextButton(onClick = onDecline, modifier = Modifier.fillMaxWidth()) {
+        TextButton(
+            onClick = onDecline,
+            modifier = Modifier.fillMaxWidth().testTag("privacyDecline"),
+        ) {
             Text("暂不同意，仅使用本地功能")
         }
         Text(
@@ -236,95 +222,5 @@ private fun PrivacyStep(onAccept: () -> Unit, onDecline: () -> Unit) {
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
-    }
-}
-
-@Composable
-private fun BindingStep(onContinue: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.md)) {
-        Text("绑定微信小程序账号", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-        Text(
-            "绑定后可同步收藏与进度，并在手机上继续收听。配对码功能将在后续版本开放。",
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
-            Column(modifier = Modifier.padding(MorningBriefSpacing.lg)) {
-                Text("当前以游客身份使用", fontWeight = FontWeight.SemiBold)
-                Spacer(Modifier.height(MorningBriefSpacing.xs))
-                Text(
-                    "游客也能完整收听、收藏与下载；收藏与进度会同步到服务端匿名账号。",
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-        }
-        PrimaryButton(text = "先随便逛逛", onClick = onContinue)
-        TextButton(onClick = onContinue, modifier = Modifier.fillMaxWidth()) {
-            Text("稍后在我的页面绑定")
-        }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun PreferredStep(
-    selected: Set<String>,
-    onToggle: (String) -> Unit,
-    onContinue: () -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.md)) {
-        Text("选择你常听的频道", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-        Text(
-            "首页会优先展示这些频道，之后可以随时修改。",
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm)) {
-            ChannelChoices.forEach { (id, label) ->
-                FilterChip(
-                    selected = id in selected,
-                    onClick = { onToggle(id) },
-                    label = { Text(label) },
-                )
-            }
-        }
-        PrimaryButton(text = if (selected.isEmpty()) "先不选，继续" else "保存并继续", onClick = onContinue)
-    }
-}
-
-@Composable
-private fun PermissionStep(onFinish: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.md)) {
-        Text("通知与后台播放", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-        Text(
-            "我们不会在首启连续弹系统权限框。通知权限只会在你开启「新节目提醒」时申请；后台播放会在首次播放时说明。",
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-            Column(modifier = Modifier.padding(MorningBriefSpacing.lg), verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm)) {
-                Text("你可以随时改变主意", fontWeight = FontWeight.SemiBold)
-                Text(
-                    "拒绝通知不影响播放与下载；可在系统设置或「我的」中重新开启。",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        PrimaryButton(text = "完成，开始收听", onClick = onFinish)
-        TextButton(onClick = onFinish, modifier = Modifier.fillMaxWidth()) {
-            Text("以后再说")
-        }
-    }
-}
-
-@Composable
-private fun PrimaryButton(text: String, onClick: () -> Unit) {
-    Button(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth().height(56.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = MorningBriefColors.BrandBlue),
-    ) {
-        Text(text)
     }
 }

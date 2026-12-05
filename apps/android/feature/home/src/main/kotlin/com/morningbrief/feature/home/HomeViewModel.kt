@@ -36,6 +36,24 @@ sealed interface HomeFilter {
     data class Channel(val id: String) : HomeFilter
 }
 
+/** T07181：首页可配置显隐的模块 id，设置页与首页共用。 */
+object HomeModuleIds {
+    const val Continue = "continue"
+    const val Briefs = "briefs"
+    const val MorningListen = "morning_listen"
+    const val Featured = "featured"
+
+    val all = listOf(Continue, Briefs, MorningListen, Featured)
+
+    fun label(id: String): String = when (id) {
+        Continue -> "继续收听"
+        Briefs -> "今日速览"
+        MorningListen -> "一键晨听"
+        Featured -> "为你精选"
+        else -> id
+    }
+}
+
 private val todayLabelFormatter = DateTimeFormatter.ofPattern("M月d日 · EEEE", Locale.CHINA)
 
 /**
@@ -82,6 +100,11 @@ data class HomeUiState(
     val wifiOnlyAutoplay: Boolean = true,
     val sections: List<ChannelSection> = emptyList(),
     val preferredEmpty: Boolean = false,
+    val preferredChannelIds: Set<String> = emptySet(),
+    /** T07173：首启完成后在首页出现的偏爱卡片；保存或跳过后不再出现。 */
+    val preferenceCardVisible: Boolean = false,
+    /** T07181：设置页里被隐藏的首页模块。 */
+    val homeHiddenModules: Set<String> = emptySet(),
     val todayLabel: String = "",
     val syncResult: ContentSyncResult = ContentSyncResult.OK,
     val isRefreshing: Boolean = false,
@@ -143,6 +166,8 @@ class HomeViewModel(
             allChannels = channels,
             progress = progress,
             preferredIds = settings.preferredChannelIds,
+            preferenceCardDismissed = settings.preferenceCardDismissed,
+            hiddenModules = settings.homeHiddenModules,
             activeFilter = source.third,
             downloadedIds = source.first,
             queueIds = source.second,
@@ -188,11 +213,33 @@ class HomeViewModel(
         filter.value = value
     }
 
+    /** T07173：保存偏爱频道并收起卡片；空集合等同「先随便看看」。 */
+    fun savePreferredChannels(ids: Set<String>) {
+        viewModelScope.launch {
+            runCatching {
+                if (ids.isNotEmpty()) settingsRepository.setPreferredChannels(ids)
+                settingsRepository.dismissPreferenceCard()
+            }
+            _events.tryEmit(
+                if (ids.isEmpty()) "已跳过，随时可在「我的」里设置常听频道"
+                else "已保存 ${ids.size} 个常听频道，首页会优先展示",
+            )
+        }
+    }
+
+    fun dismissPreferenceCard() {
+        viewModelScope.launch {
+            runCatching { settingsRepository.dismissPreferenceCard() }
+        }
+    }
+
     private fun buildState(
         allEpisodes: List<Episode>,
         allChannels: List<Channel>,
         progress: List<PlayProgress>,
         preferredIds: Set<String>,
+        preferenceCardDismissed: Boolean,
+        hiddenModules: Set<String>,
         activeFilter: HomeFilter,
         downloadedIds: Set<String>,
         queueIds: Set<String>,
@@ -249,6 +296,9 @@ class HomeViewModel(
             wifiOnlyAutoplay = wifiOnlyAutoplay,
             sections = sections,
             preferredEmpty = preferredEmpty,
+            preferredChannelIds = preferredIds,
+            preferenceCardVisible = preferredIds.isEmpty() && !preferenceCardDismissed && allChannels.isNotEmpty(),
+            homeHiddenModules = hiddenModules,
             todayLabel = today.format(todayLabelFormatter),
             syncResult = sync.result,
             isRefreshing = sync.refreshing,

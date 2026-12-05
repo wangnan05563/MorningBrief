@@ -2,20 +2,23 @@ package com.morningbrief.feature.player
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -32,6 +35,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -45,22 +49,31 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.morningbrief.core.designsystem.LocalMorningBriefColors
+import com.morningbrief.core.designsystem.MBCoverPlaceholder
+import com.morningbrief.core.designsystem.MBIcon
+import com.morningbrief.core.designsystem.MBIconButton
+import com.morningbrief.core.designsystem.MBIconVector
 import com.morningbrief.core.designsystem.MorningBriefDimensions
 import com.morningbrief.core.designsystem.MorningBriefFontWeights
 import com.morningbrief.core.designsystem.MorningBriefSpacing
+import com.morningbrief.core.model.Episode
 import com.morningbrief.core.player.PlaybackErrorKind
 import com.morningbrief.core.player.PlaybackState
 import com.morningbrief.core.player.PlayerController
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import kotlin.math.abs
 
 private val speedOptions = listOf(0.75f, 1.0f, 1.25f, 1.5f, 2.0f, 2.5f, 3.0f)
 private val sleepOptions = listOf(15, 30, 60)
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlayerRoute(
     state: PlaybackState,
@@ -68,13 +81,18 @@ fun PlayerRoute(
     onBack: () -> Unit,
     onDriveMode: () -> Unit,
     onOpenDownloads: () -> Unit,
+    channelName: String = "",
+    openQueueInitially: Boolean = false,
 ) {
-    var showQueue by remember { mutableStateOf(false) }
+    var showQueue by remember { mutableStateOf(openQueueInitially) }
+    var showSpeed by remember { mutableStateOf(false) }
+    var showSleep by remember { mutableStateOf(false) }
     var dragTotal by remember { mutableFloatStateOf(0f) }
     var sleepMinutes by remember { mutableIntStateOf(0) }
     var sleepRemainingMs by remember { mutableFloatStateOf(0f) }
     var dragging by remember { mutableStateOf(false) }
     var dragPosition by remember { mutableFloatStateOf(0f) }
+    val colors = LocalMorningBriefColors.current
 
     LaunchedEffect(state.positionMs, dragging) {
         if (!dragging) dragPosition = state.positionMs.toFloat()
@@ -95,312 +113,557 @@ fun PlayerRoute(
         }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .testTag("playerScreen")
-            .background(
-                Brush.verticalGradient(
-                    listOf(
-                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
-                        MaterialTheme.colorScheme.background,
-                    ),
-                ),
-            )
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = MorningBriefSpacing.lg, vertical = MorningBriefSpacing.md),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.md),
-    ) {
-        FlowRow(
+    Box(modifier = Modifier.fillMaxSize()) {
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .pointerInput(Unit) {
-                    detectVerticalDragGestures(
-                        onDragStart = { dragTotal = 0f },
-                        onDragCancel = { dragTotal = 0f },
-                        onVerticalDrag = { change, amount ->
-                            change.consume()
-                            dragTotal += amount
-                        },
-                        onDragEnd = {
-                            if (dragTotal > 120f) onBack()
-                            dragTotal = 0f
-                        },
-                    )
-                },
-            horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
-            verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.xs),
+                .fillMaxSize()
+                .testTag("playerScreen")
+                .background(
+                    Brush.verticalGradient(
+                        listOf(
+                            colors.brandSoft.copy(alpha = 0.7f),
+                            colors.page,
+                        ),
+                    ),
+                )
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = MorningBriefSpacing.lg, vertical = MorningBriefSpacing.sm)
+                .padding(bottom = 88.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.md),
         ) {
-            TextButton(onClick = onBack, modifier = Modifier.testTag("playerCollapse")) {
-                Text("收起")
+            // 头图：收起 + 正在播放 + 队列入口；上滑收起。
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .pointerInput(Unit) {
+                        detectVerticalDragGestures(
+                            onDragStart = { dragTotal = 0f },
+                            onDragCancel = { dragTotal = 0f },
+                            onVerticalDrag = { change, amount ->
+                                change.consume()
+                                dragTotal += amount
+                            },
+                            onDragEnd = {
+                                if (dragTotal > 120f) onBack()
+                                dragTotal = 0f
+                            },
+                        )
+                    },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                MBIconButton(
+                    icon = MBIcon.ChevronDown,
+                    contentDescription = "收起播放器",
+                    onClick = onBack,
+                    modifier = Modifier.testTag("playerCollapse"),
+                )
+                Text(
+                    text = if (state.isPlaying) "正在播放" else if (state.episode != null) "已暂停" else "播放器",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = MorningBriefFontWeights.semiBold,
+                    color = colors.textPrimary,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(start = MorningBriefSpacing.sm),
+                )
+                TextButton(
+                    onClick = onDriveMode,
+                    modifier = Modifier.testTag("playerDriveButton"),
+                ) { Text("驾驶", color = colors.textSecondary) }
+                MBIconButton(
+                    icon = MBIcon.Queue,
+                    contentDescription = "打开收听计划，当前队列 ${state.queue.size} 条",
+                    onClick = { showQueue = true },
+                    modifier = Modifier.testTag("playerQueueButton"),
+                )
+            }
+
+            // 第一屏优先：封面 + 标题 + 频道/时长，一屏内能看到进度与控制。
+            Box(
+                modifier = Modifier
+                    .size(200.dp)
+                    .clip(RoundedCornerShape(MorningBriefDimensions.cornerLarge)),
+            ) {
+                MBCoverPlaceholder(
+                    label = state.episode?.title.orEmpty().ifBlank { "MB" },
+                    seed = state.episode?.channelId.orEmpty().ifBlank { "MorningBrief" },
+                    modifier = Modifier.fillMaxSize(),
+                    corner = MorningBriefDimensions.cornerLarge,
+                    textSize = 48,
+                )
             }
             Text(
-                "队列 ${state.queueIndex + 1}/${state.queueSize.coerceAtLeast(1)}",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                text = state.episode?.title ?: "还没有播放内容",
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = MorningBriefFontWeights.bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                color = colors.textPrimary,
+                modifier = Modifier.testTag("playerTitle"),
             )
-            TextButton(
-                onClick = onDriveMode,
-                modifier = Modifier.testTag("playerDriveButton"),
-            ) {
-                Text("驾驶")
-            }
-            TextButton(
-                onClick = { showQueue = true },
-                modifier = Modifier.testTag("playerQueueButton"),
-            ) {
-                Text("队列")
-            }
-        }
-
-        Box(
-            modifier = Modifier
-                .size(MorningBriefDimensions.playerCover)
-                .clip(RoundedCornerShape(MorningBriefDimensions.cornerLarge))
-                .background(MaterialTheme.colorScheme.primaryContainer),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text("♪", style = MaterialTheme.typography.displayLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
-        }
-        Text(
-            state.episode?.title ?: "还没有播放内容",
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = MorningBriefFontWeights.bold,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            state.episode?.channelId.orEmpty().ifBlank { "选择一期节目开始播放" },
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        if (state.usingOffline) {
-            Surface(
-                color = MaterialTheme.colorScheme.secondaryContainer,
-                shape = RoundedCornerShape(MorningBriefDimensions.cornerPill),
-                modifier = Modifier.testTag("playerOfflineBadge"),
-            ) {
-                Text(
-                    "已下载版本 · 离线播放",
-                    modifier = Modifier.padding(horizontal = MorningBriefSpacing.md, vertical = MorningBriefSpacing.xs),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                )
-            }
-        }
-
-        Slider(
-            value = dragPosition.coerceIn(0f, state.durationMs.toFloat().coerceAtLeast(1f)),
-            onValueChange = {
-                dragging = true
-                dragPosition = it
-            },
-            onValueChangeFinished = {
-                dragging = false
-                controller.seekTo(dragPosition.toLong())
-            },
-            valueRange = 0f..state.durationMs.toFloat().coerceAtLeast(1f),
-            modifier = Modifier
-                .fillMaxWidth()
-                .testTag("playerProgress"),
-        )
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(formatTime(dragPosition.toLong()), style = MaterialTheme.typography.labelMedium)
-            Text(formatTime(state.durationMs), style = MaterialTheme.typography.labelMedium)
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            TextButton(onClick = controller::previous, modifier = Modifier.testTag("playerPrevious")) {
-                Text("上一首", fontWeight = MorningBriefFontWeights.semiBold)
-            }
-            Button(
-                onClick = controller::toggle,
-                modifier = Modifier
-                    .size(MorningBriefDimensions.playButton)
-                    .testTag("playerToggle"),
-                shape = RoundedCornerShape(MorningBriefDimensions.cornerPill),
-                contentPadding = PaddingValues(),
-            ) {
-                Text(
-                    if (state.isPlaying) "暂停" else "播放",
-                    fontWeight = MorningBriefFontWeights.bold,
-                    style = MaterialTheme.typography.labelLarge,
-                    maxLines = 1,
-                    softWrap = false,
-                )
-            }
-            TextButton(onClick = controller::next, modifier = Modifier.testTag("playerNext")) {
-                Text("下一首", fontWeight = MorningBriefFontWeights.semiBold)
-            }
-        }
-        if (state.isBuffering) {
-            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-        }
-        state.error?.let { error ->
-            val title = when (state.errorKind) {
-                PlaybackErrorKind.OFFLINE -> "当前无网络"
-                PlaybackErrorKind.NETWORK -> "网络不稳定"
-                PlaybackErrorKind.SOURCE -> "音频源不可用"
-                null -> "播放失败"
-            }
-            Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
-                modifier = Modifier.testTag("playerErrorCard"),
-            ) {
-                Column(
-                    modifier = Modifier.padding(MorningBriefSpacing.md),
-                    verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
+            Text(
+                text = buildString {
+                    append(channelName.ifBlank { state.episode?.channelType?.label.orEmpty() })
+                    if (!state.episode?.date.isNullOrBlank()) {
+                        append(" · ")
+                        append(state.episode?.date)
+                    }
+                    if ((state.episode?.durationMs ?: 0L) > 0L) {
+                        append(" · ")
+                        append(formatTime(state.episode?.durationMs ?: 0L))
+                    }
+                }.trim(' ', '·'),
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.textSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.testTag("playerMeta"),
+            )
+            if (state.usingOffline) {
+                Surface(
+                    color = colors.brandSoft,
+                    shape = RoundedCornerShape(MorningBriefDimensions.cornerPill),
+                    modifier = Modifier.testTag("playerOfflineBadge"),
                 ) {
                     Text(
-                        title,
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        "已下载版本 · 离线播放",
+                        modifier = Modifier.padding(horizontal = MorningBriefSpacing.md, vertical = MorningBriefSpacing.xs),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = colors.brand,
                     )
+                }
+            }
+
+            Slider(
+                value = dragPosition.coerceIn(0f, state.durationMs.toFloat().coerceAtLeast(1f)),
+                onValueChange = {
+                    dragging = true
+                    dragPosition = it
+                },
+                onValueChangeFinished = {
+                    dragging = false
+                    controller.seekTo(dragPosition.toLong())
+                },
+                valueRange = 0f..state.durationMs.toFloat().coerceAtLeast(1f),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("playerProgress"),
+            )
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(formatTime(dragPosition.toLong()), style = MaterialTheme.typography.labelMedium, color = colors.textSecondary)
+                Text(formatTime(state.durationMs), style = MaterialTheme.typography.labelMedium, color = colors.textSecondary)
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                MBIconButton(
+                    icon = MBIcon.Previous,
+                    contentDescription = "上一集",
+                    onClick = controller::previous,
+                    modifier = Modifier.testTag("playerPrevious"),
+                )
+                Button(
+                    onClick = controller::toggle,
+                    modifier = Modifier
+                        .size(MorningBriefDimensions.playButton)
+                        .testTag("playerToggle"),
+                    shape = RoundedCornerShape(MorningBriefDimensions.cornerPill),
+                    contentPadding = PaddingValues(),
+                ) {
                     Text(
-                        error,
-                        color = MaterialTheme.colorScheme.onErrorContainer,
-                        modifier = Modifier.testTag("playerErrorMessage"),
+                        if (state.isPlaying) "暂停" else "播放",
+                        fontWeight = MorningBriefFontWeights.bold,
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1,
+                        softWrap = false,
                     )
-                    Text(
-                        text = "错误码 " + when (state.errorKind) {
-                            PlaybackErrorKind.OFFLINE -> "ERR_OFFLINE"
-                            PlaybackErrorKind.NETWORK -> "ERR_NETWORK"
-                            PlaybackErrorKind.SOURCE -> "ERR_SOURCE"
-                            null -> "ERR_UNKNOWN"
-                        },
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onErrorContainer,
-                        modifier = Modifier.testTag("playerErrorCode"),
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm)) {
-                        Button(
-                            onClick = controller::retry,
-                            modifier = Modifier.testTag("playerRetry"),
-                        ) {
-                            Text("重试")
-                        }
-                        OutlinedButton(
-                            onClick = onOpenDownloads,
-                            modifier = Modifier.testTag("playerOpenDownloads"),
-                        ) {
-                            Text("查看下载")
+                }
+                MBIconButton(
+                    icon = MBIcon.Next,
+                    contentDescription = "下一集",
+                    onClick = controller::next,
+                    modifier = Modifier.testTag("playerNext"),
+                )
+            }
+
+            // 首屏第二层：常用设置收成一行 chips，点击打开轻量面板。
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("playerQuickChips"),
+                horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
+            ) {
+                FilterChip(
+                    selected = false,
+                    onClick = { showSpeed = true },
+                    label = { Text("倍速 ${state.speed}x") },
+                    modifier = Modifier.weight(1f).testTag("playerSpeedChip"),
+                )
+                FilterChip(
+                    selected = sleepMinutes > 0,
+                    onClick = { showSleep = true },
+                    label = { Text(if (sleepMinutes > 0) "定时 $sleepMinutes 分" else "定时") },
+                    modifier = Modifier.weight(1f).testTag("playerSleepChip"),
+                )
+                FilterChip(
+                    selected = showQueue,
+                    onClick = { showQueue = true },
+                    label = { Text("队列 ${state.queue.size}") },
+                    modifier = Modifier.weight(1f).testTag("playerQueueChip"),
+                )
+            }
+            Text(
+                text = queueSummary(state),
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.textSecondary,
+                modifier = Modifier.testTag("playerQueueSummary"),
+            )
+
+            if (state.isBuffering) {
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            }
+            state.error?.let { error ->
+                val title = when (state.errorKind) {
+                    PlaybackErrorKind.OFFLINE -> "当前无网络"
+                    PlaybackErrorKind.NETWORK -> "网络不稳定"
+                    PlaybackErrorKind.SOURCE -> "音频源不可用"
+                    null -> "播放失败"
+                }
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+                    modifier = Modifier.testTag("playerErrorCard"),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(MorningBriefSpacing.md),
+                        verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
+                    ) {
+                        Text(
+                            title,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                        )
+                        Text(
+                            error,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            modifier = Modifier.testTag("playerErrorMessage"),
+                        )
+                        Text(
+                            text = "错误码 " + when (state.errorKind) {
+                                PlaybackErrorKind.OFFLINE -> "ERR_OFFLINE"
+                                PlaybackErrorKind.NETWORK -> "ERR_NETWORK"
+                                PlaybackErrorKind.SOURCE -> "ERR_SOURCE"
+                                null -> "ERR_UNKNOWN"
+                            },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            modifier = Modifier.testTag("playerErrorCode"),
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm)) {
+                            Button(
+                                onClick = controller::retry,
+                                modifier = Modifier.testTag("playerRetry"),
+                            ) { Text("重试") }
+                            OutlinedButton(
+                                onClick = onOpenDownloads,
+                                modifier = Modifier.testTag("playerOpenDownloads"),
+                            ) { Text("查看下载") }
                         }
                     }
                 }
             }
-        }
 
-        SettingCard(title = "倍速") {
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
-                verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
-            ) {
-                speedOptions.forEach { speed ->
-                    FilterChip(
-                        selected = kotlin.math.abs(state.speed - speed) < 0.01f,
-                        onClick = { controller.setSpeed(speed) },
-                        label = { Text("${speed}x") },
-                        modifier = Modifier.testTag("speed-${speed}"),
-                    )
-                }
-            }
             Text(
-                "当前 ${state.speed}x，扩展至 3.0x",
+                "上滑收起 · 左右滑动迷你播放器切歌",
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = colors.textSecondary,
+                modifier = Modifier.padding(top = MorningBriefSpacing.xs),
             )
         }
 
-        SettingCard(title = "睡眠定时") {
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
-                verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
-            ) {
-                sleepOptions.forEach { minutes ->
-                    FilterChip(
-                        selected = sleepMinutes == minutes,
-                        onClick = {
-                            sleepMinutes = if (sleepMinutes == minutes) 0 else minutes
-                        },
-                        label = { Text("$minutes 分") },
-                    )
-                }
-                FilterChip(
-                    selected = sleepMinutes == 0,
-                    onClick = { sleepMinutes = 0 },
-                    label = { Text("关闭") },
-                )
-            }
-            Text(
-                if (sleepMinutes > 0) "剩余 ${formatTime(sleepRemainingMs.toLong())}" else "到点自动暂停",
-                modifier = Modifier.testTag("playerSleepStatus"),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-
-        Text(
-            "上滑可收起播放器；队列支持拖拽排序与删除。",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 
     if (showQueue) {
-        ModalBottomSheet(onDismissRequest = { showQueue = false }) {
+        ListeningPlanSheet(
+            state = state,
+            controller = controller,
+            onDismiss = { showQueue = false },
+        )
+    }
+    if (showSpeed) {
+        ModalBottomSheet(onDismissRequest = { showSpeed = false }) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(MorningBriefSpacing.lg),
                 verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
             ) {
-                Text("播放队列", style = MaterialTheme.typography.titleLarge, fontWeight = MorningBriefFontWeights.bold)
+                Text("播放倍速", style = MaterialTheme.typography.titleLarge, fontWeight = MorningBriefFontWeights.bold)
                 Text(
-                    "当前 ${state.queueIndex + 1}/${state.queueSize}；删除当前项会自动播下一首。",
+                    "当前 ${state.speed}x，最高 3.0x",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = colors.textSecondary,
                 )
-                state.queue.forEachIndexed { index, episode ->
-                    val current = index == state.queueIndex
-                    Card(
-                        colors = CardDefaults.cardColors(
-                            containerColor = if (current) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
-                        ),
+                speedOptions.forEach { speed ->
+                    Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { controller.playAt(index); showQueue = false }
-                            .testTag("queueItem-$index"),
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(MorningBriefSpacing.sm),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(if (current) "▶" else "·", modifier = Modifier.width(MorningBriefDimensions.queueIndicator))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(episode.title, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                Text(
-                                    formatTime(episode.durationMs),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
+                            .heightIn(min = 48.dp)
+                            .clip(RoundedCornerShape(MorningBriefDimensions.corner))
+                            .clickable {
+                                controller.setSpeed(speed)
+                                showSpeed = false
                             }
-                            TextButton(
-                                onClick = { controller.moveQueueItem(index, index - 1) },
-                                enabled = index > 0,
-                            ) { Text("上移") }
-                            TextButton(
-                                onClick = { controller.moveQueueItem(index, index + 1) },
-                                enabled = index < state.queue.lastIndex,
-                            ) { Text("下移") }
-                            TextButton(onClick = { controller.removeQueueItem(episode.id) }) { Text("删除") }
+                            .padding(horizontal = MorningBriefSpacing.sm),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            "${speed}x",
+                            color = if (abs(state.speed - speed) < 0.01f) colors.brand else colors.textPrimary,
+                            fontWeight = if (abs(state.speed - speed) < 0.01f) FontWeight.SemiBold else FontWeight.Normal,
+                            modifier = Modifier.weight(1f),
+                        )
+                        if (abs(state.speed - speed) < 0.01f) {
+                            Text("当前", style = MaterialTheme.typography.labelSmall, color = colors.brand)
                         }
                     }
                 }
-                TextButton(onClick = { showQueue = false }) { Text("关闭队列") }
+            }
+        }
+    }
+    if (showSleep) {
+        ModalBottomSheet(onDismissRequest = { showSleep = false }) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(MorningBriefSpacing.lg),
+                verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
+            ) {
+                Text("睡眠定时", style = MaterialTheme.typography.titleLarge, fontWeight = MorningBriefFontWeights.bold)
+                Text(
+                    if (sleepMinutes > 0) "剩余 ${formatTime(sleepRemainingMs.toLong())}" else "到点自动暂停",
+                    modifier = Modifier.testTag("playerSleepStatus"),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textSecondary,
+                )
+                sleepOptions.forEach { minutes ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .clip(RoundedCornerShape(MorningBriefDimensions.corner))
+                            .clickable {
+                                sleepMinutes = if (sleepMinutes == minutes) 0 else minutes
+                                showSleep = false
+                            }
+                            .padding(horizontal = MorningBriefSpacing.sm),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            if (sleepMinutes == minutes) "$minutes 分（点击取消）" else "$minutes 分",
+                            color = if (sleepMinutes == minutes) colors.brand else colors.textPrimary,
+                        )
+                    }
+                }
+                TextButton(onClick = {
+                    sleepMinutes = 0
+                    showSleep = false
+                }) { Text("关闭定时") }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ListeningPlanSheet(
+    state: PlaybackState,
+    controller: PlayerController,
+    onDismiss: () -> Unit,
+) {
+    val colors = LocalMorningBriefColors.current
+    val rowHeightPx = with(LocalDensity.current) { 76.dp.toPx() }
+    var draggingIndex by remember { mutableStateOf<Int?>(null) }
+    var dragOffset by remember { mutableFloatStateOf(0f) }
+    var pendingUndo by remember { mutableStateOf<UndoRemoval?>(null) }
+
+    LaunchedEffect(pendingUndo) {
+        if (pendingUndo != null) {
+            delay(6_000)
+            pendingUndo = null
+        }
+    }
+
+    fun removeWithUndo(index: Int) {
+        val episode = state.queue.getOrNull(index) ?: return
+        val wasCurrent = index == state.queueIndex
+        pendingUndo = UndoRemoval(episode, index, wasCurrent)
+        controller.removeQueueItem(episode.id)
+    }
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = MorningBriefSpacing.lg)
+                .padding(bottom = MorningBriefSpacing.lg),
+            verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
+        ) {
+            Text(
+                "收听计划",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = MorningBriefFontWeights.bold,
+                color = colors.textPrimary,
+            )
+            Text(
+                "当前 ${state.queueIndex + 1}/${state.queueSize.coerceAtLeast(state.queue.size)}；拖动排序，删除当前项会自动播下一首，6 秒内可撤销。",
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.textSecondary,
+            )
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 460.dp)
+                    .testTag("listeningPlanSheet"),
+                verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.xs),
+            ) {
+                itemsIndexed(state.queue, key = { _, episode -> episode.id }) { index, episode ->
+                    val current = index == state.queueIndex
+                    Card(
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (current) colors.brandSoft else colors.card,
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 72.dp)
+                            .testTag("queueItem-$index"),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = MorningBriefSpacing.sm, vertical = MorningBriefSpacing.xs),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(44.dp)
+                                    .pointerInput(episode.id, index) {
+                                        detectDragGesturesAfterLongPress(
+                                            onDragStart = {
+                                                draggingIndex = index
+                                                dragOffset = 0f
+                                            },
+                                            onDragCancel = {
+                                                draggingIndex = null
+                                                dragOffset = 0f
+                                            },
+                                            onDragEnd = {
+                                                draggingIndex = null
+                                                dragOffset = 0f
+                                            },
+                                            onDrag = { change, dragAmount ->
+                                                change.consume()
+                                                dragOffset += dragAmount.y
+                                                val moving = draggingIndex ?: return@detectDragGesturesAfterLongPress
+                                                if (dragOffset > rowHeightPx / 2 && moving < state.queue.lastIndex) {
+                                                    controller.moveQueueItem(moving, moving + 1)
+                                                    draggingIndex = moving + 1
+                                                    dragOffset -= rowHeightPx
+                                                } else if (dragOffset < -rowHeightPx / 2 && moving > 0) {
+                                                    controller.moveQueueItem(moving, moving - 1)
+                                                    draggingIndex = moving - 1
+                                                    dragOffset += rowHeightPx
+                                                }
+                                            },
+                                        )
+                                    }
+                                    .testTag("queueDrag-$index")
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(if (draggingIndex == index) colors.brand else colors.divider)
+                                    .clickable { controller.playAt(index); onDismiss() },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                MBIconVector(
+                                    icon = if (current) MBIcon.Play else MBIcon.Reorder,
+                                    color = if (draggingIndex == index) colors.heroInk else colors.textSecondary,
+                                    size = 20.dp,
+                                    contentDescription = if (current) "正在播放" else "拖动排序",
+                                )
+                            }
+                            Spacer(Modifier.width(MorningBriefSpacing.sm))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    episode.title,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    color = colors.textPrimary,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                )
+                                Text(
+                                    "${if (current) "正在播放" else "第 ${index + 1} 条"} · ${formatTime(episode.durationMs)}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = colors.textSecondary,
+                                )
+                            }
+                            TextButton(
+                                onClick = { removeWithUndo(index) },
+                                modifier = Modifier.testTag("queueDelete-$index"),
+                            ) { Text("移除", color = colors.danger) }
+                        }
+                    }
+                }
+            }
+            pendingUndo?.let { undo ->
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = colors.brandSoft),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("queueUndoBar"),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(start = MorningBriefSpacing.md),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            "已移除「${undo.episode.title.let { if (it.length > 14) it.take(14) + "…" else it }}」，6 秒内可撤销",
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.textPrimary,
+                        )
+                        TextButton(
+                            onClick = {
+                                controller.enqueue(undo.episode)
+                                val lastIndex = (controller.state.value.queue.size - 1).coerceAtLeast(0)
+                                controller.moveQueueItem(lastIndex, undo.index.coerceAtMost(lastIndex))
+                                if (undo.wasCurrent) {
+                                    controller.playAt(undo.index.coerceAtMost(controller.state.value.queue.lastIndex))
+                                }
+                                pendingUndo = null
+                            },
+                            modifier = Modifier.testTag("queueUndo"),
+                        ) { Text("撤销", color = colors.brand) }
+                    }
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
+            ) {
+                OutlinedButton(
+                    onClick = {
+                        controller.clearQueue()
+                        onDismiss()
+                    },
+                    modifier = Modifier.weight(1f).testTag("queueClear"),
+                ) { Text("清空计划") }
+                Button(
+                    onClick = onDismiss,
+                    modifier = Modifier.weight(1f),
+                ) { Text("完成") }
             }
         }
     }
@@ -419,6 +682,26 @@ private fun SettingCard(title: String, content: @Composable () -> Unit) {
         }
     }
 }
+
+private fun queueSummary(state: PlaybackState): String {
+    if (state.queue.isEmpty()) return "收听计划是空的"
+    val upcoming = if (state.queueIndex >= 0 && state.queueIndex < state.queue.size) {
+        state.queue.drop(state.queueIndex + 1)
+    } else {
+        state.queue
+    }
+    return when (upcoming.size) {
+        0 -> "已是收听计划的最后一期"
+        1 -> "接下来 1 条：${upcoming.first().title}"
+        else -> "接下来 ${upcoming.size} 条"
+    }
+}
+
+private data class UndoRemoval(
+    val episode: Episode,
+    val index: Int,
+    val wasCurrent: Boolean,
+)
 
 private fun formatTime(ms: Long): String {
     val seconds = (ms / 1000).coerceAtLeast(0)

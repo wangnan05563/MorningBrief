@@ -3,7 +3,15 @@ package com.morningbrief.app
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
+import android.provider.Settings
 import android.widget.Toast
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,13 +30,17 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -37,16 +49,20 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.morningbrief.core.data.AppDataContainer
 import com.morningbrief.core.designsystem.LocalMorningBriefColors
+import com.morningbrief.core.designsystem.LocalMBMessenger
 import com.morningbrief.core.designsystem.MBBottomTabBar
 import com.morningbrief.core.designsystem.MBBottomTabItem
 import com.morningbrief.core.designsystem.MBCoverPlaceholder
 import com.morningbrief.core.designsystem.MBIconVector
+import com.morningbrief.core.designsystem.MBMessenger
 import com.morningbrief.core.designsystem.MBMiniPlayer
 import com.morningbrief.core.designsystem.MBVector
 import com.morningbrief.core.designsystem.MorningBriefColors
@@ -85,6 +101,14 @@ fun MainScaffold(
     val playback by player.state.collectAsStateWithLifecycle()
     val isTab = tabs.any { it.route == route }
     val context = LocalContext.current
+    val reduceMotion = remember {
+        Settings.Global.getFloat(
+            context.contentResolver,
+            Settings.Global.ANIMATOR_DURATION_SCALE,
+            1f,
+        ) == 0f
+    }
+    fun motion(ms: Int): Int = if (reduceMotion) 0 else ms
     val colors = LocalMorningBriefColors.current
     val networkStatus = rememberNetworkStatus()
     val networkAvailable = networkStatus.available
@@ -92,6 +116,8 @@ fun MainScaffold(
     val updatesScreenState = rememberUpdatesScreenState()
     val startupReported = remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val messenger = remember(snackbarHostState, scope) { MBMessenger(snackbarHostState, scope) }
 
     LaunchedEffect(playback.episode?.id) {
         if (playback.episode != null) {
@@ -102,9 +128,27 @@ fun MainScaffold(
             }
         }
     }
+    // T07165：每个节目会话只记一次起播，避免缓冲抖动造成重复事件。
+    var trackedPlaybackId by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(playback.episode?.id, playback.isPlaying) {
+        val id = playback.episode?.id
+        if (id != null && playback.isPlaying && trackedPlaybackId != id) {
+            trackedPlaybackId = id
+            container.analytics.track(
+                "episode_play",
+                mapOf(
+                    "episodeId" to id,
+                    "channel" to playback.episode?.channelType?.name,
+                    "queueSize" to playback.queue.size.toString(),
+                ),
+            )
+        }
+    }
 
+    CompositionLocalProvider(LocalMBMessenger provides messenger) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         // T06840：edge-to-edge 下内容必须按系统栏 inset 让位。显式传 systemBars 而不是
         // 依赖版本默认值——顶部状态栏、横屏/折叠屏展开后的左右刘海都由它统一避让；
         // 底部由 bottomBar 自己处理（见下方），Scaffold 不会重复叠加。
@@ -147,6 +191,7 @@ fun MainScaffold(
                         onToggle = player::toggle,
                         isPlaying = playback.isPlaying,
                         onNext = player::next,
+                        onPrevious = player::previous,
                     )
                 }
                 if (isTab) {
@@ -182,6 +227,13 @@ fun MainScaffold(
             navController = navController,
             startDestination = "home",
             modifier = Modifier.padding(innerPadding),
+            // T07184：列表 → 详情使用轻量横向推入 + 淡入，返回反向退出。
+            enterTransition = {
+                fadeIn(tween(motion(180))) + slideInHorizontally(tween(motion(260))) { it / 10 }
+            },
+            exitTransition = { fadeOut(tween(motion(140))) + slideOutHorizontally(tween(motion(220))) { -it / 14 } },
+            popEnterTransition = { fadeIn(tween(motion(180))) + slideInHorizontally(tween(motion(240))) { -it / 10 } },
+            popExitTransition = { fadeOut(tween(motion(140))) + slideOutHorizontally(tween(motion(220))) { it / 14 } },
         ) {
             composable("home") {
                 HomeRoute(
@@ -208,24 +260,16 @@ fun MainScaffold(
                             val alreadyQueued = player.state.value.queue.map { it.id }.toSet()
                             val fresh = resolved.filter { it.id !in alreadyQueued }
                             if (fresh.isEmpty()) {
-                                Toast.makeText(context, "今日节目已在队列中", Toast.LENGTH_SHORT).show()
+                                messenger.show("今日节目已在队列中")
                             } else {
                                 fresh.forEach(player::enqueue)
                                 if (autoPlay) {
                                     val targetIndex = player.state.value.queue
                                         .indexOfFirst { it.id == fresh.first().id }
                                     if (targetIndex >= 0) player.playAt(targetIndex)
-                                    Toast.makeText(
-                                        context,
-                                        "已开始晨听 · 加入 ${fresh.size} 条",
-                                        Toast.LENGTH_SHORT,
-                                    ).show()
+                                    messenger.show("已开始晨听 · 加入 ${fresh.size} 条")
                                 } else {
-                                    Toast.makeText(
-                                        context,
-                                        "已加入队列 ${fresh.size} 条 · 非 Wi-Fi 网络下未自动播放",
-                                        Toast.LENGTH_SHORT,
-                                    ).show()
+                                    messenger.show("已加入队列 ${fresh.size} 条 · 非 Wi-Fi 网络下未自动播放")
                                 }
                             }
                         }
@@ -233,6 +277,8 @@ fun MainScaffold(
                     currentEpisode = playback.episode,
                     currentPositionMs = playback.positionMs,
                     currentDurationMs = playback.durationMs,
+                    queueSize = playback.queue.size,
+                    onOpenListeningPlan = { navController.navigate("player?openQueue=true") },
                     offline = !networkAvailable,
                     wifiAvailable = wifiAvailable,
                     onFirstContent = {
@@ -240,6 +286,7 @@ fun MainScaffold(
                             startupReported.value = true
                             (context as? Activity)?.reportFullyDrawn()
                             StartupTiming.reportHomeContentReady()
+                            container.analytics.track("home_ready", mapOf("page" to "home"))
                         }
                     },
                 )
@@ -429,16 +476,33 @@ fun MainScaffold(
                     onBack = navController::popBackStack,
                 )
             }
-            composable("player") {
+            composable(
+                "player?openQueue={openQueue}",
+                arguments = listOf(
+                    navArgument("openQueue") {
+                        type = NavType.BoolType
+                        defaultValue = false
+                    },
+                ),
+                // T07185：迷你播放器 → 全屏播放器从底部推入，收起时向下退出。
+                enterTransition = {
+                    slideInVertically(tween(motion(300))) { it } + fadeIn(tween(motion(200)))
+                },
+                exitTransition = { slideOutVertically(tween(motion(240))) { it } + fadeOut(tween(motion(160))) },
+                popEnterTransition = { fadeIn(tween(motion(180))) },
+                popExitTransition = { slideOutVertically(tween(motion(260))) { it } + fadeOut(tween(motion(160))) },
+            ) { entry ->
                 PlayerRoute(
                     state = playback,
                     controller = player,
                     onBack = navController::popBackStack,
                     onDriveMode = { navController.navigate("drive") },
                     onOpenDownloads = { navController.navigate("library/downloads") },
+                    openQueueInitially = entry.arguments?.getBoolean("openQueue") == true,
                 )
             }
         }
+    }
     }
 }
 

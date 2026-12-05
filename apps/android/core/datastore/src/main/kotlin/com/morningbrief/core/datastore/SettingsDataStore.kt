@@ -38,6 +38,12 @@ data class AppSettings(
     val dynamicColor: Boolean = true,
     val downloadLimitBytes: Long = 2L * 1024 * 1024 * 1024,
     val preferredChannelIds: Set<String> = emptySet(),
+    /** T07173：首页偏爱卡片被用户跳过/保存后不再自动出现。 */
+    val preferenceCardDismissed: Boolean = false,
+    /** T07181：首页模块显隐（模块 id 集合，空表示全部展示）。 */
+    val homeHiddenModules: Set<String> = emptySet(),
+    /** T07177：最近一次收听计划（JSON），用于进程重启后续听。 */
+    val listeningPlanJson: String = "",
     val updateChannel: String = "stable",
     val analyticsEnabled: Boolean = false,
     val lastSyncAt: Long = 0L,
@@ -78,6 +84,9 @@ object SettingsKeys {
     val dynamicColor = booleanPreferencesKey("dynamic_color")
     val downloadLimitBytes = longPreferencesKey("download_limit_bytes")
     val preferredChannelIds = stringSetPreferencesKey("preferred_channel_ids")
+    val preferenceCardDismissed = booleanPreferencesKey("preference_card_dismissed")
+    val homeHiddenModules = stringSetPreferencesKey("home_hidden_modules")
+    val listeningPlan = stringPreferencesKey("listening_plan")
     val updateChannel = stringPreferencesKey("update_channel")
     val analyticsEnabled = booleanPreferencesKey("analytics_enabled")
     val lastSyncAt = longPreferencesKey("last_sync_at")
@@ -165,6 +174,9 @@ class SettingsDataStore(private val context: Context) {
         dynamicColor = preferences[SettingsKeys.dynamicColor] ?: true,
         downloadLimitBytes = preferences[SettingsKeys.downloadLimitBytes] ?: 2L * 1024 * 1024 * 1024,
         preferredChannelIds = preferences[SettingsKeys.preferredChannelIds].orEmpty(),
+        preferenceCardDismissed = preferences[SettingsKeys.preferenceCardDismissed] ?: false,
+        homeHiddenModules = preferences[SettingsKeys.homeHiddenModules].orEmpty(),
+        listeningPlanJson = preferences[SettingsKeys.listeningPlan].orEmpty(),
         updateChannel = preferences[SettingsKeys.updateChannel] ?: "stable",
         analyticsEnabled = preferences[SettingsKeys.analyticsEnabled] ?: false,
         lastSyncAt = preferences[SettingsKeys.lastSyncAt] ?: 0L,

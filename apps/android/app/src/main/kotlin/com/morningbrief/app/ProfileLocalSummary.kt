@@ -40,10 +40,13 @@ internal fun buildProfileLocalSummary(
     return ProfileLocalSummary(
         todayNewCount = episodes.count { it.date == todayText },
         hasAudiobook = channels.any { it.type == ChannelType.AUDIOBOOK && it.subscribed },
-        syncLabel = settings?.lastSyncAt
-            ?.takeIf { it > 0L }
-            ?.let { "已同步 ${formatProfileSyncTime(it, zoneId)}" }
-            ?: "尚未同步",
+        // T07183：我的页只描述本机数据状态，不再暗示账号云同步。
+        syncLabel = when {
+            settings == null -> "尚无同步记录"
+            settings.lastSyncAt > 0L -> "本地已保存 · ${formatProfileSyncTime(settings.lastSyncAt, zoneId)}"
+            settings.privacyConsent || progress.isNotEmpty() || favorites.isNotEmpty() -> "仅本机，未上传"
+            else -> "尚无同步记录"
+        },
         listenMinutes = progress.sumOf { it.positionMs } / 60_000L,
         subscribedChannelCount = channels.count { it.subscribed },
         favoriteCount = favorites.size,

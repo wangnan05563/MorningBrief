@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,6 +36,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -43,6 +45,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.abs
 
 /**
  * V2 核心组件库：只消费语义令牌，不依赖具体数据模型。
@@ -371,7 +374,7 @@ fun MBContinueCard(
                     modifier = Modifier.padding(horizontal = MorningBriefSpacing.compact, vertical = MorningBriefSpacing.xs),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text("继续", style = MaterialTheme.typography.labelLarge, color = Color.White)
+                    Text("继续", style = MaterialTheme.typography.labelLarge, color = colors.onBrand)
                 }
             }
         }
@@ -521,13 +524,14 @@ fun MBMiniPlayer(
     onToggle: () -> Unit,
     isPlaying: Boolean,
     onNext: (() -> Unit)? = null,
+    onPrevious: (() -> Unit)? = null,
 ) {
     val colors = LocalMorningBriefColors.current
     Surface(
         modifier = modifier.fillMaxWidth(),
         color = colors.card,
     ) {
-        Column {
+        Column(modifier = Modifier.testTag("mini-player")) {
             LinearProgressIndicator(
                 progress = { progress.coerceIn(0f, 1f) },
                 modifier = Modifier.fillMaxWidth().height(MorningBriefDimensions.progressHeight),
@@ -539,6 +543,41 @@ fun MBMiniPlayer(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = MorningBriefDimensions.miniPlayerHeight)
+                    .pointerInput(onClick, onNext, onPrevious) {
+                        var dx = 0f
+                        var dy = 0f
+                        detectDragGestures(
+                            onDragStart = {
+                                dx = 0f
+                                dy = 0f
+                            },
+                            onDragCancel = {
+                                dx = 0f
+                                dy = 0f
+                            },
+                            onDrag = { change, dragAmount ->
+                                change.consume()
+                                dx += dragAmount.x
+                                dy += dragAmount.y
+                            },
+                            onDragEnd = {
+                                val upThreshold = 48.dp.toPx()
+                                val horizontalThreshold = 72.dp.toPx()
+                                when {
+                                    dy <= -upThreshold && abs(dy) > abs(dx) -> onClick()
+                                    abs(dx) >= horizontalThreshold && abs(dx) > abs(dy) -> {
+                                        if (dx < 0f) onNext?.invoke() else onPrevious?.invoke()
+                                    }
+                                }
+                                dx = 0f
+                                dy = 0f
+                            },
+                        )
+                    }
+                    .semantics {
+                        contentDescription =
+                            "迷你播放器，$status，$title；上滑打开播放器，左滑下一集，右滑上一集"
+                    }
                     .padding(horizontal = MorningBriefSpacing.md),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -556,14 +595,15 @@ fun MBMiniPlayer(
                                 title,
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = colors.textPrimary,
-                                maxLines = 2,
+                                maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
                             Text(
                                 status,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = colors.textSecondary,
-                                maxLines = 2,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.testTag("mini-player-status"),
                             )
                         }
@@ -779,8 +819,21 @@ private fun coverLabel(label: String): String {
 private fun morningBriefCoverPalette(seed: String, colors: MorningBriefSemanticColors): List<Color> =
     when (seed.lowercase()) {
         "tech", "科技", "ai", "科技前沿" -> listOf(colors.brandDeep, colors.brand, colors.brand.copy(alpha = 0.72f))
-        "city", "城市", "城市观察" -> listOf(Color(0xFF6B4C36), Color(0xFFA8734A), Color(0xFFD9A56F))
-        "business", "商业", "商业慢慢说" -> listOf(Color(0xFF3B4C3A), Color(0xFF5D7658), Color(0xFFA4B384))
-        "science", "科学", "科学现场" -> listOf(Color(0xFF1F4A55), Color(0xFF2D7280), Color(0xFF6FB3B2))
+        "city", "城市", "城市观察" -> listOf(
+            MorningBriefCoverColors.CityStart,
+            MorningBriefCoverColors.CityMid,
+            MorningBriefCoverColors.CityEnd,
+        )
+        "business", "商业", "商业慢慢说" -> listOf(
+            MorningBriefCoverColors.BusinessStart,
+            MorningBriefCoverColors.BusinessMid,
+            MorningBriefCoverColors.BusinessEnd,
+        )
+        "science", "科学", "科学现场" -> listOf(
+            MorningBriefCoverColors.ScienceStart,
+            MorningBriefCoverColors.ScienceMid,
+            MorningBriefCoverColors.ScienceEnd,
+        )
         else -> listOf(colors.brandDeep, colors.brand, colors.brand.copy(alpha = 0.7f))
     }
+

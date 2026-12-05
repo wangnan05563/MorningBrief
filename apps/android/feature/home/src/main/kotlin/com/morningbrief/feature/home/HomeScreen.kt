@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -25,11 +27,14 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -61,15 +66,16 @@ import com.morningbrief.core.data.SettingsRepository
 import com.morningbrief.core.designsystem.LocalMorningBriefColors
 import com.morningbrief.core.designsystem.MBCapsuleNav
 import com.morningbrief.core.designsystem.MBChip
+import com.morningbrief.core.designsystem.MBContentState
 import com.morningbrief.core.designsystem.MBContinueCard
 import com.morningbrief.core.designsystem.MBCoverPlaceholder
-import com.morningbrief.core.designsystem.MBEmptyState
 import com.morningbrief.core.designsystem.MBHeroCard
 import com.morningbrief.core.designsystem.MBIcon
 import com.morningbrief.core.designsystem.MBIconButton
 import com.morningbrief.core.designsystem.MBIconVector
 import com.morningbrief.core.designsystem.MBOfflineBanner
 import com.morningbrief.core.designsystem.MBSectionHeader
+import com.morningbrief.core.designsystem.MBStateView
 import com.morningbrief.core.designsystem.MBStoryRow
 import com.morningbrief.core.designsystem.MorningBriefDimensions
 import com.morningbrief.core.designsystem.MorningBriefSpacing
@@ -89,9 +95,13 @@ fun HomeRoute(
     currentEpisode: Episode? = null,
     currentPositionMs: Long = 0L,
     currentDurationMs: Long = 0L,
+    queueSize: Int = 0,
     offline: Boolean = false,
     wifiAvailable: Boolean = false,
     onFirstContent: () -> Unit = {},
+    onSavePreferredChannels: (Set<String>) -> Unit = {},
+    onDismissPreferenceCard: () -> Unit = {},
+    onOpenListeningPlan: () -> Unit = {},
 ) {
     val viewModel: HomeViewModel = viewModel(
         factory = object : ViewModelProvider.Factory {
@@ -101,10 +111,10 @@ fun HomeRoute(
         },
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val context = LocalContext.current
+    val messenger = com.morningbrief.core.designsystem.LocalMBMessenger.current
     LaunchedEffect(viewModel) {
         viewModel.events.collect { message ->
-            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            messenger?.show(message)
         }
     }
     HomeScreen(
@@ -121,9 +131,13 @@ fun HomeRoute(
         currentEpisode = currentEpisode,
         currentPositionMs = currentPositionMs,
         currentDurationMs = currentDurationMs,
+        queueSize = queueSize,
         offline = offline,
         wifiAvailable = wifiAvailable,
         onFirstContent = onFirstContent,
+        onSavePreferredChannels = viewModel::savePreferredChannels,
+        onDismissPreferenceCard = viewModel::dismissPreferenceCard,
+        onOpenListeningPlan = onOpenListeningPlan,
     )
 }
 
@@ -143,9 +157,13 @@ fun HomeScreen(
     currentEpisode: Episode? = null,
     currentPositionMs: Long = 0L,
     currentDurationMs: Long = 0L,
+    queueSize: Int = 0,
     offline: Boolean = false,
     wifiAvailable: Boolean = false,
     onFirstContent: () -> Unit = {},
+    onSavePreferredChannels: (Set<String>) -> Unit = {},
+    onDismissPreferenceCard: () -> Unit = {},
+    onOpenListeningPlan: () -> Unit = {},
 ) {
     LaunchedEffect(state.loading) {
         if (!state.loading) onFirstContent()
@@ -215,7 +233,7 @@ fun HomeScreen(
             )
         }
         item {
-            HomeGreeting(newCount = state.todayCount, todayLabel = state.todayLabel)
+            HomeDateLine(newCount = state.todayCount, todayLabel = state.todayLabel)
         }
         if (guestMode) {
             item { GuestBanner(onAcceptPrivacy = onAcceptPrivacy) }
@@ -241,28 +259,25 @@ fun HomeScreen(
                 }
             }
         }
-        item {
-            SearchEntry(onSearch = onSearch)
-        }
-        item {
-            ChannelFilters(state = state, onSelectFilter = onSelectFilter)
-        }
-
         if (state.preferredEmpty) {
+            item { ChannelFilters(state = state, onSelectFilter = onSelectFilter) }
             item {
-                MBEmptyState(
+                MBStateView(
+                    state = MBContentState.Empty,
                     title = "还没有偏爱频道",
                     body = "在「我的」里选择常听的频道，首页就会只看这些内容。",
-                    action = "先看全部",
+                    actionLabel = "先看全部",
                     onAction = { onSelectFilter(HomeFilter.All) },
                 )
             }
         } else if (!state.hasContent) {
+            item { ChannelFilters(state = state, onSelectFilter = onSelectFilter) }
             val activeChannel = (state.filter as? HomeFilter.Channel)
                 ?.id
                 ?.let { id -> state.channels.firstOrNull { it.id == id } }
             item {
-                MBEmptyState(
+                MBStateView(
+                    state = MBContentState.Empty,
                     title = activeChannel?.let { "「${it.name}」今天还没有更新" }
                         ?: "今天还没有更新的节目",
                     body = if (activeChannel != null) {
@@ -270,9 +285,9 @@ fun HomeScreen(
                     } else {
                         "去频道更新看看历史节目，或稍后下拉刷新。"
                     },
-                    action = "查看全部频道",
+                    actionLabel = "查看全部频道",
                     onAction = { onSelectFilter(HomeFilter.All) },
-                    contentPadding = MorningBriefSpacing.md,
+                    compact = true,
                 )
             }
         } else {
@@ -286,7 +301,63 @@ fun HomeScreen(
                     )
                 }
             }
-            if (state.briefs.isNotEmpty()) {
+            item { ChannelFilters(state = state, onSelectFilter = onSelectFilter) }
+            if (state.preferenceCardVisible) {
+                item {
+                    PreferenceCard(
+                        channels = state.channels,
+                        onSave = onSavePreferredChannels,
+                        onSkip = onDismissPreferenceCard,
+                    )
+                }
+            }
+            if (HomeModuleIds.Continue !in state.homeHiddenModules && (continueEpisode != null || queueSize > 0)) {
+                item {
+                    MBSectionHeader(
+                        title = if (continueEpisode != null) "继续收听" else "收听计划",
+                        subtitle = if (continueEpisode != null) "上次听到这里" else "接下来要听的节目",
+                        modifier = Modifier.padding(top = MorningBriefSpacing.xs),
+                    )
+                }
+                continueEpisode?.let { episode ->
+                    item {
+                        MBContinueCard(
+                            title = episode.title,
+                            subtitle = channelLabel(episode, channelById),
+                            progress = progressRatio(episode, continuePosition, continueDuration),
+                            remaining = remainingText(continuePosition, continueDuration),
+                            modifier = Modifier
+                                .padding(horizontal = MorningBriefDimensions.pagePadding)
+                                .testTag("home-continue"),
+                            onClick = { onOpenEpisode(episode.id) },
+                            onContinue = { onPlayEpisode(episode) },
+                            leading = {
+                                EpisodeArtwork(
+                                    episode = episode,
+                                    channelName = channelById[episode.channelId]?.name.orEmpty(),
+                                    modifier = Modifier.size(52.dp),
+                                    corner = 10.dp,
+                                    textSize = 16,
+                                )
+                            },
+                        )
+                    }
+                }
+                item {
+                    TextButton(
+                        onClick = onOpenListeningPlan,
+                        modifier = Modifier
+                            .padding(horizontal = MorningBriefDimensions.pagePadding)
+                            .testTag("home-listening-plan"),
+                    ) {
+                        Text(
+                            if (queueSize > 0) "查看收听计划 · $queueSize 条" else "查看收听计划",
+                            color = colors.brand,
+                        )
+                    }
+                }
+            }
+            if (state.briefs.isNotEmpty() && HomeModuleIds.Briefs !in state.homeHiddenModules) {
                 item {
                     MBSectionHeader(
                         title = "今日速览",
@@ -328,7 +399,7 @@ fun HomeScreen(
                     }
                 }
             }
-            if (state.todayHasContent) {
+            if (state.todayHasContent && HomeModuleIds.MorningListen !in state.homeHiddenModules) {
                 item {
                     MorningListenCard(
                         count = state.morningCandidates.size,
@@ -338,29 +409,7 @@ fun HomeScreen(
                     )
                 }
             }
-            continueEpisode?.let { episode ->
-                item {
-                    MBContinueCard(
-                        title = episode.title,
-                        subtitle = channelLabel(episode, channelById),
-                        progress = progressRatio(episode, continuePosition, continueDuration),
-                        remaining = remainingText(continuePosition, continueDuration),
-                        modifier = Modifier.padding(horizontal = MorningBriefDimensions.pagePadding),
-                        onClick = { onOpenEpisode(episode.id) },
-                        onContinue = { onPlayEpisode(episode) },
-                        leading = {
-                            EpisodeArtwork(
-                                episode = episode,
-                                channelName = channelById[episode.channelId]?.name.orEmpty(),
-                                modifier = Modifier.size(52.dp),
-                                corner = 10.dp,
-                                textSize = 16,
-                            )
-                        },
-                    )
-                }
-            }
-            if (storyItems.isNotEmpty()) {
+            if (storyItems.isNotEmpty() && HomeModuleIds.Featured !in state.homeHiddenModules) {
                 item {
                     MBSectionHeader(
                         title = "为你精选",
@@ -405,6 +454,81 @@ fun HomeScreen(
             }
         }
     }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PreferenceCard(
+    channels: List<com.morningbrief.core.model.Channel>,
+    onSave: (Set<String>) -> Unit,
+    onSkip: () -> Unit,
+) {
+    val colors = LocalMorningBriefColors.current
+    var selected by remember { mutableStateOf(emptySet<String>()) }
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = MorningBriefDimensions.pagePadding)
+            .testTag("preference-card"),
+        shape = RoundedCornerShape(MorningBriefDimensions.corner),
+        colors = CardDefaults.cardColors(containerColor = colors.card),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+    ) {
+        Column(
+            modifier = Modifier.padding(MorningBriefSpacing.md),
+            verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
+        ) {
+            Text(
+                text = "你常听哪些频道？",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = colors.textPrimary,
+            )
+            Text(
+                text = "选 1-3 个，首页会优先展示；也可以先随便看看，随时能在「我的」里改。",
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.textSecondary,
+            )
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.xs)) {
+                channels.take(8).forEach { channel ->
+                    MBChip(
+                        label = channel.name,
+                        selected = channel.id in selected,
+                        onClick = {
+                            selected = when {
+                                channel.id in selected -> selected - channel.id
+                                selected.size >= 3 -> selected
+                                else -> selected + channel.id
+                            }
+                        },
+                        modifier = Modifier.testTag("preference-chip-${channel.id}"),
+                    )
+                }
+            }
+            Button(
+                onClick = { onSave(selected) },
+                enabled = selected.isNotEmpty(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp)
+                    .testTag("preference-save"),
+                colors = ButtonDefaults.buttonColors(containerColor = colors.brand),
+            ) {
+                Text(if (selected.isEmpty()) "先选一个频道" else "保存，让首页更懂我")
+            }
+            Text(
+                text = "先随便看看",
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .clip(RoundedCornerShape(MorningBriefDimensions.cornerPill))
+                    .clickable(onClick = onSkip)
+                    .padding(horizontal = MorningBriefSpacing.md, vertical = MorningBriefSpacing.xs)
+                    .testTag("preference-skip"),
+                style = MaterialTheme.typography.labelLarge,
+                color = colors.textSecondary,
+            )
+        }
     }
 }
 
@@ -557,7 +681,7 @@ private fun MBBrandMark() {
             text = "MB",
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Bold,
-            color = colors.heroInk,
+            color = colors.onBrand,
             maxLines = 1,
             softWrap = false,
         )
@@ -565,9 +689,15 @@ private fun MBBrandMark() {
 }
 
 @Composable
-private fun HomeGreeting(newCount: Int, todayLabel: String) {
+private fun HomeDateLine(newCount: Int, todayLabel: String) {
     val colors = LocalMorningBriefColors.current
-    Column(
+    val suffix = if (newCount > 0) "今天 $newCount 条" else "静候更新"
+    Text(
+        text = "$todayLabel · $suffix",
+        style = MaterialTheme.typography.labelLarge,
+        color = colors.textSecondary,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
         modifier = Modifier
             .fillMaxWidth()
             .padding(
@@ -575,50 +705,9 @@ private fun HomeGreeting(newCount: Int, todayLabel: String) {
                 end = MorningBriefDimensions.pagePadding,
                 top = MorningBriefSpacing.compact,
                 bottom = MorningBriefSpacing.xs,
-            ),
-        verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.xs),
-    ) {
-        Text(
-            text = todayLabel,
-            style = MaterialTheme.typography.labelLarge,
-            color = colors.textSecondary,
-        )
-        Text(
-            text = if (newCount > 0) "早上好，今天有 $newCount 条新声音" else "早上好，今天安静一会儿",
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.SemiBold,
-            color = colors.textPrimary,
-        )
-        Text(
-            text = "挑一条，边通勤边听完。",
-            style = MaterialTheme.typography.bodyMedium,
-            color = colors.textSecondary,
-        )
-    }
-}
-
-@Composable
-private fun SearchEntry(onSearch: () -> Unit) {
-    val colors = LocalMorningBriefColors.current
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = MorningBriefDimensions.pagePadding)
-            .heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(MorningBriefDimensions.cornerPill))
-            .background(colors.card)
-            .clickable(onClick = onSearch)
-            .padding(horizontal = MorningBriefSpacing.md),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
-    ) {
-        MBIconVector(icon = MBIcon.Search, color = colors.textSecondary, size = 20.dp)
-        Text(
-            text = "搜索节目、频道、文稿",
-            style = MaterialTheme.typography.bodyMedium,
-            color = colors.textSecondary,
-        )
-    }
+            )
+            .testTag("home-date"),
+    )
 }
 
 @Composable
@@ -736,6 +825,14 @@ private fun HeroCard(
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.heroInk.copy(alpha = 0.78f),
                 )
+                Text(
+                    text = "为什么推荐 · 你今天还没听「$channelName」",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.heroInk.copy(alpha = 0.82f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.testTag("hero-reason"),
+                )
                 Spacer(Modifier.height(2.dp))
                 Row(
                     modifier = Modifier
@@ -743,15 +840,16 @@ private fun HeroCard(
                         .clip(RoundedCornerShape(MorningBriefDimensions.cornerPill))
                         .background(colors.heroInk)
                         .clickable(onClick = onPlay)
-                        .padding(horizontal = MorningBriefSpacing.md, vertical = MorningBriefSpacing.xs),
+                        .padding(horizontal = MorningBriefSpacing.md, vertical = MorningBriefSpacing.xs)
+                        .testTag("hero-cta"),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.xs),
                 ) {
-                    MBIconVector(icon = MBIcon.Play, color = colors.brandDeep, size = 18.dp)
+                    MBIconVector(icon = MBIcon.Play, color = colors.heroStart, size = 18.dp)
                     Text(
-                        text = "开始收听",
+                        text = "开始听这期",
                         style = MaterialTheme.typography.labelLarge,
-                        color = colors.brandDeep,
+                        color = colors.heroStart,
                     )
                 }
             }
@@ -774,12 +872,14 @@ private fun EpisodeArtwork(
     corner: Dp = MorningBriefDimensions.corner,
     textSize: Int = 20,
 ) {
-    if (!episode.coverUrl.isNullOrBlank()) {
+    var failed by remember(episode.coverUrl) { mutableStateOf(false) }
+    if (!episode.coverUrl.isNullOrBlank() && !failed) {
         AsyncImage(
             model = episode.coverUrl,
             contentDescription = null,
             modifier = modifier.clip(RoundedCornerShape(corner)),
             contentScale = ContentScale.Crop,
+            onError = { failed = true },
         )
     } else {
         MBCoverPlaceholder(
@@ -890,3 +990,5 @@ private fun formatDuration(ms: Long): String {
 }
 
 private fun formatDate(date: String): String = date.takeLast(5).replace('-', '/')
+
+

@@ -41,6 +41,11 @@ class DetailViewModel(
     private val scriptVisuals = MutableStateFlow(ScriptVisuals())
 
     init {
+        reload()
+    }
+
+    /** T07168：详情加载失败时的显式重试入口，直播文稿与配图一起补拉。 */
+    fun reload() {
         // 历史列表项不含音频/文稿：打开详情时懒加载补齐，写回缓存后 UI 自动更新。
         viewModelScope.launch {
             runCatching { repository.refreshEpisodeFromRemote(episodeId) }

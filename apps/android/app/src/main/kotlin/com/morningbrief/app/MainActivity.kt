@@ -28,6 +28,10 @@ class MainActivity : ComponentActivity() {
         StartupTiming.markActivityCreate()
         super.onCreate(savedInstanceState)
         val app = application as MorningBriefApplication
+        app.container.analytics.track(
+            "app_cold_start",
+            mapOf("version" to BuildConfig.VERSION_NAME, "debug" to BuildConfig.DEBUG.toString()),
+        )
         setContent {
             val updateManager = androidx.compose.runtime.remember { UpdateManager(this) }
             if (updateManager.shouldBlock()) {

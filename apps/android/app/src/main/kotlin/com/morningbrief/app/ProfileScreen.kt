@@ -291,6 +291,7 @@ private fun ProfileTabPanel(
         when (tab) {
             ProfileTab.Listen -> {
                 val context = LocalContext.current
+                val messenger = com.morningbrief.core.designsystem.LocalMBMessenger.current
                 ProfilePanelNote(
                     text = "前往收听记录，找找听过的节目",
                     onClick = { onLibrary("recent") },
@@ -310,14 +311,14 @@ private fun ProfileTabPanel(
                     text = "退出登录",
                     modifier = Modifier.testTag("profile-action-logout"),
                     onClick = {
-                        android.widget.Toast.makeText(context, "演示环境：退出登录", android.widget.Toast.LENGTH_SHORT).show()
+                        messenger?.show("演示环境：退出登录")
                     },
                 )
                 ProfileActionRow(
                     text = "编辑个人资料",
                     modifier = Modifier.testTag("profile-action-edit"),
                     onClick = {
-                        android.widget.Toast.makeText(context, "演示环境：编辑个人资料", android.widget.Toast.LENGTH_SHORT).show()
+                        messenger?.show("演示环境：编辑个人资料")
                     },
                 )
             }
@@ -588,7 +589,7 @@ private fun ProfileHero(
                         .clip(CircleShape)
                         .background(
                             Brush.radialGradient(
-                                listOf(Color(0xFF8AA9BD), Color(0xFF4F7897), colors.brandDeep),
+                                listOf(colors.brand, colors.brandDeep, colors.heroStart),
                             ),
                         ),
                     contentAlignment = Alignment.Center,

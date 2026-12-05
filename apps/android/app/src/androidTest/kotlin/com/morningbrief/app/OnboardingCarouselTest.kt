@@ -67,16 +67,13 @@ class OnboardingCarouselTest {
     }
 
     @Test
-    fun lastPageSecondaryActionOpensBindingStep() {
+    fun lastPageSecondaryActionAlsoFinishesToHome() {
         showOnboarding()
         goToLastPage()
 
         composeRule.onNodeWithText("继续设置常听频道").performClick()
-        assertEquals(0, finished)
-        composeRule.waitUntil(3_000) {
-            composeRule.onAllNodesWithText("绑定微信小程序账号").fetchSemanticsNodes().isNotEmpty()
-        }
-        composeRule.onNodeWithText("绑定微信小程序账号").assertIsDisplayed()
+        // T07172：首启不再拦截绑定/偏爱/通知，两条入口都直接完成引导。
+        assertEquals(1, finished)
     }
 
     private fun goToLastPage() {

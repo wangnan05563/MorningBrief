@@ -1,6 +1,8 @@
 package com.morningbrief.feature.detail
 
 import android.content.Intent
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -34,6 +36,8 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
@@ -42,6 +46,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -54,6 +59,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -68,6 +74,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -80,11 +87,13 @@ import com.morningbrief.core.data.DownloadManager
 import com.morningbrief.core.designsystem.LocalMorningBriefColors
 import com.morningbrief.core.designsystem.MBCapsuleNav
 import com.morningbrief.core.designsystem.MBChip
+import com.morningbrief.core.designsystem.MBContentState
 import com.morningbrief.core.designsystem.MBCoverPlaceholder
 import com.morningbrief.core.designsystem.MBIcon
 import com.morningbrief.core.designsystem.MBIconButton
 import com.morningbrief.core.designsystem.MBIconVector
 import com.morningbrief.core.designsystem.MBOfflineBanner
+import com.morningbrief.core.designsystem.MBStateView
 import com.morningbrief.core.designsystem.MorningBriefDimensions
 import com.morningbrief.core.designsystem.MorningBriefFontWeights
 import com.morningbrief.core.designsystem.MorningBriefSpacing
@@ -135,6 +144,7 @@ fun DetailRoute(
         onOpenEpisode = onOpenEpisode,
         onToggleScript = viewModel::toggleScript,
         onToggleFavorite = viewModel::toggleFavorite,
+        onRetry = viewModel::reload,
         onDownload = { downloadManager.enqueue(episodeId) },
         onAddToQueue = onAddToQueue,
     )
@@ -149,6 +159,7 @@ fun DetailScreen(
     onToggleScript: () -> Unit,
     onToggleFavorite: () -> Unit,
     onDownload: () -> Unit,
+    onRetry: () -> Unit = {},
     offline: Boolean = false,
     playback: PlaybackState? = null,
     onTogglePlay: () -> Unit = {},
@@ -159,32 +170,44 @@ fun DetailScreen(
 ) {
     if (state.loading) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator()
+            MBStateView(state = MBContentState.Loading, title = "正在加载节目")
         }
         return
     }
     val episode = state.episode
     val colors = LocalMorningBriefColors.current
+    var focusMode by rememberSaveable(episode?.id) { mutableStateOf(false) }
     Column(modifier = Modifier.fillMaxSize().background(colors.page)) {
-        DetailTopBar(
-            channelName = state.channel?.name ?: episode?.channelType?.label.orEmpty(),
-            onBack = onBack,
-            shareTitle = episode?.title,
-            shareText = episode?.let { "${it.title} · ${it.description.take(80)}" },
-        )
-        if (offline) {
-            MBOfflineBanner(
-                message = "已下载节目仍可播放；新下载、评论和在线搜索暂不可用。",
-                modifier = Modifier.padding(bottom = MorningBriefSpacing.sm),
+        if (!focusMode) {
+            DetailTopBar(
+                channelName = state.channel?.name ?: episode?.channelType?.label.orEmpty(),
+                onBack = onBack,
+                shareTitle = episode?.title,
+                shareText = episode?.let { "${it.title} · ${it.description.take(80)}" },
             )
+            if (offline) {
+                MBOfflineBanner(
+                    message = "已下载节目仍可播放；新下载、评论和在线搜索暂不可用。",
+                    modifier = Modifier.padding(bottom = MorningBriefSpacing.sm),
+                )
+            }
         }
         if (episode == null) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("节目不存在或已下线", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                MBStateView(
+                    state = MBContentState.Empty,
+                    title = "节目不存在或已下线",
+                    body = "可能已被频道下架，也可能还没同步到本机。",
+                    actionLabel = "重试",
+                    onAction = onRetry,
+                    modifier = Modifier.testTag("detail-empty-state"),
+                )
             }
         } else {
             DetailContent(
                 episode = episode,
+                focusMode = focusMode,
+                onFocusChange = { focusMode = it },
                 channelName = state.channel?.name.orEmpty(),
                 favorite = state.favorite,
                 downloadState = state.downloadState,
@@ -220,6 +243,7 @@ private fun DetailTopBar(
     shareText: String?,
 ) {
     val context = LocalContext.current
+    val messenger = com.morningbrief.core.designsystem.LocalMBMessenger.current
     MBCapsuleNav(
         title = "详情",
         leading = {
@@ -264,7 +288,7 @@ private fun DetailTopBar(
                                     val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE)
                                         as android.content.ClipboardManager
                                     clipboard.setPrimaryClip(android.content.ClipData.newPlainText("节目标题", it))
-                                    android.widget.Toast.makeText(context, "标题已复制", android.widget.Toast.LENGTH_SHORT).show()
+                                    messenger?.show("标题已复制")
                                 }
                             },
                         )
@@ -277,7 +301,7 @@ private fun DetailTopBar(
                                     val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE)
                                         as android.content.ClipboardManager
                                     clipboard.setPrimaryClip(android.content.ClipData.newPlainText("节目简介", it))
-                                    android.widget.Toast.makeText(context, "简介已复制", android.widget.Toast.LENGTH_SHORT).show()
+                                    messenger?.show("简介已复制")
                                 }
                             },
                         )
@@ -301,6 +325,8 @@ private fun DetailTopBar(
 @Composable
 private fun DetailContent(
     episode: Episode,
+    focusMode: Boolean,
+    onFocusChange: (Boolean) -> Unit,
     channelName: String,
     favorite: Boolean,
     downloadState: String?,
@@ -327,7 +353,19 @@ private fun DetailContent(
     val live = playback?.takeIf { it.episode?.id == episode.id }
     val colors = LocalMorningBriefColors.current
     var selectedTab by rememberSaveable(episode.id) { mutableStateOf(DetailTab.Overview) }
+    // 专注阅读与正文共用同一滚动状态，退出后回到原阅读位置。
     val scrollState = rememberScrollState()
+    if (focusMode) {
+        FocusReading(
+            episode = episode,
+            tab = selectedTab,
+            commentCount = episode.commentCount,
+            offline = offline,
+            onOpenComments = onOpenComments,
+            onExit = { onFocusChange(false) },
+        )
+        return
+    }
     val density = LocalDensity.current
     val switchThresholdPx = with(density) { 64.dp.toPx() }
     val backThresholdPx = with(density) { 82.dp.toPx() }
@@ -420,6 +458,27 @@ private fun DetailContent(
             selected = selectedTab,
             onSelect = { selectedTab = it },
         )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = MorningBriefDimensions.pagePadding),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TextButton(
+                onClick = { onFocusChange(true) },
+                modifier = Modifier.testTag("detail-focus-entry"),
+            ) {
+                MBIconVector(icon = MBIcon.Reader, color = colors.brand, size = 18.dp)
+                Spacer(Modifier.width(MorningBriefSpacing.xs))
+                Text("专注阅读", color = colors.brand)
+            }
+            Spacer(Modifier.weight(1f))
+            Text(
+                text = "大字 · 少干扰",
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.textSecondary,
+            )
+        }
         when (selectedTab) {
             DetailTab.Overview -> {
                 AiNotice(episode = episode)
@@ -441,6 +500,179 @@ private fun DetailContent(
             )
             DetailTab.Comments -> CommentSection(
                 count = episode.commentCount,
+                offline = offline,
+                onOpen = onOpenComments,
+            )
+        }
+    }
+}
+
+/**
+ * T07180：专注阅读模式。隐藏封面、播放卡与操作区，只保留标题和大字号正文；
+ * 概览/文稿/评论沿用进入前的 Tab，退出后回到原阅读位置所在页面。
+ */
+@Composable
+private fun FocusReading(
+    episode: Episode,
+    tab: DetailTab,
+    commentCount: Int,
+    offline: Boolean,
+    onOpenComments: () -> Unit,
+    onExit: () -> Unit,
+) {
+    val colors = LocalMorningBriefColors.current
+    val context = LocalContext.current
+    val fontPrefs = remember {
+        context.getSharedPreferences("morningbrief_focus_reading", 0)
+    }
+    var fontIndex by remember {
+        mutableIntStateOf(fontPrefs.getInt("font_size_index", 1).coerceIn(0, 2))
+    }
+    val fontScale = LocalDensity.current.fontScale
+    val largeFont = fontScale >= 1.8f
+    val fontSizes = listOf(15, 17, 19)
+    val bodySize = fontSizes[fontIndex]
+    val bodyStyle = if (largeFont) {
+        MaterialTheme.typography.bodyLarge
+    } else {
+        MaterialTheme.typography.bodyLarge.copy(
+            fontSize = bodySize.sp,
+            lineHeight = (bodySize * 1.7f).sp,
+        )
+    }
+    val focusScroll = rememberScrollState()
+    val readingProgress by remember {
+        derivedStateOf {
+            if (focusScroll.maxValue > 0) {
+                (focusScroll.value.toFloat() / focusScroll.maxValue).coerceIn(0f, 1f)
+            } else {
+                0f
+            }
+        }
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(colors.page)
+            .verticalScroll(focusScroll)
+            .padding(horizontal = MorningBriefDimensions.pagePadding, vertical = MorningBriefSpacing.lg)
+            .testTag("detail-focus-root"),
+        verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.md),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = "专注阅读",
+                style = MaterialTheme.typography.labelLarge,
+                color = colors.brand,
+            )
+            Spacer(Modifier.weight(1f))
+            Text(
+                text = "已读 ${(readingProgress * 100).toInt()}%",
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.textSecondary,
+                modifier = Modifier.testTag("focus-progress"),
+            )
+            Spacer(Modifier.width(MorningBriefSpacing.sm))
+            TextButton(
+                onClick = onExit,
+                modifier = Modifier.testTag("detail-focus-exit"),
+            ) {
+                Text("退出专注")
+            }
+        }
+        LinearProgressIndicator(
+            progress = { readingProgress },
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("focus-progress-bar"),
+        )
+        if (!largeFont) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    "字号",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = colors.textSecondary,
+                )
+                fontSizes.forEachIndexed { index, size ->
+                    FilterChip(
+                        selected = index == fontIndex,
+                        onClick = {
+                            fontIndex = index
+                            fontPrefs.edit().putInt("font_size_index", index).apply()
+                        },
+                        label = { Text("$size") },
+                        modifier = Modifier.testTag("focus-font-$size"),
+                    )
+                }
+            }
+        }
+        Text(
+            text = episode.title,
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = MorningBriefFontWeights.semiBold,
+            color = colors.textPrimary,
+        )
+        Text(
+            text = "${formatDate(episode.date)} · ${formatDuration(episode.durationMs)}",
+            style = MaterialTheme.typography.bodySmall,
+            color = colors.textSecondary,
+        )
+        when (tab) {
+            DetailTab.Overview -> {
+                Text(
+                    text = episode.description.ifBlank { "本期暂无节目简介。" },
+                    style = bodyStyle,
+                    color = colors.textPrimary,
+                )
+                if (episode.script.isNotEmpty()) {
+                    Text(
+                        text = "本期要点",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = MorningBriefFontWeights.semiBold,
+                        color = colors.textPrimary,
+                    )
+                    episode.script.take(5).forEach { line ->
+                        Text(
+                            text = "· ${stripImageMarkup(line).ifBlank { line }}",
+                            style = bodyStyle,
+                            color = colors.textSecondary,
+                        )
+                    }
+                }
+            }
+            DetailTab.Script -> {
+                if (episode.scriptCues.isNotEmpty()) {
+                    episode.scriptCues.forEach { cue ->
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = formatCueTime(cue.startMs),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = colors.brand,
+                            )
+                            Text(
+                                text = stripImageMarkup(cue.text).ifBlank { cue.text },
+                                style = bodyStyle,
+                                color = colors.textPrimary,
+                            )
+                        }
+                    }
+                } else if (episode.script.isNotEmpty()) {
+                    episode.script.forEach { paragraph ->
+                        Text(
+                            text = stripImageMarkup(paragraph).ifBlank { paragraph },
+                            style = bodyStyle,
+                            color = colors.textPrimary,
+                        )
+                    }
+                } else {
+                    Text("本期暂无完整文稿", style = bodyStyle, color = colors.textSecondary)
+                }
+            }
+            DetailTab.Comments -> CommentSection(
+                count = commentCount,
                 offline = offline,
                 onOpen = onOpenComments,
             )
@@ -531,6 +763,27 @@ private fun DetailCarousel(
     val pagerState = rememberPagerState(pageCount = { urls.size })
     var previewIndex by remember(urls) { mutableStateOf<Int?>(null) }
     var aspect by remember(urls) { mutableFloatStateOf(16f / 9f) }
+    // T07184：从首页卡片进入时，封面做一次轻微放大回落 + 淡入，替代生硬切换。
+    val motionContext = LocalContext.current
+    val reduceMotion = remember {
+        android.provider.Settings.Global.getFloat(
+            motionContext.contentResolver,
+            android.provider.Settings.Global.ANIMATOR_DURATION_SCALE,
+            1f,
+        ) == 0f
+    }
+    var entered by remember(episodeId) { mutableStateOf(false) }
+    LaunchedEffect(episodeId) { entered = true }
+    val coverScale by animateFloatAsState(
+        targetValue = if (entered) 1f else 1.035f,
+        animationSpec = tween(if (reduceMotion) 0 else 320),
+        label = "detail-cover-scale",
+    )
+    val coverAlpha by animateFloatAsState(
+        targetValue = if (entered) 1f else 0f,
+        animationSpec = tween(if (reduceMotion) 0 else 240),
+        label = "detail-cover-alpha",
+    )
 
     LaunchedEffect(pagerState, urls.size) {
         if (urls.size <= 1) return@LaunchedEffect
@@ -547,6 +800,11 @@ private fun DetailCarousel(
             .fillMaxWidth()
             .padding(horizontal = MorningBriefDimensions.pagePadding)
             .aspectRatio(aspect.coerceIn(0.75f, 2.4f))
+            .graphicsLayer {
+                scaleX = coverScale
+                scaleY = coverScale
+                alpha = coverAlpha
+            }
             .clip(RoundedCornerShape(MorningBriefDimensions.cornerLarge))
             .testTag("detail-carousel"),
     ) {
@@ -759,14 +1017,14 @@ private fun DetailPlaybackCard(
             ) {
                 MBIconVector(
                     icon = if (isCurrent && live?.isPlaying == true) MBIcon.Pause else MBIcon.Play,
-                    color = colors.heroInk,
+                    color = colors.onBrand,
                     size = 20.dp,
                 )
                 Spacer(Modifier.width(MorningBriefSpacing.xs))
                 Text(
                     text = if (isCurrent && live?.isPlaying == true) "暂停" else "播放",
                     style = MaterialTheme.typography.labelLarge,
-                    color = colors.heroInk,
+                    color = colors.onBrand,
                 )
             }
         }
@@ -785,6 +1043,7 @@ private fun DetailActions(
     onAddToQueue: (() -> Unit)?,
 ) {
     val colors = LocalMorningBriefColors.current
+    var moreExpanded by remember { mutableStateOf(false) }
     Column(
         modifier = Modifier.padding(horizontal = MorningBriefDimensions.pagePadding),
         verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.xs),
@@ -792,6 +1051,7 @@ private fun DetailActions(
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             DetailAction(
                 icon = MBIcon.Heart,
@@ -801,25 +1061,40 @@ private fun DetailActions(
                 tag = "detail-favorite",
             )
             DetailAction(
-                icon = MBIcon.Queue,
-                label = "加入队列",
-                onClick = onAddToQueue ?: {},
-                tag = "detail-queue",
-            )
-            DetailAction(
                 icon = MBIcon.Download,
                 label = downloadLabel(downloadState, offline),
                 enabled = !offline && downloadState != "COMPLETED" && downloadState != "DOWNLOADING" && downloadState != "QUEUED",
                 onClick = onDownload,
                 tag = "detail-download",
             )
-            DetailAction(
-                icon = MBIcon.Comment,
-                label = "评论",
-                enabled = !offline,
-                onClick = onOpenComments,
-                tag = "open-comments",
-            )
+            Box {
+                DetailAction(
+                    icon = MBIcon.More,
+                    label = "更多",
+                    onClick = { moreExpanded = true },
+                    tag = "detail-more",
+                )
+                DropdownMenu(expanded = moreExpanded, onDismissRequest = { moreExpanded = false }) {
+                    DropdownMenuItem(
+                        text = { Text("加入队列") },
+                        enabled = onAddToQueue != null,
+                        modifier = Modifier.testTag("detail-queue"),
+                        onClick = {
+                            moreExpanded = false
+                            onAddToQueue?.invoke()
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text("查看评论") },
+                        enabled = !offline,
+                        modifier = Modifier.testTag("open-comments"),
+                        onClick = {
+                            moreExpanded = false
+                            onOpenComments()
+                        },
+                    )
+                }
+            }
         }
         if (offline && downloadState == null) {
             Text(
@@ -1292,3 +1567,5 @@ private fun formatTime(ms: Long): String {
 
 private fun formatSpeed(value: Float): String =
     if (value == value.toInt().toFloat()) "${value.toInt()}.0" else "%.2f".format(value)
+
+

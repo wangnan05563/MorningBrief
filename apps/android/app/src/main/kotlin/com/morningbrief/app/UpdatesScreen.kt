@@ -50,7 +50,7 @@ import com.morningbrief.core.data.SettingsRepository
 import com.morningbrief.core.designsystem.LocalMorningBriefColors
 import com.morningbrief.core.designsystem.MBCapsuleNav
 import com.morningbrief.core.designsystem.MBCoverPlaceholder
-import com.morningbrief.core.designsystem.MBEmptyState
+import com.morningbrief.core.designsystem.MBContentState
 import com.morningbrief.core.designsystem.MBIcon
 import com.morningbrief.core.designsystem.MBIconVector
 import com.morningbrief.core.designsystem.MBOfflineBanner
@@ -485,16 +485,17 @@ internal fun UpdatesScreen(
                 }
                 if (visibleEpisodes.isEmpty()) {
                     item {
-                        MBEmptyState(
+                        com.morningbrief.core.designsystem.MBStateView(
+                            state = MBContentState.Empty,
                             title = "这个分类还没有更新",
                             body = if (activeCategory.key == CATEGORY_PREFERRED) {
                                 "「我的偏爱」下还没有节目，先去首页选择频道，或查看全部更新。"
                             } else {
                                 "「${activeCategory.label}」下暂时没有节目，试试其他分类。"
                             },
-                            action = "查看全部",
+                            actionLabel = "查看全部",
                             onAction = ::resetFilters,
-                            contentPadding = MorningBriefSpacing.md,
+                            compact = true,
                         )
                     }
                 } else {

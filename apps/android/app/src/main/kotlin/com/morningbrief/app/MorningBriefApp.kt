@@ -53,6 +53,7 @@ fun MorningBriefApp(container: AppDataContainer, player: PlayerController) {
                         container.settingsRepository.setIntroSeen(true)
                     }
                 },
+                onEvent = { event, props -> container.analytics.track(event, props) },
             )
         } else {
             MainScaffold(

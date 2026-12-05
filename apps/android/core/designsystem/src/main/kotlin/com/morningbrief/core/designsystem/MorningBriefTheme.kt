@@ -48,6 +48,22 @@ object MorningBriefColors {
     val HeroInk = Color(0xFFF2F5F7)
 }
 
+/**
+ * T07188：频道封面占位的固定渐变。
+ * 保持每个垂类可识别的色调，同时把十六进制集中到主题层，页面不再直接写颜色。
+ */
+object MorningBriefCoverColors {
+    val CityStart = Color(0xFF6B4C36)
+    val CityMid = Color(0xFFA8734A)
+    val CityEnd = Color(0xFFD9A56F)
+    val BusinessStart = Color(0xFF3B4C3A)
+    val BusinessMid = Color(0xFF5D7658)
+    val BusinessEnd = Color(0xFFA4B384)
+    val ScienceStart = Color(0xFF1F4A55)
+    val ScienceMid = Color(0xFF2D7280)
+    val ScienceEnd = Color(0xFF6FB3B2)
+}
+
 object MorningBriefSpacing {
     val xxs = 2.dp
     val xs = 4.dp
@@ -188,6 +204,7 @@ data class MorningBriefSemanticColors(
     val divider: Color,
     val dividerStrong: Color,
     val brand: Color,
+    val onBrand: Color,
     val brandDeep: Color,
     val brandSoft: Color,
     val sunrise: Color,
@@ -211,6 +228,7 @@ val LightMorningBriefColors = MorningBriefSemanticColors(
     divider = Color(0xFFE7E7E7),
     dividerStrong = Color(0xFFDCDCDC),
     brand = Color(0xFF3F6C8F),
+    onBrand = Color(0xFFFFFFFF),
     brandDeep = Color(0xFF24485F),
     brandSoft = Color(0xFFEAF1F5),
     sunrise = Color(0xFFF5C16C),
@@ -234,6 +252,7 @@ val DarkMorningBriefColors = MorningBriefSemanticColors(
     divider = Color(0xFF2A2D2F),
     dividerStrong = Color(0xFF363A3D),
     brand = Color(0xFF9CC7E8),
+    onBrand = Color(0xFF0E1A22),
     brandDeep = Color(0xFFC7E2F5),
     brandSoft = Color(0xFF1C2A33),
     sunrise = Color(0xFFF5C16C),
@@ -315,3 +334,4 @@ fun MorningBriefTheme(
         )
     }
 }
+

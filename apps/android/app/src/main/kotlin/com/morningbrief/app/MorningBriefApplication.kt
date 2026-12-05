@@ -92,6 +92,21 @@ class MorningBriefApplication : Application() {
     private fun restoreQueue(controller: PlayerController) {
         restoreQueueJob = appScope.launch {
             val repository = container.contentRepository
+            // T07177：优先按上次的收听计划恢复（顺序/当前项/倍速），旧数据再退回队列索引。
+            val plan = runCatching {
+                com.morningbrief.core.player.ListeningPlan.decode(
+                    container.settingsRepository.current().listeningPlanJson,
+                )
+            }.getOrNull()
+            if (plan != null) {
+                val planned = withContext(Dispatchers.IO) {
+                    plan.episodeIds.mapNotNull { repository.episode(it) }
+                }
+                if (planned.isNotEmpty()) {
+                    controller.restorePlan(plan, planned)
+                    return@launch
+                }
+            }
             val ids = withContext(Dispatchers.IO) { repository.queueIds().first() }
             if (ids.isEmpty()) return@launch
             val episodes = withContext(Dispatchers.IO) { ids.mapNotNull { repository.episode(it) } }

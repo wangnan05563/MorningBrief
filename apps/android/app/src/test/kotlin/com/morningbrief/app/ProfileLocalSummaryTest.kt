@@ -51,7 +51,7 @@ class ProfileLocalSummaryTest {
 
         assertEquals(2, summary.todayNewCount)
         assertTrue(summary.hasAudiobook)
-        assertEquals("已同步 11月27日 08:01", summary.syncLabel)
+        assertEquals("本地已保存 · 11月27日 08:01", summary.syncLabel)
         assertEquals(2L, summary.listenMinutes)
         assertEquals(2, summary.subscribedChannelCount)
         assertEquals(3, summary.favoriteCount)
@@ -72,7 +72,7 @@ class ProfileLocalSummaryTest {
 
         assertEquals(0, summary.todayNewCount)
         assertFalse(summary.hasAudiobook)
-        assertEquals("尚未同步", summary.syncLabel)
+        assertEquals("尚无同步记录", summary.syncLabel)
         assertEquals(0L, summary.listenMinutes)
         assertEquals(0, summary.subscribedChannelCount)
         assertEquals(0, summary.favoriteCount)
