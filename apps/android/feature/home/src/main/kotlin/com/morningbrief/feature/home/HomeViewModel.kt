@@ -45,6 +45,15 @@ object HomeModuleIds {
 
     val all = listOf(Continue, Briefs, MorningListen, Featured)
 
+    /** 默认顺序与 PRD UX-06 一致：继续收听 > 今日速览 > 一键晨听 > 为你精选。 */
+    val defaultOrder: List<String> = all
+
+    /** 去重、剔除未知 id，并把未出现在保存顺序里的模块按默认顺序补到末尾。 */
+    fun normalized(order: List<String>): List<String> {
+        val cleaned = order.filter { it in all }.distinct()
+        return cleaned + all.filter { it !in cleaned }
+    }
+
     fun label(id: String): String = when (id) {
         Continue -> "继续收听"
         Briefs -> "今日速览"
@@ -105,6 +114,8 @@ data class HomeUiState(
     val preferenceCardVisible: Boolean = false,
     /** T07181：设置页里被隐藏的首页模块。 */
     val homeHiddenModules: Set<String> = emptySet(),
+    /** T07181：可配置内容区的展示顺序。 */
+    val homeModuleOrder: List<String> = HomeModuleIds.defaultOrder,
     val todayLabel: String = "",
     val syncResult: ContentSyncResult = ContentSyncResult.OK,
     val isRefreshing: Boolean = false,
@@ -168,6 +179,7 @@ class HomeViewModel(
             preferredIds = settings.preferredChannelIds,
             preferenceCardDismissed = settings.preferenceCardDismissed,
             hiddenModules = settings.homeHiddenModules,
+            moduleOrder = settings.homeModuleOrder,
             activeFilter = source.third,
             downloadedIds = source.first,
             queueIds = source.second,
@@ -240,6 +252,7 @@ class HomeViewModel(
         preferredIds: Set<String>,
         preferenceCardDismissed: Boolean,
         hiddenModules: Set<String>,
+        moduleOrder: List<String>,
         activeFilter: HomeFilter,
         downloadedIds: Set<String>,
         queueIds: Set<String>,
@@ -299,6 +312,7 @@ class HomeViewModel(
             preferredChannelIds = preferredIds,
             preferenceCardVisible = preferredIds.isEmpty() && !preferenceCardDismissed && allChannels.isNotEmpty(),
             homeHiddenModules = hiddenModules,
+            homeModuleOrder = HomeModuleIds.normalized(moduleOrder),
             todayLabel = today.format(todayLabelFormatter),
             syncResult = sync.result,
             isRefreshing = sync.refreshing,

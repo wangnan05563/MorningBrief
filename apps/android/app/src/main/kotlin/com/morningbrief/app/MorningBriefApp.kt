@@ -53,7 +53,8 @@ fun MorningBriefApp(container: AppDataContainer, player: PlayerController) {
                         container.settingsRepository.setIntroSeen(true)
                     }
                 },
-                onEvent = { event, props -> container.analytics.track(event, props) },
+                // T07176：首启漏斗可能因双击/重组重复回调，10 秒内同事件同属性只记一次。
+                onEvent = { event, props -> container.analytics.track(event, props, dedupeWindowMs = 10_000L) },
             )
         } else {
             MainScaffold(

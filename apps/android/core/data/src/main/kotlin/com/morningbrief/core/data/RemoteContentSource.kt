@@ -48,35 +48,57 @@ data class ScriptPayload(
  * 探测到的地址并缓存。所有调用均 runCatching 兜底——网络失败交给
  * [ContentRepository] 的「本地优先」缓存兜底，不把异常抛给页面。
  */
-class RetrofitRemoteContentSource(private val apiProvider: suspend () -> ContentApi) : RemoteContentSource {
+class RetrofitRemoteContentSource(
+    private val apiProvider: suspend () -> ContentApi,
+    /** 当前生效的服务端 base URL，用于把后端下发的固定局域网资源地址改写到本次连接地址。 */
+    private val baseUrlProvider: suspend () -> String = { "" },
+) : RemoteContentSource {
 
-    override suspend fun channels(): List<Channel> =
-        apiProvider().channels().requireData().list.map { dto ->
+    override suspend fun channels(): List<Channel> {
+        val baseUrl = baseUrlProvider()
+        return apiProvider().channels().requireData().list.map { dto ->
             Channel(
                 id = dto.id.toString(),
                 name = dto.name,
                 type = dto.channelType.toChannelType(),
-                coverUrl = dto.coverUrl,
+                coverUrl = resolveAssetUrl(dto.coverUrl, baseUrl),
                 description = dto.description,
                 subscribed = dto.isSubscribed,
-                iconUrl = dto.iconUrl,
+                iconUrl = resolveAssetUrl(dto.iconUrl, baseUrl),
             )
         }
+    }
 
-    override suspend fun today(): List<Episode> =
-        apiProvider().today().requireData().map { it.toEpisode() }
+    override suspend fun today(): List<Episode> {
+        val baseUrl = baseUrlProvider()
+        return apiProvider().today().requireData().map { it.toEpisode().withAssets(baseUrl) }
+    }
 
     override suspend fun history(page: Int, size: Int): HistoryPage {
+        val baseUrl = baseUrlProvider()
         val dto = apiProvider().history(page, size).requireData()
-        return HistoryPage(episodes = dto.list.map { it.toEpisode() }, total = dto.total)
+        return HistoryPage(episodes = dto.list.map { it.toEpisode().withAssets(baseUrl) }, total = dto.total)
     }
 
     override suspend fun episode(id: String): Episode? {
         val numeric = id.toIntOrNull() ?: return null
-        return runCatching { apiProvider().episode(numeric).requireData().toEpisode() }
+        val baseUrl = baseUrlProvider()
+        return runCatching { apiProvider().episode(numeric).requireData().toEpisode().withAssets(baseUrl) }
             .onFailure { if (it is SerializationException) throw it }
             .getOrNull()
     }
+
+    /** 后端可能返回固定 192.168.x.x 的 /channel-assets 地址；用本次实际连通的 origin 替换。 */
+    private fun resolveAssetUrl(url: String?, baseUrl: String): String? {
+        if (url.isNullOrBlank() || "/channel-assets/" !in url) return url
+        val origin = baseUrl.substringBefore("/api/").trimEnd('/')
+        if (origin.isBlank() || !origin.startsWith("http")) return url
+        val path = url.substringAfter("/channel-assets/")
+        return "$origin/channel-assets/$path"
+    }
+
+    private fun Episode.withAssets(baseUrl: String): Episode =
+        copy(coverUrl = resolveAssetUrl(coverUrl, baseUrl))
 
     override suspend fun script(id: String): ScriptPayload? {
         val numeric = id.toIntOrNull() ?: return null

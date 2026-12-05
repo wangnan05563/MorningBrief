@@ -19,21 +19,43 @@ data class AnalyticsEvent(
  * - 不采集设备号/账号等敏感字段，仅记录 event + 时间 + 页面/对象等业务属性。
  * - 后续接入上报 SDK 时，只需在 [track] 里追加 drain 逻辑，事件模型与页面埋点不变。
  */
-class AnalyticsTracker(context: Context) {
+class AnalyticsTracker(
+    context: Context,
+    private val now: () -> Long = System::currentTimeMillis,
+) {
     private val dir = File(context.applicationContext.filesDir, "analytics")
     private val file = File(dir, "events.jsonl")
     private val lock = Any()
+    private val lastEventAt = HashMap<String, Long>()
 
-    fun track(name: String, props: Map<String, String?> = emptyMap()) {
+    /**
+     * 记录事件。[dedupeWindowMs] > 0 时，同事件 + 同业务属性在该窗口内只落一条；
+     * 首启漏斗等可能被双击/重组重复触发的埋点应传 10_000。
+     */
+    fun track(
+        name: String,
+        props: Map<String, String?> = emptyMap(),
+        dedupeWindowMs: Long = 0L,
+    ) {
         if (name.isBlank()) return
-        val payload = JSONObject().apply {
-            put("event", name)
-            put("at", System.currentTimeMillis())
-            props.forEach { (key, value) ->
-                if (key.isNotBlank() && !value.isNullOrBlank()) put(key, value)
-            }
-        }
+        val at = now()
+        val cleanProps = props.filter { (key, value) -> key.isNotBlank() && !value.isNullOrBlank() }
+        val dedupeKey = name + "|" + cleanProps.entries.sortedBy { it.key }
+            .joinToString("&") { "${it.key}=${it.value}" }
         synchronized(lock) {
+            if (dedupeWindowMs > 0L) {
+                val last = lastEventAt[dedupeKey]
+                if (last != null && at - last in 0 until dedupeWindowMs) return
+                if (lastEventAt.size > MAX_DEDUPE_KEYS) {
+                    lastEventAt.entries.removeAll { at - it.value >= dedupeWindowMs }
+                }
+                lastEventAt[dedupeKey] = at
+            }
+            val payload = JSONObject().apply {
+                put("event", name)
+                put("at", at)
+                cleanProps.forEach { (key, value) -> put(key, value) }
+            }
             runCatching {
                 if (!dir.exists()) dir.mkdirs()
                 if (file.exists() && file.length() > MAX_BYTES) rotateLocked()
@@ -95,5 +117,6 @@ class AnalyticsTracker(context: Context) {
     companion object {
         const val MAX_BYTES = 1_048_576L
         const val MAX_ARCHIVES = 3
+        private const val MAX_DEDUPE_KEYS = 128
     }
 }

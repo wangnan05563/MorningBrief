@@ -209,6 +209,7 @@ fun DetailScreen(
                 focusMode = focusMode,
                 onFocusChange = { focusMode = it },
                 channelName = state.channel?.name.orEmpty(),
+                channelIconUrl = state.channel?.let { it.iconUrl ?: it.coverUrl },
                 favorite = state.favorite,
                 downloadState = state.downloadState,
                 downloadError = state.downloadError,
@@ -328,6 +329,7 @@ private fun DetailContent(
     focusMode: Boolean,
     onFocusChange: (Boolean) -> Unit,
     channelName: String,
+    channelIconUrl: String?,
     favorite: Boolean,
     downloadState: String?,
     downloadError: String?,
@@ -434,6 +436,7 @@ private fun DetailContent(
             images = carouselImages,
             coverUrl = episode.coverUrl,
             channelName = channelName,
+            channelIconUrl = channelIconUrl,
             episodeId = episode.id,
         )
         DetailPlaybackCard(
@@ -745,20 +748,37 @@ private fun DetailCarousel(
     images: List<String>,
     coverUrl: String?,
     channelName: String,
+    channelIconUrl: String?,
     episodeId: String,
 ) {
     val urls = images.ifEmpty { listOfNotNull(coverUrl?.takeIf { it.isNotBlank() }) }
+    var iconFailed by remember(channelIconUrl) { mutableStateOf(false) }
+    val icon = channelIconUrl?.takeIf { it.isNotBlank() }
     if (urls.isEmpty()) {
-        MBCoverPlaceholder(
-            label = channelName.ifBlank { "MorningBrief" },
-            seed = channelName.ifBlank { episodeId },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(200.dp)
-                .padding(horizontal = MorningBriefDimensions.pagePadding),
-            corner = MorningBriefDimensions.cornerLarge,
-            textSize = 56,
-        )
+        if (icon != null && !iconFailed) {
+            AsyncImage(
+                model = icon,
+                contentDescription = "${channelName.ifBlank { "频道" }}图标",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(200.dp)
+                    .padding(horizontal = MorningBriefDimensions.pagePadding)
+                    .clip(RoundedCornerShape(MorningBriefDimensions.cornerLarge)),
+                onError = { iconFailed = true },
+            )
+        } else {
+            MBCoverPlaceholder(
+                label = channelName.ifBlank { "MorningBrief" },
+                seed = channelName.ifBlank { episodeId },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(200.dp)
+                    .padding(horizontal = MorningBriefDimensions.pagePadding),
+                corner = MorningBriefDimensions.cornerLarge,
+                textSize = 56,
+            )
+        }
         return
     }
 
@@ -812,7 +832,17 @@ private fun DetailCarousel(
     ) {
         HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize()) { page ->
             var failed by remember(urls[page]) { mutableStateOf(false) }
-            if (failed) {
+            if (failed && icon != null && !iconFailed) {
+                AsyncImage(
+                    model = icon,
+                    contentDescription = "${channelName.ifBlank { "频道" }}图标",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clickable { previewIndex = page },
+                    onError = { iconFailed = true },
+                )
+            } else if (failed) {
                 MBCoverPlaceholder(
                     label = channelName.ifBlank { "图片加载失败" },
                     seed = urls[page],

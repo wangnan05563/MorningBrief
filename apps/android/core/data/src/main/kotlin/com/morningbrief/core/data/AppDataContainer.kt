@@ -200,7 +200,10 @@ class AppDataContainer(
     val contentRepository: ContentRepository by lazy {
         ContentRepository(
             local = localContentRepository,
-            remote = RetrofitRemoteContentSource { contentApi() },
+            remote = RetrofitRemoteContentSource(
+                apiProvider = { contentApi() },
+                baseUrlProvider = { discovery.currentBaseUrl },
+            ),
             remoteEnabled = { remoteSyncEnabled && privacyConsentGranted },
             userDataSync = userDataSync,
         )

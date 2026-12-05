@@ -48,6 +48,10 @@ class SettingsRepository(private val store: SettingsDataStore) {
         it[SettingsKeys.homeHiddenModules] = ids
     }
 
+    suspend fun setHomeModuleOrder(ids: List<String>) = store.update {
+        it[SettingsKeys.homeModuleOrder] = ids.joinToString(",")
+    }
+
     suspend fun setListeningPlan(json: String) = store.update {
         if (json.isBlank()) it.remove(SettingsKeys.listeningPlan) else it[SettingsKeys.listeningPlan] = json
     }

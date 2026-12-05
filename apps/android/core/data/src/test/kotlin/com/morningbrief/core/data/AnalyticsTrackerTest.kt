@@ -63,4 +63,18 @@ class AnalyticsTrackerTest {
         assertEquals(1, lines.size)
         assertTrue(lines.first().contains("\"event\":\"onboarding_complete\""))
     }
+
+    @Test
+    fun dedupeWindowSuppressesRepeatedFunnelEvent() {
+        var clock = 1_000L
+        val funnel = AnalyticsTracker(context, now = { clock })
+        File(context.filesDir, "analytics").deleteRecursively()
+
+        funnel.track("onboarding_step", mapOf("step" to "1"), dedupeWindowMs = 10_000L)
+        funnel.track("onboarding_step", mapOf("step" to "1"), dedupeWindowMs = 10_000L)
+        clock += 10_000L
+        funnel.track("onboarding_step", mapOf("step" to "1"), dedupeWindowMs = 10_000L)
+
+        assertEquals(2, funnel.recent().size)
+    }
 }

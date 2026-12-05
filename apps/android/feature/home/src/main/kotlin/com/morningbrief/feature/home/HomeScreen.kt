@@ -296,6 +296,7 @@ fun HomeScreen(
                     HeroCard(
                         episode = hero,
                         channelName = channelById[hero.channelId]?.name ?: "MorningBrief",
+                        channelIconUrl = channelById[hero.channelId]?.let { it.iconUrl ?: it.coverUrl },
                         onPlay = { onPlayEpisode(hero) },
                         onOpen = { onOpenEpisode(hero.id) },
                     )
@@ -311,7 +312,9 @@ fun HomeScreen(
                     )
                 }
             }
-            if (HomeModuleIds.Continue !in state.homeHiddenModules && (continueEpisode != null || queueSize > 0)) {
+            state.homeModuleOrder.forEach { moduleId ->
+                when (moduleId) {
+                    HomeModuleIds.Continue -> if (HomeModuleIds.Continue !in state.homeHiddenModules && (continueEpisode != null || queueSize > 0)) {
                 item {
                     MBSectionHeader(
                         title = if (continueEpisode != null) "继续收听" else "收听计划",
@@ -335,6 +338,7 @@ fun HomeScreen(
                                 EpisodeArtwork(
                                     episode = episode,
                                     channelName = channelById[episode.channelId]?.name.orEmpty(),
+                                    channelIconUrl = channelById[episode.channelId]?.let { it.iconUrl ?: it.coverUrl },
                                     modifier = Modifier.size(52.dp),
                                     corner = 10.dp,
                                     textSize = 16,
@@ -358,7 +362,7 @@ fun HomeScreen(
                     }
                 }
             }
-            if (state.briefs.isNotEmpty() && HomeModuleIds.Briefs !in state.homeHiddenModules) {
+                    HomeModuleIds.Briefs -> if (state.briefs.isNotEmpty() && HomeModuleIds.Briefs !in state.homeHiddenModules) {
                 item {
                     MBSectionHeader(
                         title = "今日速览",
@@ -400,7 +404,7 @@ fun HomeScreen(
                     }
                 }
             }
-            if (state.todayHasContent && HomeModuleIds.MorningListen !in state.homeHiddenModules) {
+                    HomeModuleIds.MorningListen -> if (state.todayHasContent && HomeModuleIds.MorningListen !in state.homeHiddenModules) {
                 item {
                     MorningListenCard(
                         count = state.morningCandidates.size,
@@ -410,7 +414,7 @@ fun HomeScreen(
                     )
                 }
             }
-            if (storyItems.isNotEmpty() && HomeModuleIds.Featured !in state.homeHiddenModules) {
+                    HomeModuleIds.Featured -> if (storyItems.isNotEmpty() && HomeModuleIds.Featured !in state.homeHiddenModules) {
                 item {
                     MBSectionHeader(
                         title = "为你精选",
@@ -437,6 +441,7 @@ fun HomeScreen(
                                 EpisodeArtwork(
                                     episode = episode,
                                     channelName = channelById[episode.channelId]?.name.orEmpty(),
+                                    channelIconUrl = channelById[episode.channelId]?.let { it.iconUrl ?: it.coverUrl },
                                     modifier = Modifier.size(52.dp),
                                     corner = 10.dp,
                                     textSize = 16,
@@ -451,6 +456,8 @@ fun HomeScreen(
                             },
                         )
                     }
+                }
+            }
                 }
             }
         }
@@ -782,6 +789,7 @@ private fun ChannelAvatar(channel: com.morningbrief.core.model.Channel) {
 private fun HeroCard(
     episode: Episode,
     channelName: String,
+    channelIconUrl: String?,
     onPlay: () -> Unit,
     onOpen: () -> Unit,
 ) {
@@ -857,6 +865,7 @@ private fun HeroCard(
             EpisodeArtwork(
                 episode = episode,
                 channelName = channelName,
+                channelIconUrl = channelIconUrl,
                 modifier = Modifier.size(104.dp),
                 corner = 12.dp,
                 textSize = 24,
@@ -869,21 +878,32 @@ private fun HeroCard(
 private fun EpisodeArtwork(
     episode: Episode,
     channelName: String,
+    channelIconUrl: String? = null,
     modifier: Modifier = Modifier,
     corner: Dp = MorningBriefDimensions.corner,
     textSize: Int = 20,
 ) {
-    var failed by remember(episode.coverUrl) { mutableStateOf(false) }
-    if (!episode.coverUrl.isNullOrBlank() && !failed) {
-        AsyncImage(
-            model = episode.coverUrl,
+    var coverFailed by remember(episode.coverUrl) { mutableStateOf(false) }
+    var iconFailed by remember(channelIconUrl) { mutableStateOf(false) }
+    val cover = episode.coverUrl?.takeIf { it.isNotBlank() }
+    val icon = channelIconUrl?.takeIf { it.isNotBlank() }
+    when {
+        cover != null && !coverFailed -> AsyncImage(
+            model = cover,
             contentDescription = null,
             modifier = modifier.clip(RoundedCornerShape(corner)),
             contentScale = ContentScale.Crop,
-            onError = { failed = true },
+            onError = { coverFailed = true },
         )
-    } else {
-        MBCoverPlaceholder(
+        // T07188：封面缺省/加载失败时先用频道图标兜底，最后才落到品牌渐变占位。
+        icon != null && !iconFailed -> AsyncImage(
+            model = icon,
+            contentDescription = "${channelName.ifBlank { episode.title }}频道图标",
+            modifier = modifier.clip(RoundedCornerShape(corner)),
+            contentScale = ContentScale.Crop,
+            onError = { iconFailed = true },
+        )
+        else -> MBCoverPlaceholder(
             label = channelName.ifBlank { episode.title },
             seed = channelName.ifBlank { episode.channelId },
             modifier = modifier,

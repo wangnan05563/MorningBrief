@@ -42,6 +42,8 @@ data class AppSettings(
     val preferenceCardDismissed: Boolean = false,
     /** T07181：首页模块显隐（模块 id 集合，空表示全部展示）。 */
     val homeHiddenModules: Set<String> = emptySet(),
+    /** T07181：首页内容区模块顺序（空表示使用默认顺序）。 */
+    val homeModuleOrder: List<String> = emptyList(),
     /** T07177：最近一次收听计划（JSON），用于进程重启后续听。 */
     val listeningPlanJson: String = "",
     val updateChannel: String = "stable",
@@ -86,6 +88,7 @@ object SettingsKeys {
     val preferredChannelIds = stringSetPreferencesKey("preferred_channel_ids")
     val preferenceCardDismissed = booleanPreferencesKey("preference_card_dismissed")
     val homeHiddenModules = stringSetPreferencesKey("home_hidden_modules")
+    val homeModuleOrder = stringPreferencesKey("home_module_order")
     val listeningPlan = stringPreferencesKey("listening_plan")
     val updateChannel = stringPreferencesKey("update_channel")
     val analyticsEnabled = booleanPreferencesKey("analytics_enabled")
@@ -176,6 +179,11 @@ class SettingsDataStore(private val context: Context) {
         preferredChannelIds = preferences[SettingsKeys.preferredChannelIds].orEmpty(),
         preferenceCardDismissed = preferences[SettingsKeys.preferenceCardDismissed] ?: false,
         homeHiddenModules = preferences[SettingsKeys.homeHiddenModules].orEmpty(),
+        homeModuleOrder = preferences[SettingsKeys.homeModuleOrder]
+            .orEmpty()
+            .split(',')
+            .map(String::trim)
+            .filter(String::isNotBlank),
         listeningPlanJson = preferences[SettingsKeys.listeningPlan].orEmpty(),
         updateChannel = preferences[SettingsKeys.updateChannel] ?: "stable",
         analyticsEnabled = preferences[SettingsKeys.analyticsEnabled] ?: false,

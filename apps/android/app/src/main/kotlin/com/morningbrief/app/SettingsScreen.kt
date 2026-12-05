@@ -90,7 +90,7 @@ fun SettingsScreen(
         scope.launch {
             runCatching { block() }.onFailure {
                 // 写入失败时 DataStore 不会发出新值，开关自然回到操作前状态；这里只负责提示。
-                messenger?.show("设置保存失败，已恢复原状态")
+                messenger?.showError("SETTINGS_SAVE", "设置保存失败，已恢复原状态")
             }
         }
     }
@@ -445,17 +445,18 @@ fun SettingsScreen(
 
     if (showHomeLayout) {
         val hidden = settings?.homeHiddenModules.orEmpty()
+        val order = com.morningbrief.feature.home.HomeModuleIds.normalized(settings?.homeModuleOrder.orEmpty())
         AlertDialog(
             onDismissRequest = { showHomeLayout = false },
             title = { Text("首页布局") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.xs)) {
                     Text(
-                        "关闭后首页不再展示该模块，随时可以在这里恢复。",
+                        "关闭后首页不再展示该模块；用上下箭头调整顺序，随时可以恢复。",
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.textSecondary,
                     )
-                    com.morningbrief.feature.home.HomeModuleIds.all.forEach { id ->
+                    order.forEachIndexed { index, id ->
                         Row(
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                             verticalAlignment = Alignment.CenterVertically,
@@ -465,6 +466,34 @@ fun SettingsScreen(
                                 modifier = Modifier.weight(1f),
                                 style = MaterialTheme.typography.bodyMedium,
                             )
+                            TextButton(
+                                onClick = {
+                                    persistSetting {
+                                        container.settingsRepository.setHomeModuleOrder(
+                                            order.toMutableList().apply { add(index - 1, removeAt(index)) },
+                                        )
+                                    }
+                                },
+                                enabled = index > 0,
+                                contentPadding = PaddingValues(0.dp),
+                                modifier = Modifier
+                                    .size(48.dp)
+                                    .testTag("home-module-up-$id"),
+                            ) { Text("↑") }
+                            TextButton(
+                                onClick = {
+                                    persistSetting {
+                                        container.settingsRepository.setHomeModuleOrder(
+                                            order.toMutableList().apply { add(index + 1, removeAt(index)) },
+                                        )
+                                    }
+                                },
+                                enabled = index < order.lastIndex,
+                                contentPadding = PaddingValues(0.dp),
+                                modifier = Modifier
+                                    .size(48.dp)
+                                    .testTag("home-module-down-$id"),
+                            ) { Text("↓") }
                             Switch(
                                 checked = id !in hidden,
                                 modifier = Modifier.testTag("home-module-$id"),
@@ -515,7 +544,7 @@ fun SettingsScreen(
                 scope.launch {
                     val result = container.updateManualServerUrl(input)
                     if (result == null) {
-                        messenger?.show("地址格式无效，请检查协议、主机或端口")
+                        messenger?.showError("SERVER_URL_INVALID", "地址格式无效，请检查协议、主机或端口")
                     } else {
                         effectiveServerUrl = result.effectiveBaseUrl
                         showServerDialog = false
@@ -593,7 +622,8 @@ private fun ServerAddressDialog(
             TextButton(
                 onClick = {
                     if (!validate(input)) {
-                        error = "地址格式无效"
+                        // 表单内联错误同样带统一错误码，便于用户报障与埋点检索。
+                        error = "地址格式无效，请检查协议、主机或端口（SERVER_URL_INVALID）"
                     } else {
                         onSave(input)
                     }

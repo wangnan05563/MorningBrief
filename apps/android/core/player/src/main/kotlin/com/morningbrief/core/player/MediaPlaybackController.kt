@@ -2,6 +2,7 @@ package com.morningbrief.core.player
 
 import android.content.Context
 import android.net.ConnectivityManager
+import android.os.SystemClock
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -51,6 +52,7 @@ class MediaPlaybackController(
     private var index: Int = -1
     private var ticker: Job? = null
     private var localUris: Map<String, String> = emptyMap()
+    private var playRequestedAt = 0L
 
     init {
         settingsRepository?.let { repository ->
@@ -122,6 +124,7 @@ class MediaPlaybackController(
 
     override fun play(episode: Episode) {
         resetFailure()
+        playRequestedAt = SystemClock.elapsedRealtime()
         val current = queue.getOrNull(index)
         if (current?.id == episode.id && player.mediaItemCount > 0) {
             if (player.playbackState == Player.STATE_ENDED || player.currentPosition >= player.duration.coerceAtLeast(1L)) {
@@ -154,6 +157,7 @@ class MediaPlaybackController(
     override fun playQueue(episodes: List<Episode>, startIndex: Int) {
         if (episodes.isEmpty()) return
         resetFailure()
+        playRequestedAt = SystemClock.elapsedRealtime()
         queue = episodes
         index = startIndex.coerceIn(0, episodes.lastIndex)
         player.setMediaItems(episodes.map(::toMediaItem), index, 0L)
@@ -184,6 +188,7 @@ class MediaPlaybackController(
     override fun playAt(index: Int) {
         if (queue.isEmpty()) return
         resetFailure()
+        playRequestedAt = SystemClock.elapsedRealtime()
         val target = index.coerceIn(0, queue.lastIndex)
         this.index = target
         player.seekToDefaultPosition(target)
@@ -460,6 +465,7 @@ class MediaPlaybackController(
                 error = failure?.message,
                 errorKind = failure?.kind,
                 usingOffline = episode?.let { localUris.containsKey(it.id) } == true,
+                playRequestedAtMs = playRequestedAt,
             )
         }
         if (!player.isPlaying && player.playbackState == Player.STATE_IDLE) stopTicker()

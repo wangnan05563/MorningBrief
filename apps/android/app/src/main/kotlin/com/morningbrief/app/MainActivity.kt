@@ -2,6 +2,8 @@ package com.morningbrief.app
 
 import android.content.ComponentName
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -18,6 +20,7 @@ import com.morningbrief.core.designsystem.MorningBriefTheme
 
 class MainActivity : ComponentActivity() {
     private var mediaControllerFuture: ListenableFuture<MediaController>? = null
+    private var frameStatsMonitor: FrameStatsMonitor? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // T06840：显式声明 edge-to-edge。targetSdk 35 在 Android 15 上本就强制全屏绘制，
@@ -28,6 +31,11 @@ class MainActivity : ComponentActivity() {
         StartupTiming.markActivityCreate()
         super.onCreate(savedInstanceState)
         val app = application as MorningBriefApplication
+        // T07165：掉帧采样挂在当前窗口上，退后台时收口一条 perf_frames。
+        frameStatsMonitor = FrameStatsMonitor(
+            analytics = app.container.analytics,
+            refreshRateHz = windowManager.defaultDisplay.refreshRate,
+        ).also { window.addOnFrameMetricsAvailableListener(it, Handler(Looper.getMainLooper())) }
         app.container.analytics.track(
             "app_cold_start",
             mapOf("version" to BuildConfig.VERSION_NAME, "debug" to BuildConfig.DEBUG.toString()),
@@ -63,8 +71,18 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onStop() {
+        frameStatsMonitor?.flush()
         mediaControllerFuture?.let(MediaController::releaseFuture)
         mediaControllerFuture = null
         super.onStop()
+    }
+
+    override fun onDestroy() {
+        frameStatsMonitor?.let {
+            it.flush()
+            window.removeOnFrameMetricsAvailableListener(it)
+        }
+        frameStatsMonitor = null
+        super.onDestroy()
     }
 }

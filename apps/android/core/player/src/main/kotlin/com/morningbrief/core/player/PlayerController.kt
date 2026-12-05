@@ -16,6 +16,8 @@ data class PlaybackState(
     val error: String? = null,
     val errorKind: PlaybackErrorKind? = null,
     val usingOffline: Boolean = false,
+    /** T07165：最近一次起播请求的 elapsedRealtime，用于计算起播耗时。 */
+    val playRequestedAtMs: Long = 0L,
 )
 
 interface PlayerController {

@@ -3,6 +3,7 @@ package com.morningbrief.app
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
+import android.os.SystemClock
 import android.provider.Settings
 import android.widget.Toast
 import androidx.compose.animation.core.tween
@@ -140,6 +141,11 @@ fun MainScaffold(
                     "episodeId" to id,
                     "channel" to playback.episode?.channelType?.name,
                     "queueSize" to playback.queue.size.toString(),
+                    "startupMs" to if (playback.playRequestedAtMs > 0L) {
+                        (SystemClock.elapsedRealtime() - playback.playRequestedAtMs).toString()
+                    } else {
+                        "-1"
+                    },
                 ),
             )
         }
@@ -285,8 +291,9 @@ fun MainScaffold(
                         if (!startupReported.value) {
                             startupReported.value = true
                             (context as? Activity)?.reportFullyDrawn()
-                            StartupTiming.reportHomeContentReady()
-                            container.analytics.track("home_ready", mapOf("page" to "home"))
+                            val perf = StartupTiming.reportHomeContentReady()
+                            container.analytics.track("home_ready", mapOf("page" to "home") + perf)
+                            container.analytics.track("perf_home_ready", mapOf("page" to "home") + perf)
                         }
                     },
                 )
