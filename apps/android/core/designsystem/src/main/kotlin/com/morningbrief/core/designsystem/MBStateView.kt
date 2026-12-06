@@ -13,7 +13,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -48,6 +49,7 @@ enum class MBContentState(val label: String, val defaultTitle: String) {
  * - 插画为纯 Canvas 绘制，不依赖网络图片，暗色模式跟随语义色；
  * - 所有状态都有 `state-view-<state>` 测试标签，便于 UI 自动化逐态断言。
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun MBStateView(
     state: MBContentState,
@@ -77,10 +79,9 @@ fun MBStateView(
         verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
     ) {
         if (state == MBContentState.Loading) {
-            CircularProgressIndicator(
+            LoadingIndicator(
                 modifier = Modifier.size(36.dp),
                 color = colors.brand,
-                strokeWidth = 3.dp,
             )
         } else {
             StateArt(state = state, modifier = Modifier.size(if (compact) 72.dp else 96.dp))
