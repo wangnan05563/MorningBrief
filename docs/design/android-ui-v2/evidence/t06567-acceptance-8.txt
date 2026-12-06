@@ -1,9 +1,0 @@
-
-com.morningbrief.app.HomeFlowTest:.....
-com.morningbrief.app.AcceptanceT06567Test:...
-
-Time: 40.151
-
-OK (8 tests)
-
-

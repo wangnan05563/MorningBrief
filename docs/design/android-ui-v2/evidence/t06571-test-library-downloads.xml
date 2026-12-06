@@ -1,9 +1,0 @@
-<?xml version='1.0' encoding='UTF-8' ?>
-<testsuite name="com.morningbrief.app.LibraryDownloadsUiTest" tests="1" failures="0" errors="0" skipped="0" time="24.196" timestamp="2026-11-29T00:07:43" hostname="localhost">
-  <properties>
-    <property name="device" value="hud1080_small(AVD) - 14" />
-    <property name="flavor" value="" />
-    <property name="project" value=":app" />
-  </properties>
-  <testcase name="downloadStatesStorageAndQuotaRender" classname="com.morningbrief.app.LibraryDownloadsUiTest" time="18.923" />
-</testsuite>

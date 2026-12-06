@@ -54,13 +54,13 @@ python .\scripts\visual-regression\compare_visual_matrix.py `
   --fail-on-diff
 ```
 
-报告输出到 `docs/verification/T07202/visual-matrix-diff.md` 与 `.json`；`--fail-on-diff` 时存在差异会以非零退出码结束。
+报告输出到 `docs/design/android-ui-v2/visual-matrix/visual-matrix-diff.md` 与 `.json`；`--fail-on-diff` 时存在差异会以非零退出码结束。
 
 ## 验收产出
 
-- `docs/verification/T07202/visual-matrix-diff.md` / `.json`：本次全量对比结果，`PASS 90 / DIFF 0 / 总计 90`。
-- `docs/verification/T07202/visual-matrix-overview.png`：六组 profile × theme 的关键页总览，便于快速目检。
-- 实际截图目录 `docs/verification/T07202/actual` 由一键脚本重建，已在 `.gitignore` 中忽略，不随仓库提交。
+- `docs/design/android-ui-v2/visual-matrix/visual-matrix-diff.md` / `.json`：本次全量对比结果，`PASS 90 / DIFF 0 / 总计 90`。
+- `docs/design/android-ui-v2/visual-matrix/visual-matrix-overview.png`：六组 profile × theme 的关键页总览，便于快速目检。
+- 实际截图目录 `docs/design/android-ui-v2/visual-matrix/actual` 由一键脚本重建，已在 `.gitignore` 中忽略，不随仓库提交。
 
 ## 容差与处置
 

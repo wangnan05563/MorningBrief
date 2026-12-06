@@ -1,4 +1,0 @@
---------- beginning of main
-12-03 14:51:56.184 10517 10537 I ServerDiscovery: release candidates=[https://desktop-g10o4nl.tailbca47.ts.net/news/api/v1/]
-12-03 14:51:58.625 10517 10544 I ServerDiscovery: probe https://desktop-g10o4nl.tailbca47.ts.net/news/api/v1/ -> true
-12-03 14:51:58.625 10517 10544 I ServerDiscovery: release winner=https://desktop-g10o4nl.tailbca47.ts.net/news/api/v1/

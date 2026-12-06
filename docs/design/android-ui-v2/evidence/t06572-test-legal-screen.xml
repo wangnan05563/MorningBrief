@@ -1,9 +1,0 @@
-<?xml version='1.0' encoding='UTF-8' ?>
-<testsuite name="com.morningbrief.app.LegalScreenUiTest" tests="1" failures="0" errors="0" skipped="0" time="23.303" timestamp="2026-11-29T00:35:42" hostname="localhost">
-  <properties>
-    <property name="device" value="hud1080_small(AVD) - 14" />
-    <property name="flavor" value="" />
-    <property name="project" value=":app" />
-  </properties>
-  <testcase name="privacyAndTermsShareUnifiedLegalLayout" classname="com.morningbrief.app.LegalScreenUiTest" time="18.939" />
-</testsuite>

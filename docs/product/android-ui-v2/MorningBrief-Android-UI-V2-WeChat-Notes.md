@@ -3,7 +3,7 @@
 ## 交付文件
 
 - `MorningBrief-Android-UI-V2-Demo-WeChat.html`：单文件、全内联 CSS/JS/SVG，无外部图片与网络依赖，双击即可打开。
-- 原 V1 `MorningBrief-Android-UI-V2-Demo.html` 保留不动，未覆盖。
+- 原 V1 `MorningBrief-Android-UI-V2-Demo-v1.0.html` 保留不动，未覆盖。
 
 ## 参考了微信小程序的哪些结构
 

@@ -182,7 +182,7 @@ NFR-01 验收不成立；对比度/字体做得再好，关键控件仍不可可
 
 ### H4. 胶囊导航把“热区 48dp”做成了“可视高度 48dp”，与 PRD 明确冲突
 
-PRD 6.2 写的是“胶囊高度 32dp，内部按钮 28–30dp；实际热区通过父容器扩展到 48dp”（`MorningBrief-Android-UI-V2-Final-PRD.md:530`）。当前 `MBCapsuleNav` 的 `Surface` 直接使用 `capsuleTouch=48dp` 作为高度（`MorningBriefComponents.kt:79-85`），导致所有页面头部胶囊视觉高度从 32 变成 48，且 `MBIconButton` 固定 48dp，内部也没有 28–30dp 的可视按钮。结果是：
+PRD 6.2 写的是“胶囊高度 32dp，内部按钮 28–30dp；实际热区通过父容器扩展到 48dp”（`MorningBrief-Android-UI-V2-PRD-v2.0-20261127.md:530`）。当前 `MBCapsuleNav` 的 `Surface` 直接使用 `capsuleTouch=48dp` 作为高度（`MorningBriefComponents.kt:79-85`），导致所有页面头部胶囊视觉高度从 32 变成 48，且 `MBIconButton` 固定 48dp，内部也没有 28–30dp 的可视按钮。结果是：
 
 - 头部总高度由约 56dp 变为约 64dp，所有页面首屏内容下移；
 - 视觉稿的胶囊比例被破坏；
@@ -548,7 +548,7 @@ val storyItems = state.sections
 
 ---
 
-审查依据：当前 `D:\code\otherProjects\MorningBrief\apps\android` 源码、`docs/design/android-ui-v2` 下保留的验收与追溯文档及 `evidence/`、`docs/product/android-ui-v2/MorningBrief-Android-UI-V2-Final-PRD.md`。报告主体记录审查时状态；第 7 节记录审查后的修复、验证与提交。所有行号为审查时工作树近似位置。
+审查依据：当前 `D:\code\otherProjects\MorningBrief\apps\android` 源码、`docs/design/android-ui-v2` 下保留的验收与追溯文档及 `evidence/`、`docs/product/android-ui-v2/MorningBrief-Android-UI-V2-PRD-v2.0-20261127.md`。报告主体记录审查时状态；第 7 节记录审查后的修复、验证与提交。所有行号为审查时工作树近似位置。
 
 ## 7. 本轮修复状态（2026-11-29）
 

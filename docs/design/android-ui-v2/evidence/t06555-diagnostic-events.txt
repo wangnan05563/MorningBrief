@@ -1,7 +1,0 @@
-11-28 09:14:11.493 10940 10970 W MorningBriefTheme: event=dynamic_color_fallback type=IllegalStateException message=wallpaper palette unavailable #0
-11-28 09:14:11.508 10940 10970 W MorningBriefTheme: event=dynamic_color_fallback type=IllegalStateException message=wallpaper palette unavailable #1
-11-28 09:14:11.547 10940 10970 W MorningBriefTheme: event=dynamic_color_fallback type=IllegalStateException message=wallpaper palette unavailable #2
-11-28 09:14:11.555 10940 10970 W MorningBriefTheme: event=dynamic_color_fallback type=IllegalStateException message=wallpaper palette unavailable #3
-11-28 09:14:11.590 10940 10970 W MorningBriefTheme: event=dynamic_color_fallback type=IllegalStateException message=wallpaper palette unavailable #4
-11-28 09:14:11.597 10940 10970 W MorningBriefTheme: event=dynamic_color_fallback type=IllegalStateException message=wallpaper palette unavailable #5
-11-28 09:14:11.610 10940 10970 W MorningBriefTheme: event=dynamic_color_fallback type=IllegalStateException message=wallpaper palette unavailable #6

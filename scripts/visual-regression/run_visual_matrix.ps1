@@ -1,7 +1,7 @@
 param(
     [string]$BaselineRoot = (Join-Path $PSScriptRoot "..\..\docs\design\android-ui-v2\baselines\matrix"),
-    [string]$ActualRoot = (Join-Path $PSScriptRoot "..\..\docs\verification\T07202\actual"),
-    [string]$ReportRoot = (Join-Path $PSScriptRoot "..\..\docs\verification\T07202"),
+    [string]$ActualRoot = (Join-Path $PSScriptRoot "..\..\docs\design\android-ui-v2\visual-matrix\actual"),
+    [string]$ReportRoot = (Join-Path $PSScriptRoot "..\..\docs\design\android-ui-v2\visual-matrix"),
     [string]$Serial = "emulator-5554",
     [switch]$SkipBuild,
     [switch]$SkipCapture

@@ -145,6 +145,6 @@ DEMO：`docs/product/android/demo/MorningBrief-Android-体验优化-Demo.html`�
 - 文档索引：`docs/README.md`（死链已修）
 - 代码事实：`HomeScreen.kt`（HeroCard 约 692–752 行）、`OnboardingScreen.kt`（约 58/116 行）、`MorningBriefTheme.kt`（约 296–297 行）、`DetailScreen.kt`（约 796–822 行）、`PlayerScreen.kt`（约 150–153 行）、`MainScaffold.kt`（约 122 行）、`SettingsScreen.kt`（约 633–636/829–833 行）、`StartupTiming.kt`、`MorningBriefComponents.kt`（约 735–776 行）
 - 性能基线：`docs/design/android-ui-v2/T06382-PERF-BASELINE.md`（冷启动 P50 183ms / P95 195ms，口径=home_ready）
-- 首启证据：`docs/android/t07037-evidence/` 4 张真机图
+- 首启证据：原 `docs/android/t07037-evidence/` 4 张真机图（2026-12-06 已归档，见 git 历史）
 - DEMO：`docs/product/android/demo/MorningBrief-Android-体验优化-Demo.html`（`node --check` 通过）
 - DEMO 截图：`docs/product/android/demo/screenshots/01-home.png` ~ `09-states-dark.png`（9 张，全部重截并目检）

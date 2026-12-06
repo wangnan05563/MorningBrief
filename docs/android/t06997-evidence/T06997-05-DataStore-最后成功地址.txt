@@ -1,4 +1,0 @@
-文件：files/datastore/settings.preferences_pb（pm clear 后首次冷启动自动发现写入）
-last_success_base_url = http://10.205.175.113:8000/api/v1/
-manual_base_url = <不存在>
-说明：没有手动配置，地址完全由第 4 优先级「公网 /api/health 下发 lan_ips」赢得。

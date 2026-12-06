@@ -1,8 +1,0 @@
-T06571 REQ-005 单元测试回归
-日期：2026-11-28
-命令：cd apps/android && .\gradlew.bat testDebugUnitTest --offline --console=plain
-环境：GRADLE_USER_HOME=F:\Android\gradle_cache，JAVA_HOME=E:\Android\jdk17\jdk-17.0.20.1+1
-
-结果：BUILD SUCCESSFUL in 41s
-统计：suites=15 tests=46 failures=0 errors=0 skipped=0
-统计来源：apps/android/**/build/test-results/testDebugUnitTest/TEST-*.xml
