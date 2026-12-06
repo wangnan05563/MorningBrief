@@ -65,6 +65,17 @@ class AnalyticsTrackerTest {
     }
 
     @Test
+    fun oversizedEventFileIsRotatedBeforeAppending() {
+        val dir = File(context.filesDir, "analytics").apply { mkdirs() }
+        File(dir, "events.jsonl").writeText("x".repeat((AnalyticsTracker.MAX_BYTES + 1).toInt()))
+
+        tracker.track("after_rotate")
+
+        assertTrue(File(dir, "events.1.jsonl").exists())
+        assertTrue(tracker.recent().any { it.name == "after_rotate" })
+    }
+
+    @Test
     fun dedupeWindowSuppressesRepeatedFunnelEvent() {
         var clock = 1_000L
         val funnel = AnalyticsTracker(context, now = { clock })

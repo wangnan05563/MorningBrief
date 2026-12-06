@@ -40,10 +40,12 @@ internal fun buildProfileLocalSummary(
     return ProfileLocalSummary(
         todayNewCount = episodes.count { it.date == todayText },
         hasAudiobook = channels.any { it.type == ChannelType.AUDIOBOOK && it.subscribed },
-        // T07183：我的页只描述本机数据状态，不再暗示账号云同步。
+        // T07183：同步标签只反映内容同步结果，不再把配对时间当作内容同步时间。
         syncLabel = when {
             settings == null -> "尚无同步记录"
-            settings.lastSyncAt > 0L -> "本地已保存 · ${formatProfileSyncTime(settings.lastSyncAt, zoneId)}"
+            settings.serverLastSyncAt > 0L && !settings.serverLastSyncSuccess -> "最近同步失败"
+            settings.serverLastSyncAt > 0L -> "已同步 · ${formatProfileSyncTime(settings.serverLastSyncAt, zoneId)}"
+            settings.lastSyncAt > 0L -> "本地已保存"
             settings.privacyConsent || progress.isNotEmpty() || favorites.isNotEmpty() -> "仅本机，未上传"
             else -> "尚无同步记录"
         },

@@ -18,6 +18,8 @@ data class PlaybackState(
     val usingOffline: Boolean = false,
     /** T07165：最近一次起播请求的 elapsedRealtime，用于计算起播耗时。 */
     val playRequestedAtMs: Long = 0L,
+    /** 每次明确起播/自动连播递增；埋点据此区分同一集的不同播放会话。 */
+    val playbackSessionId: Long = 0L,
 )
 
 interface PlayerController {

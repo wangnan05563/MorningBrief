@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -26,7 +27,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -72,8 +73,9 @@ fun MBStateView(
             )
             .testTag("state-view-${state.name.lowercase()}")
             .semantics {
+                // 标题/正文各自带文本语义，父级不要再设置 contentDescription，
+                // 否则 TalkBack 会把同一段话读两遍。
                 liveRegion = LiveRegionMode.Polite
-                contentDescription = "$title${body?.let { "，$it" }.orEmpty()}"
             },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
@@ -104,10 +106,10 @@ fun MBStateView(
         if (actionLabel != null && onAction != null) {
             Box(
                 modifier = Modifier
-                    .height(44.dp)
+                    .heightIn(min = 48.dp)
                     .clip(RoundedCornerShape(MorningBriefDimensions.cornerPill))
                     .background(colors.brand)
-                    .clickable(onClick = onAction)
+                    .clickable(role = Role.Button, onClick = onAction)
                     .padding(horizontal = MorningBriefSpacing.lg)
                     .testTag("state-action"),
                 contentAlignment = Alignment.Center,
@@ -125,8 +127,9 @@ fun MBStateView(
                 style = MaterialTheme.typography.labelMedium,
                 color = colors.textSecondary,
                 modifier = Modifier
+                    .heightIn(min = 48.dp)
                     .clip(RoundedCornerShape(MorningBriefDimensions.cornerPill))
-                    .clickable(onClick = onSecondary)
+                    .clickable(role = Role.Button, onClick = onSecondary)
                     .padding(horizontal = MorningBriefSpacing.md, vertical = MorningBriefSpacing.xs)
                     .testTag("state-secondary"),
             )

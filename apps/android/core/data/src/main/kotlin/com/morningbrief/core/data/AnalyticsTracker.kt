@@ -1,8 +1,11 @@
 package com.morningbrief.core.data
 
 import android.content.Context
+import android.util.Log
 import org.json.JSONObject
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 
 /** 一条本地埋点事件；props 只保存非敏感字符串。 */
 data class AnalyticsEvent(
@@ -17,6 +20,8 @@ data class AnalyticsEvent(
  * - 事件先追加到 `filesDir/analytics/events.jsonl`，不依赖网络，启动即可用；
  * - 单文件超过 [MAX_BYTES] 时滚动归档，最多保留 [MAX_ARCHIVES] 份，避免无限增长；
  * - 不采集设备号/账号等敏感字段，仅记录 event + 时间 + 页面/对象等业务属性。
+ * - 本地事件日志始终只落本机、不上传；[com.morningbrief.core.datastore.AppSettings.analyticsEnabled]
+ *   目前是未来上报 drain 的预留开关，不阻止本地记录。
  * - 后续接入上报 SDK 时，只需在 [track] 里追加 drain 逻辑，事件模型与页面埋点不变。
  */
 class AnalyticsTracker(
@@ -27,6 +32,8 @@ class AnalyticsTracker(
     private val file = File(dir, "events.jsonl")
     private val lock = Any()
     private val lastEventAt = HashMap<String, Long>()
+    private var rotationBlocked = false
+    private var writeFailureLogged = false
 
     /**
      * 记录事件。[dedupeWindowMs] > 0 时，同事件 + 同业务属性在该窗口内只落一条；
@@ -58,8 +65,17 @@ class AnalyticsTracker(
             }
             runCatching {
                 if (!dir.exists()) dir.mkdirs()
-                if (file.exists() && file.length() > MAX_BYTES) rotateLocked()
+                if (file.exists() && file.length() > MAX_BYTES && !rotationBlocked) {
+                    rotateLocked()
+                }
                 file.appendText(payload.toString() + "\n", Charsets.UTF_8)
+                writeFailureLogged = false
+            }.onFailure { error ->
+                // 文件被占用/权限不足时至少留一次诊断，不把埋点失败静默掉。
+                if (!writeFailureLogged) {
+                    writeFailureLogged = true
+                    Log.w(TAG, "analytics event write failed", error)
+                }
             }
         }
     }
@@ -93,13 +109,34 @@ class AnalyticsTracker(
     }
 
     private fun rotateLocked() {
-        val oldest = File(dir, "events.$MAX_ARCHIVES.jsonl")
-        if (oldest.exists()) oldest.delete()
-        for (index in MAX_ARCHIVES - 1 downTo 1) {
-            val from = File(dir, "events.$index.jsonl")
-            if (from.exists()) from.renameTo(File(dir, "events.${index + 1}.jsonl"))
+        val moved = runCatching {
+            val oldest = File(dir, "events.$MAX_ARCHIVES.jsonl")
+            Files.deleteIfExists(oldest.toPath())
+            for (index in MAX_ARCHIVES - 1 downTo 1) {
+                val from = File(dir, "events.$index.jsonl")
+                if (from.exists()) {
+                    Files.move(
+                        from.toPath(),
+                        File(dir, "events.${index + 1}.jsonl").toPath(),
+                        StandardCopyOption.REPLACE_EXISTING,
+                    )
+                }
+            }
+            if (file.exists()) {
+                Files.move(
+                    file.toPath(),
+                    File(dir, "events.1.jsonl").toPath(),
+                    StandardCopyOption.REPLACE_EXISTING,
+                )
+            }
+            true
+        }.getOrElse { error ->
+            // 轮转失败后本轮进程不再反复重试，避免每条事件都触发一次失败的 move。
+            rotationBlocked = true
+            Log.w(TAG, "analytics rotation failed; keep appending to current file", error)
+            false
         }
-        file.renameTo(File(dir, "events.1.jsonl"))
+        if (!moved) rotationBlocked = true
     }
 
     private fun parse(line: String): AnalyticsEvent? = runCatching {
@@ -115,6 +152,7 @@ class AnalyticsTracker(
     }.getOrNull()
 
     companion object {
+        private const val TAG = "MorningBriefAnalytics"
         const val MAX_BYTES = 1_048_576L
         const val MAX_ARCHIVES = 3
         private const val MAX_DEDUPE_KEYS = 128

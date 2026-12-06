@@ -32,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -550,6 +551,10 @@ fun MBMiniPlayer(
     } else {
         Modifier
     }
+    // 播放进度高频更新会触发父级重组；手势协程不能因为回调实例变化而重启。
+    val currentOnClick by rememberUpdatedState(onClick)
+    val currentOnNext by rememberUpdatedState(onNext)
+    val currentOnPrevious by rememberUpdatedState(onPrevious)
     Surface(
         modifier = modifier.fillMaxWidth(),
         color = colors.card,
@@ -566,7 +571,7 @@ fun MBMiniPlayer(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = MorningBriefDimensions.miniPlayerHeight)
-                    .pointerInput(onClick, onNext, onPrevious) {
+                    .pointerInput(Unit) {
                         awaitEachGesture {
                             // 在 Initial 阶段接管纵向/横向拖动，避免子级 clickable 先消费
                             // 手势导致上滑被列表滚动或点击吞掉。轻点仍交给子级处理。
@@ -594,9 +599,9 @@ fun MBMiniPlayer(
                                 val upThreshold = 48.dp.toPx()
                                 val horizontalThreshold = 72.dp.toPx()
                                 when {
-                                    dy <= -upThreshold && abs(dy) > abs(dx) -> onClick()
+                                    dy <= -upThreshold && abs(dy) > abs(dx) -> currentOnClick()
                                     abs(dx) >= horizontalThreshold && abs(dx) > abs(dy) -> {
-                                        if (dx < 0f) onNext?.invoke() else onPrevious?.invoke()
+                                        if (dx < 0f) currentOnNext?.invoke() else currentOnPrevious?.invoke()
                                     }
                                 }
                             }

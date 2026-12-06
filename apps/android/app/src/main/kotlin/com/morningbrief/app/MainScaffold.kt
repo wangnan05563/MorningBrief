@@ -1,6 +1,8 @@
 package com.morningbrief.app
 
 import android.app.Activity
+import android.animation.ValueAnimator
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.SystemClock
@@ -41,16 +43,23 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
@@ -80,6 +89,7 @@ import com.morningbrief.core.player.PlayerController
 import com.morningbrief.feature.detail.DetailRoute
 import com.morningbrief.feature.home.HomeRoute
 import com.morningbrief.feature.player.PlayerRoute
+import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
@@ -88,6 +98,16 @@ private data class MainTab(
     val label: String,
     val icon: MBVector,
 )
+
+/** 系统“移除动画”或动画缩放变化时实时生效；0.5x 等缩放按比例缩短 Compose tween。 */
+private fun readMotionScale(context: Context): Float {
+    if (!ValueAnimator.areAnimatorsEnabled()) return 0f
+    return Settings.Global.getFloat(
+        context.contentResolver,
+        Settings.Global.ANIMATOR_DURATION_SCALE,
+        1f,
+    ).coerceIn(0f, 10f)
+}
 
 private val tabs = listOf(
     MainTab("home", "今日", MBVector.Sun),
@@ -114,14 +134,19 @@ fun MainScaffold(
     val playingChannel = channels.firstOrNull { it.id == playback.episode?.channelId }
     val isTab = tabs.any { it.route == route }
     val context = LocalContext.current
-    val reduceMotion = remember {
-        Settings.Global.getFloat(
-            context.contentResolver,
-            Settings.Global.ANIMATOR_DURATION_SCALE,
-            1f,
-        ) == 0f
+    var motionScale by remember { mutableFloatStateOf(readMotionScale(context)) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, context) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                motionScale = readMotionScale(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
-    fun motion(ms: Int): Int = if (reduceMotion) 0 else ms
+    fun motion(ms: Int): Int =
+        if (motionScale <= 0f) 0 else (ms * motionScale).roundToInt().coerceAtLeast(1)
     val colors = LocalMorningBriefColors.current
     val networkStatus = rememberNetworkStatus()
     val networkAvailable = networkAvailableOverride ?: networkStatus.available
@@ -141,12 +166,14 @@ fun MainScaffold(
             }
         }
     }
-    // T07165：每个节目会话只记一次起播，避免缓冲抖动造成重复事件。
-    var trackedPlaybackId by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(playback.episode?.id, playback.isPlaying) {
+    // T07165：每段播放会话只记一次起播；rememberSaveable 保证旋转/重建不重复，
+    // 进程重启后 session 归零则允许重新记录服务恢复的播放。
+    var trackedPlaybackSession by rememberSaveable { mutableLongStateOf(0L) }
+    LaunchedEffect(playback.playbackSessionId, playback.isPlaying) {
         val id = playback.episode?.id
-        if (id != null && playback.isPlaying && trackedPlaybackId != id) {
-            trackedPlaybackId = id
+        val session = playback.playbackSessionId
+        if (id != null && playback.isPlaying && session > 0L && trackedPlaybackSession != session) {
+            trackedPlaybackSession = session
             container.analytics.track(
                 "episode_play",
                 mapOf(
@@ -310,16 +337,22 @@ fun MainScaffold(
                     currentPositionMs = playback.positionMs,
                     currentDurationMs = playback.durationMs,
                     queueSize = playback.queue.size,
-                    onOpenListeningPlan = { navController.navigate("player?openQueue=true") },
+                    onOpenListeningPlan = {
+                        navController.navigate("player?openQueue=true") {
+                            launchSingleTop = true
+                        }
+                    },
                     offline = !networkAvailable,
                     wifiAvailable = wifiAvailable,
                     onFirstContent = {
                         if (!startupReported.value) {
                             startupReported.value = true
                             (context as? Activity)?.reportFullyDrawn()
-                            val perf = StartupTiming.reportHomeContentReady()
-                            container.analytics.track("home_ready", mapOf("page" to "home") + perf)
-                            container.analytics.track("perf_home_ready", mapOf("page" to "home") + perf)
+                            // 进程内只允许一次；Activity 重建会重置 startupReported，
+                            // 但 StartupTiming 返回 null，不再重复发 home_ready。
+                            StartupTiming.reportHomeContentReady()?.let { perf ->
+                                container.analytics.track("home_ready", mapOf("page" to "home") + perf)
+                            }
                         }
                     },
                 )

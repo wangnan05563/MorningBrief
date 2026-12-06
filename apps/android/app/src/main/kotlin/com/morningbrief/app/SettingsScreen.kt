@@ -446,6 +446,27 @@ fun SettingsScreen(
     if (showHomeLayout) {
         val hidden = settings?.homeHiddenModules.orEmpty()
         val order = com.morningbrief.feature.home.HomeModuleIds.normalized(settings?.homeModuleOrder.orEmpty())
+        // 对话框内用本地草稿乐观更新；写入期间禁用操作，失败回滚到本次操作前的快照。
+        var draftOrder by remember(showHomeLayout) { mutableStateOf(order) }
+        var draftHidden by remember(showHomeLayout) { mutableStateOf(hidden) }
+        var savingLayout by remember(showHomeLayout) { mutableStateOf(false) }
+        fun saveLayout(nextOrder: List<String>, nextHidden: Set<String>) {
+            if (savingLayout) return
+            val previousOrder = draftOrder
+            val previousHidden = draftHidden
+            draftOrder = nextOrder
+            draftHidden = nextHidden
+            savingLayout = true
+            scope.launch {
+                runCatching { container.settingsRepository.setHomeModules(nextOrder, nextHidden) }
+                    .onFailure {
+                        draftOrder = previousOrder
+                        draftHidden = previousHidden
+                        messenger?.showError("SETTINGS_SAVE", "首页布局保存失败，已恢复原状态")
+                    }
+                savingLayout = false
+            }
+        }
         AlertDialog(
             onDismissRequest = { showHomeLayout = false },
             title = { Text("首页布局") },
@@ -456,7 +477,7 @@ fun SettingsScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.textSecondary,
                     )
-                    order.forEachIndexed { index, id ->
+                    draftOrder.forEachIndexed { index, id ->
                         Row(
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                             verticalAlignment = Alignment.CenterVertically,
@@ -468,13 +489,12 @@ fun SettingsScreen(
                             )
                             TextButton(
                                 onClick = {
-                                    persistSetting {
-                                        container.settingsRepository.setHomeModuleOrder(
-                                            order.toMutableList().apply { add(index - 1, removeAt(index)) },
-                                        )
-                                    }
+                                    saveLayout(
+                                        draftOrder.toMutableList().apply { add(index - 1, removeAt(index)) },
+                                        draftHidden,
+                                    )
                                 },
-                                enabled = index > 0,
+                                enabled = !savingLayout && index > 0,
                                 contentPadding = PaddingValues(0.dp),
                                 modifier = Modifier
                                     .size(48.dp)
@@ -482,27 +502,26 @@ fun SettingsScreen(
                             ) { Text("↑") }
                             TextButton(
                                 onClick = {
-                                    persistSetting {
-                                        container.settingsRepository.setHomeModuleOrder(
-                                            order.toMutableList().apply { add(index + 1, removeAt(index)) },
-                                        )
-                                    }
+                                    saveLayout(
+                                        draftOrder.toMutableList().apply { add(index + 1, removeAt(index)) },
+                                        draftHidden,
+                                    )
                                 },
-                                enabled = index < order.lastIndex,
+                                enabled = !savingLayout && index < draftOrder.lastIndex,
                                 contentPadding = PaddingValues(0.dp),
                                 modifier = Modifier
                                     .size(48.dp)
                                     .testTag("home-module-down-$id"),
                             ) { Text("↓") }
                             Switch(
-                                checked = id !in hidden,
+                                checked = id !in draftHidden,
+                                enabled = !savingLayout,
                                 modifier = Modifier.testTag("home-module-$id"),
                                 onCheckedChange = { visible ->
-                                    persistSetting {
-                                        container.settingsRepository.setHomeHiddenModules(
-                                            if (visible) hidden - id else hidden + id,
-                                        )
-                                    }
+                                    saveLayout(
+                                        draftOrder,
+                                        if (visible) draftHidden - id else draftHidden + id,
+                                    )
                                 },
                             )
                         }

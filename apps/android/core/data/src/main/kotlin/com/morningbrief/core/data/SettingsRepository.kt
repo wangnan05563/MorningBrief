@@ -63,6 +63,12 @@ class SettingsRepository(private val store: SettingsDataStore) {
         it[SettingsKeys.homeModuleOrder] = ids.joinToString(",")
     }
 
+    /** 首页布局的两个字段一次写入，避免快速连点时后一次基于旧快照覆盖前一次。 */
+    suspend fun setHomeModules(order: List<String>, hidden: Set<String>) = store.update {
+        it[SettingsKeys.homeModuleOrder] = order.joinToString(",")
+        it[SettingsKeys.homeHiddenModules] = hidden
+    }
+
     suspend fun setListeningPlan(json: String) = store.update {
         if (json.isBlank()) it.remove(SettingsKeys.listeningPlan) else it[SettingsKeys.listeningPlan] = json
     }

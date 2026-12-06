@@ -29,6 +29,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -67,6 +68,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.roundToInt
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 
 private const val CATEGORY_PREFERRED = "preferred"
@@ -185,27 +187,42 @@ internal fun UpdatesScreen(
     var notice by remember { mutableStateOf<String?>(null) }
     var syncStatus by remember { mutableStateOf(UpdatesSyncStatus.Idle) }
     var syncAttempt by remember { mutableStateOf(0) }
+    var refreshing by remember { mutableStateOf(false) }
+    var syncFailure by remember { mutableStateOf<String?>(null) }
 
-    // T07168：没有本地缓存时主动拉一轮；有缓存时直接展示 Room，不因网络状态阻塞浏览。
+    // T07168：有缓存时也后台刷新，列表先展示 Room；无缓存才用全屏加载态。
     LaunchedEffect(syncAttempt) {
-        if (episodes.isEmpty()) {
-            syncStatus = UpdatesSyncStatus.Loading
-            syncStatus = runCatching { repository.refreshFromRemote() }.fold(
-                onSuccess = { result ->
-                    when (result) {
-                        ContentSyncResult.OK, ContentSyncResult.PARTIAL -> UpdatesSyncStatus.Ready
-                        ContentSyncResult.OFFLINE -> UpdatesSyncStatus.Offline
-                        ContentSyncResult.ERROR -> UpdatesSyncStatus.Error
-                    }
-                },
-                onFailure = { UpdatesSyncStatus.Error },
-            )
-        } else {
+        val hadCache = episodes.isNotEmpty()
+        if (!hadCache) syncStatus = UpdatesSyncStatus.Loading
+        refreshing = true
+        syncFailure = null
+        val result = runCatching { repository.refreshFromRemote() }
+        result.onFailure { if (it is CancellationException) throw it }
+        val outcome = result.getOrNull()
+        val nextStatus = when (outcome) {
+            ContentSyncResult.OK, ContentSyncResult.PARTIAL -> UpdatesSyncStatus.Ready
+            ContentSyncResult.OFFLINE -> UpdatesSyncStatus.Offline
+            ContentSyncResult.ERROR -> UpdatesSyncStatus.Error
+            null -> UpdatesSyncStatus.Error
+        }
+        refreshing = false
+        if (hadCache) {
             syncStatus = UpdatesSyncStatus.Ready
+            if (nextStatus != UpdatesSyncStatus.Ready) {
+                syncFailure = when (nextStatus) {
+                    UpdatesSyncStatus.Offline -> "网络不可用，当前展示本地缓存。"
+                    else -> "同步失败，当前展示本地缓存；稍后可点「刷新」重试。"
+                }
+            }
+        } else {
+            syncStatus = nextStatus
         }
     }
     LaunchedEffect(episodes.isNotEmpty()) {
-        if (episodes.isNotEmpty()) syncStatus = UpdatesSyncStatus.Ready
+        // 同步结果先到、Room 后发时，有内容就退出全屏错误/加载态。
+        if (episodes.isNotEmpty() && syncStatus != UpdatesSyncStatus.Ready) {
+            syncStatus = UpdatesSyncStatus.Ready
+        }
     }
 
     val preferredIds = settings?.preferredChannelIds.orEmpty()
@@ -413,13 +430,35 @@ internal fun UpdatesScreen(
                 if (offline) {
                     item { MBOfflineBanner() }
                 }
+                if (!offline && syncFailure != null) {
+                    item {
+                        MBOfflineBanner(
+                            title = "同步未完成",
+                            message = syncFailure.orEmpty(),
+                        )
+                    }
+                }
                 item {
-                    Text(
-                        "数据来源：本地节目库（按频道聚合往期更新）；找刚听过的节目请点「收听记录」。",
-                        modifier = Modifier.padding(horizontal = MorningBriefDimensions.pagePadding),
-                        style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
-                        color = colors.textSecondary,
-                    )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = MorningBriefDimensions.pagePadding),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            "数据来源：本地节目库（按频道聚合往期更新）；找刚听过的节目请点「收听记录」。",
+                            modifier = Modifier.weight(1f),
+                            style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
+                            color = colors.textSecondary,
+                        )
+                        TextButton(
+                            onClick = { syncAttempt += 1 },
+                            enabled = !refreshing,
+                            modifier = Modifier.testTag("updates-refresh"),
+                        ) {
+                            Text(if (refreshing) "刷新中…" else "刷新")
+                        }
+                    }
                 }
                 item {
                     Row(

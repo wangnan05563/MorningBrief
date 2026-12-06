@@ -28,7 +28,10 @@ class MainActivity : ComponentActivity() {
         // 系统栏让位统一交给 Compose 的 WindowInsets（见 MainScaffold / OnboardingScreen），
         // 不写死任何状态栏/导航栏高度。
         enableEdgeToEdge()
-        StartupTiming.markActivityCreate()
+        // 旋转、分屏、字体变化都会重建 Activity，但进程没有重启，不能重复记冷启动。
+        if (savedInstanceState == null) {
+            StartupTiming.markActivityCreate()
+        }
         super.onCreate(savedInstanceState)
         val app = application as MorningBriefApplication
         // T07165：掉帧采样挂在当前窗口上，退后台时收口一条 perf_frames。
@@ -36,10 +39,12 @@ class MainActivity : ComponentActivity() {
             analytics = app.container.analytics,
             refreshRateHz = windowManager.defaultDisplay.refreshRate,
         ).also { window.addOnFrameMetricsAvailableListener(it, Handler(Looper.getMainLooper())) }
-        app.container.analytics.track(
-            "app_cold_start",
-            mapOf("version" to BuildConfig.VERSION_NAME, "debug" to BuildConfig.DEBUG.toString()),
-        )
+        if (savedInstanceState == null) {
+            app.container.analytics.track(
+                "app_cold_start",
+                mapOf("version" to BuildConfig.VERSION_NAME, "debug" to BuildConfig.DEBUG.toString()),
+            )
+        }
         setContent {
             val updateManager = androidx.compose.runtime.remember { UpdateManager(this) }
             if (updateManager.shouldBlock()) {

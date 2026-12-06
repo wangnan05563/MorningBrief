@@ -33,6 +33,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -54,6 +55,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -78,6 +81,7 @@ import kotlin.math.roundToInt
 
 private val speedOptions = listOf(0.75f, 1.0f, 1.25f, 1.5f, 2.0f, 2.5f, 3.0f)
 private val sleepOptions = listOf(15, 30, 60)
+private const val MAX_QUEUE_UNDO = 3
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -520,19 +524,21 @@ private fun ListeningPlanSheet(
     val scope = rememberCoroutineScope()
     var draggingIndex by remember { mutableStateOf<Int?>(null) }
     var dragOffset by remember { mutableFloatStateOf(0f) }
-    var pendingUndo by remember { mutableStateOf<UndoRemoval?>(null) }
+    var pendingUndos by remember { mutableStateOf<List<UndoRemoval>>(emptyList()) }
+    var showClearConfirm by remember { mutableStateOf(false) }
 
-    LaunchedEffect(pendingUndo) {
-        if (pendingUndo != null) {
+    LaunchedEffect(pendingUndos) {
+        if (pendingUndos.isNotEmpty()) {
             delay(6_000)
-            pendingUndo = null
+            pendingUndos = pendingUndos.dropLast(1)
         }
     }
 
     fun removeWithUndo(index: Int) {
         val episode = state.queue.getOrNull(index) ?: return
         val wasCurrent = index == state.queueIndex
-        pendingUndo = UndoRemoval(episode, index, wasCurrent)
+        pendingUndos = (listOf(UndoRemoval(episode, index, wasCurrent)) + pendingUndos)
+            .take(MAX_QUEUE_UNDO)
         controller.removeQueueItem(episode.id)
     }
 
@@ -587,6 +593,10 @@ private fun ListeningPlanSheet(
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = 72.dp)
+                            .clickable {
+                                controller.playAt(index)
+                                onDismiss()
+                            }
                             .testTag("queueItem-$index"),
                     ) {
                         Row(
@@ -595,7 +605,10 @@ private fun ListeningPlanSheet(
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .size(44.dp)
+                                    .size(48.dp)
+                                    .semantics {
+                                        contentDescription = if (current) "当前播放，拖动排序" else "拖动排序"
+                                    }
                                     .pointerInput(episode.id) {
                                         detectDragGesturesAfterLongPress(
                                             onDragStart = {
@@ -638,15 +651,14 @@ private fun ListeningPlanSheet(
                                     }
                                     .testTag("queueDrag-$index")
                                     .clip(RoundedCornerShape(10.dp))
-                                    .background(if (draggingIndex == index) colors.brand else colors.divider)
-                                    .clickable { controller.playAt(index); onDismiss() },
+                                    .background(if (draggingIndex == index) colors.brand else colors.divider),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 MBIconVector(
                                     icon = if (current) MBIcon.Play else MBIcon.Reorder,
                                     color = if (draggingIndex == index) colors.heroInk else colors.textSecondary,
                                     size = 20.dp,
-                                    contentDescription = if (current) "正在播放" else "拖动排序",
+                                    contentDescription = null,
                                 )
                             }
                             Spacer(Modifier.width(MorningBriefSpacing.sm))
@@ -672,7 +684,7 @@ private fun ListeningPlanSheet(
                     }
                 }
             }
-            pendingUndo?.let { undo ->
+            pendingUndos.firstOrNull()?.let { undo ->
                 Card(
                     colors = CardDefaults.cardColors(containerColor = colors.brandSoft),
                     modifier = Modifier
@@ -684,7 +696,11 @@ private fun ListeningPlanSheet(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            "已移除「${undo.episode.title.let { if (it.length > 14) it.take(14) + "…" else it }}」，6 秒内可撤销",
+                            if (pendingUndos.size > 1) {
+                                "已移除「${undo.episode.title.let { if (it.length > 14) it.take(14) + "…" else it }}」等 ${pendingUndos.size} 条，6 秒内可撤销"
+                            } else {
+                                "已移除「${undo.episode.title.let { if (it.length > 14) it.take(14) + "…" else it }}」，6 秒内可撤销"
+                            },
                             modifier = Modifier.weight(1f),
                             style = MaterialTheme.typography.bodySmall,
                             color = colors.textPrimary,
@@ -697,7 +713,7 @@ private fun ListeningPlanSheet(
                                 if (undo.wasCurrent) {
                                     controller.playAt(undo.index.coerceAtMost(controller.state.value.queue.lastIndex))
                                 }
-                                pendingUndo = null
+                                pendingUndos = pendingUndos.drop(1)
                                 scope.launch {
                                     val target = undo.index.coerceAtMost(
                                         controller.state.value.queue.lastIndex.coerceAtLeast(0),
@@ -715,10 +731,7 @@ private fun ListeningPlanSheet(
                 horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
             ) {
                 OutlinedButton(
-                    onClick = {
-                        controller.clearQueue()
-                        onDismiss()
-                    },
+                    onClick = { showClearConfirm = true },
                     modifier = Modifier.weight(1f).testTag("queueClear"),
                 ) { Text("清空计划") }
                 Button(
@@ -727,6 +740,27 @@ private fun ListeningPlanSheet(
                 ) { Text("完成") }
             }
         }
+    }
+    if (showClearConfirm) {
+        AlertDialog(
+            onDismissRequest = { showClearConfirm = false },
+            title = { Text("清空收听计划？") },
+            text = { Text("队列和收听计划会一起清理，清空后无法撤销。") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        controller.clearQueue()
+                        pendingUndos = emptyList()
+                        showClearConfirm = false
+                        onDismiss()
+                    },
+                    modifier = Modifier.testTag("queueClearConfirm"),
+                ) { Text("清空", color = colors.danger) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showClearConfirm = false }) { Text("取消") }
+            },
+        )
     }
 }
 

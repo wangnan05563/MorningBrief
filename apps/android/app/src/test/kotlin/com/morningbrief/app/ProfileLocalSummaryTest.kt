@@ -51,11 +51,43 @@ class ProfileLocalSummaryTest {
 
         assertEquals(2, summary.todayNewCount)
         assertTrue(summary.hasAudiobook)
-        assertEquals("本地已保存 · 11月27日 08:01", summary.syncLabel)
+        assertEquals("本地已保存", summary.syncLabel)
         assertEquals(2L, summary.listenMinutes)
         assertEquals(2, summary.subscribedChannelCount)
         assertEquals(3, summary.favoriteCount)
         assertTrue(summary.morningEnabled)
+    }
+
+    @Test
+    fun syncLabelUsesServerSyncResultInsteadOfPairingTime() {
+        val synced = buildProfileLocalSummary(
+            settings = AppSettings(
+                lastSyncAt = Instant.parse("2026-11-20T00:00:00Z").toEpochMilli(),
+                serverLastSyncAt = Instant.parse("2026-11-27T00:01:00Z").toEpochMilli(),
+                serverLastSyncSuccess = true,
+            ),
+            channels = emptyList(),
+            episodes = emptyList(),
+            progress = emptyList(),
+            favorites = emptySet(),
+            today = today,
+            zoneId = zone,
+        )
+        assertEquals("已同步 · 11月27日 08:01", synced.syncLabel)
+
+        val failed = buildProfileLocalSummary(
+            settings = AppSettings(
+                serverLastSyncAt = Instant.parse("2026-11-27T00:01:00Z").toEpochMilli(),
+                serverLastSyncSuccess = false,
+            ),
+            channels = emptyList(),
+            episodes = emptyList(),
+            progress = emptyList(),
+            favorites = emptySet(),
+            today = today,
+            zoneId = zone,
+        )
+        assertEquals("最近同步失败", failed.syncLabel)
     }
 
     @Test

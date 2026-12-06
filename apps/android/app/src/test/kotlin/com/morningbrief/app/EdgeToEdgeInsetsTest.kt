@@ -39,7 +39,8 @@ class EdgeToEdgeInsetsTest {
         val src = source("MainScaffold.kt")
         assertTrue(
             "Scaffold 需显式按 systemBars 让位（状态栏 + 横屏/折叠屏左右刘海）",
-            src.contains("contentWindowInsets = WindowInsets.systemBars"),
+            src.contains("contentWindowInsets = WindowInsets.systemBars") ||
+                src.contains("contentWindowInsets: WindowInsets = WindowInsets.systemBars"),
         )
         assertTrue(
             "底栏需按 navigationBars 让位，而不是靠固定高度硬扛手势条",

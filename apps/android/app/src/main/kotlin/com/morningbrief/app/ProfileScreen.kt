@@ -142,7 +142,7 @@ fun ProfileScreen(
                 MBStateView(
                     state = MBContentState.LocalOnly,
                     title = "仅本机",
-                    body = "未登录账号，收藏、收听进度和下载只保存在这台设备；登录后可跨设备同步（本期未开放）。",
+                    body = "当前为本机模式，收藏、收听进度和下载只保存在这台设备；本期没有账号体系，也未开放跨设备同步。",
                     compact = true,
                     modifier = Modifier.testTag("profile-local-only"),
                 )

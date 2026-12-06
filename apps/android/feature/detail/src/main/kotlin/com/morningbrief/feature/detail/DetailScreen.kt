@@ -400,12 +400,12 @@ private fun DetailContent(
     val scrollState = rememberScrollState()
     var focusEntryFraction by rememberSaveable(episode.id) { mutableFloatStateOf(0f) }
     var restoreFraction by rememberSaveable(episode.id) { mutableStateOf<Float?>(null) }
-    val exitFocus = {
-        restoreFraction = focusEntryFraction
+    val exitFocus: (Float) -> Unit = { fraction ->
+        restoreFraction = fraction
         onFocusChange(false)
     }
     // 专注阅读是详情页内的子状态：系统返回先退出专注，而不是直接弹出到首页。
-    BackHandler(enabled = focusMode) { exitFocus() }
+    // 返回键处理放在 FocusReading 内部，才能带回用户实际读到的位置。
     LaunchedEffect(focusMode, scrollState.maxValue, restoreFraction) {
         val target = restoreFraction
         if (!focusMode && target != null && scrollState.maxValue > 0) {
@@ -419,6 +419,7 @@ private fun DetailContent(
             tab = selectedTab,
             commentCount = episode.commentCount,
             offline = offline,
+            initialFraction = focusEntryFraction,
             onOpenComments = onOpenComments,
             onExit = exitFocus,
         )
@@ -525,11 +526,7 @@ private fun DetailContent(
         ) {
             TextButton(
                 onClick = {
-                    focusEntryFraction = if (scrollState.maxValue > 0) {
-                        scrollState.value.toFloat() / scrollState.maxValue
-                    } else {
-                        0f
-                    }
+                    focusEntryFraction = focusScrollFraction(scrollState.value, scrollState.maxValue)
                     onFocusChange(true)
                 },
                 modifier = Modifier
@@ -585,8 +582,9 @@ private fun FocusReading(
     tab: DetailTab,
     commentCount: Int,
     offline: Boolean,
+    initialFraction: Float,
     onOpenComments: () -> Unit,
-    onExit: () -> Unit,
+    onExit: (Float) -> Unit,
 ) {
     val colors = LocalMorningBriefColors.current
     val context = LocalContext.current
@@ -610,14 +608,18 @@ private fun FocusReading(
     }
     val focusScroll = rememberScrollState()
     val readingProgress by remember {
-        derivedStateOf {
-            if (focusScroll.maxValue > 0) {
-                (focusScroll.value.toFloat() / focusScroll.maxValue).coerceIn(0f, 1f)
-            } else {
-                0f
-            }
+        derivedStateOf { focusScrollFraction(focusScroll.value, focusScroll.maxValue) }
+    }
+    var initialRestored by rememberSaveable(episode.id) { mutableStateOf(false) }
+    LaunchedEffect(focusScroll.maxValue, initialFraction) {
+        if (!initialRestored && initialFraction > 0f && focusScroll.maxValue > 0) {
+            focusScroll.scrollTo(
+                (initialFraction * focusScroll.maxValue).toInt().coerceIn(0, focusScroll.maxValue),
+            )
+            initialRestored = true
         }
     }
+    BackHandler { onExit(readingProgress) }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -645,7 +647,7 @@ private fun FocusReading(
             )
             Spacer(Modifier.width(MorningBriefSpacing.sm))
             TextButton(
-                onClick = onExit,
+                onClick = { onExit(readingProgress) },
                 modifier = Modifier.testTag("detail-focus-exit"),
             ) {
                 Text("退出专注")
@@ -1678,6 +1680,10 @@ private fun formatDuration(ms: Long): String {
         "$minutes:${(seconds % 60).toString().padStart(2, '0')}"
     }
 }
+
+/** 滚动位置归一化为 0..1；maxValue 尚未布局完成时按 0 处理。 */
+internal fun focusScrollFraction(value: Int, maxValue: Int): Float =
+    if (maxValue > 0) (value.toFloat() / maxValue).coerceIn(0f, 1f) else 0f
 
 private fun formatTime(ms: Long): String {
     val seconds = (ms / 1000).coerceAtLeast(0)

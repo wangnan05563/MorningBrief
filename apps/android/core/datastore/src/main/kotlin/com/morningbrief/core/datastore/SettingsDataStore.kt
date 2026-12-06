@@ -47,6 +47,10 @@ data class AppSettings(
     /** T07177：最近一次收听计划（JSON），用于进程重启后续听。 */
     val listeningPlanJson: String = "",
     val updateChannel: String = "stable",
+    /**
+     * 预留开关：当前没有 UI 入口，本地事件日志不受它控制（始终只写本机、不上传）；
+     * 未来接入上报 drain 时，用它控制是否上传，而不是阻止本地记录。
+     */
     val analyticsEnabled: Boolean = false,
     val lastSyncAt: Long = 0L,
     val introSeen: Boolean = false,

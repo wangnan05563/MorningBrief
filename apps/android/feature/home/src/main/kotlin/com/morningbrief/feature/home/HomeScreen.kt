@@ -547,17 +547,20 @@ private fun PreferenceCard(
             ) {
                 Text(if (selected.isEmpty()) "先选一个频道" else "保存，让首页更懂我")
             }
-            Text(
-                text = "先随便看看",
+            TextButton(
+                onClick = onSkip,
                 modifier = Modifier
                     .align(Alignment.CenterHorizontally)
-                    .clip(RoundedCornerShape(MorningBriefDimensions.cornerPill))
-                    .clickable(onClick = onSkip)
-                    .padding(horizontal = MorningBriefSpacing.md, vertical = MorningBriefSpacing.xs)
+                    .heightIn(min = 48.dp)
                     .testTag("preference-skip"),
-                style = MaterialTheme.typography.labelLarge,
-                color = colors.textSecondary,
-            )
+                contentPadding = PaddingValues(horizontal = MorningBriefSpacing.md),
+            ) {
+                Text(
+                    text = "先随便看看",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = colors.textSecondary,
+                )
+            }
         }
     }
 }
@@ -860,7 +863,7 @@ private fun HeroCard(
                     color = colors.heroInk.copy(alpha = 0.78f),
                 )
                 Text(
-                    text = "为什么推荐 · 你今天还没听「$channelName」",
+                    text = "为你挑选 · 来自「$channelName」",
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.heroInk.copy(alpha = 0.82f),
                     maxLines = 1,

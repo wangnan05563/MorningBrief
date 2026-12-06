@@ -53,6 +53,12 @@ class MediaPlaybackController(
     private var ticker: Job? = null
     private var localUris: Map<String, String> = emptyMap()
     private var playRequestedAt = 0L
+    private var playbackSessionId = 0L
+
+    private fun markPlayRequested() {
+        playRequestedAt = SystemClock.elapsedRealtime()
+        playbackSessionId += 1
+    }
 
     init {
         settingsRepository?.let { repository ->
@@ -97,6 +103,9 @@ class MediaPlaybackController(
                 val mediaId = mediaItem?.mediaId
                 val matched = queue.indexOfFirst { it.id == mediaId }
                 if (matched >= 0) index = matched
+                // 只有自动连播算新起播；playQueue/playAt 的 setMediaItems 也会触发过渡，
+                // 但它们已经显式 markPlayRequested，不能在这里重复计数。
+                if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO) markPlayRequested()
                 publish()
                 persist()
             }
@@ -124,7 +133,7 @@ class MediaPlaybackController(
 
     override fun play(episode: Episode) {
         resetFailure()
-        playRequestedAt = SystemClock.elapsedRealtime()
+        markPlayRequested()
         val current = queue.getOrNull(index)
         if (current?.id == episode.id && player.mediaItemCount > 0) {
             if (player.playbackState == Player.STATE_ENDED || player.currentPosition >= player.duration.coerceAtLeast(1L)) {
@@ -157,7 +166,7 @@ class MediaPlaybackController(
     override fun playQueue(episodes: List<Episode>, startIndex: Int) {
         if (episodes.isEmpty()) return
         resetFailure()
-        playRequestedAt = SystemClock.elapsedRealtime()
+        markPlayRequested()
         queue = episodes
         index = startIndex.coerceIn(0, episodes.lastIndex)
         player.setMediaItems(episodes.map(::toMediaItem), index, 0L)
@@ -188,7 +197,7 @@ class MediaPlaybackController(
     override fun playAt(index: Int) {
         if (queue.isEmpty()) return
         resetFailure()
-        playRequestedAt = SystemClock.elapsedRealtime()
+        markPlayRequested()
         val target = index.coerceIn(0, queue.lastIndex)
         this.index = target
         player.seekToDefaultPosition(target)
@@ -204,6 +213,7 @@ class MediaPlaybackController(
             pause()
             return
         }
+        markPlayRequested()
         if (player.playbackState == Player.STATE_ENDED || player.currentPosition >= player.duration.coerceAtLeast(1L)) {
             player.seekTo(0L)
         }
@@ -230,6 +240,7 @@ class MediaPlaybackController(
     override fun next() {
         if (queue.isEmpty()) return
         resetFailure()
+        markPlayRequested()
         index = (index + 1) % queue.size
         player.seekToDefaultPosition(index)
         player.play()
@@ -242,6 +253,7 @@ class MediaPlaybackController(
     override fun previous() {
         if (queue.isEmpty()) return
         resetFailure()
+        markPlayRequested()
         index = if (index > 0) index - 1 else queue.lastIndex
         player.seekToDefaultPosition(index)
         player.play()
@@ -266,6 +278,7 @@ class MediaPlaybackController(
     override fun retry() {
         val episode = queue.getOrNull(index) ?: return
         resetFailure()
+        markPlayRequested()
         player.replaceMediaItem(index, toMediaItem(episode))
         player.seekTo(index, failurePosition.coerceAtLeast(0L))
         player.prepare()
@@ -367,7 +380,10 @@ class MediaPlaybackController(
             // 进程被系统回收时若上一次是「正在播」，恢复队列后继续播；用户主动暂停则保持暂停。
             val resume = activePrefs.getBoolean(KEY_ACTIVE, false)
             player.playWhenReady = resume
-            if (resume) startTicker()
+            if (resume) {
+                markPlayRequested()
+                startTicker()
+            }
             publish()
         }
     }
@@ -390,7 +406,10 @@ class MediaPlaybackController(
             player.prepare()
             val resume = activePrefs.getBoolean(KEY_ACTIVE, false)
             player.playWhenReady = resume
-            if (resume) startTicker()
+            if (resume) {
+                markPlayRequested()
+                startTicker()
+            }
             publish()
         }
     }
@@ -480,6 +499,7 @@ class MediaPlaybackController(
                 errorKind = failure?.kind,
                 usingOffline = episode?.let { localUris.containsKey(it.id) } == true,
                 playRequestedAtMs = playRequestedAt,
+                playbackSessionId = playbackSessionId,
             )
         }
         if (!player.isPlaying && player.playbackState == Player.STATE_IDLE) stopTicker()
