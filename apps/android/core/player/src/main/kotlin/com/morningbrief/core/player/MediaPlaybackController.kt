@@ -393,14 +393,21 @@ class MediaPlaybackController(
         val normalized = plan.normalized()
         val ordered = normalized.episodeIds.mapNotNull { id -> episodes.firstOrNull { it.id == id } }
             .ifEmpty { episodes }
-        val startIndex = ordered.indexOfFirst { it.id == normalized.episodeIds.getOrNull(normalized.currentIndex) }
+        val currentId = normalized.episodeIds.getOrNull(normalized.currentIndex)
+        val startIndex = ordered.indexOfFirst { it.id == currentId }
             .takeIf { it >= 0 } ?: 0
         scope.launch {
             localUris = withContext(Dispatchers.IO) { loadLocalUris() }
             if (queue.isNotEmpty()) return@launch
+            // 计划可能落后于最后一次进度落库（例如进程被杀前只更新了 Room）；
+            // updatedAt 更新的一方优先，避免恢复旧位置。
+            val savedProgress = currentId?.let { id ->
+                runCatching { repository?.progressOf(id) }.getOrNull()
+            }
+            val restoredPosition = normalized.resolvedPositionMs(savedProgress)
             queue = ordered
             index = startIndex
-            player.setMediaItems(ordered.map(::toMediaItem), startIndex, normalized.positionMs.coerceAtLeast(0L))
+            player.setMediaItems(ordered.map(::toMediaItem), startIndex, restoredPosition)
             player.setPlaybackSpeed(normalized.speed)
             _state.update { it.copy(speed = normalized.speed) }
             player.prepare()

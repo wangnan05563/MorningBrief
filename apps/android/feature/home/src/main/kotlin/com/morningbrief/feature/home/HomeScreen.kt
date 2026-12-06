@@ -100,7 +100,7 @@ fun HomeRoute(
     queueSize: Int = 0,
     offline: Boolean = false,
     wifiAvailable: Boolean = false,
-    onFirstContent: () -> Unit = {},
+    onFirstContent: (Boolean) -> Unit = {},
     onSavePreferredChannels: (Set<String>) -> Unit = {},
     onDismissPreferenceCard: () -> Unit = {},
     onOpenListeningPlan: () -> Unit = {},
@@ -162,13 +162,13 @@ fun HomeScreen(
     queueSize: Int = 0,
     offline: Boolean = false,
     wifiAvailable: Boolean = false,
-    onFirstContent: () -> Unit = {},
+    onFirstContent: (Boolean) -> Unit = {},
     onSavePreferredChannels: (Set<String>) -> Unit = {},
     onDismissPreferenceCard: () -> Unit = {},
     onOpenListeningPlan: () -> Unit = {},
 ) {
     LaunchedEffect(state.loading) {
-        if (!state.loading) onFirstContent()
+        if (!state.loading) onFirstContent(state.cacheHit)
     }
     if (state.loading) {
         HomeSkeleton()
@@ -216,7 +216,7 @@ fun HomeScreen(
         contentPadding = PaddingValues(bottom = MorningBriefSpacing.lg),
         verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
     ) {
-        item {
+        item(key = "home-nav") {
             MBCapsuleNav(
                 title = "今日",
                 leading = { MBBrandMark() },
@@ -234,16 +234,16 @@ fun HomeScreen(
                 },
             )
         }
-        item {
+        item(key = "home-date") {
             HomeDateLine(newCount = state.todayCount, todayLabel = state.todayLabel)
         }
         if (guestMode) {
-            item { GuestBanner(onAcceptPrivacy = onAcceptPrivacy) }
+            item(key = "home-guest") { GuestBanner(onAcceptPrivacy = onAcceptPrivacy) }
         }
         if (offline) {
-            item { MBOfflineBanner() }
+            item(key = "home-offline") { MBOfflineBanner() }
         } else if (state.syncResult != ContentSyncResult.OK) {
-            item {
+            item(key = "home-sync-status") {
                 when (state.syncResult) {
                     ContentSyncResult.OFFLINE -> MBOfflineBanner(
                         title = "无法连接服务器",
@@ -262,8 +262,8 @@ fun HomeScreen(
             }
         }
         if (state.preferredEmpty) {
-            item { ChannelFilters(state = state, onSelectFilter = onSelectFilter) }
-            item {
+            item(key = "home-filters") { ChannelFilters(state = state, onSelectFilter = onSelectFilter) }
+            item(key = "home-preferred-empty") {
                 MBStateView(
                     state = MBContentState.Empty,
                     title = "还没有偏爱频道",
@@ -273,11 +273,11 @@ fun HomeScreen(
                 )
             }
         } else if (!state.hasContent) {
-            item { ChannelFilters(state = state, onSelectFilter = onSelectFilter) }
+            item(key = "home-filters") { ChannelFilters(state = state, onSelectFilter = onSelectFilter) }
             val activeChannel = (state.filter as? HomeFilter.Channel)
                 ?.id
                 ?.let { id -> state.channels.firstOrNull { it.id == id } }
-            item {
+            item(key = "home-content-state") {
                 // T07168：无内容时按同步结果展示统一错误/离线态，不再一律当空内容。
                 val emptyState = when {
                     offline || state.syncResult == ContentSyncResult.OFFLINE -> MBContentState.Offline
@@ -314,7 +314,7 @@ fun HomeScreen(
             }
         } else {
             state.hero?.let { hero ->
-                item {
+                item(key = "home-hero-${hero.id}") {
                     HeroCard(
                         episode = hero,
                         channelName = channelById[hero.channelId]?.name ?: "MorningBrief",
@@ -324,9 +324,9 @@ fun HomeScreen(
                     )
                 }
             }
-            item { ChannelFilters(state = state, onSelectFilter = onSelectFilter) }
+            item(key = "home-filters") { ChannelFilters(state = state, onSelectFilter = onSelectFilter) }
             if (state.preferenceCardVisible) {
-                item {
+                item(key = "home-preference") {
                     PreferenceCard(
                         channels = state.channels,
                         onSave = onSavePreferredChannels,
@@ -337,7 +337,7 @@ fun HomeScreen(
             state.homeModuleOrder.forEach { moduleId ->
                 when (moduleId) {
                     HomeModuleIds.Continue -> if (HomeModuleIds.Continue !in state.homeHiddenModules && (continueEpisode != null || queueSize > 0)) {
-                item {
+                item(key = "home-continue-header") {
                     MBSectionHeader(
                         title = if (continueEpisode != null) "继续收听" else "收听计划",
                         subtitle = if (continueEpisode != null) "上次听到这里" else "接下来要听的节目",
@@ -345,7 +345,7 @@ fun HomeScreen(
                     )
                 }
                 continueEpisode?.let { episode ->
-                    item {
+                    item(key = "home-continue-card-${episode.id}") {
                         MBContinueCard(
                             title = episode.title,
                             subtitle = channelLabel(episode, channelById),
@@ -369,7 +369,7 @@ fun HomeScreen(
                         )
                     }
                 }
-                item {
+                item(key = "home-listening-plan") {
                     TextButton(
                         onClick = onOpenListeningPlan,
                         modifier = Modifier
@@ -385,14 +385,14 @@ fun HomeScreen(
                 }
             }
                     HomeModuleIds.Briefs -> if (state.briefs.isNotEmpty() && HomeModuleIds.Briefs !in state.homeHiddenModules) {
-                item {
+                item(key = "home-briefs-header") {
                     MBSectionHeader(
                         title = "今日速览",
                         subtitle = "今日内容 · 频道不重复",
                         modifier = Modifier.padding(top = MorningBriefSpacing.xs),
                     )
                 }
-                item {
+                item(key = "home-briefs") {
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -427,7 +427,7 @@ fun HomeScreen(
                 }
             }
                     HomeModuleIds.MorningListen -> if (state.todayHasContent && HomeModuleIds.MorningListen !in state.homeHiddenModules) {
-                item {
+                item(key = "home-morning-listen") {
                     MorningListenCard(
                         count = state.morningCandidates.size,
                         autoPlay = morningAutoPlay,
@@ -437,7 +437,7 @@ fun HomeScreen(
                 }
             }
                     HomeModuleIds.Featured -> if (storyItems.isNotEmpty() && HomeModuleIds.Featured !in state.homeHiddenModules) {
-                item {
+                item(key = "home-featured-header") {
                     MBSectionHeader(
                         title = "为你精选",
                         subtitle = "按更新时间和频道多样性排序",
@@ -445,7 +445,7 @@ fun HomeScreen(
                         onAction = { onSelectFilter(HomeFilter.All) },
                     )
                 }
-                items(items = storyItems, key = { it.id }) { episode ->
+                items(items = storyItems, key = { "home-story-${it.id}" }) { episode ->
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()

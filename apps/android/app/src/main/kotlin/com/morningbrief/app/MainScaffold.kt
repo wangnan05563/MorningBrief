@@ -177,10 +177,11 @@ fun MainScaffold(
             container.analytics.track(
                 "episode_play",
                 mapOf(
-                    "episodeId" to id,
-                    "channel" to playback.episode?.channelType?.name,
-                    "queueSize" to playback.queue.size.toString(),
-                    "startupMs" to if (playback.playRequestedAtMs > 0L) {
+                    "episode_id" to id,
+                    "channel_id" to playback.episode?.channelId.orEmpty(),
+                    "channel_type" to playback.episode?.channelType?.name.orEmpty(),
+                    "queue_size" to playback.queue.size.toString(),
+                    "startup_ms" to if (playback.playRequestedAtMs > 0L) {
                         (SystemClock.elapsedRealtime() - playback.playRequestedAtMs).toString()
                     } else {
                         "-1"
@@ -344,14 +345,17 @@ fun MainScaffold(
                     },
                     offline = !networkAvailable,
                     wifiAvailable = wifiAvailable,
-                    onFirstContent = {
+                    onFirstContent = { cacheHit ->
                         if (!startupReported.value) {
                             startupReported.value = true
                             (context as? Activity)?.reportFullyDrawn()
                             // 进程内只允许一次；Activity 重建会重置 startupReported，
                             // 但 StartupTiming 返回 null，不再重复发 home_ready。
                             StartupTiming.reportHomeContentReady()?.let { perf ->
-                                container.analytics.track("home_ready", mapOf("page" to "home") + perf)
+                                container.analytics.track(
+                                    "home_ready",
+                                    mapOf("page" to "home", "cache_hit" to cacheHit.toString()) + perf,
+                                )
                             }
                         }
                     },

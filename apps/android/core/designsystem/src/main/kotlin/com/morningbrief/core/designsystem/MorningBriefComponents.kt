@@ -821,22 +821,42 @@ fun MBCoverArtwork(
     var iconFailed by remember(iconUrl) { mutableStateOf(false) }
     val cover = coverUrl?.takeIf { it.isNotBlank() }
     val icon = iconUrl?.takeIf { it.isNotBlank() }
+    val shape = RoundedCornerShape(corner)
     when {
-        cover != null && !coverFailed -> AsyncImage(
-            model = cover,
-            contentDescription = null,
-            modifier = modifier.clip(RoundedCornerShape(corner)),
-            contentScale = ContentScale.Crop,
-            onError = { coverFailed = true },
-        )
+        cover != null && !coverFailed -> Box(modifier = modifier.clip(shape)) {
+            // 网络封面加载期间先显示品牌占位，避免首屏出现空白闪烁。
+            MBCoverPlaceholder(
+                label = label,
+                seed = seed,
+                modifier = Modifier.matchParentSize(),
+                corner = corner,
+                textSize = textSize,
+            )
+            AsyncImage(
+                model = cover,
+                contentDescription = null,
+                modifier = Modifier.matchParentSize(),
+                contentScale = ContentScale.Crop,
+                onError = { coverFailed = true },
+            )
+        }
         // T07188：封面缺省/加载失败时先用频道图标兜底，最后才落到品牌渐变占位。
-        icon != null && !iconFailed -> AsyncImage(
-            model = icon,
-            contentDescription = "${label.ifBlank { seed }}频道图标",
-            modifier = modifier.clip(RoundedCornerShape(corner)),
-            contentScale = ContentScale.Crop,
-            onError = { iconFailed = true },
-        )
+        icon != null && !iconFailed -> Box(modifier = modifier.clip(shape)) {
+            MBCoverPlaceholder(
+                label = label,
+                seed = seed,
+                modifier = Modifier.matchParentSize(),
+                corner = corner,
+                textSize = textSize,
+            )
+            AsyncImage(
+                model = icon,
+                contentDescription = "${label.ifBlank { seed }}频道图标",
+                modifier = Modifier.matchParentSize(),
+                contentScale = ContentScale.Crop,
+                onError = { iconFailed = true },
+            )
+        }
         else -> MBCoverPlaceholder(
             label = label,
             seed = seed,

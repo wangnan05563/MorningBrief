@@ -53,8 +53,7 @@ fun OnboardingScreen(
     privacyAccepted: Boolean,
     onPrivacyAccepted: () -> Unit,
     onGuestContinue: () -> Unit,
-    onBindingOnboarded: () -> Unit,
-    onFinish: (Set<String>) -> Unit,
+    onFinish: () -> Unit,
     autoAdvanceCarousel: Boolean = true,
     onEvent: (String, Map<String, String>) -> Unit = { _, _ -> },
 ) {
@@ -62,7 +61,7 @@ fun OnboardingScreen(
 
     fun finish() {
         onEvent("onboarding_complete", mapOf("step" to step.toString()))
-        onFinish(emptySet())
+        onFinish()
     }
 
     BackHandler {

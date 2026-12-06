@@ -45,8 +45,8 @@ data class ScriptPayload(
 
 /**
  * Retrofit 实现。apiProvider 由宿主注入：地址发现完成前返回兜底客户端，完成后切换到
- * 探测到的地址并缓存。所有调用均 runCatching 兜底——网络失败交给
- * [ContentRepository] 的「本地优先」缓存兜底，不把异常抛给页面。
+ * 探测到的地址并缓存。列表接口异常交给 [ContentRepository] 的「本地优先」缓存兜底；
+ * 单条详情/文稿接口额外 runCatching，失败返回 null，不把异常抛给页面。
  */
 class RetrofitRemoteContentSource(
     private val apiProvider: suspend () -> ContentApi,
@@ -86,9 +86,11 @@ class RetrofitRemoteContentSource(
 
     override suspend fun episode(id: String): Episode? {
         val numeric = id.toIntOrNull() ?: return null
-        val api = apiProvider()
-        val baseUrl = baseUrlProvider()
-        return runCatching { api.episode(numeric).requireData().toEpisode().withAssets(baseUrl) }
+        return runCatching {
+            val api = apiProvider()
+            val baseUrl = baseUrlProvider()
+            api.episode(numeric).requireData().toEpisode().withAssets(baseUrl)
+        }
             .onFailure { if (it is SerializationException) throw it }
             .getOrNull()
     }

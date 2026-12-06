@@ -43,12 +43,8 @@ fun MorningBriefApp(container: AppDataContainer, player: PlayerController) {
                         container.settingsRepository.setIntroSeen(true)
                     }
                 },
-                onBindingOnboarded = {
-                    scope.launch { container.settingsRepository.setBindingOnboarded(true) }
-                },
-                onFinish = { channels ->
+                onFinish = {
                     scope.launch {
-                        container.settingsRepository.setPreferredChannels(channels)
                         container.settingsRepository.setBindingOnboarded(true)
                         container.settingsRepository.setIntroSeen(true)
                     }

@@ -23,7 +23,7 @@
 7. **UX-06 基于现有区块重定义**：模块化为「继续收听 / 今日速览 / 为你精选」，Hero 与搜索/频道固定。
 8. **UX-07 补数据模型**：新增 `ListeningPlan` 字段、当前项删除策略、首页入口、空态；跨设备同步不做。
 9. **UX-08 补可用性任务与指标**；**UX-09 补进入/退出/恢复/字号持久化**；**UX-10 拆前端/内容侧**。
-10. **指标体系补齐**：新增事件表、口径、guardrail；`first_play` 目标标注「现状测量后校准」。
+10. **指标体系补齐**：新增事件表、口径、guardrail；`episode_play` 的首次播放目标标注「现状测量后校准」。
 11. **P0 拆三个切片**（S1/S2/S3）并区分「优先级」与「交付批次」两个概念。
 12. **竞品证据表**：补版本号、commit、访问日期与「不采纳」边界。
 13. **UI-01 收敛为 diff 守卫 + allowlist**；**UI-05 技术前提改为 Compose Material3 版本**。
@@ -45,7 +45,7 @@ MorningBrief 是「AI 晨间简报 + 音频收听」产品。Android 端当前�
 - 状态组件已有三套分散实现：`MBEmptyState`、`MBOfflineBanner`、`HomeSkeleton`；
 - 动态色策略**已存在**：动态色只替换普通控件主色，页面底/卡片/Hero/Sunrise 保持品牌语义，API < 31 回退（`MorningBriefTheme.kt` 约 296–297 行）；
 - 封面占位 `MBCoverPlaceholder`：频道渐变 + 首字符 + 同心圆纹理；
-- 启动计时 `StartupTiming` 仅记录日志，**无 `first_play` 埋点**；`analyticsEnabled` 存在但无事件管线。
+- 启动计时 `StartupTiming` 记录日志，已接入 `app_cold_start`/`home_ready`/`episode_play` 本地埋点；`analyticsEnabled` 仍是未来上报 drain 的预留开关。
 
 体验问题不在「缺功能」，而在**层级、状态语言、连续性与首启路径**：首屏竞争过多、队列入口深、四操作等权、状态分散、首启偏长。
 
@@ -61,7 +61,7 @@ MorningBrief 是「AI 晨间简报 + 音频收听」产品。Android 端当前�
 
 | 指标 | 暂定目标 | 基线来源 | guardrail |
 | --- | --- | --- | --- |
-| 冷启动到首条播放 `first_play` | P50 ≤ 10 秒（现状测量后校准） | S1 埋点上线后测 2 周 | 播放 30 秒留存不下降 |
+| 冷启动到首条播放 `episode_play`（进程内首次） | P50 ≤ 10 秒（现状测量后校准） | S1 埋点上线后测 2 周 | 播放 30 秒留存不下降 |
 | 首页 Hero 主 CTA 点击率 | 相对基线 +10% | `hero_impression/click` 埋点 2 周 | 首屏跳过率、返回首页率不上升 |
 | 首启完成率 | ≥ 70% | `onboarding_*` 埋点 | 跳过率不因缩短而虚高（看 24h 回访） |
 | 播放中断恢复率 | ≥ 80% | 播放状态持久化日志 | — |
@@ -113,7 +113,7 @@ MorningBrief 是「AI 晨间简报 + 音频收听」产品。Android 端当前�
 | P7 | 封面占位缺内容识别 | `MBCoverPlaceholder` 首字+渐变 | 扫读慢 |
 | P8 | **动态色策略已存在但未被守卫与量测** | `MorningBriefTheme.kt` 策略明确；新组件无视觉守卫、无跨壁纸截图矩阵 | 新组件可能破坏品牌语义且无法发现 |
 | P9 | 无障碍只做了局部 | 48dp 与 contentDescription 零散落地 | 大字/TalkBack 未系统验收 |
-| P10 | **关键指标无埋点** | `StartupTiming` 仅日志；无 `first_play`/曝光/点击事件 | 目标值不可锁定，效果不可验证 |
+| P10 | **关键指标埋点不完整** | `app_cold_start`/`home_ready`/`episode_play` 已本地记录；Hero 曝光/点击尚未接入 | 目标值不可锁定，效果不可验证 |
 
 ## 5. 优化需求
 
@@ -329,16 +329,16 @@ MorningBrief 是「AI 晨间简报 + 音频收听」产品。Android 端当前�
 | 事件 | 触发点 | 关键字段 | 用途 |
 | --- | --- | --- | --- |
 | `app_cold_start` | 进程冷启动 | `process_ms`、设备档位、网络 | 基线 |
-| `home_ready` | 首页内容首帧可见 | `activity_ms`、是否命中缓存 | 首屏性能（对齐 T06382 口径） |
+| `home_ready` | 首页内容首帧可见 | `activity_ms`、`process_ms`、`cache_hit` | 首屏性能（对齐 T06382 口径） |
 | `hero_impression` | Hero 进入可视区 | `episode_id`、`position` | CTA 分母 |
 | `hero_cta_click` | 点击 Hero 主按钮 | `episode_id`、`position` | CTA 分子 |
-| `first_play` | 首次真正开始播放 | `episode_id`、`from` | 首条播放时延 |
+| `episode_play` | 每次播放会话真正开始播放 | `episode_id`、`channel_id`、`channel_type`、`queue_size`、`startup_ms` | 首条播放时延；进程内首个 `episode_play` 即首播 |
 | `onboarding_step` | 每步进入/完成 | `step`、`action` | 首启漏斗 |
 | `onboarding_complete` | 进入首页 | `total_ms`、`skipped` | 首启完成率 |
 | `queue_add` / `queue_remove` | 收听计划变更 | `episode_id`、`source` | 队列使用 |
 | `read_mode_enter` | 进入专注阅读 | `episode_id`、`font_size` | 阅读使用 |
 
-**口径约定**：冷启动到首条播放 = `app_cold_start` → `first_play`，按设备档位与网络分层取 P50/P95；**不得用 `home_ready` 的 183ms 混充首播基线**。所有「相对提升」指标先埋点测 2 周现状，再锁定基线与目标窗口；埋点管线作为 S1 切片的一部分交付。
+**口径约定**：冷启动到首条播放 = `app_cold_start` → 进程内首个 `episode_play`，按设备档位与网络分层取 P50/P95；`episode_play.startup_ms` 是本次起播请求到真正开始播放的耗时；**不得用 `home_ready` 的 183ms 混充首播基线**。所有「相对提升」指标先埋点测 2 周现状，再锁定基线与目标窗口；埋点管线作为 S1 切片的一部分交付。
 
 ## 8. 优先级与交付切片
 

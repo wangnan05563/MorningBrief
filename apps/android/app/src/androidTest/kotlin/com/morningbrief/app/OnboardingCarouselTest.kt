@@ -28,7 +28,6 @@ class OnboardingCarouselTest {
                     privacyAccepted = true,
                     onPrivacyAccepted = {},
                     onGuestContinue = {},
-                    onBindingOnboarded = {},
                     onFinish = { finished++ },
                     autoAdvanceCarousel = autoAdvance,
                 )

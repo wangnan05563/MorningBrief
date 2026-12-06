@@ -119,6 +119,8 @@ data class HomeUiState(
     val todayLabel: String = "",
     val syncResult: ContentSyncResult = ContentSyncResult.OK,
     val isRefreshing: Boolean = false,
+    /** 首帧是否已有本地缓存的今日内容，用于 home_ready 的 cache_hit 口径。 */
+    val cacheHit: Boolean = false,
 ) {
     val hasContent: Boolean get() = todayCount > 0
 }
@@ -321,6 +323,8 @@ class HomeViewModel(
             todayLabel = today.format(todayLabelFormatter),
             syncResult = sync.result,
             isRefreshing = sync.refreshing,
+            // Room 是首页首帧的数据源；首帧已有今日内容即视为缓存命中。
+            cacheHit = allEpisodes.any { it.date == todayText },
         )
     }
 }
