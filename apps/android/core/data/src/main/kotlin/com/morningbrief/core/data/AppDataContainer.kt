@@ -37,6 +37,8 @@ class AppDataContainer(
     context: Context,
     /** debug 构建为 true：启用地址自动发现并放行明文；release 恒为 false。 */
     isDebugBuild: Boolean = false,
+    /** 测试注入隔离数据库；生产路径保持 null，仍使用 filesDir 下的正式库。 */
+    private val databaseOverride: MorningBriefDatabase? = null,
 ) {
     // 主构造参数在成员函数里不可见，落成属性供 contentApi() 使用
     private val debugBuild: Boolean = isDebugBuild
@@ -44,7 +46,9 @@ class AppDataContainer(
     private val appContext = context.applicationContext
     private val downloadScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    val database: MorningBriefDatabase by lazy { MorningBriefDatabase.build(appContext) }
+    val database: MorningBriefDatabase by lazy {
+        databaseOverride ?: MorningBriefDatabase.build(appContext)
+    }
     val settingsDataStore: SettingsDataStore by lazy { SettingsDataStore(appContext) }
     val tokenStore: EncryptedTokenStore by lazy { EncryptedTokenStore(appContext) }
 
@@ -75,19 +79,21 @@ class AppDataContainer(
         }
     }
 
+    // 供设置页展示与手动改址；release 构建内部仍跳过发现直连公网兜底。
+    // 注意：必须先初始化 discovery，再启动 privacyObserver；否则 DataStore 首帧
+    // 触发 launchDiscoveryOnce 时可能访问到尚未赋值的字段。
+    val discovery = ServerDiscovery(
+        store = discoveryStore,
+        isDebugBuild = isDebugBuild,
+        lanIpCandidates = { lanIpCandidates() },
+    )
+
     private val privacyObserver = downloadScope.launch {
         settingsDataStore.settings.collect { settings ->
             privacyConsentGranted = settings.privacyConsent
             if (settings.privacyConsent) launchDiscoveryOnce()
         }
     }
-
-    // 供设置页展示与手动改址；release 构建内部仍跳过发现直连公网兜底。
-    val discovery = ServerDiscovery(
-        store = discoveryStore,
-        isDebugBuild = isDebugBuild,
-        lanIpCandidates = { lanIpCandidates() },
-    )
 
     /** 后台完成一轮地址发现；失败静默，[contentApi] 侧会回退公网兜底。 */
     private suspend fun awaitDiscovery() {

@@ -45,6 +45,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -73,6 +74,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 private val speedOptions = listOf(0.75f, 1.0f, 1.25f, 1.5f, 2.0f, 2.5f, 3.0f)
 private val sleepOptions = listOf(15, 30, 60)
@@ -513,6 +515,7 @@ private fun ListeningPlanSheet(
 ) {
     val colors = LocalMorningBriefColors.current
     val rowHeightPx = with(LocalDensity.current) { 76.dp.toPx() }
+    val latestState by rememberUpdatedState(state)
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     var draggingIndex by remember { mutableStateOf<Int?>(null) }
@@ -576,6 +579,7 @@ private fun ListeningPlanSheet(
             ) {
                 itemsIndexed(state.queue, key = { _, episode -> episode.id }) { index, episode ->
                     val current = index == state.queueIndex
+                    val latestIndex by rememberUpdatedState(index)
                     Card(
                         colors = CardDefaults.cardColors(
                             containerColor = if (current) colors.brandSoft else colors.card,
@@ -592,10 +596,10 @@ private fun ListeningPlanSheet(
                             Box(
                                 modifier = Modifier
                                     .size(44.dp)
-                                    .pointerInput(episode.id, index) {
+                                    .pointerInput(episode.id) {
                                         detectDragGesturesAfterLongPress(
                                             onDragStart = {
-                                                draggingIndex = index
+                                                draggingIndex = latestIndex
                                                 dragOffset = 0f
                                             },
                                             onDragCancel = {
@@ -610,14 +614,24 @@ private fun ListeningPlanSheet(
                                                 change.consume()
                                                 dragOffset += dragAmount.y
                                                 val moving = draggingIndex ?: return@detectDragGesturesAfterLongPress
-                                                if (dragOffset > rowHeightPx / 2 && moving < state.queue.lastIndex) {
-                                                    controller.moveQueueItem(moving, moving + 1)
-                                                    draggingIndex = moving + 1
-                                                    dragOffset -= rowHeightPx
-                                                } else if (dragOffset < -rowHeightPx / 2 && moving > 0) {
-                                                    controller.moveQueueItem(moving, moving - 1)
-                                                    draggingIndex = moving - 1
-                                                    dragOffset += rowHeightPx
+                                                val lastIndex = latestState.queue.lastIndex
+                                                if (lastIndex < 0) return@detectDragGesturesAfterLongPress
+                                                val actualRowHeight = listState.layoutInfo.visibleItemsInfo
+                                                    .firstOrNull { it.key == episode.id }
+                                                    ?.size
+                                                    ?.toFloat()
+                                                    ?.takeIf { it > 0f }
+                                                    ?: rowHeightPx
+                                                val target = queueDragTarget(
+                                                    currentIndex = moving,
+                                                    dragOffsetPx = dragOffset,
+                                                    rowHeightPx = actualRowHeight,
+                                                    lastIndex = lastIndex,
+                                                )
+                                                if (target != moving) {
+                                                    controller.moveQueueItem(moving, target)
+                                                    draggingIndex = target
+                                                    dragOffset -= (target - moving) * actualRowHeight
                                                 }
                                             },
                                         )
@@ -749,6 +763,22 @@ private data class UndoRemoval(
     val index: Int,
     val wasCurrent: Boolean,
 )
+
+/**
+ * 将拖动位移换算成目标行；独立成纯函数便于验证边界：
+ * 上移/下移夹紧到 [0, lastIndex]，行高异常时保持原位。
+ */
+internal fun queueDragTarget(
+    currentIndex: Int,
+    dragOffsetPx: Float,
+    rowHeightPx: Float,
+    lastIndex: Int,
+): Int {
+    if (lastIndex < 0) return currentIndex
+    if (rowHeightPx <= 0f) return currentIndex
+    val steps = (dragOffsetPx / rowHeightPx).roundToInt()
+    return (currentIndex + steps).coerceIn(0, lastIndex)
+}
 
 private fun formatTime(ms: Long): String {
     val seconds = (ms / 1000).coerceAtLeast(0)

@@ -228,13 +228,18 @@ class HomeViewModel(
     /** T07173：保存偏爱频道并收起卡片；空集合等同「先随便看看」。 */
     fun savePreferredChannels(ids: Set<String>) {
         viewModelScope.launch {
-            runCatching {
-                if (ids.isNotEmpty()) settingsRepository.setPreferredChannels(ids)
-                settingsRepository.dismissPreferenceCard()
-            }
-            _events.tryEmit(
-                if (ids.isEmpty()) "已跳过，随时可在「我的」里设置常听频道"
-                else "已保存 ${ids.size} 个常听频道，首页会优先展示",
+            val result = runCatching { settingsRepository.savePreferredChannels(ids) }
+            result.fold(
+                onSuccess = {
+                    _events.tryEmit(
+                        if (ids.isEmpty()) "已跳过，随时可在「我的」里设置常听频道"
+                        else "已保存 ${ids.size} 个常听频道，首页会优先展示",
+                    )
+                },
+                onFailure = {
+                    // 不把 DataStore 异常暴露给用户；但必须明确告知保存未成功。
+                    _events.tryEmit("保存失败，请稍后重试")
+                },
             )
         }
     }

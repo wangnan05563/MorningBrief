@@ -40,6 +40,17 @@ class SettingsRepository(private val store: SettingsDataStore) {
 
     suspend fun setPreferredChannels(ids: Set<String>) = store.setPreferredChannels(ids)
 
+    /**
+     * 保存偏好频道并关闭偏爱卡片。两个字段必须在同一次 DataStore update 中写入，
+     * 避免“偏好已保存但卡片仍在”的半成功状态。
+     */
+    suspend fun savePreferredChannels(ids: Set<String>) = store.update { preferences ->
+        if (ids.isNotEmpty()) {
+            preferences[SettingsKeys.preferredChannelIds] = ids
+        }
+        preferences[SettingsKeys.preferenceCardDismissed] = true
+    }
+
     suspend fun dismissPreferenceCard() = store.update {
         it[SettingsKeys.preferenceCardDismissed] = true
     }

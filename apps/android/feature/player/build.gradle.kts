@@ -33,4 +33,5 @@ dependencies {
     implementation(project(":core:player"))
     implementation(project(":core:designsystem"))
     implementation(libs.androidx.lifecycle.runtime.compose)
+    testImplementation(libs.junit)
 }

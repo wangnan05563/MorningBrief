@@ -339,6 +339,20 @@ class MediaPlaybackController(
         player.clearMediaItems()
         activePrefs.edit().remove(KEY_ACTIVE).apply()
         publish()
+        clearPersistedQueue()
+    }
+
+    /** 清空队列后同步移除旧计划与 Room 队列，避免下次启动按旧 plan 恢复。 */
+    private fun clearPersistedQueue() {
+        val repo = repository
+        val settings = settingsRepository
+        if (repo == null && settings == null) return
+        scope.launch(Dispatchers.IO) {
+            clearPersistedPlaybackState(
+                clearQueue = { repo?.clearQueue() ?: Unit },
+                clearPlan = { settings?.setListeningPlan("") ?: Unit },
+            )
+        }
     }
 
     override fun restoreQueue(episodes: List<Episode>, positionMs: Long) {
@@ -472,8 +486,14 @@ class MediaPlaybackController(
     }
 
     private fun persist() {
+        if (queue.isEmpty()) {
+            // 删除最后一项/清空队列时，必须把旧的 ListeningPlan 和 Room 队列一起清掉；
+            // 否则下次冷启动会按旧计划把队列恢复回来。即使 repository 尚未注入，
+            // 只要 settingsRepository 可用，也要清理计划。
+            clearPersistedQueue()
+            return
+        }
         val repo = repository ?: return
-        if (queue.isEmpty()) return
         val current = queue.getOrNull(index) ?: return
         val position = player.currentPosition.coerceAtLeast(0L)
         val duration = player.duration.takeIf { it > 0 } ?: current.durationMs
@@ -528,4 +548,16 @@ class MediaPlaybackController(
     private companion object {
         const val KEY_ACTIVE = "active"
     }
+}
+
+/**
+ * 队列清空的两个持久化副作用彼此独立：任意一个失败都不能阻止另一个执行，
+ * 否则会出现“计划清了但 Room 队列还在”或反之的半清理状态。
+ */
+internal suspend fun clearPersistedPlaybackState(
+    clearQueue: suspend () -> Unit,
+    clearPlan: suspend () -> Unit,
+) {
+    runCatching { clearQueue() }
+    runCatching { clearPlan() }
 }

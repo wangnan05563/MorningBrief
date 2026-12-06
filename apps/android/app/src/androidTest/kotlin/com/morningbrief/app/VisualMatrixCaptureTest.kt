@@ -16,17 +16,20 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import com.morningbrief.core.data.AppDataContainer
 import com.morningbrief.core.data.ContentSyncResult
 import com.morningbrief.core.database.ChannelEntity
 import com.morningbrief.core.database.DownloadEntity
 import com.morningbrief.core.database.EpisodeEntity
 import com.morningbrief.core.database.FavoriteEntity
+import com.morningbrief.core.database.MorningBriefDatabase
 import com.morningbrief.core.database.PlayProgressEntity
 import com.morningbrief.core.database.QueueItemEntity
 import com.morningbrief.core.designsystem.MorningBriefTheme
@@ -48,6 +51,7 @@ import java.io.File
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.runBlocking
+import org.junit.After
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -68,6 +72,8 @@ class VisualMatrixCaptureTest {
     private val profile get() = args.getString("matrixProfile") ?: "local"
     private val theme get() = args.getString("matrixTheme") ?: "light"
     private val dark get() = theme == "dark"
+
+    private var matrixDatabase: MorningBriefDatabase? = null
 
     private val cover = "file:///android_asset/cover_demo.jpg"
     private val coverNews = "file:///android_asset/cover_news.jpg"
@@ -188,10 +194,21 @@ class VisualMatrixCaptureTest {
         commentCount = 12,
     )
 
-    private fun seed(container: com.morningbrief.core.data.AppDataContainer) {
+    /**
+     * 视觉矩阵只操作自己的内存库，禁止 clearAllTables 清空开发者设备上的真实 debug 数据。
+     * 设置项暂时复用 app 的 settings store，但数据库与主 App 完全隔离。
+     */
+    private fun newIsolatedContainer(app: MorningBriefApplication): AppDataContainer {
+        val db = Room.inMemoryDatabaseBuilder(app, MorningBriefDatabase::class.java)
+            .allowMainThreadQueries()
+            .build()
+        matrixDatabase = db
+        return AppDataContainer(app, isDebugBuild = false, databaseOverride = db)
+    }
+
+    private fun seed(container: AppDataContainer) {
         runBlocking {
             val db = container.database
-            db.clearAllTables()
             db.channelDao().insertAll(
                 seedChannels.map {
                     ChannelEntity(
@@ -272,6 +289,12 @@ class VisualMatrixCaptureTest {
 
     private var statusBarInset = 0
 
+    @After
+    fun closeMatrixDatabase() {
+        matrixDatabase?.close()
+        matrixDatabase = null
+    }
+
     private fun hideSystemBars() {
         val window = rule.activity.window
         val insets = androidx.core.view.ViewCompat.getRootWindowInsets(window.decorView)
@@ -337,7 +360,8 @@ class VisualMatrixCaptureTest {
     @Test
     fun capturePages() {
         val app = ApplicationProvider.getApplicationContext<MorningBriefApplication>()
-        seed(app.container)
+        val container = newIsolatedContainer(app)
+        seed(container)
         val player = FakePlayerController()
         rule.runOnUiThread { hideSystemBars() }
         rule.setContent {
@@ -348,7 +372,7 @@ class VisualMatrixCaptureTest {
                         .background(MaterialTheme.colorScheme.background),
                 ) {
                     MainScaffold(
-                        container = app.container,
+                        container = container,
                         player = player,
                         guestMode = false,
                         onAcceptPrivacy = {},
@@ -391,8 +415,6 @@ class VisualMatrixCaptureTest {
 
     @Test
     fun captureStates() {
-        val app = ApplicationProvider.getApplicationContext<MorningBriefApplication>()
-        seed(app.container)
         val player = FakePlayerController()
         var screen by mutableStateOf(MatrixScreen.HomeEmpty)
         rule.runOnUiThread { hideSystemBars() }

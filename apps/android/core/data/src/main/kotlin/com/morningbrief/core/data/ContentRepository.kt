@@ -311,6 +311,9 @@ class ContentRepository(
         userDataSync?.onProgressSaved(entity)
     }
 
+    /** 清空播放队列索引；单集进度保留，供首页/详情继续展示历史。 */
+    suspend fun clearQueue() = local.clearQueue()
+
     suspend fun toggleFavorite(episodeId: String): Boolean {
         val favorite = local.toggleFavorite(episodeId)
         // T06999：本地 toggle 立即生效，远端双写失败由 UserDataSync 队列兜底。

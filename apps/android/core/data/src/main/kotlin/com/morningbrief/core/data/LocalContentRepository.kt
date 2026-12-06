@@ -60,6 +60,9 @@ class LocalContentRepository(private val database: MorningBriefDatabase) {
         database.playbackDao().saveProgressAndQueue(progress, queue)
     }
 
+    /** 清空播放队列索引；进度记录保留，避免影响单集历史。 */
+    suspend fun clearQueue() = database.playbackDao().clearQueue()
+
     suspend fun progressOf(episodeId: String): PlayProgressEntity? =
         database.playbackDao().findProgress(episodeId)
 

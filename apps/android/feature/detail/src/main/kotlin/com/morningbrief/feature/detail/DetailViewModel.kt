@@ -31,10 +31,14 @@ data class DetailUiState(
     val segmentCovers: List<String?> = emptyList(),
 )
 
-private data class DetailLoadStatus(
+internal data class DetailLoadStatus(
     val loading: Boolean = true,
     val error: Boolean = false,
 )
+
+/** 有缓存时立即展示内容；只有本地没有缓存才用全屏 loading 挡住页面。 */
+internal fun initialDetailLoadStatus(hasCachedEpisode: Boolean): DetailLoadStatus =
+    DetailLoadStatus(loading = !hasCachedEpisode, error = false)
 
 private data class ScriptVisuals(
     val carouselImages: List<String> = emptyList(),
@@ -56,7 +60,9 @@ class DetailViewModel(
     fun reload() {
         // 历史列表项不含音频/文稿：打开详情时懒加载补齐，写回缓存后 UI 自动更新。
         viewModelScope.launch {
-            loadStatus.value = DetailLoadStatus(loading = true, error = false)
+            // 有缓存时不能让 loading 遮住页面，只有本地真的没有 episode 才全屏加载。
+            val hasCachedEpisode = runCatching { repository.episode(episodeId) }.getOrNull() != null
+            loadStatus.value = initialDetailLoadStatus(hasCachedEpisode)
             val refreshed = runCatching { repository.refreshEpisodeFromRemote(episodeId) }.getOrNull()
             runCatching { repository.loadScriptPayload(episodeId) }.getOrNull()?.let { payload ->
                 val episode = repository.episodes().firstOrNull()?.firstOrNull { it.id == episodeId }
