@@ -1,11 +1,25 @@
 # MorningBrief Android 发布材料包
 
-更新日期：2026-11-29
-适用版本：`1.0.0`（versionCode `261126001`），包名 `com.morningbrief.app`
+更新日期：2026-12-08
+当前候选：`1.0.0-20261204-002`（versionCode `261204002`），包名 `com.morningbrief.app`
 
-> 本目录是 T06380/T06385 的本地发布材料。签名与构建已达到可上传状态；**商店后台登记、公网隐私 URL、真人审核视频、多厂商代表真机验收与值班人确认**必须由持有账号/设备/权限的人完成，本机无法伪造。Samsung SM-G9980 已完成安装、启动与启动基线，但播放/下载/1 小时后台仍未验收。完整检查单与回滚方案见 `release-checklist-261126001.md`。
+> 2026-12-08 复核：当前候选 APK 已通过签名、16 KB 对齐、体积、清单、权限与 Samsung SM-G9980 真机安装/启动核验，完整检查单见 `release-checklist-261204002.md`。**本轮新增两项阻断**：① release 签名材料 `E:\Android\keys\morningbrief-release.properties` 与 `.jks` 已不存在，无法重建 APK/AAB/回滚包；② 上一轮回滚包已丢失。商店后台登记、公网隐私 URL、真实更新源、多厂商真机与值班人确认仍需外部资源。
+>
+> 下文第二节的产物与证书表对应**历史候选 `261126001`**，保留作对比；当前候选的哈希与核验结果以 `release-checklist-261204002.md` 为准。
 
-## 一、发布产物
+## 〇、当前候选（2026-12-08 复核）
+
+| 产物 | 路径 | 大小 | SHA-256 |
+|---|---|---|---|
+| 签名 APK | `apps/android/release/release/MorningBrief-1.0.0-20261204-002-universal-release.apk` | 3,606,893 B（3.44 MiB） | `87ca2a98bc58096b5154f71794256c6cb0f53ca50c1852baa0e8d833f990ddce` |
+| 签名 AAB | **缺失** | — | 当前候选未产出 AAB |
+| 回滚 APK/AAB | **缺失** | — | `E:\morningbrief-rollback-*.apk/.aab` 已不存在，需重建 |
+
+- 签名证书与历史候选一致：`D2:CE:0D:…:B2:71`（未更换签名身份）。
+- 真机：Samsung SM-G9980（Android 15），`adb install -r` 成功，冷启动 331ms，进入首启隐私页。
+- 权限较历史候选多出 `RECEIVE_BOOT_COMPLETED`（由 `androidx.work` 合并清单引入），`data-safety.md` 尚未披露。
+
+## 一、发布产物（历史候选 `261126001`）
 
 | 产物 | 路径 | 大小 | SHA-256 |
 |---|---|---|---|
@@ -59,7 +73,9 @@
 
 截图取自 debug 包的实测界面（release 包同一套 Compose UI）；分辨率为 720×1280。正式商店若要求 1080×1920，需要在可正常启动的机型上重拍，不能拉伸旧图冒充。
 
-## 四、发布检查单
+## 四、发布检查单（历史候选 `261126001`）
+
+> 该表为历史快照，当前候选状态见 `release-checklist-261204002.md`。历史口径为 7 项权限；当前候选为 8 项（多 `RECEIVE_BOOT_COMPLETED`）。
 
 | 检查项 | 状态 | 证据/说明 |
 |---|---|---|

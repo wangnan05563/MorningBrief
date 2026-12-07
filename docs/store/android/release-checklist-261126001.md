@@ -1,5 +1,7 @@
 # MorningBrief Android 1.0.0 发布检查单与回滚方案
 
+> ⚠ 2026-12-08：本文件对应候选 `261126001`，已被 `release-checklist-261204002.md`（候选 `261204002`）取代，保留作历史对比。当时的回滚包 `E:\morningbrief-rollback-1.0.0-261126001.apk/.aab` 现已不存在。
+
 - 版本：`1.0.0` / `versionCode 261126001`
 - 包名：`com.morningbrief.app`
 - 编制日期：2026-11-27
