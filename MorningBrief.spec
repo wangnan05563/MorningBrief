@@ -6,6 +6,7 @@ MorningBrief PyInstaller 打包配置
   release/MorningBrief/
     MorningBrief.exe              ← 启动入口
     _internal/               ← Python 运行时 + 依赖 + app 代码
+      MorningBrief.ico       ← 托盘图标（T08595，与 exe 图标同源）
       app/                   ← FastAPI 应用
         workflow/            ← AI 工作流模块
           crawler/sources/   ← 爬虫源配置 YAML
@@ -136,6 +137,17 @@ if os.path.isdir(_channel_assets_dir):
 else:
     print(f"[spec] 警告：未找到频道资产目录 {_channel_assets_dir}，出厂封面将缺失")
 
+# 产品图标：exe 图标与托盘图标共用 release/assets/MorningBrief.ico。
+# 该文件由 scripts/generate-icons.ps1 生成，build-exe.ps1 在缺失时会自动调用；
+# 这里同时打进 _internal/MorningBrief.ico，供 desktop_tray 在打包态加载。
+_icon_path = os.path.join(_project_root, 'release', 'assets', 'MorningBrief.ico')
+_icon_kwargs = {}
+if os.path.exists(_icon_path):
+    _icon_kwargs['icon'] = _icon_path
+    datas.append((_icon_path, '.'))
+else:
+    print(f"[spec] 警告：未找到产品图标 {_icon_path}，exe 与托盘将使用默认图标")
+
 # ============================================================
 # Analysis
 # ============================================================
@@ -210,10 +222,7 @@ pyz = PYZ(a.pure, a.zipped_data, cipher=block_cipher)
 # 缺失时降级为 PyInstaller 默认控制台图标，避免 FileNotFoundError
 # 让整个打包中断——Analysis/PYZ 步骤通常要跑 2-5 分钟，若最后一步
 # 因图标缺失而前功尽弃，容错比视觉一致性更重要。
-_icon_path = os.path.join(_project_root, 'release', 'assets', 'MorningBrief.ico')
-_icon_kwargs = {}
-if os.path.exists(_icon_path):
-    _icon_kwargs['icon'] = _icon_path
+# _icon_path / _icon_kwargs 已在 Analysis 前定义，并已把 ico 打进 _internal。
 
 exe = EXE(
     pyz,
@@ -225,7 +234,7 @@ exe = EXE(
     bootloader_ignore_signals=False,
     strip=False,
     upx=True,
-    console=True,        # 控制台模式，显示 uvicorn 日志
+    console=False,       # T08595：无控制台窗口；启动/托盘日志写 logs/，不弹 CMD
     disable_windowed_traceback=False,
     argv_emulation=False,
     target_arch=None,

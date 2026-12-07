@@ -14,13 +14,34 @@ V1.2 起架构调整：
 T01660（路线 A 前置）：workers>1 时不再让 N 个进程各跑一份调度器/隧道，
 而是拆成「1 个 sched 进程（承担全应用只需跑一次的副作用）+ N 个 api 进程（纯 HTTP）」。
 """
+import logging
 import os
 import subprocess
 import sys
+import threading
 import time
 import urllib.error
 import urllib.request
+import webbrowser
 from pathlib import Path
+
+
+log = logging.getLogger(__name__)
+
+
+def _ensure_std_streams() -> None:
+    """为 PyInstaller ``console=False`` 兜底标准流。
+
+    windowed 模式下 Python 不分配控制台，``sys.stdout`` / ``sys.stderr`` 可能是
+    ``None``。launcher 里的 print、loguru 的 stderr sink、colorama 初始化都会
+    直接或间接写这两个流，缺失时会在启动最早期抛 AttributeError。这里统一
+    指向 os.devnull：既不产生可见控制台，也不让日志代码崩溃；文件日志仍由
+    logging_setup 正常写入 logs/。
+    """
+    if sys.stdout is None:
+        sys.stdout = open(os.devnull, "w", encoding="utf-8")
+    if sys.stderr is None:
+        sys.stderr = open(os.devnull, "w", encoding="utf-8")
 
 
 def get_app_dir() -> Path:
@@ -152,8 +173,210 @@ def _run_split_roles(host: str, port: int, workers: int, settings) -> None:
         print("[launcher] sched 进程已结束")
 
 
+def _tray_enabled() -> bool:
+    """是否启用桌面托盘。
+
+    默认只在 PyInstaller 打包态启用，避免开发时每次起服务都占用任务栏；
+    需要本地调试托盘时可显式设 MORNINGBRIEF_TRAY=1。
+    """
+    if os.name != "nt":
+        return False
+    mode = (os.environ.get("MORNINGBRIEF_TRAY") or "").strip().lower()
+    if mode in {"0", "false", "no", "off"}:
+        return False
+    if mode in {"1", "true", "yes", "on"}:
+        return True
+    return bool(getattr(sys, "frozen", False))
+
+
+def _ui_url(host: str, port: int) -> str:
+    """返回本机可访问的 UI 地址。
+
+    APP_HOST 默认是 0.0.0.0（监听所有网卡），它不是浏览器可访问的目标地址，
+    本机打开一律走 127.0.0.1；用户显式配置具体网卡时仍优先回环，保证可用。
+    """
+    del host  # 仅保留参数语义，托盘「打开」始终访问本机服务
+    return f"http://127.0.0.1:{port}/"
+
+
+def _wait_for_health(base_url: str, timeout_sec: int = 30) -> bool:
+    """等待 FastAPI lifespan 完成（/api/health 可用），避免打开空白页。"""
+    health_url = base_url.rstrip("/") + "/api/health"
+    deadline = time.monotonic() + timeout_sec
+    while time.monotonic() < deadline:
+        try:
+            with urllib.request.urlopen(health_url, timeout=2) as resp:  # NOSONAR: 本机回环健康检查
+                if resp.status == 200:
+                    return True
+        except (urllib.error.URLError, OSError):
+            pass
+        time.sleep(0.5)
+    return False
+
+
+def _open_ui_when_ready(base_url: str) -> None:
+    """托盘「打开」：等健康检查通过后用默认浏览器唤起主界面。"""
+    if not _wait_for_health(base_url, timeout_sec=180):
+        log.warning("主界面健康检查超时，服务可能仍在启动: %s", base_url)
+        _show_message(
+            "MorningBrief 仍在启动中，请稍后再点击托盘菜单的「打开」。\n"
+            "若长时间无响应，请查看 logs/ 目录下的日志。",
+            error=False,
+        )
+        return
+    try:
+        webbrowser.open(base_url, new=2)
+    except Exception:
+        log.exception("打开主界面失败: %s", base_url)
+
+
+def _show_message(message: str, *, error: bool = True) -> None:
+    """静默模式下没有控制台，用系统消息框把关键状态告知用户。"""
+    try:
+        import ctypes
+
+        flags = 0x10 if error else 0x40  # MB_ICONERROR / MB_ICONINFORMATION
+        ctypes.windll.user32.MessageBoxW(None, message, "MorningBrief", flags)
+    except Exception:
+        log.exception("显示消息框失败: %s", message)
+
+
+def _show_startup_error(message: str) -> None:
+    _show_message(message, error=True)
+
+
+def _force_kill_self_tree() -> None:
+    """最后兜底：结束本进程及所有子进程，避免退出后残留监听/隧道进程。
+
+    正常路径会先走 uvicorn 优雅停机；只有服务线程在 25s 内仍未结束时才调用。
+    这里用 taskkill /T 而不是 os._exit，确保子进程（如隧道）也被带走。
+    """
+    if os.name != "nt":
+        return
+    try:
+        subprocess.run(
+            ["taskkill", "/F", "/T", "/PID", str(os.getpid())],
+            capture_output=True,
+            timeout=10,
+        )
+    except Exception:
+        log.exception("强制结束进程树失败")
+
+
+def _run_with_tray(host: str, port: int, settings) -> int:
+    """在托盘消息循环中运行 uvicorn，返回进程退出码。
+
+    结构：
+    - 主线程：Win32 托盘消息循环（必须由创建窗口的线程运行）；
+    - 后台线程：uvicorn.Server，单进程，便于托盘「退出」精确控制生命周期；
+    - 看门狗线程：服务异常退出时自动移除托盘，避免留下“假在线”图标。
+    """
+    import uvicorn
+
+    from app.desktop_tray import TrayIcon
+
+    base_url = _ui_url(host, port)
+
+    server = uvicorn.Server(
+        uvicorn.Config(
+            "app.main:app",
+            host=host,
+            port=port,
+            workers=1,
+            log_level=settings.LOG_LEVEL.lower(),
+            log_config=None,
+        )
+    )
+    exit_requested = threading.Event()
+    open_lock = threading.Lock()
+    tray_box: dict[str, object] = {}
+
+    def request_exit() -> None:
+        if exit_requested.is_set():
+            return
+        exit_requested.set()
+        # should_exit 让 uvicorn 停止接收新请求并执行 lifespan shutdown；
+        # 消息循环随后退出，主线程 join 服务线程，确保不残留监听端口。
+        server.should_exit = True
+        tray = tray_box.get("tray")
+        if tray is not None:
+            tray.stop()  # type: ignore[union-attr]
+
+    def open_ui() -> None:
+        # 启动期健康检查最长 180s；重复点击「打开」不应堆积多个等待线程/浏览器标签。
+        if not open_lock.acquire(blocking=False):
+            return
+
+        def worker() -> None:
+            try:
+                _open_ui_when_ready(base_url)
+            finally:
+                open_lock.release()
+
+        threading.Thread(
+            target=worker,
+            name="morningbrief-open-ui",
+            daemon=True,
+        ).start()
+
+    try:
+        tray = TrayIcon(on_open=open_ui, on_exit=request_exit)
+    except Exception:
+        log.exception("系统托盘初始化失败")
+        _show_startup_error(
+            "MorningBrief 无法创建系统托盘图标。\n"
+            "请确认 Windows 资源管理器正在运行后重试；"
+            "详细原因见 logs/ 目录下的日志。"
+        )
+        return 1
+
+    tray_box["tray"] = tray
+    server_thread = threading.Thread(
+        target=server.run,
+        name="morningbrief-uvicorn",
+        daemon=True,
+    )
+    server_thread.start()
+
+    def watch_server() -> None:
+        server_thread.join()
+        if not exit_requested.is_set():
+            log.error("uvicorn 服务线程已退出，正在移除托盘图标")
+        tray.stop()
+
+    threading.Thread(
+        target=watch_server,
+        name="morningbrief-tray-watch",
+        daemon=True,
+    ).start()
+
+    try:
+        tray.run()
+    finally:
+        # 无论托盘是正常「退出」还是异常结束，都保证 uvicorn 收到停机信号。
+        server.should_exit = True
+        server_thread.join(timeout=20)
+        if server_thread.is_alive():
+            log.warning("uvicorn 优雅停机超时，强制退出")
+            server.force_exit = True
+            server_thread.join(timeout=5)
+        if server_thread.is_alive():
+            log.error("uvicorn 仍未退出，结束本进程树以防残留子进程")
+            _force_kill_self_tree()
+        tray.stop()
+
+    if not exit_requested.is_set() and not server.started:
+        _show_startup_error(
+            "MorningBrief 服务启动失败，请查看 logs/ 目录下的日志。"
+            "常见原因是端口被占用或数据库文件无写入权限。"
+        )
+        return 1
+    return 0
+
+
 def main():
     """启动 uvicorn 服务。"""
+    _ensure_std_streams()
     setup_environment()
 
     # 初始化日志系统（必须在 uvicorn.run 之前，以便 InterceptHandler 拦截 uvicorn 日志）
@@ -206,6 +429,17 @@ def main():
     print(f"  健康检查: http://{host}:{port}/api/health")
     print("=" * 50)
     print()
+
+    # 桌面托盘模式只支持单进程：托盘「退出」需要精确控制这一个 uvicorn 实例。
+    # workers>1 时继续走 T01660 的 sched+api 编排（无托盘），避免破坏既有并发能力。
+    if _tray_enabled() and injected_role not in ("api", "sched"):
+        if workers <= 1:
+            raise SystemExit(_run_with_tray(host, port, settings))
+        log.warning(
+            "UVICORN_WORKERS=%s 时桌面托盘不可用，将以无托盘后台模式启动；"
+            "如需托盘请设置 UVICORN_WORKERS=1",
+            workers,
+        )
 
     # log_config=None：禁用 uvicorn 默认日志配置，日志已由 loguru InterceptHandler 接管
     # workers>1 的前置约束见 config.py 的 UVICORN_WORKERS 注释（写锁/缓存均为进程内状态）

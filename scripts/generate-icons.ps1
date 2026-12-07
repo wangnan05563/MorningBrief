@@ -19,8 +19,11 @@
 param()
 
 $ErrorActionPreference = "Stop"
-$repoRoot = Resolve-Path "$PSScriptRoot\.."
-Set-Location $repoRoot
+$repoRoot = (Resolve-Path "$PSScriptRoot\..").Path
+Set-Location -LiteralPath $repoRoot
+# PowerShell 的 Set-Location 不保证同步 .NET 进程当前目录；System.Drawing.Save
+# 使用相对路径时会按 .NET CurrentDirectory 解析，导致 public 已存在仍报目录不存在。
+[Environment]::CurrentDirectory = $repoRoot
 
 Add-Type -AssemblyName System.Drawing
 
@@ -108,8 +111,8 @@ function New-IconBitmap {
 # 生成 PNG 图标
 # ============================================================
 
-$publicDir = "apps/admin-web\public"
-$assetsDir = "release/assets"
+$publicDir = Join-Path $repoRoot "apps\admin-web\public"
+$assetsDir = Join-Path $repoRoot "release\assets"
 
 # 确保目录存在
 New-Item -ItemType Directory -Force $publicDir | Out-Null
@@ -206,7 +209,7 @@ $icoBytes = $ms.ToArray()
 $bw.Dispose()
 $ms.Dispose()
 
-[System.IO.File]::WriteAllBytes((Resolve-Path $assetsDir).Path + "\MorningBrief.ico", $icoBytes)
+[System.IO.File]::WriteAllBytes($icoPath, $icoBytes)
 Write-Host "  [OK] $icoPath ($($icoSizes.Count) sizes: $($icoSizes -join '/'))" -ForegroundColor Green
 
 Write-Host "[generate-icons] 完成" -ForegroundColor Cyan
