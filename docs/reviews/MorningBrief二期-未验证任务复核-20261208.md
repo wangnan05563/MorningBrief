@@ -110,6 +110,12 @@ G10 分类：69 处数字 dp/sp、8 处 `FontWeight.*`、6 处命名色 `Color.W
 3. **模拟器下载类测试 3 例失败**：AVD Wi-Fi 未 validated，`downloadBatch` 在 `networkAvailable()` 门禁处直接失败，未进入 `DOWNLOADING`；属环境限制，与 T06565 既有结论一致。
 4. **release 签名材料彻底缺失**：`E:\Android\keys` 为空，全盘无 `.jks`，T06385 与 T08609 无法在本机闭环。
 
+## 本轮回写派生单
+
+- `T08610`【AI回写待审核】修复 G10/G11 守卫回归（83+13 处），`derivedFrom=T06386`。
+- `T08611`【AI回写待审核】补齐更新页 20 条分页与搜索 FTS5，`derivedFrom=T06371`。
+- `T08609` 为 2026-12-07 由 T06385 复核产生的既有派生待办，本轮复核确认 keystore 仍缺失，继续保持 `todo`。
+
 ## 证据索引
 
 - 门禁日志：`apps/android/build/logs/verify-debug-20261208-021003.log`
