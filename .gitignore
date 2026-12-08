@@ -360,3 +360,7 @@ docs/verification/
 backend/coverage.xml
 coverage.xml
 
+# ---------- SonarQube 扫描过程日志 2026-12-09 ----------
+# scanner / pytest / 前端构建的控制台输出，属过程证据，不入库
+docs/sonar/
+

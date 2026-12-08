@@ -6,5 +6,5 @@
 from __future__ import annotations
 
 __version__ = "1.0.20261204.002"
-build_date = "2026-12-04"
-git_sha = "3c318ec"
+build_date = "2026-12-09"
+git_sha = "0875fe5"
