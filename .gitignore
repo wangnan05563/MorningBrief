@@ -355,3 +355,8 @@ docs/design/android-ui-v2/visual-matrix-debug*.png
 docs/android/*-evidence/
 docs/verification/
 
+# ---------- SonarQube 覆盖率产物 2026-12-08 ----------
+# pytest-cov 每次扫描重新生成，可重建，不入库
+backend/coverage.xml
+coverage.xml
+

@@ -217,7 +217,7 @@ safeElMessageBox.prompt = (...args) => {
   return _ElMessageBox.prompt(...args)
 }
 
-if (import.meta.env.DEV) {
+if (import.meta.env.DEV || import.meta.env.VITE_E2E_PROBE === '1') {
   // 仅供 e2e 断言队列语义（去重 / 上限 / TTL / loading 不入队）；生产构建不含此全局
   globalThis.__safeMessage = {
     size: () => _queue.length,
@@ -230,6 +230,8 @@ if (import.meta.env.DEV) {
     recentKeys: () => [..._recent.keys()],
     dedupeMs: _DEDUPE_MS,
     show: (type, text) => safeElMessage[type](text),
+    // ElMessageBox 探针：生产静态产物没有 /src 源码路径，E2E 通过统一出口弹框做对比度实测
+    messageBox: safeElMessageBox,
     notifyOnce: notifyErrorOnce,
     authExpired: () => _authExpired,
     reset: () => safeElMessage.closeAll(),

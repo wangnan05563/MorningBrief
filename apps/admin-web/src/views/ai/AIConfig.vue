@@ -1907,7 +1907,7 @@ function applyCalculatorParams() {
 
   // 被夹取的提示只针对真正写入的字段；没写入的语速不能同时报“已调整”。
   const clamped = buildSyncNotices(d, r && rateSupported ? r : null)
-  if (applied.length > 0 || unsupported.length > 0) {
+  if (applied.length > 0 || unsupported.length > 0 || clamped.length > 0) {
     // M13：计算器只带入这两个字段，不能顺手清掉页面上其他未保存修改
     const draftKept = hasAnyDraft()
     const suffix = draftKept

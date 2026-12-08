@@ -39,10 +39,15 @@ function contrastRatio(rgbA, rgbB) {
 }
 
 async function expectReadable(locator) {
-  const colors = await locator.evaluate((el) => ({
-    color: getComputedStyle(el).color,
-    backgroundColor: getComputedStyle(el).backgroundColor,
-  }))
+  await locator.waitFor({ state: 'visible' })
+  // 检查更新按钮在请求返回后会重建一次；等一帧再取色，避免拿到过渡态的空 color
+  const colors = await locator.evaluate(async (el) => {
+    await new Promise((r) => setTimeout(r, 150))
+    return {
+      color: getComputedStyle(el).color,
+      backgroundColor: getComputedStyle(el).backgroundColor,
+    }
+  })
   expect(contrastRatio(colors.color, colors.backgroundColor)).toBeGreaterThanOrEqual(4.5)
 }
 

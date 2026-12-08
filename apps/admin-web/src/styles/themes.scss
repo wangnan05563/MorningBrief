@@ -391,8 +391,11 @@
     background-color: var(--color-primary);
     border-color: var(--color-primary);
   }
-  // 浅色按钮：透明底 + 浅色描边/文字
-  .el-button--default {
+  // 浅色按钮：透明底 + 浅色描边/文字。
+  // 注意不能用 .el-button--default：Element Plus 的 --default 是尺寸档位，
+  // 会连带命中所有默认尺寸的 primary/success 实底按钮，把它们改成半透明底，
+  // 暗色下形成「深字压深底」（/workflows 手动触发 1.62:1）。这里按「无类型」排除。
+  .el-button:not(.el-button--primary):not(.el-button--success):not(.el-button--warning):not(.el-button--danger):not(.el-button--info) {
     color: var(--color-text-primary);
     background-color: rgba(255, 255, 255, 0.05);
     border-color: rgba(0, 229, 255, 0.3);
@@ -401,6 +404,18 @@
       color: var(--color-primary);
       background-color: rgba(0, 229, 255, 0.1);
       border-color: var(--color-primary);
+    }
+  }
+
+  // 链接/文字按钮保持透明：类型实底规则（.el-button--primary 等）会覆盖 EP 的
+  // .is-link 透明底，暗色下变成亮青底 + 亮绿字（助手「前往频道管理」实测 1.09:1）。
+  .el-button.is-link,
+  .el-button.is-text {
+    background-color: transparent !important;
+    border-color: transparent !important;
+    &:hover,
+    &:focus {
+      background-color: rgba(0, 229, 255, 0.1) !important;
     }
   }
 

@@ -239,8 +239,8 @@
               :page-sizes="PANEL_PAGE_SIZE_OPTIONS"
               layout="total, sizes, prev, pager, next"
               background
-              @size-change="loadRows"
-              @current-change="loadRows"
+              @size-change="onPageSizeChange"
+              @current-change="onPageChange"
             />
           </div>
         </template>
@@ -800,6 +800,17 @@ async function loadSchema(tableArg = selectedTable.value) {
     schemaError.value = errorText(e, '表结构加载失败')
     columns.value = []
   }
+}
+
+// el-pagination 的 change 事件会把新页码/页大小作为首个参数传出，
+// 不能直接绑定 loadRows，否则会被当成表名导致翻页请求被静默丢弃。
+function onPageChange() {
+  loadRows()
+}
+
+function onPageSizeChange() {
+  currentPage.value = 1
+  loadRows()
 }
 
 async function loadRows(tableArg = selectedTable.value) {

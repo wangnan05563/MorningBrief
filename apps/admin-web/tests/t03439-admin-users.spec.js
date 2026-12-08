@@ -133,7 +133,7 @@ test.describe('后台账号管理（T03439）', () => {
     const dialog = page.locator('.el-dialog', { hasText: '新增后台账号' })
     await dialog.getByPlaceholder('3-32 位字母、数字或下划线').fill('reviewer_1')
     await dialog.getByPlaceholder('用于列表与审计展示（可选）').fill('审核一号')
-    await dialog.getByPlaceholder('8-64 位').fill('Init-Pass-123')
+    await dialog.locator('input[autocomplete="new-password"]').fill('Init-Pass-123')
     await dialog.getByLabel('备注 / 原因（可选，会写入审计）').fill('新增夜班审核')
     await dialog.getByRole('button', { name: '创建' }).click()
 

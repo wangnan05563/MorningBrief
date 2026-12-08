@@ -26,7 +26,11 @@
           />
         </el-select>
 
-        <el-tooltip :content="autoRefresh ? '自动刷新已开启：每 90 秒重新拉取模型列表' : '自动刷新已关闭'" :fallback-placements="['bottom', 'left', 'right']">
+        <el-tooltip
+          :content="autoRefresh ? '自动刷新已开启：每 90 秒重新拉取模型列表' : '自动刷新已关闭'"
+          placement="bottom-end"
+          :fallback-placements="['top-end', 'left']"
+        >
           <div class="as-auto-refresh">
             <span class="as-auto-refresh-label">自动刷新</span>
             <el-switch

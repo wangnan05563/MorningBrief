@@ -83,7 +83,9 @@ function runBuild() {
       cwd: APP_DIR,
       shell: true,
       stdio: 'inherit',
-      env: process.env,
+      // E2E 跑生产构建产物，但少量用例需要 message 统一出口的测试探针；
+      // 只在 E2E 构建时打开 VITE_E2E_PROBE，正式 npm run build 仍会剔除。
+      env: { ...process.env, VITE_E2E_PROBE: '1' },
     })
     child.on('exit', (code, signal) => {
       if (code === 0) resolve()

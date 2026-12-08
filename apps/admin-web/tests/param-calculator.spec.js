@@ -214,10 +214,13 @@ test('越界参数应用到 AI 配置：目标页明示两项被夹取', async (
   await expect(card(page, '语速倍率').getByRole('spinbutton', { name: '语速倍率' })).toHaveValue('2.50')
   await expect(page.locator('.consistency-alert')).toBeHidden()
 
+  // AI 配置页要按 Edge-TTS 才支持语速倍率映射；默认 mock 只有空对象，provider 会停在 aliyun
+  await page.route(`${API}/ai/config`, (route) =>
+    route.fulfill({ json: ok({ tts: { provider: 'edge' } }) }))
   await page.getByRole('button', { name: '应用到 AI 配置' }).click()
   await expect(page).toHaveURL(/\/news\/ai-config$/, { timeout: 30000 })
   await expect(
-    page.getByText(/已从参数计算器同步，但有 2 项落在本页面可设范围之外/).first(),
+    page.getByText(/有 2 项落在本页面可设范围之外/).first(),
   ).toBeVisible({ timeout: 15000 })
   await expect(page.getByText(/目标时长 60s 超出本页可设范围/).first()).toBeVisible()
   await expect(page.getByText(/语速倍率 2.5x 换算为 \+150%/).first()).toBeVisible()

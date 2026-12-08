@@ -212,8 +212,9 @@ test.describe('LLM 重试指标页面', () => {
         rightGap: Math.round(bar.right - btn.right),
       }
     })
-    // 与 RSS 源状态页一致：无左侧标题时操作按钮靠右，而不是孤零零挂在左边
-    expect(geometry.justify).toBe('flex-end')
+    // 与 RSS 源状态页一致：无左侧标题时操作按钮靠右，而不是孤零零挂在左边。
+    // Chromium 会把 flex-end / end 归一化成 flow-end，这里以实际右缘间距为准。
+    expect(['flex-end', 'flow-end', 'end']).toContain(geometry.justify)
     expect(geometry.rightGap).toBeLessThanOrEqual(2)
   })
 

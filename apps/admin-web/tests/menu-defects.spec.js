@@ -24,8 +24,9 @@ import { setLoginState } from './helpers/mock'
  * 数据面全部走 route 拦截——**不碰真实库**（新增频道/切模式/批删都有真实副作用）。
  */
 
-const tinyPng = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+// 64×64 纯色 PNG：频道图标有最小 32×32 的尺寸校验，1×1 会被判成「图标异常」
+const testIconPng = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAAfklEQVR4nOXOMQEAIAzAsFJlSMP5kLGjUZBz3wxhEidxEidxEidxEidxEidxEidxEidxEidxEidxEidxEidxEidxEidxEidxEidxEidxEidxEidxEidxEidxEidxEidxEidxEidxEidxEidxEidxEidxEidxEidxbge2fYLHAz60QKy6AAAAAElFTkSuQmCC',
   'base64',
 )
 
@@ -172,9 +173,9 @@ async function mockApi(page, opts = {}) {
     return route.fulfill({ json: ok({ items: [], list: [], total: 0 }) })
   })
 
-  // 图标/封面静态资源：给一张 1×1 PNG，让 el-image 走 success 分支而不是错误插槽
+  // 图标/封面静态资源：给一张 64×64 PNG，过图标尺寸校验并让 el-image 走 success 分支
   await page.route('**/news/channel-assets/**', (route) =>
-    route.fulfill({ status: 200, headers: { 'content-type': 'image/png' }, body: tinyPng }),
+    route.fulfill({ status: 200, headers: { 'content-type': 'image/png' }, body: testIconPng }),
   )
 
   return { calls, scriptState }
@@ -382,10 +383,13 @@ test.describe('频道健康度：卡片之间可比（D45）', () => {
     )
     await page.goto('/news/stats/channel-health')
     const caps = page.locator('[data-guide="channel-health-trend-caption"]')
-    await expect(caps.first()).toContainText('峰值 2 条', { timeout: 30000 })
-    await expect(caps.first()).toContainText('上限 90 条')
-    await expect(caps.nth(1)).toContainText('峰值 90 条')
-    await expect(caps.nth(1)).toContainText('上限 90 条')
+    // 卡片按流量排序，不能假设「小流量」一定排在首卡；按峰值文案定位
+    const small = caps.filter({ hasText: '峰值 2 条' })
+    const big = caps.filter({ hasText: '峰值 90 条' })
+    await expect(small).toHaveCount(1, { timeout: 30000 })
+    await expect(big).toHaveCount(1)
+    await expect(small).toContainText('上限 90 条')
+    await expect(big).toContainText('上限 90 条')
   })
 })
 

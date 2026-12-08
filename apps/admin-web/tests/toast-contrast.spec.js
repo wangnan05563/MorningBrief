@@ -224,8 +224,7 @@ test.describe('ElMessageBox 状态图标与文字', () => {
       for (const type of TYPES) {
         const text = `消息框对比度-${theme}-${type}`
         await page.evaluate(async ([t, s]) => {
-          const m = await import('/src/utils/message.js')
-          m.ElMessageBox.alert(s, '对比度实测', { type: t, confirmButtonText: '知道了' })
+          globalThis.__safeMessage?.messageBox.alert(s, '对比度实测', { type: t, confirmButtonText: '知道了' })
         }, [type, text])
         await page.waitForSelector('.el-message-box')
         await page.waitForTimeout(200)

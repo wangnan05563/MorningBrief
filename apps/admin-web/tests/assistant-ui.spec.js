@@ -347,7 +347,8 @@ test.describe('智能助手页 UI 质量', () => {
     const request = await executeReq
     expect(request.postDataJSON().action_id).toBe('create_channel')
     expect(request.postDataJSON().fields.name).toBe('AI 前沿资讯')
-    expect(mock.calls.execute).toHaveLength(1)
+    // waitForRequest 只能证明请求已发出，route 处理器记录 calls 可能还排在下一拍
+    await expect.poll(() => mock.calls.execute.length).toBe(1)
 
     await expect(page.locator('.el-result')).toBeVisible({ timeout: 5000 })
     await expect(page.locator('.as-action-card .el-tag--success')).toContainText('已创建')

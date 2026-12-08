@@ -118,7 +118,7 @@ test.describe('PC 投放规则：筛选与分页写进 URL', () => {
     await page.goto('/news/ads/placements?page=999')
     // total=45 / size=20 ⇒ 最后一页是 3
     await expect(activePage(page)).toHaveText('3')
-    expect(new URL(page.url()).searchParams.get('page')).toBe('3')
+    await expect.poll(() => new URL(page.url()).searchParams.get('page')).toBe('3')
     const alert = correctedAlert(page)
     await expect(alert).toBeVisible()
     await expect(alert).toContainText('超过上限')

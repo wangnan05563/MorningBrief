@@ -53,15 +53,15 @@ test.describe('修改密码', () => {
     const dialog = await openDialog(page)
 
     await dialog.getByPlaceholder('请输入当前密码').fill('Old-Pass-123')
-    await dialog.getByPlaceholder('至少 8 位').fill('short')
-    await dialog.getByPlaceholder('请再次输入新密码').fill('short')
+    await dialog.locator('input[autocomplete="new-password"]').nth(0).fill('short')
+    await dialog.locator('input[autocomplete="new-password"]').nth(1).fill('short')
     await dialog.getByRole('button', { name: '确认修改' }).click()
 
     await expect(dialog.getByText('新密码至少 8 位')).toBeVisible()
     expect(calls).toBe(0)
 
-    await dialog.getByPlaceholder('至少 8 位').fill('New-Pass-456')
-    await dialog.getByPlaceholder('请再次输入新密码').fill('New-Pass-999')
+    await dialog.locator('input[autocomplete="new-password"]').nth(0).fill('New-Pass-456')
+    await dialog.locator('input[autocomplete="new-password"]').nth(1).fill('New-Pass-999')
     await dialog.getByRole('button', { name: '确认修改' }).click()
     await expect(dialog.getByText('两次输入的新密码不一致')).toBeVisible()
     expect(calls).toBe(0)
@@ -74,8 +74,8 @@ test.describe('修改密码', () => {
     const dialog = await openDialog(page)
 
     await dialog.getByPlaceholder('请输入当前密码').fill('Wrong-Pass-1')
-    await dialog.getByPlaceholder('至少 8 位').fill('New-Pass-456')
-    await dialog.getByPlaceholder('请再次输入新密码').fill('New-Pass-456')
+    await dialog.locator('input[autocomplete="new-password"]').nth(0).fill('New-Pass-456')
+    await dialog.locator('input[autocomplete="new-password"]').nth(1).fill('New-Pass-456')
     await dialog.getByRole('button', { name: '确认修改' }).click()
 
     await expect(page.locator('.el-message')).toContainText('原密码错误')
@@ -93,8 +93,8 @@ test.describe('修改密码', () => {
     const dialog = await openDialog(page)
 
     await dialog.getByPlaceholder('请输入当前密码').fill('Old-Pass-123')
-    await dialog.getByPlaceholder('至少 8 位').fill('New-Pass-456')
-    await dialog.getByPlaceholder('请再次输入新密码').fill('New-Pass-456')
+    await dialog.locator('input[autocomplete="new-password"]').nth(0).fill('New-Pass-456')
+    await dialog.locator('input[autocomplete="new-password"]').nth(1).fill('New-Pass-456')
     await dialog.getByRole('button', { name: '确认修改' }).click()
 
     await expect(page.locator('.el-message')).toContainText('密码已修改')

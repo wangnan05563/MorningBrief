@@ -61,8 +61,8 @@ test.describe('M4 界面的说法必须是真的', () => {
     const guide = page.locator('.download-error')
     await expect(guide).toBeVisible({ timeout: NAV })
     await expect(guide.locator('code')).toContainText('D:/manual/place/tailscale-bin.exe')
-    // 下载源是 IconButton（button 角色，点击才跳转），不是 <a>
-    await expect(page.getByRole('button', { name: /tailscale\.exe/ })).toBeVisible()
+    // 下载源是 IconButton（button 角色，点击才跳转），不是 <a>；可见文案是「下载源 N（域名）」
+    await expect(guide.getByRole('button', { name: /下载源 1（mirror\.example\.com）/ })).toBeVisible()
     // 修复前这里只有一句泛化 toast，引导块永不渲染——现在两块都在
     await expect(page.getByText('请手动下载并放置到以下路径')).toBeVisible()
   })

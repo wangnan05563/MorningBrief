@@ -34,7 +34,7 @@ async function openQa(page) {
   await page.getByRole('tab', { name: '知识库问答' }).click()
   // el-input 把透传属性落在 textarea 自身，不能用「data-guide 容器 > textarea」；
   // 按可见的 textbox 语义定位，切到问答页签后调度输入框不在可见树里
-  return page.getByRole('textbox', { name: /输入问题/ })
+  return page.getByRole('textbox', { name: /知识库问题/ })
 }
 
 test.describe('ACC-UX-701 长回答与停止生成', () => {

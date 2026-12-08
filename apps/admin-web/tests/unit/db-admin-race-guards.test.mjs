@@ -127,6 +127,25 @@ describe('H4 导入预览快照与提交一致性', () => {
   })
 })
 
+describe('分页事件不能把页码当表名', () => {
+  const pagination = slice(VIEW, '<el-pagination', '/>')
+  const pageChange = slice(VIEW, 'function onPageChange() {', '\nfunction onPageSizeChange')
+  const sizeChange = slice(VIEW, 'function onPageSizeChange() {', '\nasync function loadRows')
+
+  it('current-change / size-change 绑定无参包装函数', () => {
+    assert.match(pagination, /@current-change="onPageChange"/)
+    assert.match(pagination, /@size-change="onPageSizeChange"/)
+    assert.doesNotMatch(pagination, /@(current|size)-change="loadRows"/, '事件参数会被当成表名')
+  })
+
+  it('翻页保留当前表，改页大小回到第一页', () => {
+    assert.match(pageChange, /loadRows\(\)/, '翻页必须按当前表加载')
+    assert.doesNotMatch(pageChange, /loadRows\(.*selectedTable/)
+    assert.match(sizeChange, /currentPage\.value = 1/)
+    assert.match(sizeChange, /loadRows\(\)/)
+  })
+})
+
 describe('低优先级第 16 条：切表旧续体不再打扰新表', () => {
   const select = slice(VIEW, 'async function selectTable(name) {', '\nasync function loadSchema')
   const schema = slice(VIEW, 'async function loadSchema(tableArg = selectedTable.value) {', '\nasync function loadRows')

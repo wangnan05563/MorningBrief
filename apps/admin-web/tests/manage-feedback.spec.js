@@ -104,10 +104,10 @@ test.describe('移动端用户反馈页', () => {
   test('切 tab 只按字典值筛选，选中态唯一', async ({ page }) => {
     await page.locator('.m-fb__tab', { hasText: '处理中' }).click()
     await expect(page.locator('.m-fb__tab--active')).toHaveText('处理中')
-    expect(calls.list).toEqual([null, 'processed'])
+    await expect.poll(() => calls.list).toEqual([null, 'processed'])
 
     await page.locator('.m-fb__tab', { hasText: '已解决' }).click()
-    expect(calls.list).toEqual([null, 'processed', 'resolved'])
+    await expect.poll(() => calls.list).toEqual([null, 'processed', 'resolved'])
     await expect(page.locator('.m-fb__tab--active')).toHaveText('已解决')
   })
 

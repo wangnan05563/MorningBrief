@@ -205,7 +205,7 @@ test.describe('列表错误态与重试', () => {
 
   test('素材库：列表接口失败显示错误态而非「没有匹配的素材」', async ({ page }) => {
     await page.route('**/admin/api/v1/channels*', (route) => route.fulfill({ json: channelsListResponse }))
-    await page.route(/\/admin\/api\/v1\/materials\//, (route) => route.abort())
+    await page.route(/\/admin\/api\/v1\/materials(\?|$)/, (route) => route.abort())
 
     await page.goto('/channels/material-library')
     const banner = page.locator('.list-load-error')
