@@ -103,10 +103,18 @@ test.describe('审核列表：分页档位 + 筛选持久化 + 失败可见（B3
   })
 
   test('深链 ?size=100 直接按 100 起（分享出去的地址打开就是那个视图）', async ({ page }) => {
-    const calls = await mockReviews(page)
+    await mockReviews(page)
+    // 直接等首个列表请求，而不是读 route 回调维护的 calls 数组：
+    // 页面挂载时的请求可能早于测试进程把 handler 返回值交回，重负载下 calls 会短暂为空，
+    // 断言就变成等一个「永远不会再变」的空数组。waitForRequest 从浏览器侧取证，不依赖该闭包时序。
+    const firstListReq = page.waitForRequest((request) => {
+      if (!request.url().includes('/admin/api/v1/reviews')) return false
+      return new URL(request.url()).searchParams.get('size') === '100'
+    })
     await page.goto('/news/review?size=100')
+    const request = await firstListReq
+    expect(new URL(request.url()).searchParams.get('size')).toBe('100')
     await expect(sizesLabel(page)).toContainText(sizeLabel(100))
-    await expect.poll(() => calls.at(-1).size).toBe(100)
     await expect(reviewTableRows(page)).toHaveCount(100)
   })
 

@@ -83,9 +83,10 @@ test.describe('PC 投放规则：筛选与分页写进 URL', () => {
     await page.locator('.el-select-dropdown__item', { hasText: '仅启用' }).last().click()
 
     await expect(activePage(page)).toHaveText('1')
-    const q = new URL(page.url()).searchParams
-    expect(q.get('enabled')).toBe('1')
-    expect(q.has('page')).toBe(false)
+    // URL 回写发生在取数完成之后，不能紧跟分页器断言同步读地址
+    // （重负载下会读到操作前的旧地址，enabled 尚未来得及写回）。
+    await expect.poll(() => new URL(page.url()).searchParams.get('enabled')).toBe('1')
+    expect(new URL(page.url()).searchParams.has('page')).toBe(false)
 
     // 刷新即丢是原缺陷：重载后筛选与页码都要从地址恢复
     await page.reload()
@@ -105,8 +106,13 @@ test.describe('PC 投放规则：筛选与分页写进 URL', () => {
       const q = new URL(r.url()).searchParams
       return !q.has('enabled') && q.get('page') === '1'
     })
-    await page.locator('.el-sub-menu__title', { hasText: '广告管理' }).click()
-    await page.locator('.el-menu-item', { hasText: '投放规则' }).click()
+    // 进入广告页后父菜单可能已经自动展开；此时再点父菜单标题会把子项收回，
+    // 后续点「投放规则」就找不到目标。只在子项不可见时展开父菜单。
+    const placementsItem = page.locator('.el-menu-item', { hasText: '投放规则' })
+    if (!(await placementsItem.isVisible())) {
+      await page.locator('.el-sub-menu__title', { hasText: '广告管理' }).click()
+    }
+    await placementsItem.click()
     await resetReq
 
     await expect(page).toHaveURL(/\/ads\/placements$/)

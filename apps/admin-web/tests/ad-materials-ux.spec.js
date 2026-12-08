@@ -43,7 +43,13 @@ async function mockMaterials(page, { rows = BASE_ROWS, total = rows.length, onGe
 async function openPage(page) {
   await page.goto('/ads/materials', { waitUntil: 'domcontentloaded', timeout: NAV_TIMEOUT })
   await page.locator('.ad-materials').waitFor({ timeout: NAV_TIMEOUT })
-  await page.locator('.ad-materials .el-table__row').first().waitFor({ timeout: NAV_TIMEOUT }).catch(() => {})
+  // 列表终态有三类：有行、空态、加载失败。只等行会让空态/失败用例白等满 60s，
+  // 触到测试总超时（默认 60s）后在 waitForTimeout 上被浏览器关闭，误报成页面崩溃。
+  await page
+    .locator('.ad-materials .el-table__row, .ad-materials .el-table__empty-block, .ad-materials .list-load-error')
+    .first()
+    .waitFor({ timeout: NAV_TIMEOUT })
+    .catch(() => {})
   await page.waitForTimeout(300)
 }
 

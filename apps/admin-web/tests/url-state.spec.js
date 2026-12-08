@@ -118,7 +118,8 @@ test.describe('PC 审核列表：tab/分页写进 URL', () => {
     await page.goto('/news/review?tab=approved&page=999')
     // total=100 / size=10 ⇒ 最后一页是 10
     await expect(currentPageText(page)).toHaveText('10')
-    expect(new URL(page.url()).searchParams.get('page')).toBe('10')
+    // 页码钳制在取数返回后才回写地址，紧跟 UI 断言同步读会拿到钳制前的 page=999。
+    await expect.poll(() => new URL(page.url()).searchParams.get('page')).toBe('10')
     await expect(page.locator('[data-guide="review-url-corrected"]')).toBeVisible()
     await expect(page.locator('[data-guide="review-url-corrected"]')).toContainText('超过上限')
   })

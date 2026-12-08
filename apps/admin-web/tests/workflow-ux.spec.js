@@ -228,7 +228,9 @@ test.describe('工作流监控 UI 细节', () => {
 
     await page.locator('.el-table__body-wrapper .el-checkbox').first().check()
     await expect(batch).toBeEnabled()
-    expect(await contrastOf(batch)).toBeGreaterThanOrEqual(4.5)
+    // 由禁用转启用时按钮底色/文字色有 0.1s 过渡，紧读 computed style 会量到中间色
+    // （实测 3.59，稳定后 6+:1）。等过渡结束再断言，不能把动画中间帧当最终配色。
+    await expect.poll(() => contrastOf(batch)).toBeGreaterThanOrEqual(4.5)
   })
 
   test('改页长回到第 1 页，不再先请求越界页', async ({ page }) => {
