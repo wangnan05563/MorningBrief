@@ -20,8 +20,9 @@
     签名材料只从以下位置读取，绝不打印密码：
       - 参数 -KeystoreFile/-KeystorePassword/-KeyAlias/-KeyPassword
       - 环境变量 MORNINGBRIEF_KEYSTORE_FILE/_PASSWORD/_ALIAS/_KEY_PASSWORD
-      - 仓库外 E:\Android\keys\morningbrief-release.properties
+      - 仓库外 D:\tools\keys\morningbrief-release.properties（首选）
         （键名 storeFile/storePassword/keyAlias/keyPassword）
+      - 旧位置 E:\Android\keys\morningbrief-release.properties（迁移前的兼容回退）
 
 .PARAMETER Version
     桌面发布版本，形如 1.0.20261204.001，必填。
@@ -183,7 +184,12 @@ function Read-PropsFile([string]$Path) {
     return $map
 }
 
-$propsPath = 'E:\Android\keys\morningbrief-release.properties'
+$propsCandidates = @(
+    'D:\tools\keys\morningbrief-release.properties',
+    'E:\Android\keys\morningbrief-release.properties'
+)
+$propsPath = $propsCandidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+if (-not $propsPath) { $propsPath = $propsCandidates[0] }
 $props = Read-PropsFile $propsPath
 
 if (-not $KeystoreFile) {

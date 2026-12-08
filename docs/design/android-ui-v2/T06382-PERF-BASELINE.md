@@ -93,7 +93,7 @@
 
 ```powershell
 $props = @{}
-Get-Content 'E:\Android\keys\morningbrief-release.properties' | ForEach-Object {
+Get-Content 'D:\tools\keys\morningbrief-release.properties' | ForEach-Object {
   $kv = $_ -split '=', 2
   if ($kv.Count -eq 2) { $props[$kv[0].Trim()] = $kv[1].Trim() }
 }

@@ -41,6 +41,6 @@
 
 ## 四、注意
 
-- 不要上传 `E:\Android\keys\morningbrief-release.jks` 或密码文件到仓库/工单。
+- 不要上传 `D:\tools\keys\morningbrief-release.jks` 或密码文件到仓库/工单。
 - Google Play 启用 Play App Signing 后，商店最终签名证书由 Google 生成；后台展示的 SHA-256 会与本地证书不同，属于正常情况。以 Play Console 的 App signing 页面为准，不要强制要求与本地一致。
 - 如果后续更换 keystore，所有后台登记都必须同步更新，否则更新包会被拒。

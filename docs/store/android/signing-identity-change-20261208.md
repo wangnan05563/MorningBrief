@@ -6,8 +6,8 @@
 
 | 项 | 旧身份（已废弃） | 新身份（当前） |
 |---|---|---|
-| Keystore | `E:\Android\keys\morningbrief-release.jks`（丢失） | `E:\Android\keys\morningbrief-release.jks` |
-| 配置 | `E:\Android\keys\morningbrief-release.properties`（丢失） | 同路径，键名 storeFile/storePassword/keyAlias/keyPassword |
+| Keystore | `E:\Android\keys\morningbrief-release.jks`（丢失） | `D:\tools\keys\morningbrief-release.jks`（2026-12-08 生成于 `E:\Android\keys`，当日迁入 `D:\tools\keys`） |
+| 配置 | `E:\Android\keys\morningbrief-release.properties`（丢失） | `D:\tools\keys\morningbrief-release.properties`，键名 storeFile/storePassword/keyAlias/keyPassword |
 | Alias | `morningbrief` | `morningbrief` |
 | 类型 / 算法 | PKCS12 / RSA 4096 | PKCS12 / RSA 4096 |
 | 有效期 | — | 10000 天 |
@@ -41,3 +41,11 @@
 ## 五、保留的历史产物
 
 `261204002` 的 APK 为旧证书签名（SHA-256 `87ca2a98…ddce`），仅作历史对照，不能再用于升级或回滚。
+
+## 六、存储位置迁移（2026-12-08）
+
+- 新身份的 `.jks` 与 `.properties` 由 `E:\Android\keys\` 迁至 `D:\tools\keys\`（同机 D 盘，与 `airmirror-release.jks` 同目录集中管理）。
+- `morningbrief-release.properties` 内 `storeFile` 已同步改为 `D:/tools/keys/morningbrief-release.jks`（正斜杠，避免 Java Properties 把反斜杠当转义符）。
+- `scripts/build-android-release.ps1` 的默认读取顺序改为：`D:\tools\keys\morningbrief-release.properties` → 旧位置 `E:\Android\keys\...`（兼容回退）。参数 `-KeystoreFile` 与环境变量 `MORNINGBRIEF_*` 的优先级不变，仍高于文件。
+- 迁移后 `keytool -list -v` 复核：alias `morningbrief`、证书 SHA-256 仍为 `EF:50:FB:…:3E:22:1D`，密码未改动。
+- 迁移为移动而非复制：`E:\Android\keys\` 已清空，旧路径不再保留副本，避免两处材料版本漂移。

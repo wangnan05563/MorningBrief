@@ -42,8 +42,8 @@
 
 | 项 | 值 |
 |---|---|
-| Keystore | `E:\Android\keys\morningbrief-release.jks`（仓库外，不入库） |
-| 配置文件 | `E:\Android\keys\morningbrief-release.properties`（storeFile/storePassword/keyAlias/keyPassword） |
+| Keystore | `D:\tools\keys\morningbrief-release.jks`（仓库外，不入库；2026-12-08 由 `E:\Android\keys` 迁入） |
+| 配置文件 | `D:\tools\keys\morningbrief-release.properties`（storeFile/storePassword/keyAlias/keyPassword） |
 | Alias | `morningbrief` |
 | 类型 / 算法 | PKCS12 / RSA 4096 |
 | 有效期 | 10000 天（2026-12-08 起） |
@@ -53,7 +53,7 @@
 
 > 历史身份（已废弃，仅作对照）：SHA-256 `D2:CE:0D:…:B2:71`，SHA-1 `E3:E8:7A:06:…:16:6B`。旧 `.jks` 与 `.properties` 已丢失且无法找回。
 
-密码只保存在仓库外 `E:\Android\keys\morningbrief-release.properties`，未写入仓库、未写入本文件。签名构建通过 Gradle 属性 `-PkeystoreFile/-PkeystorePassword/-PkeyAlias/-PkeyPassword` 注入；`build.ps1` 打印命令行时已对密码做 `******` 掩码。
+密码只保存在仓库外 `D:\tools\keys\morningbrief-release.properties`，未写入仓库、未写入本文件。签名构建通过 Gradle 属性 `-PkeystoreFile/-PkeystorePassword/-PkeyAlias/-PkeyPassword` 注入；`build.ps1` 打印命令行时已对密码做 `******` 掩码。
 
 复验命令：
 
