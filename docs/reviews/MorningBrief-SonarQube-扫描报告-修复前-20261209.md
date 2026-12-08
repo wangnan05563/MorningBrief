@@ -41,6 +41,6 @@
 
 ## 证据
 
-- 扫描日志：`sonar-baseline-20261209.log`
-- CE task：`d8a77b2d-bca8-4c28-a70c-55296aa4a13f`
-- 扫描结果：`http://127.0.0.1:9000/dashboard?id=20_news`
+- 扫描 CE task：`d8a77b2d-bca8-4c28-a70c-55296aa4a13f`
+- 扫描结果：`http://127.0.0.1:9000/dashboard?id=20_news`（当前服务不可用）
+- 过程扫描日志已按临时文件要求清理，指标以本报告记录为准。

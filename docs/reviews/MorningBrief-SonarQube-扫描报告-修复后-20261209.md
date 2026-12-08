@@ -53,7 +53,7 @@
 
 ## 证据
 
-- 扫描日志：`sonar-final-20261209.log`
 - CE 日志：`D:\tools\sonar\sonarqube-26.1.0.118079\logs\ce.log`
 - CE task：`272ae3d3-13ee-4b20-8116-1126eaefb324`
 - 扫描结果：`http://127.0.0.1:9000/dashboard?id=20_news`（当前服务不可用）
+- 过程扫描日志已按临时文件要求清理，指标以本报告记录为准。
