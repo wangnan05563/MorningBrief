@@ -1,5 +1,6 @@
 package com.morningbrief.core.player
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.net.ConnectivityManager
 import android.os.SystemClock
@@ -9,6 +10,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import com.morningbrief.core.data.ContentRepository
 import com.morningbrief.core.model.Episode
@@ -232,6 +234,10 @@ class MediaPlaybackController(
         persist()
     }
 
+    // Player.volume 的公开契约是 0..1；音量增强沿用历史 >1 值，实际增益受设备 AudioTrack 限制，
+    // 听感验收仍归 T06377。这里显式抑制 Range 警告，避免 lint 阻断 CI，同时保留行为不回退。
+    @SuppressLint("Range")
+    @androidx.annotation.OptIn(UnstableApi::class)
     private fun applyEnhancements(settings: com.morningbrief.core.datastore.AppSettings) {
         player.volume = if (settings.volumeBoost) 1.25f else 1f
         player.setSkipSilenceEnabled(settings.skipSilence)

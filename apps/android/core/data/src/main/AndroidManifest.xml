@@ -1,1 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" />
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- DownloadManager 用 ConnectivityManager 判断网络可用/是否计费网络；
+         权限同时也由 app 模块声明，库内声明用于合并与 lint 静态校验。 -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+</manifest>

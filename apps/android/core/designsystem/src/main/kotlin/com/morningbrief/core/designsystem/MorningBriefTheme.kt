@@ -349,7 +349,13 @@ fun MorningBriefTheme(
             dynamicColor = dynamicColor,
             sdkInt = Build.VERSION.SDK_INT,
             dynamicScheme = {
-                if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+                // resolveDynamicColorScheme 已在 SDK < 31 时短路；这里再显式判断一次，
+                // 既满足 lint 的 NewApi 检查，也避免未来重构把守卫挪走后出现运行时崩溃。
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+                } else {
+                    if (darkTheme) DarkColors else LightColors
+                }
             },
             onFailure = ThemeDiagnostics::recordDynamicColorFallback,
         )
