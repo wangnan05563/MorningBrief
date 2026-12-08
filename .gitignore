@@ -364,3 +364,7 @@ coverage.xml
 # scanner / pytest / 前端构建的控制台输出，属过程证据，不入库
 docs/sonar/
 
+# ---------- Playwright Sonar 临时配置 2026-12-09 ----------
+# 本机扫描专用 5199 端口，属一次性验证配置，非产品运行配置
+apps/admin-web/playwright.sonar.config.mjs
+
