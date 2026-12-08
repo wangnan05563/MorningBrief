@@ -35,6 +35,9 @@ kapt {
 
 dependencies {
     api(libs.androidx.room.runtime)
+    // T08611：FTS5 需要可用的 SQLite 构建；系统 SQLite 在部分 ROM 缺 FTS5 模块。
+    // 用 api 暴露给 core:data 的仪器测试，避免测试侧再声明一次。
+    api(libs.sqlite.android)
     implementation(libs.androidx.room.ktx)
     kapt(libs.androidx.room.compiler)
 

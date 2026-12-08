@@ -37,6 +37,81 @@ class LocalContentRepository(private val database: MorningBriefDatabase) {
 
     suspend fun episode(id: String): EpisodeEntity? = database.episodeDao().findById(id)
 
+    /**
+     * T08611：搜索分页。优先 FTS5 前缀索引；索引不可用或没有命中（中文子串不切词）时
+     * 回退 LIKE。两条路径都多取 1 条来判断 hasMore，避免 count(*) 再扫一遍全表。
+     */
+    suspend fun searchEpisodes(
+        keyword: String,
+        channelType: String? = null,
+        limit: Int = 20,
+        offset: Int = 0,
+    ): SearchPage {
+        val normalized = keyword.trim()
+        if (normalized.isEmpty()) return SearchPage(emptyList(), hasMore = false)
+        val pageSize = limit.coerceAtLeast(1)
+        val safeOffset = offset.coerceAtLeast(0)
+        val ftsRows = queryFts(normalized, channelType, pageSize + 1, safeOffset)
+        if (ftsRows != null) {
+            val knownHitBefore = ftsRows.isNotEmpty() ||
+                safeOffset == 0 ||
+                !queryFts(normalized, channelType, 1, 0).isNullOrEmpty()
+            if (knownHitBefore) {
+                return SearchPage(ftsRows.take(pageSize), ftsRows.size > pageSize)
+            }
+        }
+        val likeRows = database.episodeDao().searchLike(
+            pattern = likePattern(normalized),
+            channelType = channelType,
+            limit = pageSize + 1,
+            offset = safeOffset,
+        )
+        return SearchPage(likeRows.take(pageSize), likeRows.size > pageSize)
+    }
+
+    /** 返回 null 表示 FTS5 索引不可用；空列表表示索引可用但没有命中。 */
+    private suspend fun queryFts(
+        keyword: String,
+        channelType: String?,
+        limit: Int,
+        offset: Int,
+    ): List<EpisodeEntity>? {
+        val sql = "SELECT s.episodeId FROM episode_search s " +
+            "JOIN episodes e ON e.id = s.episodeId " +
+            "WHERE episode_search MATCH ? " +
+            "AND (? IS NULL OR e.channelType = ?) " +
+            "ORDER BY e.date DESC, e.updatedAt DESC LIMIT ? OFFSET ?"
+        val ids = runCatching {
+            database.openHelper.readableDatabase.query(
+                sql,
+                arrayOf(ftsQuery(keyword), channelType, channelType, limit, offset),
+            ).use { cursor ->
+                buildList {
+                    while (cursor.moveToNext()) add(cursor.getString(0))
+                }
+            }
+        }.getOrElse { return null }
+        if (ids.isEmpty()) return emptyList()
+        val byId = database.episodeDao().findByIds(ids).associateBy { it.id }
+        return ids.mapNotNull { byId[it] }
+    }
+
+    /**
+     * FTS5 查询串：按空白拆词，每个词加引号后追加 `*` 做前缀匹配。
+     * 引号内的内容会转义双引号，避免用户输入被当成 FTS 运算符。
+     */
+    internal fun ftsQuery(raw: String): String =
+        raw.trim().split(WHITESPACE).filter { it.isNotEmpty() }
+            .joinToString(" ") { token -> "\"${token.replace("\"", "\"\"")}\"*" }
+
+    /** LIKE 参数：转义 `\`、`%`、`_`，配合 DAO 的 `ESCAPE '\'`。 */
+    internal fun likePattern(raw: String): String {
+        val escaped = raw.replace("\\", "\\\\")
+            .replace("%", "\\%")
+            .replace("_", "\\_")
+        return "%$escaped%"
+    }
+
     suspend fun replaceEpisodes(episodes: List<EpisodeEntity>) {
         database.episodeDao().replaceAll(episodes)
     }
@@ -142,4 +217,11 @@ class LocalContentRepository(private val database: MorningBriefDatabase) {
     suspend fun deleteSyncOp(id: Long) = database.syncOpDao().delete(id)
 
     suspend fun incrementSyncRetry(id: Long) = database.syncOpDao().incrementRetry(id)
+
+    private companion object {
+        val WHITESPACE = Regex("\\s+")
+    }
 }
+
+/** 一页搜索结果；[hasMore] 由「多取 1 条」判定，不额外 count。 */
+data class SearchPage(val episodes: List<EpisodeEntity>, val hasMore: Boolean)

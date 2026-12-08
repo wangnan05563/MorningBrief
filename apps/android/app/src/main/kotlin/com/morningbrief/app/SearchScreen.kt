@@ -39,6 +39,14 @@ import com.morningbrief.core.model.Episode
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+/** 搜索页状态：避免「还没搜」和「搜了但为空」共用空列表而闪错误文案。 */
+private sealed interface SearchUiState {
+    data object Idle : SearchUiState
+    data object Loading : SearchUiState
+    data object Empty : SearchUiState
+    data class Results(val episodes: List<Episode>, val hasMore: Boolean) : SearchUiState
+}
+
 @Composable
 fun SearchScreen(
     repository: ContentRepository,
@@ -46,30 +54,52 @@ fun SearchScreen(
     onBack: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
-    val allEpisodes by repository.episodes().collectAsStateWithLifecycle(initialValue = emptyList())
     val history by repository.searchHistory().collectAsStateWithLifecycle(initialValue = emptyList())
     var query by remember { mutableStateOf("") }
     var filter by remember { mutableStateOf<ChannelType?>(null) }
-    var results by remember { mutableStateOf<List<Episode>>(emptyList()) }
-    var searched by remember { mutableStateOf(false) }
+    var state by remember { mutableStateOf<SearchUiState>(SearchUiState.Idle) }
+    var loadingMore by remember { mutableStateOf(false) }
 
-    LaunchedEffect(query, filter, allEpisodes) {
-        if (query.isBlank()) {
-            results = emptyList()
-            searched = false
+    LaunchedEffect(query, filter) {
+        loadingMore = false
+        val keyword = query.trim()
+        if (keyword.isEmpty()) {
+            state = SearchUiState.Idle
             return@LaunchedEffect
         }
-        delay(300)
-        val keyword = query.trim()
-        results = allEpisodes
-            .filter { filter == null || it.channelType == filter }
-            .filter { episode ->
-                episode.title.contains(keyword, ignoreCase = true) ||
-                    episode.description.contains(keyword, ignoreCase = true) ||
-                    episode.script.any { it.contains(keyword, ignoreCase = true) }
-            }
-        searched = true
+        state = SearchUiState.Loading
+        // 1 字符起搜；300ms 防抖避免每个按键都打一次 FTS。
+        delay(SEARCH_DEBOUNCE_MS)
+        val page = repository.searchEpisodes(keyword, filter, SEARCH_PAGE_SIZE, 0)
+        state = if (page.episodes.isEmpty()) {
+            SearchUiState.Empty
+        } else {
+            SearchUiState.Results(page.episodes, page.hasMore)
+        }
         repository.recordSearch(keyword)
+    }
+
+    fun loadMore() {
+        val current = state as? SearchUiState.Results ?: return
+        if (!current.hasMore || loadingMore) return
+        val keyword = query.trim()
+        val channelType = filter
+        loadingMore = true
+        scope.launch {
+            val page = repository.searchEpisodes(
+                keyword = keyword,
+                channelType = channelType,
+                limit = SEARCH_PAGE_SIZE,
+                offset = current.episodes.size,
+            )
+            if (query.trim() == keyword && filter == channelType) {
+                state = SearchUiState.Results(
+                    episodes = (current.episodes + page.episodes).distinctBy { it.id },
+                    hasMore = page.hasMore,
+                )
+            }
+            loadingMore = false
+        }
     }
 
     LazyColumn(
@@ -171,30 +201,64 @@ fun SearchScreen(
                     }
                 }
             }
-        } else if (searched && results.isEmpty()) {
-            item {
-                Text(
-                    "没有匹配的节目。可尝试更短的关键词或切换类型。",
-                    modifier = Modifier.padding(horizontal = MorningBriefSpacing.lg),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
         } else {
-            item {
-                Text(
-                    "找到 ${results.size} 条 · ${if (filter == null) "全部类型" else filter?.label()}",
-                    modifier = Modifier.padding(horizontal = MorningBriefSpacing.lg),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            items(results, key = { "result-${it.id}" }) { episode ->
-                SearchResultRow(episode = episode, onClick = { onOpenEpisode(episode.id) })
+            when (val current = state) {
+                SearchUiState.Idle, SearchUiState.Loading -> item {
+                    Text(
+                        "正在搜索本地缓存…",
+                        modifier = Modifier.padding(horizontal = MorningBriefSpacing.lg),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+
+                SearchUiState.Empty -> item {
+                    Text(
+                        "没有匹配的节目。可尝试更短的关键词或切换类型。",
+                        modifier = Modifier.padding(horizontal = MorningBriefSpacing.lg),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+
+                is SearchUiState.Results -> {
+                    item {
+                        Text(
+                            "找到 ${current.episodes.size} 条" +
+                                if (current.hasMore) "（还有更多）" else "" +
+                                " · ${if (filter == null) "全部类型" else filter?.label()}",
+                            modifier = Modifier.padding(horizontal = MorningBriefSpacing.lg),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    items(current.episodes, key = { "result-${it.id}" }) { episode ->
+                        SearchResultRow(episode = episode, onClick = { onOpenEpisode(episode.id) })
+                    }
+                    if (current.hasMore) {
+                        item {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = MorningBriefSpacing.lg),
+                                horizontalArrangement = Arrangement.Center,
+                            ) {
+                                TextButton(
+                                    onClick = ::loadMore,
+                                    enabled = !loadingMore,
+                                    modifier = Modifier
+                                        .minimumInteractiveComponentSize()
+                                        .testTag("search-load-more"),
+                                ) {
+                                    Text(if (loadingMore) "加载中…" else "加载更多（每页 $SEARCH_PAGE_SIZE 条）")
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
         item {
             Text(
-                "搜索使用本地缓存 LIKE 匹配（FTS5 需数据库索引升级；当前 demo 数据可直接验证防抖与历史）。",
+                "搜索优先使用 FTS5 前缀索引，未命中时回退本地 LIKE；1 字符起搜，防抖 300ms。",
                 modifier = Modifier.padding(horizontal = MorningBriefSpacing.lg),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -202,6 +266,9 @@ fun SearchScreen(
         }
     }
 }
+
+private const val SEARCH_PAGE_SIZE = 20
+private const val SEARCH_DEBOUNCE_MS = 300L
 
 @Composable
 private fun SearchResultRow(episode: Episode, onClick: () -> Unit) {

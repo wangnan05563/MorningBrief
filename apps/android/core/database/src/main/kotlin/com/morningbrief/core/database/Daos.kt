@@ -19,6 +19,28 @@ abstract class EpisodeDao {
     @Query("SELECT * FROM episodes WHERE id = :id")
     abstract suspend fun findById(id: String): EpisodeEntity?
 
+    /** FTS5 只给 episodeId，命中顺序回表后由 repository 还原。 */
+    @Query("SELECT * FROM episodes WHERE id IN (:ids)")
+    abstract suspend fun findByIds(ids: List<String>): List<EpisodeEntity>
+
+    /**
+     * LIKE 回退：FTS5 不可用或中文子串切词失效时使用。
+     * 1 字符起搜，`ESCAPE '\'` 防止用户输入的 % 和 _ 被当成通配符。
+     */
+    @Query(
+        "SELECT * FROM episodes WHERE " +
+            "(title LIKE :pattern ESCAPE '\\' OR description LIKE :pattern ESCAPE '\\' " +
+            "OR script LIKE :pattern ESCAPE '\\') " +
+            "AND (:channelType IS NULL OR channelType = :channelType) " +
+            "ORDER BY date DESC, updatedAt DESC LIMIT :limit OFFSET :offset",
+    )
+    abstract suspend fun searchLike(
+        pattern: String,
+        channelType: String?,
+        limit: Int,
+        offset: Int,
+    ): List<EpisodeEntity>
+
     @Upsert
     abstract suspend fun upsert(episode: EpisodeEntity)
 

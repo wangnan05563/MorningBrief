@@ -61,13 +61,13 @@ class RoomMigrationTest {
             }
         assertTrue("updatedAt 必须保留", columns.contains("updatedAt"))
         assertFalse("V1 已含 updatedAt，迁移不能再写 updated_at", columns.contains("updated_at"))
-        assertEquals(5, database.openHelper.writableDatabase.version)
+        assertEquals(6, database.openHelper.writableDatabase.version)
 
         database.close()
     }
 
     @Test
-    fun v1ToV5AddsDetailAndTimelineColumnsWithDefaults() {
+    fun v1ToV6AddsDetailAndTimelineColumnsWithDefaults() {
         createV1Database()
 
         val database = openDatabase()
@@ -79,12 +79,12 @@ class RoomMigrationTest {
         assertEquals("", row?.sources)
         assertTrue(row?.aiGenerated ?: false)
         assertEquals(0, row?.commentCount)
-        assertEquals(5, database.openHelper.writableDatabase.version)
+        assertEquals(6, database.openHelper.writableDatabase.version)
         database.close()
     }
 
     @Test
-    fun v1ToV5AddsDownloadCreatedAtWithZeroDefault() {
+    fun v1ToV6AddsDownloadCreatedAtWithZeroDefault() {
         createV1Database()
 
         val database = openDatabase()
@@ -96,13 +96,13 @@ class RoomMigrationTest {
                 }
             }
         assertTrue("downloads 必须补 createdAt", columns.contains("createdAt"))
-        assertEquals(5, database.openHelper.writableDatabase.version)
+        assertEquals(6, database.openHelper.writableDatabase.version)
         database.close()
     }
 
     private fun openDatabase(): MorningBriefDatabase =
         Room.databaseBuilder(context, MorningBriefDatabase::class.java, databaseName)
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
             .allowMainThreadQueries()
             .build()
             .also { it.openHelper.writableDatabase }

@@ -112,6 +112,17 @@ class ContentRepository(
 
     suspend fun episode(id: String): Episode? = local.episode(id)?.let(::toEpisode)
 
+    /** T08611：搜索分页门面，页面不感知 FTS5/LIKE 的实现差异。 */
+    suspend fun searchEpisodes(
+        keyword: String,
+        channelType: ChannelType? = null,
+        limit: Int = 20,
+        offset: Int = 0,
+    ): EpisodeSearchPage {
+        val page = local.searchEpisodes(keyword, channelType?.raw, limit, offset)
+        return EpisodeSearchPage(page.episodes.map(::toEpisode), page.hasMore)
+    }
+
     suspend fun replaceChannels(channels: List<Channel>) {
         local.replaceChannels(
             channels.map {
@@ -520,3 +531,6 @@ data class RemoteSnapshot(
 )
 
 data class MergeSummary(val favoritesApplied: Int, val progressApplied: Int)
+
+/** 搜索结果页；页面只关心当前条数和是否还有下一页。 */
+data class EpisodeSearchPage(val episodes: List<Episode>, val hasMore: Boolean)

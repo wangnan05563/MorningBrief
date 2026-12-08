@@ -37,6 +37,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -68,12 +69,14 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.roundToInt
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 
 private const val CATEGORY_PREFERRED = "preferred"
 private const val CATEGORY_ALL = "all"
 private const val CATEGORY_CHANNEL = "channel:"
+private const val UPDATE_PAGE_SIZE = 20
 
 internal enum class UpdateView { Feed, History }
 
@@ -325,6 +328,26 @@ internal fun UpdatesScreen(
                 progressRow != null && !progressRow.completed && progressRow.positionMs > 0L
             }
             .maxByOrNull { state.progress[it.id]?.updatedAt ?: 0L }
+    }
+    // T08611：列表每页 20 条；续航卡片仍从全量节目里选，不受分页影响。
+    var visibleLimit by remember(view, sort, activeCategory) { mutableStateOf(UPDATE_PAGE_SIZE) }
+    val pagedEpisodes = remember(visibleEpisodes, visibleLimit) {
+        visibleEpisodes.take(visibleLimit)
+    }
+    val hasMoreEpisodes = pagedEpisodes.size < visibleEpisodes.size
+    LaunchedEffect(listState, visibleEpisodes.size) {
+        snapshotFlow {
+            listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1
+        }
+            .distinctUntilChanged()
+            .collect { lastVisible ->
+                if (lastVisible >= listState.layoutInfo.totalItemsCount - 2 &&
+                    visibleLimit < visibleEpisodes.size
+                ) {
+                    visibleLimit = (visibleLimit + UPDATE_PAGE_SIZE)
+                        .coerceAtMost(visibleEpisodes.size)
+                }
+            }
     }
     val continueEpisode = if (view == UpdateView.Feed) {
         currentEpisode ?: progressContinueEpisode
@@ -593,7 +616,7 @@ internal fun UpdatesScreen(
                         )
                     }
                 } else {
-                    items(visibleEpisodes, key = Episode::id) { episode ->
+                    items(pagedEpisodes, key = Episode::id) { episode ->
                         val progressRow = state.progress[episode.id]
                         val isLive = currentEpisode?.id == episode.id
                         val ratio = if (isLive) {
@@ -643,9 +666,32 @@ internal fun UpdatesScreen(
                         )
                     }
                 }
+                if (hasMoreEpisodes) {
+                    item {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = MorningBriefDimensions.pagePadding),
+                            horizontalArrangement = Arrangement.Center,
+                        ) {
+                            TextButton(
+                                onClick = {
+                                    visibleLimit = (visibleLimit + UPDATE_PAGE_SIZE)
+                                        .coerceAtMost(visibleEpisodes.size)
+                                },
+                                modifier = Modifier
+                                    .testTag("updates-load-more"),
+                            ) {
+                                Text("加载更多（每页 $UPDATE_PAGE_SIZE 条）")
+                            }
+                        }
+                    }
+                }
                 item {
                     Text(
-                        "本地节目库 · 按频道聚合 · 共 ${state.episodes.size} 期 · 队列 ${state.queueCount} 期",
+                        "本地节目库 · 按频道聚合 · 每页 $UPDATE_PAGE_SIZE 条，" +
+                            "已展示 ${pagedEpisodes.size}/${visibleEpisodes.size} 期 · " +
+                            "队列 ${state.queueCount} 期",
                         modifier = Modifier.padding(horizontal = MorningBriefDimensions.pagePadding),
                         style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
                         color = colors.textSecondary,

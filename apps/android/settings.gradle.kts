@@ -14,6 +14,8 @@ dependencyResolutionManagement {
         maven { url = uri("https://maven.aliyun.com/repository/google") }
         google()
         mavenCentral()
+        // T08611：requery 的 FTS5 SQLite 只发布在 JitPack；不放在 pluginManagement。
+        maven { url = uri("https://jitpack.io") }
     }
 }
 
