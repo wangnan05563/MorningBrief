@@ -14,7 +14,7 @@
         "callSites": [
           {
             "file": "views/maintenance/DatabaseAdmin.vue",
-            "line": 961,
+            "line": 972,
             "fn": "updateRow",
             "fieldCount": 1,
             "unresolved": [
@@ -175,7 +175,7 @@
         "callSites": [
           {
             "file": "views/ai/KnowledgeQA.vue",
-            "line": 642,
+            "line": 646,
             "fn": "callAiChat",
             "fieldCount": 2,
             "unresolved": []
@@ -282,7 +282,7 @@
           },
           {
             "file": "views/ai/KnowledgeQA.vue",
-            "line": 540,
+            "line": 544,
             "fn": "api.post",
             "fieldCount": 0,
             "unresolved": []
@@ -439,7 +439,7 @@
         "callSites": [
           {
             "file": "views/ai/KnowledgeQA.vue",
-            "line": 578,
+            "line": 582,
             "fn": "api.post",
             "fieldCount": 1,
             "unresolved": []
@@ -685,7 +685,7 @@
         "callSites": [
           {
             "file": "views/ai/KnowledgeQA.vue",
-            "line": 485,
+            "line": 489,
             "fn": "executeAssistantAction",
             "fieldCount": 2,
             "unresolved": []
@@ -728,7 +728,7 @@
         "callSites": [
           {
             "file": "views/ai/KnowledgeQA.vue",
-            "line": 433,
+            "line": 437,
             "fn": "planAssistantAction",
             "fieldCount": 2,
             "unresolved": [
@@ -1344,14 +1344,14 @@
         "callSites": [
           {
             "file": "views/maintenance/DatabaseAdmin.vue",
-            "line": 993,
+            "line": 1004,
             "fn": "cascadePreview",
             "fieldCount": 1,
             "unresolved": []
           },
           {
             "file": "views/maintenance/DatabaseAdmin.vue",
-            "line": 1028,
+            "line": 1039,
             "fn": "cascadePreview",
             "fieldCount": 1,
             "unresolved": []
@@ -1397,7 +1397,7 @@
         "callSites": [
           {
             "file": "views/maintenance/DatabaseAdmin.vue",
-            "line": 1219,
+            "line": 1230,
             "fn": "importRows",
             "fieldCount": 4,
             "unresolved": []
@@ -1450,7 +1450,7 @@
         "callSites": [
           {
             "file": "views/maintenance/DatabaseAdmin.vue",
-            "line": 1174,
+            "line": 1185,
             "fn": "previewImport",
             "fieldCount": 3,
             "unresolved": []
@@ -1498,7 +1498,7 @@
         "callSites": [
           {
             "file": "views/maintenance/DatabaseAdmin.vue",
-            "line": 953,
+            "line": 964,
             "fn": "createRow",
             "fieldCount": 1,
             "unresolved": []
@@ -1542,7 +1542,7 @@
         "callSites": [
           {
             "file": "views/maintenance/DatabaseAdmin.vue",
-            "line": 1075,
+            "line": 1086,
             "fn": "batchDelete",
             "fieldCount": 2,
             "unresolved": [
@@ -1984,9 +1984,9 @@
     {
       "endpoint": "POST /materials",
       "model": "MaterialCreateRequest",
-      "modelSource": "backend/app/routers/admin/materials.py:36",
+      "modelSource": "backend/app/routers/admin/materials.py:38",
       "modelExtra": "ignore",
-      "handlerSource": "backend/app/routers/admin/materials.py:597",
+      "handlerSource": "backend/app/routers/admin/materials.py:631",
       "declared": [
         "category",
         "channel_id",
@@ -2088,9 +2088,9 @@
     {
       "endpoint": "POST /materials/batch-delete",
       "model": "MaterialBatchDeleteRequest",
-      "modelSource": "backend/app/routers/admin/materials.py:781",
+      "modelSource": "backend/app/routers/admin/materials.py:815",
       "modelExtra": "ignore",
-      "handlerSource": "backend/app/routers/admin/materials.py:794",
+      "handlerSource": "backend/app/routers/admin/materials.py:828",
       "declared": [
         "channel_id",
         "ids",
@@ -2143,9 +2143,9 @@
     {
       "endpoint": "POST /materials/import-cos",
       "model": "ImportCosRequest",
-      "modelSource": "backend/app/routers/admin/materials.py:964",
+      "modelSource": "backend/app/routers/admin/materials.py:998",
       "modelExtra": "ignore",
-      "handlerSource": "backend/app/routers/admin/materials.py:975",
+      "handlerSource": "backend/app/routers/admin/materials.py:1009",
       "declared": [
         "category",
         "channel_id",
@@ -2229,9 +2229,9 @@
     {
       "endpoint": "POST /materials/import-url",
       "model": "ImportUrlRequest",
-      "modelSource": "backend/app/routers/admin/materials.py:913",
+      "modelSource": "backend/app/routers/admin/materials.py:947",
       "modelExtra": "ignore",
-      "handlerSource": "backend/app/routers/admin/materials.py:927",
+      "handlerSource": "backend/app/routers/admin/materials.py:961",
       "declared": [
         "category",
         "channel_id",
@@ -2313,9 +2313,9 @@
     {
       "endpoint": "POST /materials/share",
       "model": "SharePreviewRequest",
-      "modelSource": "backend/app/routers/admin/materials.py:1029",
+      "modelSource": "backend/app/routers/admin/materials.py:1063",
       "modelExtra": "ignore",
-      "handlerSource": "backend/app/routers/admin/materials.py:1038",
+      "handlerSource": "backend/app/routers/admin/materials.py:1072",
       "declared": [
         "channel_id",
         "url"
@@ -3846,9 +3846,9 @@
     {
       "endpoint": "PUT /materials/*",
       "model": "MaterialUpdateRequest",
-      "modelSource": "backend/app/routers/admin/materials.py:64",
+      "modelSource": "backend/app/routers/admin/materials.py:66",
       "modelExtra": "ignore",
-      "handlerSource": "backend/app/routers/admin/materials.py:647",
+      "handlerSource": "backend/app/routers/admin/materials.py:681",
       "declared": [
         "category",
         "content",

@@ -144,7 +144,7 @@
       "sites": [
         {
           "file": "views/maintenance/DatabaseAdmin.vue",
-          "line": 1074,
+          "line": 1085,
           "fn": "deleteRow",
           "fieldCount": 2,
           "unresolved": [
@@ -462,7 +462,7 @@
       "sites": [
         {
           "file": "views/ai/KnowledgeQA.vue",
-          "line": 570,
+          "line": 574,
           "fn": "api.get",
           "fieldCount": 1,
           "unresolved": []
@@ -971,7 +971,7 @@
         },
         {
           "file": "views/maintenance/DatabaseAdmin.vue",
-          "line": 1261,
+          "line": 1272,
           "fn": "listAuditLogs",
           "fieldCount": 3,
           "unresolved": []
@@ -1007,7 +1007,7 @@
       "sites": [
         {
           "file": "views/maintenance/DatabaseAdmin.vue",
-          "line": 1106,
+          "line": 1117,
           "fn": "exportRows",
           "fieldCount": 3,
           "unresolved": []
@@ -1025,7 +1025,7 @@
       "sites": [
         {
           "file": "views/maintenance/DatabaseAdmin.vue",
-          "line": 811,
+          "line": 822,
           "fn": "listRows",
           "fieldCount": 2,
           "unresolved": []
@@ -1822,7 +1822,7 @@
       "sites": [
         {
           "file": "views/maintenance/DatabaseAdmin.vue",
-          "line": 961,
+          "line": 972,
           "fn": "updateRow",
           "fieldCount": 1,
           "unresolved": [
@@ -1897,7 +1897,7 @@
       "sites": [
         {
           "file": "views/ai/KnowledgeQA.vue",
-          "line": 642,
+          "line": 646,
           "fn": "callAiChat",
           "fieldCount": 2,
           "unresolved": []
@@ -1943,7 +1943,7 @@
         },
         {
           "file": "views/ai/KnowledgeQA.vue",
-          "line": 540,
+          "line": 544,
           "fn": "api.post",
           "fieldCount": 0,
           "unresolved": []
@@ -2017,7 +2017,7 @@
       "sites": [
         {
           "file": "views/ai/KnowledgeQA.vue",
-          "line": 578,
+          "line": 582,
           "fn": "api.post",
           "fieldCount": 1,
           "unresolved": []
@@ -2118,7 +2118,7 @@
       "sites": [
         {
           "file": "views/ai/KnowledgeQA.vue",
-          "line": 485,
+          "line": 489,
           "fn": "executeAssistantAction",
           "fieldCount": 2,
           "unresolved": []
@@ -2138,7 +2138,7 @@
       "sites": [
         {
           "file": "views/ai/KnowledgeQA.vue",
-          "line": 433,
+          "line": 437,
           "fn": "planAssistantAction",
           "fieldCount": 2,
           "unresolved": [
@@ -2577,14 +2577,14 @@
       "sites": [
         {
           "file": "views/maintenance/DatabaseAdmin.vue",
-          "line": 993,
+          "line": 1004,
           "fn": "cascadePreview",
           "fieldCount": 1,
           "unresolved": []
         },
         {
           "file": "views/maintenance/DatabaseAdmin.vue",
-          "line": 1028,
+          "line": 1039,
           "fn": "cascadePreview",
           "fieldCount": 1,
           "unresolved": []
@@ -2604,7 +2604,7 @@
       "sites": [
         {
           "file": "views/maintenance/DatabaseAdmin.vue",
-          "line": 1219,
+          "line": 1230,
           "fn": "importRows",
           "fieldCount": 4,
           "unresolved": []
@@ -2623,7 +2623,7 @@
       "sites": [
         {
           "file": "views/maintenance/DatabaseAdmin.vue",
-          "line": 1174,
+          "line": 1185,
           "fn": "previewImport",
           "fieldCount": 3,
           "unresolved": []
@@ -2640,7 +2640,7 @@
       "sites": [
         {
           "file": "views/maintenance/DatabaseAdmin.vue",
-          "line": 953,
+          "line": 964,
           "fn": "createRow",
           "fieldCount": 1,
           "unresolved": []
@@ -2661,7 +2661,7 @@
       "sites": [
         {
           "file": "views/maintenance/DatabaseAdmin.vue",
-          "line": 1075,
+          "line": 1086,
           "fn": "batchDelete",
           "fieldCount": 2,
           "unresolved": [

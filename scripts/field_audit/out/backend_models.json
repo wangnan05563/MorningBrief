@@ -425,7 +425,7 @@
       "endpoint": "delete_materials_by_source",
       "model": null,
       "handler": {
-        "source": "backend/app/routers/admin/materials.py:715",
+        "source": "backend/app/routers/admin/materials.py:749",
         "refs": [
           "",
           "AdminPayload",
@@ -488,7 +488,7 @@
       "endpoint": "delete_material",
       "model": null,
       "handler": {
-        "source": "backend/app/routers/admin/materials.py:747",
+        "source": "backend/app/routers/admin/materials.py:781",
         "refs": [
           "",
           "/{material_id}",
@@ -772,7 +772,7 @@
       "endpoint": "trigger_upgrade",
       "model": null,
       "handler": {
-        "source": "backend/app/routers/admin/about.py:346",
+        "source": "backend/app/routers/admin/about.py:349",
         "refs": [
           "/upgrade",
           "AdminPayload",
@@ -3926,7 +3926,7 @@
       "model": {
         "name": "MaterialCreateRequest",
         "module": "app.routers.admin.materials",
-        "source": "backend/app/routers/admin/materials.py:36",
+        "source": "backend/app/routers/admin/materials.py:38",
         "extra": "ignore",
         "fields": [
           "category",
@@ -3956,7 +3956,7 @@
         ]
       },
       "handler": {
-        "source": "backend/app/routers/admin/materials.py:597",
+        "source": "backend/app/routers/admin/materials.py:631",
         "refs": [
           "",
           ", ",
@@ -4017,7 +4017,7 @@
       "model": {
         "name": "MaterialBatchDeleteRequest",
         "module": "app.routers.admin.materials",
-        "source": "backend/app/routers/admin/materials.py:781",
+        "source": "backend/app/routers/admin/materials.py:815",
         "extra": "ignore",
         "fields": [
           "channel_id",
@@ -4033,7 +4033,7 @@
         ]
       },
       "handler": {
-        "source": "backend/app/routers/admin/materials.py:794",
+        "source": "backend/app/routers/admin/materials.py:828",
         "refs": [
           " 条/本，当前 ",
           "/batch-delete",
@@ -4111,7 +4111,7 @@
       "model": {
         "name": "ImportCosRequest",
         "module": "app.routers.admin.materials",
-        "source": "backend/app/routers/admin/materials.py:964",
+        "source": "backend/app/routers/admin/materials.py:998",
         "extra": "ignore",
         "fields": [
           "category",
@@ -4127,7 +4127,7 @@
         ]
       },
       "handler": {
-        "source": "backend/app/routers/admin/materials.py:975",
+        "source": "backend/app/routers/admin/materials.py:1009",
         "refs": [
           "/",
           "/import-cos",
@@ -4193,7 +4193,7 @@
       "model": {
         "name": "ImportUrlRequest",
         "module": "app.routers.admin.materials",
-        "source": "backend/app/routers/admin/materials.py:913",
+        "source": "backend/app/routers/admin/materials.py:947",
         "extra": "ignore",
         "fields": [
           "category",
@@ -4211,7 +4211,7 @@
         ]
       },
       "handler": {
-        "source": "backend/app/routers/admin/materials.py:927",
+        "source": "backend/app/routers/admin/materials.py:961",
         "refs": [
           "/import-url",
           "AdminPayload",
@@ -4263,7 +4263,7 @@
       "model": {
         "name": "SharePreviewRequest",
         "module": "app.routers.admin.materials",
-        "source": "backend/app/routers/admin/materials.py:1029",
+        "source": "backend/app/routers/admin/materials.py:1063",
         "extra": "ignore",
         "fields": [
           "channel_id",
@@ -4275,7 +4275,7 @@
         ]
       },
       "handler": {
-        "source": "backend/app/routers/admin/materials.py:1038",
+        "source": "backend/app/routers/admin/materials.py:1072",
         "refs": [
           "/share",
           "AdminPayload",
@@ -4312,7 +4312,7 @@
       "endpoint": "upload_document",
       "model": null,
       "handler": {
-        "source": "backend/app/routers/admin/materials.py:857",
+        "source": "backend/app/routers/admin/materials.py:891",
         "refs": [
           "",
           " · ",
@@ -6243,7 +6243,7 @@
       "model": {
         "name": "MaterialUpdateRequest",
         "module": "app.routers.admin.materials",
-        "source": "backend/app/routers/admin/materials.py:64",
+        "source": "backend/app/routers/admin/materials.py:66",
         "extra": "ignore",
         "fields": [
           "category",
@@ -6269,7 +6269,7 @@
         ]
       },
       "handler": {
-        "source": "backend/app/routers/admin/materials.py:647",
+        "source": "backend/app/routers/admin/materials.py:681",
         "refs": [
           "/{material_id}",
           "AdminPayload",

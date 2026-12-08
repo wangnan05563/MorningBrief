@@ -100,7 +100,7 @@
         "PUT /channels/*",
         "PUT /channels/*/script-mode"
       ],
-      "boundCount": 31,
+      "boundCount": 32,
       "missing": [
         "inherit_bgm_gap",
         "inherit_segment_gap",
