@@ -80,6 +80,7 @@ import com.morningbrief.core.designsystem.MBSectionHeader
 import com.morningbrief.core.designsystem.MBStateView
 import com.morningbrief.core.designsystem.MBStoryRow
 import com.morningbrief.core.designsystem.MorningBriefDimensions
+import com.morningbrief.core.designsystem.MorningBriefFontWeights
 import com.morningbrief.core.designsystem.MorningBriefSpacing
 import com.morningbrief.core.model.Episode
 
@@ -361,8 +362,8 @@ fun HomeScreen(
                                     episode = episode,
                                     channelName = channelById[episode.channelId]?.name.orEmpty(),
                                     channelIconUrl = channelById[episode.channelId]?.let { it.iconUrl ?: it.coverUrl },
-                                    modifier = Modifier.size(52.dp),
-                                    corner = 10.dp,
+                                    modifier = Modifier.size(MorningBriefDimensions.continueArtwork),
+                                    corner = MorningBriefDimensions.cornerSmall,
                                     textSize = 16,
                                 )
                             },
@@ -373,7 +374,7 @@ fun HomeScreen(
                     TextButton(
                         onClick = onOpenListeningPlan,
                         modifier = Modifier
-                            .heightIn(min = 48.dp)
+                            .heightIn(min = MorningBriefDimensions.capsuleTouch)
                             .padding(horizontal = MorningBriefDimensions.pagePadding)
                             .testTag("home-listening-plan"),
                     ) {
@@ -400,7 +401,7 @@ fun HomeScreen(
                             .testTag("home-briefs"),
                         shape = RoundedCornerShape(MorningBriefDimensions.corner),
                         colors = CardDefaults.cardColors(containerColor = colors.card),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                        elevation = CardDefaults.cardElevation(defaultElevation = MorningBriefDimensions.zero),
                     ) {
                         Column {
                             state.briefs.forEachIndexed { index, episode ->
@@ -417,8 +418,8 @@ fun HomeScreen(
                                 if (index < state.briefs.lastIndex) {
                                     HorizontalDivider(
                                         color = colors.divider,
-                                        thickness = 1.dp,
-                                        modifier = Modifier.padding(start = 56.dp),
+                                        thickness = MorningBriefDimensions.divider,
+                                        modifier = Modifier.padding(start = MorningBriefDimensions.listTextIndent),
                                     )
                                 }
                             }
@@ -452,7 +453,7 @@ fun HomeScreen(
                             .padding(horizontal = MorningBriefDimensions.pagePadding),
                         shape = RoundedCornerShape(MorningBriefDimensions.corner),
                         colors = CardDefaults.cardColors(containerColor = colors.card),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                        elevation = CardDefaults.cardElevation(defaultElevation = MorningBriefDimensions.zero),
                     ) {
                         MBStoryRow(
                             title = episode.title,
@@ -464,8 +465,8 @@ fun HomeScreen(
                                     episode = episode,
                                     channelName = channelById[episode.channelId]?.name.orEmpty(),
                                     channelIconUrl = channelById[episode.channelId]?.let { it.iconUrl ?: it.coverUrl },
-                                    modifier = Modifier.size(52.dp),
-                                    corner = 10.dp,
+                                    modifier = Modifier.size(MorningBriefDimensions.continueArtwork),
+                                    corner = MorningBriefDimensions.cornerSmall,
                                     textSize = 16,
                                 )
                             },
@@ -473,7 +474,7 @@ fun HomeScreen(
                                 MBIconVector(
                                     icon = MBIcon.Chevron,
                                     color = colors.dividerStrong,
-                                    size = 18.dp,
+                                    size = MorningBriefDimensions.iconMd,
                                 )
                             },
                         )
@@ -503,7 +504,7 @@ private fun PreferenceCard(
             .testTag("preference-card"),
         shape = RoundedCornerShape(MorningBriefDimensions.corner),
         colors = CardDefaults.cardColors(containerColor = colors.card),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = MorningBriefDimensions.zero),
     ) {
         Column(
             modifier = Modifier.padding(MorningBriefSpacing.md),
@@ -512,7 +513,7 @@ private fun PreferenceCard(
             Text(
                 text = "你常听哪些频道？",
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = MorningBriefFontWeights.semiBold,
                 color = colors.textPrimary,
             )
             Text(
@@ -541,7 +542,7 @@ private fun PreferenceCard(
                 enabled = selected.isNotEmpty(),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(48.dp)
+                    .height(MorningBriefDimensions.capsuleTouch)
                     .testTag("preference-save"),
                 colors = ButtonDefaults.buttonColors(containerColor = colors.brand),
             ) {
@@ -551,7 +552,7 @@ private fun PreferenceCard(
                 onClick = onSkip,
                 modifier = Modifier
                     .align(Alignment.CenterHorizontally)
-                    .heightIn(min = 48.dp)
+                    .heightIn(min = MorningBriefDimensions.capsuleTouch)
                     .testTag("preference-skip"),
                 contentPadding = PaddingValues(horizontal = MorningBriefSpacing.md),
             ) {
@@ -587,7 +588,7 @@ private fun MorningListenCard(
             .alpha(if (enabled) 1f else 0.55f),
         shape = RoundedCornerShape(MorningBriefDimensions.corner),
         colors = CardDefaults.cardColors(containerColor = colors.card),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = MorningBriefDimensions.zero),
     ) {
         Row(
             modifier = Modifier
@@ -600,21 +601,21 @@ private fun MorningListenCard(
         ) {
             Box(
                 modifier = Modifier
-                    .size(40.dp)
-                    .clip(RoundedCornerShape(20.dp))
+                    .size(MorningBriefDimensions.avatar)
+                    .clip(RoundedCornerShape(MorningBriefDimensions.cornerLarge))
                     .background(colors.brandSoft),
                 contentAlignment = Alignment.Center,
             ) {
-                MBIconVector(icon = MBIcon.Sun, color = colors.brand, size = 20.dp)
+                MBIconVector(icon = MBIcon.Sun, color = colors.brand, size = MorningBriefDimensions.iconLg20)
             }
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
+                verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.xxs),
             ) {
                 Text(
                     text = "一键晨听",
                     style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = MorningBriefFontWeights.semiBold,
                     color = colors.textPrimary,
                 )
                 Text(
@@ -627,14 +628,14 @@ private fun MorningListenCard(
             }
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(999.dp))
+                    .clip(RoundedCornerShape(MorningBriefDimensions.cornerPill))
                     .background(if (enabled) colors.brandSoft else colors.divider)
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                    .padding(horizontal = MorningBriefSpacing.compact, vertical = MorningBriefDimensions.space6),
             ) {
                 Text(
                     text = if (enabled) "生成队列" else "暂无节目",
                     style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = MorningBriefFontWeights.semiBold,
                     color = if (enabled) colors.brand else colors.textSecondary,
                 )
             }
@@ -661,26 +662,26 @@ private fun BriefRow(
     ) {
         Box(
             modifier = Modifier
-                .size(28.dp)
-                .clip(RoundedCornerShape(8.dp))
+                .size(MorningBriefDimensions.storyAvatar)
+                .clip(RoundedCornerShape(MorningBriefDimensions.cornerXs))
                 .background(colors.brandSoft),
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 text = number.toString().padStart(2, '0'),
                 style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = MorningBriefFontWeights.semiBold,
                 color = colors.brand,
             )
         }
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.xxs),
         ) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Medium,
+                fontWeight = MorningBriefFontWeights.medium,
                 color = colors.textPrimary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -693,7 +694,7 @@ private fun BriefRow(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        MBIconVector(icon = MBIcon.Chevron, color = colors.dividerStrong, size = 16.dp)
+        MBIconVector(icon = MBIcon.Chevron, color = colors.dividerStrong, size = MorningBriefDimensions.iconSm)
     }
 }
 
@@ -702,10 +703,10 @@ private fun MBBrandMark() {
     val colors = LocalMorningBriefColors.current
     Box(
         modifier = Modifier
-            .defaultMinSize(minWidth = 34.dp, minHeight = 34.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .defaultMinSize(minWidth = MorningBriefDimensions.iconButtonMin, minHeight = MorningBriefDimensions.iconButtonMin)
+            .clip(RoundedCornerShape(MorningBriefDimensions.cornerSmall))
             .background(colors.brand)
-            .padding(horizontal = 4.dp, vertical = 2.dp)
+            .padding(horizontal = MorningBriefSpacing.xs, vertical = MorningBriefSpacing.xxs)
             .testTag("brand-mark")
             .clearAndSetSemantics { contentDescription = "MorningBrief" },
         contentAlignment = Alignment.Center,
@@ -713,7 +714,7 @@ private fun MBBrandMark() {
         Text(
             text = "MB",
             style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Bold,
+            fontWeight = MorningBriefFontWeights.bold,
             color = colors.onBrand,
             maxLines = 1,
             softWrap = false,
@@ -779,7 +780,7 @@ private fun ChannelFilters(state: HomeUiState, onSelectFilter: (HomeFilter) -> U
 @Composable
 private fun ChannelAvatar(channel: com.morningbrief.core.model.Channel) {
     val colors = LocalMorningBriefColors.current
-    val size = 22.dp
+    val size = MorningBriefDimensions.iconLg22
     val imageUrl = channel.iconUrl?.takeIf { it.isNotBlank() } ?: channel.coverUrl
     var failed by remember(imageUrl) { mutableStateOf(false) }
     val shape = RoundedCornerShape(percent = 50)
@@ -828,7 +829,7 @@ private fun HeroCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 176.dp),
+                .heightIn(min = MorningBriefDimensions.heroMinHeight),
             verticalAlignment = Alignment.Bottom,
             horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.compact),
         ) {
@@ -840,7 +841,7 @@ private fun HeroCard(
                     modifier = Modifier
                         .clip(RoundedCornerShape(MorningBriefDimensions.cornerPill))
                         .background(colors.heroInk.copy(alpha = 0.16f))
-                        .padding(horizontal = MorningBriefSpacing.sm, vertical = 4.dp),
+                        .padding(horizontal = MorningBriefSpacing.sm, vertical = MorningBriefSpacing.xs),
                 ) {
                     Text(
                         text = "今日焦点 · $channelName",
@@ -851,7 +852,7 @@ private fun HeroCard(
                 Text(
                     text = episode.title,
                     style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = MorningBriefFontWeights.semiBold,
                     color = colors.heroInk,
                     modifier = Modifier
                         .mbSharedBounds("hero-${episode.id}-title")
@@ -870,10 +871,10 @@ private fun HeroCard(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.testTag("hero-reason"),
                 )
-                Spacer(Modifier.height(2.dp))
+                Spacer(Modifier.height(MorningBriefSpacing.xxs))
                 Row(
                     modifier = Modifier
-                        .heightIn(min = 48.dp)
+                        .heightIn(min = MorningBriefDimensions.capsuleTouch)
                         .clip(RoundedCornerShape(MorningBriefDimensions.cornerPill))
                         .background(colors.heroInk)
                         .clickable(onClick = onPlay)
@@ -882,7 +883,7 @@ private fun HeroCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.xs),
                 ) {
-                    MBIconVector(icon = MBIcon.Play, color = colors.heroStart, size = 18.dp)
+                    MBIconVector(icon = MBIcon.Play, color = colors.heroStart, size = MorningBriefDimensions.iconMd)
                     Text(
                         text = "开始听这期",
                         style = MaterialTheme.typography.labelLarge,
@@ -895,12 +896,12 @@ private fun HeroCard(
                 channelName = channelName,
                 channelIconUrl = channelIconUrl,
                 modifier = Modifier
-                    .size(104.dp)
+                    .size(MorningBriefDimensions.storyCover)
                     .mbSharedBounds(
                         key = "hero-${episode.id}-cover",
                         renderInOverlay = false,
                     ),
-                corner = 12.dp,
+                corner = MorningBriefDimensions.corner,
                 textSize = 24,
             )
         }
@@ -976,7 +977,7 @@ private fun HomeSkeleton() {
     ) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                CircularProgressIndicator(modifier = Modifier.size(MorningBriefDimensions.icon))
                 Spacer(Modifier.width(MorningBriefSpacing.sm))
                 Text("正在整理今天的节目", color = colors.textSecondary)
             }
@@ -985,7 +986,7 @@ private fun HomeSkeleton() {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(96.dp)
+                    .height(MorningBriefDimensions.detailCover)
                     .clip(RoundedCornerShape(MorningBriefDimensions.corner))
                     .background(colors.card),
             )

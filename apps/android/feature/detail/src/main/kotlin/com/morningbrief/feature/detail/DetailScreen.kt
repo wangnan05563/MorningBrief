@@ -83,6 +83,7 @@ import coil.compose.AsyncImage
 import com.morningbrief.core.data.ContentRepository
 import com.morningbrief.core.data.DownloadManager
 import com.morningbrief.core.designsystem.LocalMorningBriefColors
+import com.morningbrief.core.designsystem.MorningBriefColors
 import com.morningbrief.core.designsystem.MBCapsuleNav
 import com.morningbrief.core.designsystem.MBChip
 import com.morningbrief.core.designsystem.MBContentState
@@ -185,7 +186,7 @@ fun DetailScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = MorningBriefDimensions.pagePadding, vertical = MorningBriefSpacing.sm)
-                    .height(200.dp)
+                    .height(MorningBriefDimensions.detailMediaHeight)
                     .mbSharedBounds("hero-$episodeId-cover"),
             ) {
                 MBCoverPlaceholder(
@@ -302,7 +303,7 @@ private fun DetailTopBar(
                     style = MaterialTheme.typography.labelLarge,
                     color = LocalMorningBriefColors.current.brand,
                     modifier = Modifier
-                        .heightIn(min = 48.dp)
+                        .heightIn(min = MorningBriefDimensions.capsuleTouch)
                         .clickable(enabled = shareTitle != null) {
                             val send = Intent(Intent.ACTION_SEND).apply {
                                 type = "text/plain"
@@ -426,8 +427,8 @@ private fun DetailContent(
         return
     }
     val density = LocalDensity.current
-    val switchThresholdPx = with(density) { 64.dp.toPx() }
-    val backThresholdPx = with(density) { 82.dp.toPx() }
+    val switchThresholdPx = with(density) { MorningBriefDimensions.detailSwipeDismiss.toPx() }
+    val backThresholdPx = with(density) { MorningBriefDimensions.detailSwipeBack.toPx() }
     var downPull by remember { mutableFloatStateOf(0f) }
     var backTriggered by remember { mutableStateOf(false) }
     val backNestedScroll = remember(scrollState, backThresholdPx, onBack) {
@@ -530,10 +531,10 @@ private fun DetailContent(
                     onFocusChange(true)
                 },
                 modifier = Modifier
-                    .heightIn(min = 48.dp)
+                    .heightIn(min = MorningBriefDimensions.capsuleTouch)
                     .testTag("detail-focus-entry"),
             ) {
-                MBIconVector(icon = MBIcon.Reader, color = colors.brand, size = 18.dp)
+                MBIconVector(icon = MBIcon.Reader, color = colors.brand, size = MorningBriefDimensions.iconMd)
                 Spacer(Modifier.width(MorningBriefSpacing.xs))
                 Text("专注阅读", color = colors.brand)
             }
@@ -730,7 +731,7 @@ private fun FocusReading(
             DetailTab.Script -> {
                 if (episode.scriptCues.isNotEmpty()) {
                     episode.scriptCues.forEach { cue ->
-                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.xxs)) {
                             Text(
                                 text = formatCueTime(cue.startMs),
                                 style = MaterialTheme.typography.labelSmall,
@@ -786,7 +787,7 @@ private fun DetailHeader(episode: Episode, channelName: String) {
                 modifier = Modifier
                     .clip(RoundedCornerShape(MorningBriefDimensions.cornerPill))
                     .background(colors.brandSoft)
-                    .padding(horizontal = MorningBriefSpacing.sm, vertical = 3.dp),
+                    .padding(horizontal = MorningBriefSpacing.sm, vertical = MorningBriefDimensions.space3),
             ) {
                 Text(
                     text = channelName.ifBlank { episode.channelType.label },
@@ -843,7 +844,7 @@ private fun DetailCarousel(
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(200.dp)
+                    .height(MorningBriefDimensions.detailMediaHeight)
                     .padding(horizontal = MorningBriefDimensions.pagePadding)
                     .mbSharedBounds("hero-$episodeId-cover")
                     .clip(RoundedCornerShape(MorningBriefDimensions.cornerLarge)),
@@ -855,7 +856,7 @@ private fun DetailCarousel(
                 seed = channelName.ifBlank { episodeId },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(200.dp)
+                    .height(MorningBriefDimensions.detailMediaHeight)
                     .padding(horizontal = MorningBriefDimensions.pagePadding)
                     .mbSharedBounds("hero-$episodeId-cover"),
                 corner = MorningBriefDimensions.cornerLarge,
@@ -934,13 +935,13 @@ private fun DetailCarousel(
             Text(
                 text = "${pagerState.currentPage + 1}/${urls.size}",
                 style = MaterialTheme.typography.labelSmall,
-                color = Color.White,
+                color = MorningBriefColors.OnScrim,
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(MorningBriefSpacing.sm)
                     .clip(RoundedCornerShape(MorningBriefDimensions.cornerPill))
-                    .background(Color.Black.copy(alpha = 0.55f))
-                    .padding(horizontal = MorningBriefSpacing.sm, vertical = 2.dp),
+                    .background(MorningBriefColors.Scrim.copy(alpha = 0.55f).copy(alpha = 0.55f))
+                    .padding(horizontal = MorningBriefSpacing.sm, vertical = MorningBriefSpacing.xxs),
             )
         }
     }
@@ -953,7 +954,7 @@ private fun DetailCarousel(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color.Black)
+                    .background(MorningBriefColors.Scrim)
                     .clickable { previewIndex = null },
             ) {
                 AsyncImage(
@@ -965,7 +966,7 @@ private fun DetailCarousel(
                 Text(
                     text = "点击关闭  ${index + 1}/${urls.size}",
                     style = MaterialTheme.typography.labelMedium,
-                    color = Color.White,
+                    color = MorningBriefColors.OnScrim,
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .padding(MorningBriefSpacing.lg),
@@ -987,7 +988,7 @@ private fun InlineScriptImage(url: String) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(120.dp)
+                .height(MorningBriefDimensions.inlineImageMinHeight)
                 .clip(RoundedCornerShape(MorningBriefDimensions.corner))
                 .background(colors.brandSoft)
                 .testTag("detail-inline-image-failed"),
@@ -1006,7 +1007,7 @@ private fun InlineScriptImage(url: String) {
             contentScale = ContentScale.FillWidth,
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 120.dp, max = 300.dp)
+                .heightIn(min = MorningBriefDimensions.inlineImageMinHeight, max = MorningBriefDimensions.detailHeroHeight)
                 .clip(RoundedCornerShape(MorningBriefDimensions.corner))
                 .clickable { preview = true }
                 .testTag("detail-inline-image"),
@@ -1021,7 +1022,7 @@ private fun InlineScriptImage(url: String) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color.Black)
+                    .background(MorningBriefColors.Scrim)
                     .clickable { preview = false }
                     .testTag("detail-inline-image-preview"),
             ) {
@@ -1034,7 +1035,7 @@ private fun InlineScriptImage(url: String) {
                 Text(
                     text = "点击关闭",
                     style = MaterialTheme.typography.labelMedium,
-                    color = Color.White,
+                    color = MorningBriefColors.OnScrim,
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .padding(MorningBriefSpacing.lg),
@@ -1088,7 +1089,7 @@ private fun DetailPlaybackCard(
                     shape = RoundedCornerShape(MorningBriefDimensions.cornerPill),
                     color = colors.brandSoft,
                     modifier = Modifier
-                        .heightIn(min = 48.dp)
+                        .heightIn(min = MorningBriefDimensions.capsuleTouch)
                         .clickable(enabled = isCurrent, onClick = onCycleSpeed)
                         .testTag("detail-speed"),
                 ) {
@@ -1110,7 +1111,7 @@ private fun DetailPlaybackCard(
                 enabled = isCurrent && durationMs > 0L,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(48.dp)
+                    .height(MorningBriefDimensions.capsuleTouch)
                     .testTag("detail-progress"),
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1129,7 +1130,7 @@ private fun DetailPlaybackCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 48.dp)
+                    .heightIn(min = MorningBriefDimensions.capsuleTouch)
                     .clip(RoundedCornerShape(MorningBriefDimensions.cornerPill))
                     .background(colors.brand)
                     .clickable { if (isCurrent) onTogglePlay() else onPlay() }
@@ -1140,7 +1141,7 @@ private fun DetailPlaybackCard(
                 MBIconVector(
                     icon = if (isCurrent && live?.isPlaying == true) MBIcon.Pause else MBIcon.Play,
                     color = colors.onBrand,
-                    size = 20.dp,
+                    size = MorningBriefDimensions.iconLg20,
                 )
                 Spacer(Modifier.width(MorningBriefSpacing.xs))
                 Text(
@@ -1259,8 +1260,8 @@ private fun DetailAction(
     val pressed by interactionSource.collectIsPressedAsState()
     Column(
         modifier = Modifier
-            .widthIn(min = 72.dp)
-            .heightIn(min = 64.dp)
+            .widthIn(min = MorningBriefDimensions.coverMd)
+            .heightIn(min = MorningBriefDimensions.rowMinHeight)
             .clip(RoundedCornerShape(MorningBriefDimensions.corner))
             .background(
                 when {
@@ -1284,7 +1285,7 @@ private fun DetailAction(
         MBIconVector(
             icon = icon,
             color = if (enabled) colors.brand else colors.textSecondary.copy(alpha = 0.4f),
-            size = 22.dp,
+            size = MorningBriefDimensions.iconLg22,
             contentDescription = label,
         )
         Text(
@@ -1485,7 +1486,7 @@ private fun ScriptCard(
                                     Modifier.testTag("detail-cue-$index")
                                 },
                             )
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(RoundedCornerShape(MorningBriefDimensions.corner))
                             .clickable {
                                 if (live?.episode?.id == episode.id) {
                                     onSeekTo(cue.startMs)
@@ -1496,7 +1497,7 @@ private fun ScriptCard(
                                 }
                             },
                         color = if (active) colors.brandSoft else Color.Transparent,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(MorningBriefDimensions.corner),
                     ) {
                         Column(
                             modifier = Modifier.padding(

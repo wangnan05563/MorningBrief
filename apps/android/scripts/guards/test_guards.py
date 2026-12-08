@@ -92,6 +92,22 @@ class GuardSelfTest(unittest.TestCase):
             write(android / "app/src/main/kotlin/Clean.kt", "internal object Clean\n")
             self.assertEqual(verify_log_hygiene.scan(android), [])
 
+    def test_g11_test_source_evidence_is_exempt(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            android = Path(tmp) / "apps/android"
+            write(
+                android / "app/src/androidTest/kotlin/EvidenceCapture.kt",
+                'fun capture() {\n'
+                '    val dir = getExternalFilesDir("screenshots")\n'
+                '    println(dir)\n'
+                '}\n',
+            )
+            self.assertEqual(
+                verify_log_hygiene.scan(android),
+                [],
+                "androidTest 的截图/evidence 通道不应计入生产日志卫生门禁",
+            )
+
     def test_g12_injected_doc_violations_fail(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)

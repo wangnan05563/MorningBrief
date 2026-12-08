@@ -46,6 +46,10 @@ object MorningBriefColors {
     val HeroStart = Color(0xFF24485F)
     val HeroEnd = Color(0xFF3F6C8F)
     val HeroInk = Color(0xFFF2F5F7)
+
+    /** 图片/视频上的纯黑遮罩与纯白文字，不随动态色变化。 */
+    val Scrim = Color(0xFF000000)
+    val OnScrim = Color(0xFFFFFFFF)
 }
 
 /**
@@ -111,6 +115,31 @@ object MorningBriefDimensions {
     val pagePadding = 16.dp
     val v2HeroHeight = 320.dp
     val profileHeroHeight = 328.dp
+
+    // 页面内一次性布局尺寸也收敛到令牌，避免 feature 层散落数字（G10）。
+    val zero = 0.dp
+    val space3 = 3.dp
+    val space6 = 6.dp
+    val iconMd = 18.dp
+    val iconLg20 = 20.dp
+    val iconLg22 = 22.dp
+    val cornerSmall = 10.dp
+    val cornerXs = 8.dp
+    val continueArtwork = 52.dp
+    val listTextIndent = 56.dp
+    val iconButtonMin = 34.dp
+    val rowMinHeight = 64.dp
+    val detailSwipeDismiss = 64.dp
+    val detailSwipeBack = 82.dp
+    val detailMediaHeight = 200.dp
+    val inlineImageMinHeight = 120.dp
+    val heroMinHeight = 176.dp
+    val storyAvatar = 28.dp
+    val storyCover = 104.dp
+    val playerCoverLarge = 200.dp
+    val playerContentBottom = 88.dp
+    val queueRowHeight = 76.dp
+    val playerSheetMaxHeight = 460.dp
 }
 
 /** 字重单一来源：Feature 层只引用令牌，禁止直接写 FontWeight.*（G10）。 */

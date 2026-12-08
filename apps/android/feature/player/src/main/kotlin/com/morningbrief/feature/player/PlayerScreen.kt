@@ -150,7 +150,7 @@ fun PlayerRoute(
                 )
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = MorningBriefSpacing.lg, vertical = MorningBriefSpacing.sm)
-                .padding(bottom = 88.dp),
+                .padding(bottom = MorningBriefDimensions.playerContentBottom),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.md),
         ) {
@@ -210,7 +210,7 @@ fun PlayerRoute(
             // 第一屏优先：封面 + 标题 + 频道/时长，一屏内能看到进度与控制。
             Box(
                 modifier = Modifier
-                    .size(200.dp)
+                    .size(MorningBriefDimensions.playerCoverLarge)
                     .clip(RoundedCornerShape(MorningBriefDimensions.cornerLarge))
                     .then(coverSharedModifier),
             ) {
@@ -444,7 +444,7 @@ fun PlayerRoute(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(min = 48.dp)
+                            .heightIn(min = MorningBriefDimensions.capsuleTouch)
                             .clip(RoundedCornerShape(MorningBriefDimensions.corner))
                             .clickable {
                                 controller.setSpeed(speed)
@@ -456,7 +456,7 @@ fun PlayerRoute(
                         Text(
                             "${speed}x",
                             color = if (abs(state.speed - speed) < 0.01f) colors.brand else colors.textPrimary,
-                            fontWeight = if (abs(state.speed - speed) < 0.01f) FontWeight.SemiBold else FontWeight.Normal,
+                            fontWeight = if (abs(state.speed - speed) < 0.01f) MorningBriefFontWeights.semiBold else MorningBriefFontWeights.normal,
                             modifier = Modifier.weight(1f),
                         )
                         if (abs(state.speed - speed) < 0.01f) {
@@ -486,7 +486,7 @@ fun PlayerRoute(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(min = 48.dp)
+                            .heightIn(min = MorningBriefDimensions.capsuleTouch)
                             .clip(RoundedCornerShape(MorningBriefDimensions.corner))
                             .clickable {
                                 sleepMinutes = if (sleepMinutes == minutes) 0 else minutes
@@ -518,7 +518,7 @@ private fun ListeningPlanSheet(
     onDismiss: () -> Unit,
 ) {
     val colors = LocalMorningBriefColors.current
-    val rowHeightPx = with(LocalDensity.current) { 76.dp.toPx() }
+    val rowHeightPx = with(LocalDensity.current) { MorningBriefDimensions.queueRowHeight.toPx() }
     val latestState by rememberUpdatedState(state)
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
@@ -579,7 +579,7 @@ private fun ListeningPlanSheet(
                 state = listState,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 460.dp)
+                    .heightIn(max = MorningBriefDimensions.playerSheetMaxHeight)
                     .testTag("listeningPlanSheet"),
                 verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.xs),
             ) {
@@ -592,7 +592,7 @@ private fun ListeningPlanSheet(
                         ),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(min = 72.dp)
+                            .heightIn(min = MorningBriefDimensions.coverMd)
                             .clickable {
                                 controller.playAt(index)
                                 onDismiss()
@@ -605,7 +605,7 @@ private fun ListeningPlanSheet(
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .size(48.dp)
+                                    .size(MorningBriefDimensions.capsuleTouch)
                                     .semantics {
                                         contentDescription = if (current) "当前播放，拖动排序" else "拖动排序"
                                     }
@@ -650,14 +650,14 @@ private fun ListeningPlanSheet(
                                         )
                                     }
                                     .testTag("queueDrag-$index")
-                                    .clip(RoundedCornerShape(10.dp))
+                                    .clip(RoundedCornerShape(MorningBriefDimensions.cornerSmall))
                                     .background(if (draggingIndex == index) colors.brand else colors.divider),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 MBIconVector(
                                     icon = if (current) MBIcon.Play else MBIcon.Reorder,
                                     color = if (draggingIndex == index) colors.heroInk else colors.textSecondary,
-                                    size = 20.dp,
+                                    size = MorningBriefDimensions.iconLg20,
                                     contentDescription = null,
                                 )
                             }

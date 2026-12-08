@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""G11 日志卫生守卫：敏感日志、明文令牌、println、外部存储通道。"""
+"""G11 日志卫生守卫：扫描生产源码的敏感日志、明文令牌、println、外部存储通道。
+
+androidTest / test 源集需要写截图、打印证据到 logcat，属于测试通道，不随 APK 发布；
+这些路径由仪器测试自己管理，不计入生产日志卫生门禁。
+"""
 import argparse
 import re
 from pathlib import Path
@@ -26,11 +30,18 @@ RULES = [
 ]
 
 
+def is_test_source(path: Path) -> bool:
+    parts = path.parts
+    return any(part in {"test", "androidTest"} for part in parts) or "src\\test" in str(path) or "src\\androidTest" in str(path)
+
+
+def production_sources(android_root: Path) -> list[Path]:
+    return [path for path in iter_files(android_root, {".kt", ".java"}) if not is_test_source(path)]
+
+
 def scan(android_root: Path) -> list[Violation]:
     violations: list[Violation] = []
-    scanned = 0
-    for path in iter_files(android_root, {".kt", ".java"}):
-        scanned += 1
+    for path in production_sources(android_root):
         for line_no, line in enumerate(read_text(path).splitlines(), start=1):
             if is_comment_line(line):
                 continue
@@ -47,7 +58,7 @@ def main() -> int:
     args = parser.parse_args()
     root = android_root_from_args(args.root)
     violations = scan(root)
-    scanned = len(list(iter_files(root, {".kt", ".java"})))
+    scanned = len(production_sources(root))
     return print_result("G11 日志卫生守卫", violations, scanned)
 
 
