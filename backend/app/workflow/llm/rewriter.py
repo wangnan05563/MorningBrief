@@ -43,6 +43,9 @@ PROMPT_TEMPLATE_PATH = Path(__file__).parent / "prompts" / "rewrite.txt"
 SENSITIVE_WORDS_PATH = Path(__file__).parent / "sensitive_words.txt"
 PROMPTS_DIR = Path(__file__).parent / "prompts"
 
+# 素材未标注来源时的兜底课程名（多处共用，避免重复字面量）
+_UNNAMED_COURSE = "未命名课程"
+
 # 课程频道默认提示词文件名（业务范围扩展 T5：channel_type=course 且频道未显式覆盖时使用）
 _COURSE_REWRITE_TEMPLATE = "rewrite_course.txt"
 _COURSE_INTRO_FILE = "course_intro.txt"
@@ -187,7 +190,7 @@ def _filter_course_document_sources(
         return materials
     counts: dict[str, int] = {}
     for m in materials:
-        src = m.get("source") or "未命名课程"
+        src = m.get("source") or _UNNAMED_COURSE
         counts[src] = counts.get(src, 0) + 1
     if len(counts) <= 1:
         return materials
@@ -197,7 +200,7 @@ def _filter_course_document_sources(
         return materials
     anchor = top[0][0]
     filtered = [
-        m for m in materials if (m.get("source") or "未命名课程") == anchor
+        m for m in materials if (m.get("source") or _UNNAMED_COURSE) == anchor
     ]
     if len(filtered) < min_segments:
         logger.warning(
@@ -206,8 +209,8 @@ def _filter_course_document_sources(
         )
         return materials
     dropped = sorted({
-        m.get("source") or "未命名课程" for m in materials
-        if (m.get("source") or "未命名课程") != anchor
+        m.get("source") or _UNNAMED_COURSE for m in materials
+        if (m.get("source") or _UNNAMED_COURSE) != anchor
     })
     logger.warning(
         "[课程隔离] 剔除非本课程素材 {} 条（锚定《{}》，剩余 {} 条）: {}",
@@ -226,13 +229,13 @@ def _order_course_materials(materials: list[dict], strategy: str) -> list[dict]:
         return materials
     source_order: list[str] = []
     for m in materials:
-        src = m.get("source") or "未命名课程"
+        src = m.get("source") or _UNNAMED_COURSE
         if src not in source_order:
             source_order.append(src)
     return sorted(
         materials,
         key=lambda m: (
-            source_order.index(m.get("source") or "未命名课程"),
+            source_order.index(m.get("source") or _UNNAMED_COURSE),
             int(m.get("id") or 0),
         ),
     )
@@ -349,56 +352,68 @@ def _build_course_quality_rule(ctx: dict | None) -> str | None:
     return rule
 
 
+_COURSE_AUDIT_PATTERNS = (
+    (_COURSE_NEWS_TONE_PAT, "news_tone", "改为讲师口吻，删除新闻播报套话"),
+    (_COURSE_DANGLING_PAT, "dangling_reference", "改为本节自洽表述，或补一句承接"),
+)
+
+
+def _audit_segment(seg: dict) -> tuple[list[dict], str, str]:
+    """单段审计：返回模式命中问题、标题归一化键、段首钩子键。"""
+    content = seg.get("content") or ""
+    seq = seg.get("seq")
+    issues: list[dict] = []
+    for pat, issue_type, suggestion in _COURSE_AUDIT_PATTERNS:
+        match = pat.search(content)
+        if match:
+            issues.append({
+                "seq": seq,
+                "issue_type": issue_type,
+                "evidence": match.group(0),
+                "suggestion": suggestion,
+            })
+    title_key = re.sub(r"\W+", "", seg.get("title") or "")
+    hook = re.sub(r"^[^\w\u4e00-\u9fff]+", "", content)[:10]
+    return issues, title_key, hook
+
+
+def _collect_duplicate_issues(
+    seq_map: dict[str, list], issue_type: str, suggestion: str
+) -> list[dict]:
+    """把「同一键出现多次」的段落收敛成一条重复类问题。"""
+    return [
+        {"seq": seqs[0], "issue_type": issue_type, "evidence": key, "suggestion": suggestion}
+        for key, seqs in seq_map.items()
+        if len(seqs) > 1
+    ]
+
+
 def _audit_course_script(segments: list[dict]) -> list[dict]:
     """课程稿确定性审计：新闻腔、跨节空指代、重复钩子、重复主题。
 
     只做零 LLM 成本的枚举检查，用于落库前告警；不阻断 TTS（与质量审核
     服务“只告警不回退”的 P1 定位一致）。
     """
-    issues: list[dict] = []
     body = [
         s for s in segments
         if (s.get("title") or "") not in _COURSE_NON_BODY_TITLES
     ]
+    issues: list[dict] = []
     title_seqs: dict[str, list] = {}
     hook_seqs: dict[str, list] = {}
     for seg in body:
-        content = seg.get("content") or ""
-        seq = seg.get("seq")
-        for pat, issue_type, suggestion in (
-            (_COURSE_NEWS_TONE_PAT, "news_tone", "改为讲师口吻，删除新闻播报套话"),
-            (_COURSE_DANGLING_PAT, "dangling_reference", "改为本节自洽表述，或补一句承接"),
-        ):
-            match = pat.search(content)
-            if match:
-                issues.append({
-                    "seq": seq,
-                    "issue_type": issue_type,
-                    "evidence": match.group(0),
-                    "suggestion": suggestion,
-                })
-        title_key = re.sub(r"\W+", "", seg.get("title") or "")
+        seg_issues, title_key, hook = _audit_segment(seg)
+        issues.extend(seg_issues)
         if title_key:
-            title_seqs.setdefault(title_key, []).append(seq)
-        hook = re.sub(r"^[^\w\u4e00-\u9fff]+", "", content)[:10]
+            title_seqs.setdefault(title_key, []).append(seg.get("seq"))
         if hook:
-            hook_seqs.setdefault(hook, []).append(seq)
-    for key, seqs in title_seqs.items():
-        if len(seqs) > 1:
-            issues.append({
-                "seq": seqs[0],
-                "issue_type": "duplicate_topic",
-                "evidence": key,
-                "suggestion": "合并重复主题或改写本节标题",
-            })
-    for key, seqs in hook_seqs.items():
-        if len(seqs) > 1:
-            issues.append({
-                "seq": seqs[0],
-                "issue_type": "hook_repeat",
-                "evidence": key,
-                "suggestion": "段首钩子句式多样化，避免多段同一起手",
-            })
+            hook_seqs.setdefault(hook, []).append(seg.get("seq"))
+    issues.extend(_collect_duplicate_issues(
+        title_seqs, "duplicate_topic", "合并重复主题或改写本节标题"
+    ))
+    issues.extend(_collect_duplicate_issues(
+        hook_seqs, "hook_repeat", "段首钩子句式多样化，避免多段同一起手"
+    ))
     return issues
 
 
@@ -2536,8 +2551,6 @@ async def rewrite(workflow_id: str, date_str: str, channel_id: int = None) -> di
         anchor_title = (selected[0].get("source") or "") if selected else ""
         audiobook_quality_rule = await _build_audiobook_quality_rule(channel_id, anchor_title)
 
-    # T05753：课程段级约束按“本节在全课中的位置”逐条生成（与并发顺序无关），
-    # 注入全课大纲、上一讲/下一讲标题，防止越界、跳章与新闻腔。
     course_ctx_map: dict[int, dict] = {}
     if channel_type in _COURSE_CHANNEL_TYPES and selected:
         course_title = (channel_prompts or {}).get("name") or "本节课程"
@@ -2855,8 +2868,6 @@ async def rewrite(workflow_id: str, date_str: str, channel_id: int = None) -> di
                 assembled["estimated_duration"], min_allowed_duration,
             )
 
-    # T05753：课程稿落库前确定性审计（新闻腔/空指代/重复钩子/重复主题）。
-    # 只告警不阻断，指标随返回体透出，便于运营与质量面板观测。
     course_audit = {"issue_count": 0, "by_type": {}, "issues": []}
     if channel_type in _COURSE_CHANNEL_TYPES:
         _course_issues = _audit_course_script(segments)

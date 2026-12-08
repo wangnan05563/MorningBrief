@@ -39,6 +39,9 @@ router = APIRouter(prefix="/admin/api/v1/about", tags=["关于"])
 # 留空时 check-update 端点自动降级为本地版本检测
 from app.config import get_settings as _get_settings
 
+# clone URL 常见的 `.git` 后缀（统一在这里定义，避免同一正则散落多处）
+_GIT_SUFFIX_PATTERN = r"\.git$"
+
 
 def _clean_repo_web_url(repo_url: str) -> str:
     """规范化仓库网页地址：去空白/尾斜杠/query/fragment，并去掉 clone 的 .git 后缀。"""
@@ -47,9 +50,9 @@ def _clean_repo_web_url(repo_url: str) -> str:
         return ""
     parsed = urlparse(raw)
     if parsed.scheme and parsed.netloc:
-        path = re.sub(r"\.git$", "", parsed.path.rstrip("/"), flags=re.IGNORECASE)
+        path = re.sub(_GIT_SUFFIX_PATTERN, "", parsed.path.rstrip("/"), flags=re.IGNORECASE)
         return f"{parsed.scheme}://{parsed.netloc}{path}"
-    return re.sub(r"\.git$", "", raw.rstrip("/"), flags=re.IGNORECASE)
+    return re.sub(_GIT_SUFFIX_PATTERN, "", raw.rstrip("/"), flags=re.IGNORECASE)
 
 
 _REPO_URL = _clean_repo_web_url(_get_settings().REPO_URL)
@@ -76,7 +79,7 @@ def _build_releases_api_url(repo_url: str) -> str:
         parts = [p for p in parsed.path.strip("/").split("/") if p]
         if len(parts) >= 2:
             owner = parts[0]
-            repo = re.sub(r"\.git$", "", parts[1], flags=re.IGNORECASE)
+            repo = re.sub(_GIT_SUFFIX_PATTERN, "", parts[1], flags=re.IGNORECASE)
             return f"https://api.github.com/repos/{owner}/{repo}/releases/latest"
     return f"{cleaned}/releases/latest"
 
