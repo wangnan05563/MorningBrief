@@ -61,7 +61,8 @@ param(
     [string]$KeystoreFile = '',
     [string]$KeystorePassword = '',
     [string]$KeyAlias = '',
-    [string]$KeyPassword = ''
+    [string]$KeyPassword = '',
+    [switch]$SkipLintVital
 )
 
 $ErrorActionPreference = 'Stop'
@@ -263,6 +264,7 @@ else {
     if ($KeyPassword) { $buildArgs['KeyPassword'] = $KeyPassword }
     if (-not $RunTests) { $buildArgs['SkipTests'] = $true }
     if ($Online) { $buildArgs['Online'] = $true }
+    if ($SkipLintVital) { $buildArgs['SkipLintVital'] = $true }
 
     # apps/android/scripts/android/build.ps1 是无 BOM 的 UTF-8：Windows PowerShell 5.1 会按
     # GBK 解码导致中文行解析失败，PWSh 7 才按 UTF-8 读。故优先用 pwsh 7 调用。
@@ -274,6 +276,7 @@ else {
         if ($KeyPassword) { $cli += @('-KeyPassword', $KeyPassword) }
         if (-not $RunTests) { $cli += '-SkipTests' }
         if ($Online) { $cli += '-Online' }
+        if ($SkipLintVital) { $cli += '-SkipLintVital' }
         & $pwshExe @cli
     }
     else {

@@ -10,7 +10,10 @@ param(
     [string]$KeystorePassword = '',
     [string]$KeyAlias = '',
     [string]$KeyPassword = '',
-    [switch]$Online
+    [switch]$Online,
+    # lint 31.x 的 lifecycle 检测器与 Kotlin 2.0 分析 API 不兼容时会崩溃；
+    # 该开关仅用于绕过崩溃，不改变打包与签名校验，关闭后需补齐 lint 门禁。
+    [switch]$SkipLintVital
 )
 
 $ErrorActionPreference = 'Stop'
@@ -137,6 +140,10 @@ if ($Bundle) { $gradleTasks += ':app:bundleRelease' }
 $gradleArgs += $gradleTasks
 $gradleArgs += '--console=plain'
 if (-not $Online) { $gradleArgs += '--offline' }
+if ($SkipLintVital) {
+    Info '警告：跳过 lintVital（lint 工具链崩溃绕过），发布前需在 CI 补齐 lint 门禁。'
+    $gradleArgs += '-x', 'lintVitalAnalyzeRelease', '-x', 'lintVitalReportRelease', '-x', 'lintVitalRelease'
+}
 if ($patchId) { $gradleArgs += "-PversionPatch=$patchId" }
 
 $releaseUnsigned = $false
@@ -162,7 +169,10 @@ if ($Release) {
 }
 
 Info "构建：variant=$variant, flavor=$Flavor, patch=$($patchId ?? '-'), versionCode=$expectedVersionCode"
-Info "执行：gradlew $($gradleArgs -join ' ')"
+$maskedArgs = $gradleArgs | ForEach-Object {
+    if ($_ -match '^(-P(keystorePassword|keyPassword)=).+$') { "$($Matches[1])******" } else { $_ }
+}
+Info "执行：gradlew $($maskedArgs -join ' ')"
 & (Join-Path $AndroidRoot 'gradlew.bat') @gradleArgs
 $buildExit = $LASTEXITCODE
 if ($buildExit -ne 0) {

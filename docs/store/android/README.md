@@ -1,23 +1,26 @@
 # MorningBrief Android 发布材料包
 
 更新日期：2026-12-08
-当前候选：`1.0.0-20261204-002`（versionCode `261204002`），包名 `com.morningbrief.app`
+当前候选：`1.0.0-20261208-001`（versionCode `261208001`），包名 `com.morningbrief.app`
 
-> 2026-12-08 复核：当前候选 APK 已通过签名、16 KB 对齐、体积、清单、权限与 Samsung SM-G9980 真机安装/启动核验，完整检查单见 `release-checklist-261204002.md`。**本轮新增两项阻断**：① release 签名材料 `E:\Android\keys\morningbrief-release.properties` 与 `.jks` 已不存在，无法重建 APK/AAB/回滚包；② 上一轮回滚包已丢失。商店后台登记、公网隐私 URL、真实更新源、多厂商真机与值班人确认仍需外部资源。
+> 2026-12-08 换签名重建：原 release 签名材料（`E:\Android\keys\morningbrief-release.jks` 与 `.properties`）确认无法找回，已按用户授权**更换签名身份**并重建签名 APK/AAB，完整检查单见 `release-checklist-261208001.md`，签名身份变更记录见 `signing-identity-change-20261208.md`。
 >
-> 下文第一节的产物表与第二节的证书表对应**历史候选 `261126001`**，保留作对比；当前候选的哈希与核验结果以 `release-checklist-261204002.md` 为准。
+> 影响：新证书与历史候选不同，旧签名的已安装包不能覆盖升级（需先卸载），商店侧若已存在旧证书上传记录，必须走上传密钥重置流程。
+>
+> 下文第一节的产物表对应**历史候选 `261126001`**，保留作对比；第二节为当前签名身份。当前候选的哈希与核验结果以 `release-checklist-261208001.md` 为准。
 
-## 〇、当前候选（2026-12-08 复核）
+## 〇、当前候选（2026-12-08 换签名重建）
 
 | 产物 | 路径 | 大小 | SHA-256 |
 |---|---|---|---|
-| 签名 APK | `apps/android/release/release/MorningBrief-1.0.0-20261204-002-universal-release.apk` | 3,606,893 B（3.44 MiB） | `87ca2a98bc58096b5154f71794256c6cb0f53ca50c1852baa0e8d833f990ddce` |
-| 签名 AAB | **缺失** | — | 当前候选未产出 AAB |
-| 回滚 APK/AAB | **缺失** | — | `E:\morningbrief-rollback-*.apk/.aab` 已不存在，需重建 |
+| 签名 APK | `release/MorningBrief-Android-v1.0.20261208.001.apk` | 3,840,107 B（3.66 MiB） | `384733801836d75444d9f3dde4b7b2098d53e9447d9243f31f633771492658d2` |
+| 签名 AAB | `release/MorningBrief-Android-v1.0.20261208.001.aab` | 8,056,012 B（7.68 MiB） | `852a8629e6480f8cdf1d55946eb080b2c974a4122d9188db12bc28cc6c77d463` |
+| 回滚 APK/AAB | **缺失** | — | 换签名后需用新证书重建旧版本作为回滚包，见检查单 4.3 |
 
-- 签名证书与历史候选一致：`D2:CE:0D:…:B2:71`（未更换签名身份）。
-- 真机：Samsung SM-G9980（Android 15），`adb install -r` 成功，冷启动 331ms，进入首启隐私页。
-- 权限较历史候选多出 `RECEIVE_BOOT_COMPLETED`（由 `androidx.work` 合并清单引入），`data-safety.md` 尚未披露。
+- 签名证书：新身份 `EF:50:FB:…:1D`（SHA-256），与历史候选 `D2:CE:0D:…:B2:71` **不同**。
+- 真机：Samsung SM-G9980（Android 15），旧签名包已 `adb uninstall`，新包 `adb install` 成功，冷启动 1085ms（首次安装后含 dexopt），进入首启隐私页。
+- 权限 8 项与 `261204002` 一致，含依赖引入的 `RECEIVE_BOOT_COMPLETED`，`data-safety.md` 已披露。
+- `lintVital` 因 lint 31.x 与 Kotlin 2.0 分析 API 不兼容而崩溃，本次构建用 `-SkipLintVital` 绕过，需在 CI 补齐 lint 门禁（见检查单第五节）。
 
 ## 一、发布产物（历史候选 `261126001`）
 
@@ -35,27 +38,30 @@
 - AAB 用 `keytool -printcert -jarfile` 校验签名证书，与 keystore 指纹一致。
 - 当前 APK 已在 Samsung SM-G9980（Android 15）安装并启动；启动基线见 `../../design/android-ui-v2/T06382-PERF-BASELINE.md`。
 
-## 二、签名证书
+## 二、签名证书（当前身份，2026-12-08 更换）
 
 | 项 | 值 |
 |---|---|
 | Keystore | `E:\Android\keys\morningbrief-release.jks`（仓库外，不入库） |
+| 配置文件 | `E:\Android\keys\morningbrief-release.properties`（storeFile/storePassword/keyAlias/keyPassword） |
 | Alias | `morningbrief` |
 | 类型 / 算法 | PKCS12 / RSA 4096 |
-| 有效期 | 10000 天 |
+| 有效期 | 10000 天（2026-12-08 起） |
 | 证书 DN | `CN=MorningBrief, OU=Mobile, O=MorningBrief, L=Zhengzhou, ST=Henan, C=CN` |
-| SHA-256 | `D2:CE:0D:C2:65:C2:84:CA:1C:D5:B3:94:C0:5D:CA:60:70:EA:A5:7C:16:C6:B5:51:36:EE:D3:F8:62:E6:B2:71` |
-| SHA-1 | `E3:E8:7A:06:95:D2:2A:04:12:22:FC:A6:C2:7C:A1:FB:2B:7B:16:6B` |
+| SHA-256 | `EF:50:FB:32:E6:69:58:F5:57:6F:BB:EF:ED:28:93:15:7B:94:A6:20:F1:E9:46:E5:50:4B:66:E3:6C:3E:22:1D` |
+| SHA-1 | `5D:CE:B0:A3:14:BC:14:71:BB:76:95:29:19:9B:8C:A5:6C:DB:5A:81` |
 
-密码只保存在仓库外 `E:\Android\keys\morningbrief-release.properties`，未写入仓库、未写入本文件。签名构建通过 Gradle 属性 `-PkeystoreFile/-PkeystorePassword/-PkeyAlias/-PkeyPassword` 注入。
+> 历史身份（已废弃，仅作对照）：SHA-256 `D2:CE:0D:…:B2:71`，SHA-1 `E3:E8:7A:06:…:16:6B`。旧 `.jks` 与 `.properties` 已丢失且无法找回。
+
+密码只保存在仓库外 `E:\Android\keys\morningbrief-release.properties`，未写入仓库、未写入本文件。签名构建通过 Gradle 属性 `-PkeystoreFile/-PkeystorePassword/-PkeyAlias/-PkeyPassword` 注入；`build.ps1` 打印命令行时已对密码做 `******` 掩码。
 
 复验命令：
 
 ```powershell
-& 'E:\Android\sdk\build-tools\35.0.0\apksigner.bat' verify --print-certs -v `
-  'apps\android\app\build\outputs\apk\release\app-release.apk'
-& 'E:\Android\sdk\build-tools\35.0.0\zipalign.exe' -c -P 16 -v 4 `
-  'apps\android\app\build\outputs\apk\release\app-release.apk'
+& 'F:\Program Files\Android\sdk\build-tools\35.0.0\apksigner.bat' verify --print-certs -v `
+  'release\MorningBrief-Android-v1.0.20261208.001.apk'
+& 'F:\Program Files\Android\sdk\build-tools\35.0.0\zipalign.exe' -c -P 16 -v 4 `
+  'release\MorningBrief-Android-v1.0.20261208.001.apk'
 ```
 
 ## 三、商店素材

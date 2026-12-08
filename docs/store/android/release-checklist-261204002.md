@@ -1,5 +1,7 @@
 # MorningBrief Android 发布检查单与回滚方案（候选 `20261204-002`）
 
+> **已被取代（2026-12-08）**：签名身份已更换并用新证书重建，当前候选为 `20261208-001`，检查单见 `release-checklist-261208001.md`。本文件保留为换签名前的复核记录。
+
 - versionName：`1.0.0-20261204-002` / versionCode：`261204002`
 - 包名：`com.morningbrief.app`，minSdk 26 / targetSdk 35 / compileSdk 35
 - 构建基线：`6c6fd7d`（`build-info.json` 记录），构建时间 2026-12-04 21:08:33 +08:00
