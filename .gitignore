@@ -368,3 +368,8 @@ docs/sonar/
 # 本机扫描专用 5199 端口，属一次性验证配置，非产品运行配置
 apps/admin-web/playwright.sonar.config.mjs
 
+
+# ---------- MTask 本地缓存与脚本产物 2026-12-09 ----------
+# 任务清单缓存、回传草稿与设备 dump 均为一次性过程文件，不入库
+.mtask-cache/
+.mtask-helper.py
