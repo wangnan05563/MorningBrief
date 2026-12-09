@@ -1,59 +1,61 @@
 # MorningBrief SonarQube 扫描报告（修复后）
 
 - 项目：`20_news`（MorningBrief 后端）
-- 扫描时间：2026-12-09 05:48–05:57（UTC+8）
-- 扫描版本：`1.0.20261209`
-- 代码版本：`e675a50441f7b04323873e688a6907fc6607e2ad`
+- 扫描实例：清理损坏库后重建的本地 SonarQube 26.1.0.118079（数据目录 `F:\sonar-data-20261209`）
+- 基线扫描：2026-12-09 09:05:05（版本 `1.0`，commit `e1283b0`）
+- 复扫：2026-12-09 09:10:08（版本 `1.0.20261209`，同一 commit）
 - 扫描范围：`backend/app`（215 个 Python 文件，34,022 行非注释代码）；`backend/tests` 作为测试目录
-- 扫描方式：`sonar-scanner` CLI 上传至本地 SonarQube 26.1.0.118079，CE task `272ae3d3-13ee-4b20-8116-1126eaefb324`
+- 最新 CE task：`8d33eafc-7b1d-4983-906c-b0f7e1ea4325`（SUCCESS，09:11:55→09:13:11）
 
 ## 结论
 
-复扫后 **OPEN issue 仍为 0**，所有严重级别、所有问题类型均为 0；后端覆盖率从 0.0% 恢复到 **67.1%**。代码质量问题已清零。
+清理历史数据并重建 Sonar 实例后重新扫描：**OPEN issue 为 0**，所有严重级别、所有问题类型均为 0；覆盖率 **67.1%**，质量门禁状态为 **OK**。
 
-**质量门禁未能完成最终在线核验。** 最后一次成功读取（CE 处理完成前）仍为 `ERROR`，`new_coverage` 为旧的 0.0；CE 在 06:04 写入了覆盖率与新指标，但随后磁盘写满导致 H2 数据库损坏、服务宕机，未再取得最终门禁状态。因此本报告不将门禁记为 `OK`。
+需要注意：由于基线与复扫使用同一个 commit、没有新增代码行，门禁中只有 `new_violations=0` 被实际评估；`new_coverage`、`new_duplicated_lines_density`、`new_security_hotspots_reviewed` 因新代码为空而未参与判定。**这个 `OK` 不能等同于“新代码覆盖率达到 80%”。**
 
 ## 指标
 
-| 指标 | 修复前 | 修复后 |
+| 指标 | 修复前（旧实例） | 重建后 |
 |---|---|---|
 | OPEN issue | 0 | 0 |
 | Blocker / Critical / Major / Minor / Info | 0 / 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 / 0 |
 | Bug / Vulnerability / Code Smell | 0 / 0 / 0 | 0 / 0 / 0 |
 | 非注释代码行（ncloc） | 34,022 | 34,022 |
 | 文件数 | 215 | 215 |
-| 覆盖率 | 0.0% | **67.1%** |
-| 新代码覆盖率 | 0.0% | 未取得（CE 完成后服务不可用） |
+| 覆盖率 | 0.0%（XML 为空） | **67.1%** |
 | 重复率 | 0.6% | 0.6% |
 | 圈复杂度 | 5,963 | 5,963 |
 | 认知复杂度 | 5,984 | 5,984 |
-| 安全热点 | 26 | 26（未复核） |
-| 质量门禁 | ERROR | 未完成最终核验 |
+| 安全热点 | 26（无权限查看） | 26，全部 `TO_REVIEW` |
+| 质量门禁 | ERROR | OK（仅 new_violations 参与） |
 
-## 质量门禁与 CE 状态
+## 质量门禁
 
-- CE 任务：`272ae3d3-13ee-4b20-8116-1126eaefb324`
-- `ce.log` 显示 06:02 完成指标持久化，06:04 完成源码持久化与 `Enable analysis`，各步骤均为 `SUCCESS`。
-- 服务在 CE 完成后的 06:15 前后因磁盘空间耗尽停止；最后一次可用的 `project_status` 响应仍是 CE 完成前的旧门禁值（`new_coverage=0.0`，`ERROR`）。
-- 因此“覆盖率 67.1% 已写入”有日志与 API 证据；“门禁已通过”没有可靠证据，不能作为交付结论。
+- 质量门：`Sonar way`
+- 新代码周期：`PREVIOUS_VERSION`，基线版本 `1.0`，日期 2026-12-09 09:05:05
+- 实际参与判定的条件：`new_violations = 0`，状态 `OK`
+- 未参与判定：`new_coverage`、`new_duplicated_lines_density`、`new_security_hotspots_reviewed`
 
-## 本轮实际修复内容
+## 安全热点（26 个，全部待复核）
 
-代码级 Sonar issue 为 0，没有需要处理的 Blocker/Critical/Major/Minor。真正修复的是覆盖率数据链路与字段审计产物：
+| 类型 | 数量 | 典型位置 |
+|---|---|---|
+| 正则回溯风险（ReDoS） | 13 | `workflow/crawler/web_search.py`、`workflow/text_clean.py`、`services/document_ingest.py` |
+| 使用 HTTP 明文协议 | 6 | `config.py:627`、`services/content_service.py:619`、`services/rss_source_service.py:188` |
+| 哈希用于非安全场景 | 4 | `core/simhash.py:40`、`workflow/crawler/dedup.py:67/113`、`workflow/tts/synthesizer.py:300` |
+| 硬编码 IP `8.8.8.8` | 2 | `config.py:44/82` |
+| 伪随机数用于安全场景 | 1 | `services/ebook_index_service.py:250` |
 
-1. 用后端全量 pytest 重新生成非空的 `backend/coverage.xml`，修复 Sonar 覆盖率读取为 0 的问题。
-2. 重新生成字段审计四份事实产物，并同步 `unresolved_whitelist.json` 中漂移的行号，修复 admin-web `field-alignment` 单测失败。
-3. 复跑测试与生产构建，确认没有引入新的规范或安全问题。
+这些热点仍是 `TO_REVIEW`，没有批量标记为安全或已修复。
 
-## 范围与残余风险
+## 清理与恢复说明
 
-1. 扫描范围仍只覆盖后端 Python，不含 admin-web、小程序、SCF 和 Android Kotlin。
-2. 26 个安全热点未复核：Token 对热点查询接口返回 403，无法获取明细。
-3. SonarQube 当前不可用，H2 主库损坏，恢复副本未能恢复出核心表；原始损坏库与备份均已保留，未覆盖原始数据。
+- 旧 H2 主库损坏后，Sonar 数据目录已切到 `F:\sonar-data-20261209`，重建了干净数据库；`D:\tools\sonar\...\data` 已不再承载库文件。
+- 旧损坏库备份、H2 恢复 SQL、恢复失败库均位于 `F:\sonar-recover-20261209`，本次按“清理历史数据”要求删除。
+- 扫描范围仍只覆盖后端 Python，不含 admin-web、小程序、SCF 和 Android Kotlin。
 
 ## 证据
 
-- CE 日志：`D:\tools\sonar\sonarqube-26.1.0.118079\logs\ce.log`
-- CE task：`272ae3d3-13ee-4b20-8116-1126eaefb324`
-- 扫描结果：`http://127.0.0.1:9000/dashboard?id=20_news`（当前服务不可用）
+- 项目管理页：`http://127.0.0.1:9000/dashboard?id=20_news`
+- CE 活动：`8d33eafc-7b1d-4983-906c-b0f7e1ea4325`、`4acb4129-531f-4dc8-843b-feec127b5cd5`
 - 过程扫描日志已按临时文件要求清理，指标以本报告记录为准。

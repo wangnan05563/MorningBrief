@@ -4,7 +4,7 @@
 
 - SonarQube 代码问题：修复前 OPEN issue **0**，修复后 OPEN issue **0**；Blocker/Critical/Major/Minor/Info 与 Bug/Vulnerability/Code Smell 均为 0。
 - 覆盖率：修复前 0.0%（`coverage.xml` 为空），修复后 **67.1%**。
-- 质量门禁：**未完成最终在线核验**。CE 在 06:04 写入新指标后，SonarQube 因磁盘写满导致 H2 数据库损坏并宕机；最后一次成功读取仍是 CE 完成前的旧门禁值（`ERROR`，`new_coverage=0.0`）。不宣称门禁已通过。
+- 质量门禁：清理损坏历史库并重建 Sonar 后，基线 `1.0` 与复扫 `1.0.20261209` 使用同一 commit，门禁状态 **OK**；但新代码为空，只有 `new_violations=0` 参与判定，`new_coverage` 等条件未评估。这个 OK 不能等同于“新代码覆盖率达 80%”。
 - 测试：后端 1802 passed / 2 skipped；admin-web lint 通过；单测 741/741；导航 51/51；E2E 首轮 659 passed / 4 failed，4 个失败用例串行复跑 4/4 通过。全量 E2E 用 4 worker 复跑至 362/676 时，被一个并发任务新增的未提交用例中断，未取得完整全绿结果。
 - 生产构建：Windows 免安装目录构建成功，`release\MorningBrief` 490.1 MB，`MorningBrief.exe` 19,339,072 bytes，version `1.0.20261204.002`，git_sha `e675a50`。
 
@@ -45,13 +45,21 @@ E2E 首轮 4 个失败均为并行资源竞争下的超时或页面被关闭（`
 - 元信息：version `1.0.20261204.002`，build_date 2026-12-09，git_sha `e675a50`
 - 构建使用现有 `apps/admin-web/dist`（`-SkipSPA`），未生成安装包（`-SkipInstaller`）；EXE 未做启动冒烟。
 
+## 重建后的扫描结果
+
+- 新实例项目：`20_news`，数据目录 `F:\sonar-data-20261209`。
+- 基线分析 09:05:05（版本 `1.0`），复扫 09:10:08（版本 `1.0.20261209`），两者 commit 均为 `e1283b0`。
+- OPEN issue 0；覆盖率 67.1%；ncloc 34,022；文件 215；重复率 0.6%；复杂度 5,963 / 认知复杂度 5,984。
+- 质量门 `Sonar way` 状态 `OK`，但仅 `new_violations=0` 有值；`new_coverage`、`new_duplicated_lines_density`、`new_security_hotspots_reviewed` 因无新代码未参与。
+- 26 个安全热点现在可读取，全部为 `TO_REVIEW`：13 个 ReDoS 正则、6 个 HTTP 明文、4 个哈希用于非安全场景、2 个硬编码 `8.8.8.8`、1 个伪随机数。
+
 ## 重大事故与限制
 
 1. E2E 截图、PyInstaller 构建与 Sonar 同时写盘，D 盘多次逼近 0 可用空间，出现 `ENOSPC`。
-2. SonarQube 的 H2 主库在 06:15 前后损坏（`File corrupted while reading record`），Web Server 无法读取后整体停止。
-3. 已保留原始损坏库（`D:\tools\sonar\sonarqube-26.1.0.118079\data\sonar.mv.db`，约 414 MB）及备份 `F:\sonar-recover-20261209\sonar.mv.db`；H2 `Recover` 只恢复出 LOB 数据，`RunScript` 生成的库缺少核心表，恢复失败。未覆盖原始数据。
-4. 26 个安全热点仍无法复核：Token 对 `hotspots/search`、`projects/search`、`components/show` 返回 403。
-5. 因此本轮交付的扫描结论是“代码问题清零、覆盖率恢复”，而不是“质量门禁已通过”；门禁最终状态需在 SonarQube 恢复后重新核验。
+2. 旧 SonarQube 的 H2 主库在 06:15 前后损坏（`File corrupted while reading record`），Web Server 无法读取后整体停止。
+3. 已按“清理历史数据”要求删除旧损坏库、恢复 SQL 与恢复失败库，Sonar 使用 `F:\sonar-data-20261209` 的全新数据库；旧实例的项目历史与旧 Token 均已失效。
+4. 26 个安全热点已可读取，但全部待复核，未批量标记为安全或已修复。
+5. 扫描结论是“代码问题清零、覆盖率恢复、门禁在无新代码前提下为 OK”；不能等同“新代码覆盖率达标”。
 
 ## 交付物
 
