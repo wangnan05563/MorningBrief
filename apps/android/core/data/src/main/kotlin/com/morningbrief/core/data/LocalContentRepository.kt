@@ -53,11 +53,13 @@ class LocalContentRepository(private val database: MorningBriefDatabase) {
         val safeOffset = offset.coerceAtLeast(0)
         val ftsRows = queryFts(normalized, channelType, pageSize + 1, safeOffset)
         if (ftsRows != null) {
-            val knownHitBefore = ftsRows.isNotEmpty() ||
-                safeOffset == 0 ||
-                !queryFts(normalized, channelType, 1, 0).isNullOrEmpty()
-            if (knownHitBefore) {
+            if (ftsRows.isNotEmpty()) {
                 return SearchPage(ftsRows.take(pageSize), ftsRows.size > pageSize)
+            }
+            // 首页零命中说明 FTS 切不出该子串（如中文单字），必须回退 LIKE；
+            // 仅在翻页越过 FTS 结果尾部时，返回空页才算合法结果。
+            if (safeOffset > 0 && !queryFts(normalized, channelType, 1, 0).isNullOrEmpty()) {
+                return SearchPage(emptyList(), hasMore = false)
             }
         }
         val likeRows = database.episodeDao().searchLike(
