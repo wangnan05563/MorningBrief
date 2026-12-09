@@ -27,8 +27,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -71,6 +73,7 @@ fun ProfileScreen(
     offline: Boolean = false,
 ) {
     var selectedTab by rememberSaveable { mutableStateOf(ProfileTab.Listen) }
+    var remoteStats by remember { mutableStateOf<com.morningbrief.core.network.UserStatsDto?>(null) }
     val settings by container.settingsRepository.settings.collectAsStateWithLifecycle(initialValue = null)
     val channels by container.contentRepository.channels().collectAsStateWithLifecycle(initialValue = emptyList())
     val episodes by container.contentRepository.episodes().collectAsStateWithLifecycle(initialValue = emptyList())
@@ -83,6 +86,11 @@ fun ProfileScreen(
         progress = progress,
         favorites = favorites,
     )
+    // T06372：在线时以后端统计为准；离线/未登录时保留本机统计兜底，不显示假 0。
+    LaunchedEffect(guestMode, offline) {
+        remoteStats = if (guestMode || offline) null else container.fetchUserStats()
+    }
+    val statsSynced = remoteStats != null
     val syncFailed = (settings?.serverLastSyncAt ?: 0L) > 0L && settings?.serverLastSyncSuccess == false
     LazyColumn(
         modifier = Modifier
@@ -107,10 +115,12 @@ fun ProfileScreen(
         item {
             ProfileHero(
                 guestMode = guestMode,
-                syncLabel = summary.syncLabel,
-                listenMinutes = summary.listenMinutes,
+                syncLabel = if (statsSynced) "匿名账号已同步" else summary.syncLabel,
+                statsLabel = if (statsSynced) "服务端统计" else "本机统计",
+                listenMinutes = remoteStats?.let { it.totalListenSeconds.toLong() / 60L } ?: summary.listenMinutes,
+                listenEpisodeCount = remoteStats?.totalListenEpisodes,
                 subscribedChannelCount = summary.subscribedChannelCount,
-                favoriteCount = summary.favoriteCount,
+                favoriteCount = remoteStats?.favoriteCount ?: summary.favoriteCount,
                 morningEnabled = summary.morningEnabled,
             )
         }
@@ -141,8 +151,12 @@ fun ProfileScreen(
             item {
                 MBStateView(
                     state = MBContentState.LocalOnly,
-                    title = "仅本机",
-                    body = "当前为本机模式，收藏、收听进度和下载只保存在这台设备；本期没有账号体系，也未开放跨设备同步。",
+                    title = if (statsSynced) "匿名账号已同步" else "仅本机",
+                    body = if (statsSynced) {
+                        "收藏与收听进度已同步到本机匿名账号；本期没有账号体系，也未开放跨设备登录。"
+                    } else {
+                        "当前未连上服务端，收藏、收听进度和下载暂以本机数据为准；恢复网络后会自动补传。"
+                    },
                     compact = true,
                     modifier = Modifier.testTag("profile-local-only"),
                 )
@@ -476,7 +490,9 @@ private fun WeeklyChartPanel() {
 private fun ProfileHero(
     guestMode: Boolean,
     syncLabel: String,
+    statsLabel: String,
     listenMinutes: Long,
+    listenEpisodeCount: Int?,
     subscribedChannelCount: Int,
     favoriteCount: Int,
     morningEnabled: Boolean,
@@ -586,7 +602,7 @@ private fun ProfileHero(
                     .testTag("profile-name"),
             )
             Text(
-                text = "本地优先 · $syncLabel · 本机统计",
+                text = "本地优先 · $syncLabel · $statsLabel",
                 color = colors.heroInk.copy(alpha = 0.58f),
                 fontSize = 9.sp,
                 letterSpacing = 0.3.sp,
@@ -605,7 +621,11 @@ private fun ProfileHero(
             ) {
                 ProfileStat("$listenMinutes", "收听分钟", "profile-stat-minutes", Modifier.weight(1f))
                 HeroStatDivider()
-                ProfileStat("$subscribedChannelCount", "订阅频道", "profile-stat-channels", Modifier.weight(1f))
+                if (listenEpisodeCount != null) {
+                    ProfileStat("$listenEpisodeCount", "收听期数", "profile-stat-episodes", Modifier.weight(1f))
+                } else {
+                    ProfileStat("$subscribedChannelCount", "订阅频道", "profile-stat-channels", Modifier.weight(1f))
+                }
                 HeroStatDivider()
                 ProfileStat("$favoriteCount", "收藏", "profile-stat-favorites", Modifier.weight(1f))
                 HeroStatDivider()

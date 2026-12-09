@@ -1,5 +1,10 @@
 package com.morningbrief.app
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -104,6 +109,16 @@ fun SettingsScreen(
     var showHomeLayout by remember { mutableStateOf(false) }
     var showServerDialog by remember { mutableStateOf(false) }
     var effectiveServerUrl by remember { mutableStateOf(container.currentServerBaseUrl) }
+    var remoteStats by remember { mutableStateOf<com.morningbrief.core.network.UserStatsDto?>(null) }
+    // T06372：账号行同步状态以服务端统计可达为准，避免数据已上行却仍显示“未同步”。
+    LaunchedEffect(guestMode, offline) {
+        remoteStats = if (guestMode || offline) null else container.fetchUserStats()
+    }
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        persistSetting { container.settingsRepository.setNotificationsAsked(granted) }
+    }
     val listState = rememberLazyListState()
 
     LaunchedEffect(focus) {
@@ -177,6 +192,7 @@ fun SettingsScreen(
                     settings = settings,
                     guestMode = guestMode,
                     offline = offline,
+                    synced = remoteStats != null,
                     onClick = { if (!offline) onPairing() },
                 )
             }
@@ -337,7 +353,17 @@ fun SettingsScreen(
                         subtitle = "在通知栏显示播放控制与进度",
                         checked = settings?.notificationsAsked == true,
                         modifier = Modifier.testTag("setting-notifications"),
-                        onChange = { value -> persistSetting { container.settingsRepository.setNotificationsAsked(value) } },
+                        onChange = { value ->
+                            val needsRuntimeGrant = value &&
+                                Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                                context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+                                PackageManager.PERMISSION_GRANTED
+                            if (needsRuntimeGrant) {
+                                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            } else {
+                                persistSetting { container.settingsRepository.setNotificationsAsked(value) }
+                            }
+                        },
                     )
                     GroupDivider()
                     MBSettingRow(
@@ -673,6 +699,7 @@ private fun AccountCard(
     settings: AppSettings?,
     guestMode: Boolean,
     offline: Boolean,
+    synced: Boolean,
     onClick: () -> Unit,
 ) {
     val colors = LocalMorningBriefColors.current
@@ -713,26 +740,26 @@ private fun AccountCard(
                     fontWeight = FontWeight.SemiBold,
                 )
                 Text(
-                    buildAccountSubtitle(settings, guestMode, offline),
+                    buildAccountSubtitle(settings, guestMode, offline, synced),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            SyncBadge(settings, guestMode, offline)
+            SyncBadge(settings, guestMode, offline, synced)
             MBShortArrow()
         }
     }
 }
 
 @Composable
-private fun SyncBadge(settings: AppSettings?, guestMode: Boolean, offline: Boolean) {
+private fun SyncBadge(settings: AppSettings?, guestMode: Boolean, offline: Boolean, synced: Boolean) {
     val colors = LocalMorningBriefColors.current
     val label = when {
         offline -> "离线"
         guestMode -> "本地"
-        settings?.lastSyncAt?.let { it > 0L } == true -> "已同步"
+        synced || settings?.lastSyncAt?.let { it > 0L } == true -> "已同步"
         else -> "未同步"
     }
     Surface(
@@ -923,11 +950,17 @@ private fun StorageSummary(usedBytes: Long, quotaBytes: Long, onClick: () -> Uni
     }
 }
 
-private fun buildAccountSubtitle(settings: AppSettings?, guestMode: Boolean, offline: Boolean): String {
+private fun buildAccountSubtitle(
+    settings: AppSettings?,
+    guestMode: Boolean,
+    offline: Boolean,
+    synced: Boolean,
+): String {
     val device = settings?.deviceId?.take(8).orEmpty().ifBlank { "本地设备" }
     val lastSyncAt = settings?.lastSyncAt ?: 0L
     val sync = when {
         offline -> "离线模式"
+        synced -> "匿名账号已同步"
         lastSyncAt > 0L -> "最近同步 ${formatSettingsDate(lastSyncAt)}"
         guestMode -> "仅本地内容"
         else -> "尚未同步"

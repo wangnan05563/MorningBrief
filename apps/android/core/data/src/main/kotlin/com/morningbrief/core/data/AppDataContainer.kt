@@ -4,6 +4,7 @@ import android.content.Context
 import com.morningbrief.core.data.security.EncryptedTokenStore
 import com.morningbrief.core.database.MorningBriefDatabase
 import com.morningbrief.core.datastore.SettingsDataStore
+import com.morningbrief.core.network.AppDeviceRegisterRequest
 import com.morningbrief.core.network.AuthApi
 import com.morningbrief.core.network.AuthFailureHandler
 import com.morningbrief.core.network.ContentApi
@@ -11,6 +12,8 @@ import com.morningbrief.core.network.NetworkClient
 import com.morningbrief.core.network.NetworkConfig
 import com.morningbrief.core.network.ServerDiscovery
 import com.morningbrief.core.network.UserDataApi
+import com.morningbrief.core.network.UserStatsApi
+import com.morningbrief.core.network.UserStatsDto
 import okhttp3.ConnectionSpec
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -201,6 +204,21 @@ class AppDataContainer(
                 local = localContentRepository,
             )
         }
+    }
+
+    /**
+     * T06372：读取后端个人统计。未同意隐私、纯本地模式或网络失败时返回 null，
+     * 调用方保留本机统计作为离线兜底，不把失败伪装成 0。
+     */
+    suspend fun fetchUserStats(): UserStatsDto? {
+        if (!remoteSyncEnabled || !privacyConsentGranted) return null
+        return runCatching {
+            if (tokenStore.accessToken()?.trim().isNullOrEmpty()) {
+                val deviceId = settingsDataStore.ensureDeviceId().trim()
+                tokenStore.save(authApi().register(AppDeviceRegisterRequest(deviceId)).requireData())
+            }
+            networkClient().create(UserStatsApi::class.java).stats().requireData()
+        }.getOrNull()
     }
 
     val contentRepository: ContentRepository by lazy {
