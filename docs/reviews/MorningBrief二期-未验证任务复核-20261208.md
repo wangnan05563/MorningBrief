@@ -76,7 +76,7 @@ G10 分类：69 处数字 dp/sp、8 处 `FontWeight.*`、6 处命名色 `Color.W
 | T06565 | 实现晨间离线包 | ⏳ 未验证 | Worker/设置/JobScheduler 06:30 延迟实测；未等待 16h 到点执行，未真机写满磁盘。 |
 | T06566 | Android Auto 回归测试 | ⏳ 未验证 | `AndroidAutoRegressionTest` 2/2 通过；仍缺真实 DHU/车机投影与断连重连。 |
 | T06567 | 全量 AC 验收与回归（1/3） | ✅ 已验证 | 本批 AC-01~07 全部实测通过；定向 8/8、干净全量 33/33。发布检查由 T06385 承接。 |
-| T06568 | 全量 AC 验收与回归（1/3）（续 1） | ⏳ 未验证 | NFR-01 明确不达标：release 5 次冷启动中位 5218ms（要求 ≤1500ms），掉帧率不可判定。 |
+| T06568 | 全量 AC 验收与回归（1/3）（续 1） | ⏳ 未验证 | 2026-12-09 真机复测：release 包冷启动 5 次中位 216ms、缓存首帧 158–174ms，均已达标；但 `gfxinfo` 掉帧 2.22%–4.20%（要求 <1%），NFR-01 仍未全量达标。 |
 | T06569 | 全量 AC 验收与回归（2/3） | ✅ 已验证 | 本批 AC-08/09/10/11/13/14 均通过；`ProfileScreenTest+SettingsScreenTest+ProfileRoutingTest` 7/7。发布检查由 T06385 承接。 |
 | T06570 | 全量 AC 验收与回归（3/3） | ✅ 已验证 | 本批 AC-15~20 均通过；定向/全量回归通过。发布检查由 T06385 承接。 |
 | T06571 | 实现下载离线播放语义化 | ✅ 已验证 | `LibraryDownloadsUiTest` 本轮通过；既有单测 46/46、下载状态/存储/配额 UI 断言。 |
@@ -129,7 +129,7 @@ G10 分类：69 处数字 dp/sp、8 处 `FontWeight.*`、6 处命名色 `Color.W
 - 环境：模拟器复用 `E:\avd`（`emulator-5554`，`mb_clean_34` / Android 14）；`adb devices` 无 USB 真机连接。
 - 静态守卫复跑（当前 HEAD）：G9 PASS（225 文件）、G10 PASS（22 文件）、G11 PASS（103 文件）、G12 PASS（4 文件）、G13 PASS（44 文件）——12-08 的 G10（83 处）/G11（13 处）回归已修复（T08610 落地）。
 - 因此 T06384 的“守卫测试通过”条件已满足；但 **Accessibility Scanner 仍不可安装（T07169 仍阻塞）**，T06384 仍保持 `done + verified=false`。
-- `T06568` 冷启动 NFR 仍不达标（记忆保留 5218ms 中位），维持未验证。
+- `T06568` NFR-01 真机复测（2026-12-09，Samsung SM-G9980 / Android 15 / release `1.0.0-20261208-001`）：冷启动 5 次 `TotalTime` 206/221/216/221/202ms（中位 216ms），首页缓存首帧 `process_ms` 158–174ms，两项达标；`dumpsys gfxinfo` 混合场景 57/1356（4.20%）、更新页连续滑动 37/1664（2.22%）掉帧，未达 <1%。此前 5218ms 为模拟器数据，不再作为真机结论；NFR-01 因掉帧项未通过，T06568 维持 `done + verified=false`。
 - `T06371` 已闭环（`done+verified`）：派生单 T08611 的 20 条分页与 FTS5 已落地；本轮在 `emulator-5554`（API 34）实跑 `EpisodeSearchInstrumentedTest` 3/3 通过，并修复“首页 FTS 零命中未回退 LIKE”缺陷（见下方变更提交）。
 - 剩余 19 条 `done + verified=false` 的阻塞面（真实后端、商店后台、更新源、Android Auto/DHU、多厂商真机、7 天窗口、可用性测试人员、低端机性能）本轮无变化，复核结论沿用逐条表。
 - `T06388` 已闭环（`done+verified`）：2026-12-09 在 `emulator-5554`（AVD `mb_clean_34`/Android 14）用 `adb emu network delay gprs` + `network speed gsm` 实测弱网 4 次页签切换无 ANR（`logcat -b all` 的 `ANR in`/`FATAL` 为 0），飞行模式下已下载节目由本地文件播放（0:04→0:10/0:20，`media_session` PLAYING），首页/详情离线横幅与下载、评论等不可用入口的禁用/隐藏均已验证。结论见 `docs/decisions/工程决策与质量治理记录.md` 第六节；过程证据在本机 `docs/verification/T06388/`（按仓库治理规则不入库）。
