@@ -24,7 +24,7 @@ build-exe.ps1 / build-android-release.ps1 directly (the same scripts 构建打�
 wraps) rather than the Chinese-named 构建打包.bat. Build-hook generated version
 files are allow-listed in the dirty-tree check so a normal build does not
 permanently block publishing. Android signing material lives outside the repo
-(E:\Android\keys\morningbrief-release.properties) and is never echoed.
+(D:\tools\keys\morningbrief-release.properties) and is never echoed.
 """
 import os
 
