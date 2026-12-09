@@ -21,23 +21,27 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import com.morningbrief.core.data.AppDataContainer
 import com.morningbrief.core.designsystem.MorningBriefSpacing
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.launch
 
 private val feedbackCategories = listOf("内容错误", "播放问题", "功能建议", "其他")
 
 @Composable
-fun FeedbackScreen(onBack: () -> Unit) {
+fun FeedbackScreen(container: AppDataContainer, onBack: () -> Unit) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("feedback_local", android.content.Context.MODE_PRIVATE) }
+    val scope = rememberCoroutineScope()
     var records by remember { mutableStateOf(loadFeedback(prefs)) }
     var category by remember { mutableStateOf(feedbackCategories.first()) }
     var text by remember { mutableStateOf("") }
@@ -91,21 +95,43 @@ fun FeedbackScreen(onBack: () -> Unit) {
                     Button(
                         onClick = {
                             val trimmed = text.trim()
-                            message = when {
-                                trimmed.length < 5 -> "请至少填写 5 个字"
-                                else -> {
-                                    val record = FeedbackRecord(
-                                        id = "FB-${System.currentTimeMillis().toString().takeLast(6)}",
-                                        category = category,
-                                        text = trimmed,
-                                        contact = contact.trim(),
-                                        createdAt = System.currentTimeMillis(),
+                            if (trimmed.length < 10) {
+                                message = "请至少填写 10 个字（与服务端校验一致）"
+                            } else {
+                                scope.launch {
+                                    val contactValue = contact.trim().ifBlank { null }
+                                    container.submitFeedback(category, trimmed, contactValue).fold(
+                                        onSuccess = { feedbackId ->
+                                            val record = FeedbackRecord(
+                                                id = feedbackId,
+                                                category = category,
+                                                text = trimmed,
+                                                contact = contact.trim(),
+                                                createdAt = System.currentTimeMillis(),
+                                                synced = true,
+                                            )
+                                            records = listOf(record) + records
+                                            saveFeedback(prefs, records)
+                                            text = ""
+                                            contact = ""
+                                            message = "已提交反馈 ${record.id}"
+                                        },
+                                        onFailure = { error ->
+                                            val record = FeedbackRecord(
+                                                id = "FB-${System.currentTimeMillis().toString().takeLast(6)}",
+                                                category = category,
+                                                text = trimmed,
+                                                contact = contact.trim(),
+                                                createdAt = System.currentTimeMillis(),
+                                                synced = false,
+                                            )
+                                            records = listOf(record) + records
+                                            saveFeedback(prefs, records)
+                                            text = ""
+                                            contact = ""
+                                            message = "已保存到本机，服务端提交失败：${error.message}"
+                                        },
                                     )
-                                    records = listOf(record) + records
-                                    saveFeedback(prefs, records)
-                                    text = ""
-                                    contact = ""
-                                    "已记录反馈 ${record.id}（本地待上传，后端接入后自动提交）"
                                 }
                             }
                         },
@@ -139,7 +165,7 @@ fun FeedbackScreen(onBack: () -> Unit) {
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 ) {
                     Column(modifier = Modifier.padding(MorningBriefSpacing.md)) {
-                        Text("${record.id} · ${record.category}", fontWeight = FontWeight.SemiBold)
+                        Text("${record.id} · ${record.category} · ${if (record.synced) "已提交" else "待上传"}", fontWeight = FontWeight.SemiBold)
                         Text(record.text, style = MaterialTheme.typography.bodySmall)
                         Text(
                             formatFeedbackTime(record.createdAt) + if (record.contact.isBlank()) "" else " · ${record.contact}",
@@ -152,7 +178,7 @@ fun FeedbackScreen(onBack: () -> Unit) {
         }
         item {
             Text(
-                "边界：不含截图附件（P1）；当前仅本地保存，未上传服务端。",
+                "边界：不含截图附件（P1）；在线时提交到服务端，离线失败会保留本机待上传记录。",
                 modifier = Modifier.padding(horizontal = MorningBriefSpacing.lg),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -161,18 +187,38 @@ fun FeedbackScreen(onBack: () -> Unit) {
     }
 }
 
-private data class FeedbackRecord(val id: String, val category: String, val text: String, val contact: String, val createdAt: Long)
+private data class FeedbackRecord(
+    val id: String,
+    val category: String,
+    val text: String,
+    val contact: String,
+    val createdAt: Long,
+    val synced: Boolean,
+)
 
 private fun loadFeedback(prefs: android.content.SharedPreferences): List<FeedbackRecord> =
     prefs.getString("records", null)?.split("\n")?.mapNotNull { line ->
         val parts = line.split("\u001F")
-        if (parts.size < 5) null else FeedbackRecord(parts[0], parts[1], parts[2], parts[3], parts[4].toLongOrNull() ?: 0L)
+        if (parts.size < 5) null else FeedbackRecord(
+            id = parts[0],
+            category = parts[1],
+            text = parts[2],
+            contact = parts[3],
+            createdAt = parts[4].toLongOrNull() ?: 0L,
+            synced = parts.getOrNull(5) == "1",
+        )
     }.orEmpty()
 
 private fun saveFeedback(prefs: android.content.SharedPreferences, records: List<FeedbackRecord>) {
     prefs.edit().putString("records", records.joinToString("\n") {
-        listOf(it.id, it.category, it.text.replace("\n", " ").replace("\u001F", " "), it.contact, it.createdAt.toString())
-            .joinToString("\u001F")
+        listOf(
+            it.id,
+            it.category,
+            it.text.replace("\n", " ").replace("\u001F", " "),
+            it.contact,
+            it.createdAt.toString(),
+            if (it.synced) "1" else "0",
+        ).joinToString("\u001F")
     }).apply()
 }
 

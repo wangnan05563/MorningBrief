@@ -468,7 +468,7 @@ fun MainScaffold(
                 )
             }
             composable("feedback") {
-                FeedbackScreen(onBack = navController::popBackStack)
+                FeedbackScreen(container = container, onBack = navController::popBackStack)
             }
             composable("legal/{kind}") { entry ->
                 LegalScreen(
@@ -539,6 +539,7 @@ fun MainScaffold(
             composable("comments/{id}") { entry ->
                 CommentsScreen(
                     episodeId = entry.arguments?.getString("id").orEmpty(),
+                    container = container,
                     onBack = navController::popBackStack,
                 )
             }

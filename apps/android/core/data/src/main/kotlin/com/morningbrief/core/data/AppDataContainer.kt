@@ -4,10 +4,18 @@ import android.content.Context
 import com.morningbrief.core.data.security.EncryptedTokenStore
 import com.morningbrief.core.database.MorningBriefDatabase
 import com.morningbrief.core.datastore.SettingsDataStore
+import com.morningbrief.core.network.ApiException
 import com.morningbrief.core.network.AppDeviceRegisterRequest
 import com.morningbrief.core.network.AuthApi
 import com.morningbrief.core.network.AuthFailureHandler
+import com.morningbrief.core.network.CommentApi
+import com.morningbrief.core.network.CommentCreateRequest
+import com.morningbrief.core.network.CommentDto
+import com.morningbrief.core.network.CommentLikeResult
+import com.morningbrief.core.network.CommentListDto
 import com.morningbrief.core.network.ContentApi
+import com.morningbrief.core.network.FeedbackApi
+import com.morningbrief.core.network.FeedbackCreateRequest
 import com.morningbrief.core.network.NetworkClient
 import com.morningbrief.core.network.NetworkConfig
 import com.morningbrief.core.network.ServerDiscovery
@@ -213,12 +221,89 @@ class AppDataContainer(
     suspend fun fetchUserStats(): UserStatsDto? {
         if (!remoteSyncEnabled || !privacyConsentGranted) return null
         return runCatching {
-            if (tokenStore.accessToken()?.trim().isNullOrEmpty()) {
-                val deviceId = settingsDataStore.ensureDeviceId().trim()
-                tokenStore.save(authApi().register(AppDeviceRegisterRequest(deviceId)).requireData())
-            }
+            ensureUserToken()
             networkClient().create(UserStatsApi::class.java).stats().requireData()
         }.getOrNull()
+    }
+
+    /** 匿名设备注册换 token；已有 token 时直接复用。 */
+    private suspend fun ensureUserToken() {
+        if (tokenStore.accessToken()?.trim().isNullOrEmpty()) {
+            val deviceId = settingsDataStore.ensureDeviceId().trim()
+            tokenStore.save(authApi().register(AppDeviceRegisterRequest(deviceId)).requireData())
+        }
+    }
+
+    private fun Throwable.userMessage(): String =
+        (this as? ApiException)?.serverMessage?.takeIf { it.isNotBlank() }
+            ?: message?.takeIf { it.isNotBlank() }
+            ?: "网络请求失败"
+
+    // ---- T06374：评论与反馈真实后端通道（离线/未同意隐私时由调用方走本地兜底） ----
+
+    suspend fun loadComments(episodeId: Int, page: Int = 1, size: Int = 50): CommentListDto? {
+        if (!remoteSyncEnabled || !privacyConsentGranted) return null
+        return runCatching {
+            ensureUserToken()
+            networkClient().create(CommentApi::class.java).list(episodeId, page, size).requireData()
+        }.getOrNull()
+    }
+
+    suspend fun addComment(episodeId: Int, content: String): Result<CommentDto> {
+        if (!remoteSyncEnabled || !privacyConsentGranted) {
+            return Result.failure(IllegalStateException("未连接服务端，请稍后重试"))
+        }
+        return runCatching {
+            ensureUserToken()
+            val result = networkClient().create(CommentApi::class.java)
+                .create(CommentCreateRequest(episodeId = episodeId, content = content))
+                .requireData()
+            CommentDto(
+                id = result.id,
+                episodeId = result.episodeId,
+                userName = result.userName,
+                content = result.content,
+                likeCount = result.likeCount,
+                liked = false,
+                mine = true,
+                createdAt = result.createdAt,
+            )
+        }.recoverCatching { throw IllegalArgumentException(it.userMessage()) }
+    }
+
+    suspend fun likeComment(commentId: Int, liked: Boolean): Result<CommentLikeResult> {
+        if (!remoteSyncEnabled || !privacyConsentGranted) {
+            return Result.failure(IllegalStateException("未连接服务端，请稍后重试"))
+        }
+        return runCatching {
+            ensureUserToken()
+            val api = networkClient().create(CommentApi::class.java)
+            if (liked) api.like(commentId).requireData() else api.unlike(commentId).requireData()
+        }.recoverCatching { throw IllegalArgumentException(it.userMessage()) }
+    }
+
+    suspend fun deleteComment(commentId: Int): Result<Boolean> {
+        if (!remoteSyncEnabled || !privacyConsentGranted) {
+            return Result.failure(IllegalStateException("未连接服务端，请稍后重试"))
+        }
+        return runCatching {
+            ensureUserToken()
+            networkClient().create(CommentApi::class.java)
+                .delete(commentId).requireData().deleted
+        }.recoverCatching { throw IllegalArgumentException(it.userMessage()) }
+    }
+
+    suspend fun submitFeedback(category: String, content: String, contact: String?): Result<String> {
+        if (!remoteSyncEnabled || !privacyConsentGranted) {
+            return Result.failure(IllegalStateException("未连接服务端，请稍后重试"))
+        }
+        return runCatching {
+            ensureUserToken()
+            networkClient().create(FeedbackApi::class.java)
+                .submit(FeedbackCreateRequest(category = category, content = content, contact = contact))
+                .requireData()
+                .feedbackId
+        }.recoverCatching { throw IllegalArgumentException(it.userMessage()) }
     }
 
     val contentRepository: ContentRepository by lazy {

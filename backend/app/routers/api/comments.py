@@ -22,6 +22,9 @@ from app.services.user_service import get_user_openid
 
 router = APIRouter(prefix="/api/v1/comments", tags=["C端-评论"])
 
+# 与 Android 本地原型共用的一组最小中文敏感词；服务端必须兜底，不能只靠客户端。
+SENSITIVE_WORDS = ("傻", "蠢", "垃圾", "广告", "加微信", "代购", "赌博", "违法")
+
 
 class CommentRequest(BaseModel):
     """发布评论请求体。
@@ -115,6 +118,7 @@ async def list_comments(
             "content": c.content,
             "like_count": c.like_count,
             "liked": c.id in liked_set,
+            "mine": user_openid is not None and c.user_id == user_openid,
             "created_at": c.created_at.strftime("%Y-%m-%d %H:%M") if c.created_at else None,
         }
         for c in comments
@@ -136,6 +140,11 @@ async def create_comment(
     """
     openid, db_nickname, db_avatar = await _get_user_profile(db, user.user_id)
 
+    content = req.content.strip()
+    hit = next((w for w in SENSITIVE_WORDS if w.lower() in content.lower()), None)
+    if hit is not None:
+        raise BizError(code=400, message=f"评论包含不适合发布的内容：{hit}")
+
     # 校验节目存在
     ep_result = await db.execute(
         select(Episode.id).where(
@@ -155,7 +164,7 @@ async def create_comment(
         user_name=final_name,
         user_avatar=final_avatar,
         episode_id=req.episode_id,
-        content=req.content,
+        content=content,
         like_count=0,
     )
     async with write_lock():
@@ -246,3 +255,26 @@ async def unlike_comment(
         await db.execute(select(Comment.like_count).where(Comment.id == comment_id))
     ).scalar_one()
     return success(data={"liked": False, "like_count": like_count})
+
+
+@router.delete("/{comment_id}")
+async def delete_comment(
+    comment_id: int,
+    user: UserPayload = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """删除自己的评论：连带清理点赞关系，避免留下悬空 CommentLike。"""
+    openid = await get_user_openid(db, user.user_id)
+    comment = (
+        await db.execute(select(Comment).where(Comment.id == comment_id))
+    ).scalar_one_or_none()
+    if comment is None:
+        raise NotFoundError("评论不存在")
+    if comment.user_id != openid:
+        raise BizError(code=403, message="只能删除自己发布的评论", http_status=403)
+
+    async with write_lock():
+        await db.execute(delete(CommentLike).where(CommentLike.comment_id == comment_id))
+        await db.execute(delete(Comment).where(Comment.id == comment_id))
+        await db.commit()
+    return success(data={"deleted": True, "comment_id": comment_id})
