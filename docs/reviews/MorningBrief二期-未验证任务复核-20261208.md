@@ -82,7 +82,7 @@ G10 分类：69 处数字 dp/sp、8 处 `FontWeight.*`、6 处命名色 `Color.W
 | T06571 | 实现下载离线播放语义化 | ✅ 已验证 | `LibraryDownloadsUiTest` 本轮通过；既有单测 46/46、下载状态/存储/配额 UI 断言。 |
 | T06572 | 实现隐私政策排版统一 | ✅ 已验证 | `LegalScreenUiTest` 本轮通过；既有隐私/条款全文截图与单测 46/46。 |
 | T06573 | 需求追溯与覆盖核对 | ✅ 已验证 | AC-38 关联由 5 计划/5 待办补齐为 7/7，直链任务与 req_ids 已复核，无实现缺口。 |
-| T06958 | PC 与安卓真机双向联调 | ⏳ 未验证 | PC→安卓同步/详情播放/内容一致通过；安卓→PC 进度与收藏上行未实现（待 T06999）。 |
+| T06958 | PC 与安卓真机双向联调 | ✅ 已验证 | PC→安卓同步/详情播放/内容一致此前通过；2026-12-09 真机补齐安卓→PC 上行：播放进度、收藏、累计收听落库，B 端用户管理按 openid 可检索（用户 `950029`，累计收听 105s/1 期）。 |
 | T07010 | 服务发现按环境动态切换链路 | ⏳ 未验证 | release/debug winner 分流实测；无独立测试后端，debug 仍保留生产候选兜底，严格隔离未满足。 |
 | T07011 | 安卓端补全图片轮播与插图 | ✅ 已验证 | `DetailScreenTest` 本轮 11/11 通过；既有真机+模拟器各 9 项、`DetailImageMergeTest` 4 项通过。 |
 | T07037 | 首次启动走马灯功能介绍页 | ✅ 已验证 | `OnboardingCarouselTest` 本轮通过；既有真机 6/6、跳过/重启不再展示实测。 |
@@ -130,8 +130,9 @@ G10 分类：69 处数字 dp/sp、8 处 `FontWeight.*`、6 处命名色 `Color.W
 - 静态守卫复跑（当前 HEAD）：G9 PASS（225 文件）、G10 PASS（22 文件）、G11 PASS（103 文件）、G12 PASS（4 文件）、G13 PASS（44 文件）——12-08 的 G10（83 处）/G11（13 处）回归已修复（T08610 落地）。
 - 因此 T06384 的“守卫测试通过”条件已满足；但 **Accessibility Scanner 仍不可安装（T07169 仍阻塞）**，T06384 仍保持 `done + verified=false`。
 - `T06568` NFR-01 真机复测（2026-12-09，Samsung SM-G9980 / Android 15 / release `1.0.0-20261208-001`）：冷启动 5 次 `TotalTime` 206/221/216/221/202ms（中位 216ms），首页缓存首帧 `process_ms` 158–174ms，两项达标；`dumpsys gfxinfo` 混合场景 57/1356（4.20%）、更新页连续滑动 37/1664（2.22%）掉帧，未达 <1%。此前 5218ms 为模拟器数据，不再作为真机结论；NFR-01 因掉帧项未通过，T06568 维持 `done + verified=false`。
+- `T06958` 已闭环（`done+verified`）：真机 + 本机后端（`adb reverse`）实测安卓→PC 上行。用户 `950029`（openid `app_4cfed8...`）播放 episode 92 至 0:19 收藏、5:21 暂停后，`play_progress` 落库 `position=316/539`、`favorite` 落库（id 110）、`user.total_listen_duration=105s/count=1`；B 端 `/admin/api/v1/users` 按 openid 检索返回该匿名用户与累计收听。PC→安卓内容下发、详情播放与界面一致性沿用既有通过结论。证据存本机 `docs/verification/T06958/`（按治理规则不入库）。
 - `T06371` 已闭环（`done+verified`）：派生单 T08611 的 20 条分页与 FTS5 已落地；本轮在 `emulator-5554`（API 34）实跑 `EpisodeSearchInstrumentedTest` 3/3 通过，并修复“首页 FTS 零命中未回退 LIKE”缺陷（见下方变更提交）。
-- 剩余 19 条 `done + verified=false` 的阻塞面（真实后端、商店后台、更新源、Android Auto/DHU、多厂商真机、7 天窗口、可用性测试人员、低端机性能）本轮无变化，复核结论沿用逐条表。
+- 剩余 18 条 `done + verified=false` 的阻塞面（真实后端、商店后台、更新源、Android Auto/DHU、多厂商真机、7 天窗口、可用性测试人员、低端机性能）本轮无变化，复核结论沿用逐条表。
 - `T06388` 已闭环（`done+verified`）：2026-12-09 在 `emulator-5554`（AVD `mb_clean_34`/Android 14）用 `adb emu network delay gprs` + `network speed gsm` 实测弱网 4 次页签切换无 ANR（`logcat -b all` 的 `ANR in`/`FATAL` 为 0），飞行模式下已下载节目由本地文件播放（0:04→0:10/0:20，`media_session` PLAYING），首页/详情离线横幅与下载、评论等不可用入口的禁用/隐藏均已验证。结论见 `docs/decisions/工程决策与质量治理记录.md` 第六节；过程证据在本机 `docs/verification/T06388/`（按仓库治理规则不入库）。
 - 待办更新：
   - `T08632` 已闭环（`done+verified`）：新证书回滚基线包 `1.0.0-20261208-002`（versionCode `261208002`）构建、`apksigner`/`zipalign` 通过，并在 `emulator-5554` 由候选 001 `adb install -r -d` 覆盖安装成功、启动无崩溃；检查单 §4.3 已更新（commit `68a860f`）。
