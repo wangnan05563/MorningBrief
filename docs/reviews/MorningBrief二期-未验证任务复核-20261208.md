@@ -123,3 +123,16 @@ G10 分类：69 处数字 dp/sp、8 处 `FontWeight.*`、6 处命名色 `Color.W
 - UI 回归日志：`C:\Users\hspcadmin\AppData\Local\Temp\t085_ui_tests.log`、`t085_homeflow.log`、`t085_isolate3.log`（临时）
 - 各任务既有证据：`docs/design/android-ui-v2/evidence/`、`docs/verification/`、`docs/android/`
 - 变更提交：见本报告所在 commit。
+
+## 2026-12-09 追加复核（mtask 处理轮次）
+
+- 环境：模拟器复用 `E:\avd`（`emulator-5554`，`mb_clean_34` / Android 14）；`adb devices` 无 USB 真机连接。
+- 静态守卫复跑（当前 HEAD）：G9 PASS（225 文件）、G10 PASS（22 文件）、G11 PASS（103 文件）、G12 PASS（4 文件）、G13 PASS（44 文件）——12-08 的 G10（83 处）/G11（13 处）回归已修复（T08610 落地）。
+- 因此 T06384 的“守卫测试通过”条件已满足；但 **Accessibility Scanner 仍不可安装（T07169 仍阻塞）**，T06384 仍保持 `done + verified=false`。
+- `T06568` 冷启动 NFR 仍不达标（记忆保留 5218ms 中位），维持未验证。
+- 其余 20 条 `done + verified=false` 的阻塞面（真实后端、商店后台、更新源、Android Auto/DHU、多厂商真机、7 天窗口、可用性测试人员、低端机性能）本轮无变化，复核结论沿用逐条表。
+- 待办更新：
+  - `T08632` 已闭环（`done+verified`）：新证书回滚基线包 `1.0.0-20261208-002`（versionCode `261208002`）构建、`apksigner`/`zipalign` 通过，并在 `emulator-5554` 由候选 001 `adb install -r -d` 覆盖安装成功、启动无崩溃；检查单 §4.3 已更新（commit `68a860f`）。
+  - `T08633`（商店上传密钥重置）、`T08634`（keystore 离线备份）在本机无后台账号/密码管理器与离线介质，已改 `【缺环境】` 并保留 `todo`；登记模板已更新为新证书指纹（commit `f9ab6fe`）。
+- 遗留系统问题：MTask 项目 `MorningBrief二期` 的 `workspace_path` 仍指向不存在的 `D:\code\otherProjects\MorningBrief`，导致 `mtask_link_git_commit` 无法关联提交（实际仓库 `D:\code\MorningBrief`），需在 MTask 项目设置中修正。
+
