@@ -8,12 +8,12 @@
 |---|---|
 | 应用名称 | MorningBrief 晨间简报 |
 | 包名 / applicationId | `com.morningbrief.app` |
-| 版本名称 | `1.0.0` |
-| 版本号 | `261126001` |
-| AAB SHA-256 | `4FB250AA2D4C2094BC19DF07D0CC1B319C33269CE40CFB3936A933E9D0D8E4CB` |
-| APK SHA-256 | `FF379EB66C581716626E1A407DFD7048E69254DA57A0D56B292E249116408C19` |
-| 签名证书 SHA-256 | `D2:CE:0D:C2:65:C2:84:CA:1C:D5:B3:94:C0:5D:CA:60:70:EA:A5:7C:16:C6:B5:51:36:EE:D3:F8:62:E6:B2:71` |
-| 签名证书 SHA-1 | `E3:E8:7A:06:95:D2:2A:04:12:22:FC:A6:C2:7C:A1:FB:2B:7B:16:6B` |
+| 版本名称 | `1.0.0-20261208-001` |
+| 版本号 | `261208001` |
+| AAB SHA-256 | `852A8629E6480F8CDF1D55946EB080B2C974A4122D9188DB12BC28CC6C77D463` |
+| APK SHA-256 | `384733801836D75444D9F3DDE4B7B2098D53E9447D9243F31F633771492658D2` |
+| 签名证书 SHA-256 | `EF:50:FB:32:E6:69:58:F5:57:6F:BB:EF:ED:28:93:15:7B:94:A6:20:F1:E9:46:E5:50:4B:66:E3:6C:3E:22:1D` |
+| 签名证书 SHA-1 | `5D:CE:B0:A3:14:BC:14:71:BB:76:95:29:19:9B:8C:A5:6C:DB:5A:81` |
 | 签名算法 | RSA 4096 / APK Signature Scheme v2 |
 | 隐私政策 URL | `【待填写】` |
 | 客服邮箱 | `【待填写】` |
@@ -44,3 +44,5 @@
 - 不要上传 `D:\tools\keys\morningbrief-release.jks` 或密码文件到仓库/工单。
 - Google Play 启用 Play App Signing 后，商店最终签名证书由 Google 生成；后台展示的 SHA-256 会与本地证书不同，属于正常情况。以 Play Console 的 App signing 页面为准，不要强制要求与本地一致。
 - 如果后续更换 keystore，所有后台登记都必须同步更新，否则更新包会被拒。
+- **2026-12-08 已更换签名身份**：旧证书 SHA-256 `D2:CE:0D:…:B2:71` 已废弃，当前为新证书 `EF:50:FB:…:22:1D`。若后台曾登记旧上传证书，须先提交**上传密钥重置（Upload key reset）**并登记新指纹，再上传 `1.0.20261208.001` AAB，否则 AAB 会被拒收。重置申请编号与后台截图回填到第三节。
+- 回滚基线包（同新证书，versionCode `261208002`）：APK SHA-256 `A4D8621D2E45F1E2C5D986ED97920A6D31D86DB5B2D4233D0B5AD47B29843E88`，AAB SHA-256 `1E3922A885E6A35E826AB88F885435CB9F591F2B5CA86F34889D807B6C4375B9`。
