@@ -34,6 +34,9 @@ import com.morningbrief.core.designsystem.MorningBriefDimensions
 import com.morningbrief.core.designsystem.MorningBriefSpacing
 import com.morningbrief.core.player.PlaybackState
 import com.morningbrief.core.player.PlayerController
+import com.morningbrief.core.designsystem.MBIconAction
+import com.morningbrief.core.designsystem.MBIconActionStyle
+import com.morningbrief.core.designsystem.MBVector
 
 /**
  * T06378 驾驶模式：整页只有大触控按钮与扁平队列，不弹二级窗口，避免驾驶中深层操作。
@@ -60,7 +63,11 @@ fun DriveScreen(
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text("驾驶模式", style = MaterialTheme.typography.headlineMedium)
             Spacer(Modifier.weight(1f))
-            TextButton(onClick = onBack) { Text("退出", style = MaterialTheme.typography.titleLarge) }
+            MBIconAction(
+                icon = MBIcon.Close,
+                contentDescription = "退出驾驶模式",
+                onClick = onBack,
+            )
         }
         Text(
             state.episode?.title ?: "还没有播放内容",
@@ -83,17 +90,20 @@ fun DriveScreen(
             horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
         ) {
             DriveControlButton(
-                label = "上一首",
+                icon = MBIcon.Previous,
+                contentDescription = "上一首",
                 modifier = Modifier.weight(1f).testTag("drivePrev"),
                 onClick = controller::previous,
             )
             DriveControlButton(
-                label = if (state.isPlaying) "暂停" else "播放",
+                icon = if (state.isPlaying) MBIcon.Pause else MBIcon.Play,
+                contentDescription = if (state.isPlaying) "暂停" else "播放",
                 modifier = Modifier.weight(1.25f).testTag("drivePlay"),
                 onClick = controller::toggle,
             )
             DriveControlButton(
-                label = "下一首",
+                icon = MBIcon.Next,
+                contentDescription = "下一首",
                 modifier = Modifier.weight(1f).testTag("driveNext"),
                 onClick = controller::next,
             )
@@ -147,23 +157,21 @@ fun DriveScreen(
 
 @Composable
 private fun DriveControlButton(
-    label: String,
+    icon: MBVector,
+    contentDescription: String,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    Button(
+    MBIconAction(
+        icon = icon,
+        contentDescription = contentDescription,
         onClick = onClick,
+        style = MBIconActionStyle.Pill,
         modifier = modifier.height(MorningBriefDimensions.driveControl),
-        shape = RoundedCornerShape(MorningBriefDimensions.cornerLarge),
-        contentPadding = PaddingValues(0.dp),
-    ) {
-        Text(
-            label,
-            style = MaterialTheme.typography.headlineSmall,
-            textAlign = TextAlign.Center,
-            maxLines = 1,
-        )
-    }
+        pillHeight = MorningBriefDimensions.driveControl,
+        pillMinWidth = 72.dp,
+        iconSize = MorningBriefDimensions.iconLg,
+    )
 }
 
 private fun formatDriveTime(ms: Long): String {

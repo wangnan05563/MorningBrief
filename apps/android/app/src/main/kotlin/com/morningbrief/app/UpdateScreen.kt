@@ -29,6 +29,9 @@ import com.morningbrief.core.designsystem.MorningBriefSpacing
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.morningbrief.core.designsystem.MBIconAction
+import com.morningbrief.core.designsystem.MBIconActionStyle
+import com.morningbrief.core.designsystem.MBIcon
 
 /**
  * T06375：低于版本门槛时的阻断页。BackHandler 拦截返回，保证无法绕过。
@@ -96,9 +99,16 @@ private fun UpdateScreenContent(
                 modifier = Modifier.padding(vertical = MorningBriefSpacing.lg),
                 textAlign = TextAlign.Center,
             )
-            Button(
+            MBIconAction(
+                icon = if (busy) MBIcon.Clock else MBIcon.Download,
+                contentDescription = when {
+                    busy -> progressText.ifBlank { "正在下载…" }
+                    info.downloadUrl.isBlank() -> "更新源未配置，暂不可下载"
+                    hasUpdate || blocked -> "下载并安装"
+                    else -> "当前已是最新版本"
+                },
                 onClick = {
-                    if (busy || !downloadable) return@Button
+                    if (busy || !downloadable) return@MBIconAction
                     busy = true
                     status = ""
                     progressText = "准备下载…"
@@ -129,17 +139,9 @@ private fun UpdateScreenContent(
                     }
                 },
                 enabled = blocked && downloadable && !busy || !blocked && downloadable && !busy,
+                style = MBIconActionStyle.Pill,
                 modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(
-                    when {
-                        busy -> progressText.ifBlank { "正在下载…" }
-                        info.downloadUrl.isBlank() -> "更新源未配置，暂不可下载"
-                        hasUpdate || blocked -> "下载并安装"
-                        else -> "当前已是最新版本"
-                    },
-                )
-            }
+            )
             if (status.isNotBlank()) {
                 Text(
                     status,
@@ -150,9 +152,13 @@ private fun UpdateScreenContent(
                 )
             }
             if (!blocked) {
-                OutlinedButton(onClick = onRetry, modifier = Modifier.fillMaxWidth().padding(top = MorningBriefSpacing.sm)) {
-                    Text("返回")
-                }
+                MBIconAction(
+                    icon = MBIcon.Back,
+                    contentDescription = "返回",
+                    onClick = onRetry,
+                    style = MBIconActionStyle.Soft,
+                    modifier = Modifier.fillMaxWidth().padding(top = MorningBriefSpacing.sm),
+                )
             }
             Text(
                 "下载后校验 SHA-256 与签名指纹，不一致将拒绝安装。",

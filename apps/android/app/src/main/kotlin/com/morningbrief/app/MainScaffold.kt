@@ -92,6 +92,10 @@ import com.morningbrief.feature.player.PlayerRoute
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import com.morningbrief.core.designsystem.MBIconAction
+import com.morningbrief.core.designsystem.MBIconActionStyle
+import com.morningbrief.core.designsystem.MBIcon
+import com.morningbrief.core.designsystem.MorningBriefDimensions
 
 private data class MainTab(
     val route: String,
@@ -626,7 +630,14 @@ private fun ProfilePlaceholderScreen(
         if (guestMode) {
             Button(onClick = onAcceptPrivacy) { Text("同意隐私政策并启用网络") }
         }
-        OutlinedButton(onClick = onPairing, modifier = Modifier.fillMaxWidth()) { Text("配对码登录") }
+        MBIconAction(
+            icon = MBIcon.Key,
+            contentDescription = "配对码登录",
+            onClick = onPairing,
+            style = MBIconActionStyle.Soft,
+            modifier = Modifier.fillMaxWidth(),
+            tint = MaterialTheme.colorScheme.primary,
+        )
         Text("统计、课程与设置将在后续任务接入。", color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
@@ -643,14 +654,26 @@ private fun PlayerPlaceholderScreen(
             .padding(MorningBriefSpacing.lg),
         verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.md),
     ) {
-        TextButton(onClick = onBack) { Text("收起") }
+        MBIconAction(
+            icon = MBIcon.ArrowDown,
+            contentDescription = "收起",
+            onClick = onBack,
+        )
         Text(state.episode?.title.orEmpty().ifBlank { "还没有播放内容" }, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         Text("${formatTime(state.positionMs)} / ${formatTime(state.durationMs)}", color = MaterialTheme.colorScheme.onSurfaceVariant)
         LinearProgressIndicator(
             progress = { if (state.durationMs > 0) (state.positionMs.toFloat() / state.durationMs).coerceIn(0f, 1f) else 0f },
             modifier = Modifier.fillMaxWidth(),
         )
-        Button(onClick = controller::toggle) { Text(if (state.isPlaying) "暂停" else "播放") }
+        MBIconAction(
+            icon = if (state.isPlaying) MBIcon.Pause else MBIcon.Play,
+            contentDescription = if (state.isPlaying) "暂停" else "播放",
+            onClick = controller::toggle,
+            style = MBIconActionStyle.Pill,
+            pillHeight = MorningBriefDimensions.playButton,
+            pillMinWidth = MorningBriefDimensions.playButton,
+            iconSize = MorningBriefDimensions.iconLg,
+        )
         Text("全屏播放器、倍速、睡眠与队列将在后续任务实现。", color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
@@ -667,7 +690,11 @@ private fun SimpleBackScreen(
             .padding(MorningBriefSpacing.lg),
         verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.md),
     ) {
-        TextButton(onClick = onBack) { Text("返回") }
+        MBIconAction(
+            icon = MBIcon.Back,
+            contentDescription = "返回",
+            onClick = onBack,
+        )
         Text(title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
         content()
     }

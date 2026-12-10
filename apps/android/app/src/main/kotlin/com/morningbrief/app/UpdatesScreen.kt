@@ -74,6 +74,8 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
+import com.morningbrief.core.designsystem.MBIconAction
+import com.morningbrief.core.designsystem.MBVector
 
 private const val CATEGORY_PREFERRED = "preferred"
 private const val CATEGORY_ALL = "all"
@@ -476,17 +478,15 @@ internal fun UpdatesScreen(
                             style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
                             color = colors.textSecondary,
                         )
-                        TextButton(
+                        MBIconAction(
+                            icon = MBIcon.Refresh,
+                            contentDescription = if (refreshing) "刷新中…" else "刷新",
                             onClick = { syncAttempt += 1 },
                             enabled = !refreshing,
-                            modifier = Modifier.testTag("updates-refresh"),
-                        ) {
-                            // T06384：刷新中文字保持正文色，避免禁用态默认 38% 透明度导致对比度不足。
-                            Text(
-                                if (refreshing) "刷新中…" else "刷新",
-                                color = if (refreshing) colors.textPrimary else colors.brand,
-                            )
-                        }
+                            // T06384：禁用态用正文色而非 38% 透明度图标，保证对比度达标。
+                            tint = if (refreshing) colors.textPrimary else colors.brand,
+                            testTagName = "updates-refresh",
+                        )
                     }
                 }
                 item {
@@ -681,16 +681,16 @@ internal fun UpdatesScreen(
                                 .padding(horizontal = MorningBriefDimensions.pagePadding),
                             horizontalArrangement = Arrangement.Center,
                         ) {
-                            TextButton(
+                            MBIconAction(
+                                icon = MBIcon.ArrowDown,
+                                contentDescription = "加载更多（每页 $UPDATE_PAGE_SIZE 条）",
                                 onClick = {
                                     visibleLimit = (visibleLimit + UPDATE_PAGE_SIZE)
                                         .coerceAtMost(visibleEpisodes.size)
                                 },
-                                modifier = Modifier
-                                    .testTag("updates-load-more"),
-                            ) {
-                                Text("加载更多（每页 $UPDATE_PAGE_SIZE 条）")
-                            }
+                                tint = colors.brand,
+                                testTagName = "updates-load-more",
+                            )
                         }
                     }
                 }

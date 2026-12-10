@@ -40,7 +40,7 @@ class OnboardingCarouselTest {
         showOnboarding()
 
         composeRule.onNodeWithText("把世界，听成十分钟").assertIsDisplayed()
-        composeRule.onNodeWithText("下一页").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("下一页").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("第 1 页，共 3 页").assertIsDisplayed()
     }
 
@@ -61,7 +61,7 @@ class OnboardingCarouselTest {
         showOnboarding()
         goToLastPage()
 
-        composeRule.onNodeWithText("开始使用").assertIsDisplayed().performClick()
+        composeRule.onNodeWithContentDescription("开始使用").assertIsDisplayed().performClick()
         assertEquals(1, finished)
     }
 
@@ -70,7 +70,7 @@ class OnboardingCarouselTest {
         showOnboarding()
         goToLastPage()
 
-        composeRule.onNodeWithText("继续设置常听频道").performClick()
+        composeRule.onNodeWithContentDescription("继续设置常听频道").performClick()
         // T07172：首启不再拦截绑定/偏爱/通知，两条入口都直接完成引导。
         assertEquals(1, finished)
     }
@@ -90,7 +90,7 @@ class OnboardingCarouselTest {
     fun skipFinishesOnboarding() {
         showOnboarding()
 
-        composeRule.onNodeWithText("跳过").performClick()
+        composeRule.onNodeWithContentDescription("跳过").performClick()
         assertEquals(1, finished)
     }
 

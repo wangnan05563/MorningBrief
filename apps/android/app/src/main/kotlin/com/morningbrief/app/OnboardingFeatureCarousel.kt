@@ -49,6 +49,10 @@ import com.morningbrief.core.designsystem.MorningBriefSpacing
 import kotlin.math.absoluteValue
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.morningbrief.core.designsystem.MBIconAction
+import com.morningbrief.core.designsystem.MBIconActionStyle
+import com.morningbrief.core.designsystem.MBIcon
+import com.morningbrief.core.designsystem.MorningBriefDimensions
 
 internal data class OnboardingFeature(
     val eyebrow: String,
@@ -159,7 +163,9 @@ internal fun OnboardingFeatureCarousel(
             }
         }
 
-        Button(
+        MBIconAction(
+            icon = if (isLast) MBIcon.Check else MBIcon.Next,
+            contentDescription = if (isLast) "开始使用" else "下一页",
             onClick = {
                 if (isLast) {
                     onFinish()
@@ -167,16 +173,21 @@ internal fun OnboardingFeatureCarousel(
                     scope.launch { pagerState.animateScrollToPage(current + 1) }
                 }
             },
-            modifier = Modifier.fillMaxWidth().height(56.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = MorningBriefColors.BrandBlue),
-        ) {
-            Text(if (isLast) "开始使用" else "下一页")
-        }
+            style = MBIconActionStyle.Pill,
+            modifier = Modifier.fillMaxWidth(),
+            pillHeight = 56.dp,
+            iconSize = MorningBriefDimensions.iconLg,
+            container = MorningBriefColors.BrandBlue,
+        )
 
         if (isLast) {
-            TextButton(onClick = onContinueSetup, modifier = Modifier.fillMaxWidth()) {
-                Text("继续设置常听频道")
-            }
+            MBIconAction(
+                icon = MBIcon.Headphones,
+                contentDescription = "继续设置常听频道",
+                onClick = onContinueSetup,
+                modifier = Modifier.fillMaxWidth(),
+                tint = MorningBriefColors.BrandBlue,
+            )
         }
     }
 }

@@ -36,6 +36,10 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.launch
+import com.morningbrief.core.designsystem.MBIconAction
+import com.morningbrief.core.designsystem.MBIconActionStyle
+import com.morningbrief.core.designsystem.MBIcon
+import androidx.compose.ui.unit.dp
 
 @Composable
 fun CommentsScreen(
@@ -69,7 +73,11 @@ fun CommentsScreen(
             modifier = Modifier.fillMaxWidth().padding(horizontal = MorningBriefSpacing.lg, vertical = MorningBriefSpacing.md),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            TextButton(onClick = onBack) { Text("返回") }
+            MBIconAction(
+                icon = MBIcon.Back,
+                contentDescription = "返回",
+                onClick = onBack,
+            )
             Column {
                 Text("评论", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                 Text(
@@ -114,10 +122,13 @@ fun CommentsScreen(
             }
             if (visible.size < comments.size) {
                 item {
-                    TextButton(
+                    MBIconAction(
+                        icon = MBIcon.ArrowDown,
+                        contentDescription = "加载更多（剩余 ${comments.size - visible.size}）",
                         onClick = { page += 1 },
-                        modifier = Modifier.fillMaxWidth().testTag("comments-load-more"),
-                    ) { Text("加载更多（剩余 ${comments.size - visible.size}）") }
+                        modifier = Modifier.fillMaxWidth(),
+                        testTagName = "comments-load-more",
+                    )
                 }
             }
         }
@@ -133,12 +144,14 @@ fun CommentsScreen(
                 maxLines = 3,
             )
             error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
-            Button(
+            MBIconAction(
+                icon = MBIcon.Send,
+                contentDescription = "发布评论",
                 onClick = {
                     val trimmed = draft.trim()
                     if (episodeIdInt == null) {
                         error = "节目 ID 无效，无法发布"
-                        return@Button
+                        return@MBIconAction
                     }
                     scope.launch {
                         container.addComment(episodeIdInt, trimmed).fold(
@@ -152,8 +165,10 @@ fun CommentsScreen(
                         )
                     }
                 },
-                modifier = Modifier.fillMaxWidth().testTag("comment-publish"),
-            ) { Text("发布") }
+                style = MBIconActionStyle.Pill,
+                modifier = Modifier.fillMaxWidth(),
+                testTagName = "comment-publish",
+            )
         }
     }
 
@@ -206,11 +221,22 @@ private fun CommentCard(comment: LocalComment, onLike: () -> Unit, onDelete: () 
             }
             Text(comment.text, style = MaterialTheme.typography.bodyMedium)
             Row {
-                TextButton(onClick = onLike, modifier = Modifier.testTag("like-${comment.id}")) {
-                    Text(if (comment.liked) "已赞 ${comment.likes}" else "赞 ${comment.likes}")
-                }
+                MBIconAction(
+                    icon = MBIcon.Heart,
+                    contentDescription = if (comment.liked) "取消点赞，当前 ${comment.likes} 赞" else "点赞，当前 ${comment.likes} 赞",
+                    onClick = onLike,
+                    tint = if (comment.liked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    buttonSize = 40.dp,
+                    testTagName = "like-${comment.id}",
+                )
                 if (comment.mine) {
-                    TextButton(onClick = onDelete, modifier = Modifier.testTag("delete-${comment.id}")) { Text("删除") }
+                    MBIconAction(
+                        icon = MBIcon.Delete,
+                        contentDescription = "删除",
+                        onClick = onDelete,
+                        style = MBIconActionStyle.Danger,
+                        testTagName = "delete-${comment.id}",
+                    )
                 }
             }
         }

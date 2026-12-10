@@ -89,6 +89,8 @@ import com.morningbrief.core.designsystem.MBChip
 import com.morningbrief.core.designsystem.MBContentState
 import com.morningbrief.core.designsystem.MBCoverPlaceholder
 import com.morningbrief.core.designsystem.MBIcon
+import com.morningbrief.core.designsystem.MBIconAction
+import com.morningbrief.core.designsystem.MBIconActionStyle
 import com.morningbrief.core.designsystem.MBIconButton
 import com.morningbrief.core.designsystem.MBIconVector
 import com.morningbrief.core.designsystem.MBOfflineBanner
@@ -525,19 +527,16 @@ private fun DetailContent(
                 .padding(horizontal = MorningBriefDimensions.pagePadding),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            TextButton(
+            MBIconAction(
+                icon = MBIcon.Reader,
+                contentDescription = "专注阅读",
                 onClick = {
                     focusEntryFraction = focusScrollFraction(scrollState.value, scrollState.maxValue)
                     onFocusChange(true)
                 },
-                modifier = Modifier
-                    .heightIn(min = MorningBriefDimensions.capsuleTouch)
-                    .testTag("detail-focus-entry"),
-            ) {
-                MBIconVector(icon = MBIcon.Reader, color = colors.brand, size = MorningBriefDimensions.iconMd)
-                Spacer(Modifier.width(MorningBriefSpacing.xs))
-                Text("专注阅读", color = colors.brand)
-            }
+                tint = colors.brand,
+                testTagName = "detail-focus-entry",
+            )
             Spacer(Modifier.weight(1f))
             Text(
                 text = "大字 · 少干扰",
@@ -647,12 +646,12 @@ private fun FocusReading(
                 modifier = Modifier.testTag("focus-progress"),
             )
             Spacer(Modifier.width(MorningBriefSpacing.sm))
-            TextButton(
+            MBIconAction(
+                icon = MBIcon.Close,
+                contentDescription = "退出专注",
                 onClick = { onExit(readingProgress) },
-                modifier = Modifier.testTag("detail-focus-exit"),
-            ) {
-                Text("退出专注")
-            }
+                testTagName = "detail-focus-exit",
+            )
         }
         LinearProgressIndicator(
             progress = { readingProgress },
@@ -1453,12 +1452,13 @@ private fun ScriptCard(
                         modifier = Modifier.testTag("detail-script-follow"),
                     )
                 } else if (episode.script.isNotEmpty()) {
-                    TextButton(
+                    MBIconAction(
+                        icon = if (expanded) MBIcon.ArrowUp else MBIcon.ArrowDown,
+                        contentDescription = if (expanded) "收起文稿" else "查看完整文稿",
                         onClick = onToggle,
-                        modifier = Modifier.testTag("detail-script-toggle"),
-                    ) {
-                        Text(if (expanded) "收起文稿" else "查看完整文稿")
-                    }
+                        tint = colors.brand,
+                        testTagName = "detail-script-toggle",
+                    )
                 }
             }
             if (episode.script.isEmpty()) {
@@ -1652,7 +1652,13 @@ private fun CommentSection(count: Int, offline: Boolean, onOpen: () -> Unit) {
                 color = colors.textSecondary,
             )
             if (!offline) {
-                TextButton(onClick = onOpen, modifier = Modifier.testTag("comment-entry")) { Text("进入评论") }
+                MBIconAction(
+                    icon = MBIcon.Comment,
+                    contentDescription = "进入评论",
+                    onClick = onOpen,
+                    tint = colors.brand,
+                    testTagName = "comment-entry",
+                )
             }
         }
     }

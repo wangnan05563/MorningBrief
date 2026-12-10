@@ -38,6 +38,10 @@ import com.morningbrief.core.model.ChannelType
 import com.morningbrief.core.model.Episode
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.morningbrief.core.designsystem.MBIconAction
+import com.morningbrief.core.designsystem.MBIcon
+import com.morningbrief.core.designsystem.MorningBriefDimensions
+import androidx.compose.ui.unit.dp
 
 /** 搜索页状态：避免「还没搜」和「搜了但为空」共用空列表而闪错误文案。 */
 private sealed interface SearchUiState {
@@ -116,7 +120,11 @@ fun SearchScreen(
                     .padding(horizontal = MorningBriefSpacing.lg, vertical = MorningBriefSpacing.md),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                TextButton(onClick = onBack) { Text("返回") }
+                MBIconAction(
+                    icon = MBIcon.Back,
+                    contentDescription = "返回",
+                    onClick = onBack,
+                )
                 Text("搜索", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             }
         }
@@ -132,7 +140,13 @@ fun SearchScreen(
                 placeholder = { Text("搜索节目标题、简介或文稿（1 字符起）") },
                 trailingIcon = {
                     if (query.isNotEmpty()) {
-                        TextButton(onClick = { query = "" }) { Text("清空") }
+                        MBIconAction(
+                            icon = MBIcon.Close,
+                            contentDescription = "清空搜索词",
+                            onClick = { query = "" },
+                            buttonSize = 40.dp,
+                            iconSize = MorningBriefDimensions.iconLg20,
+                        )
                     }
                 },
             )
@@ -174,9 +188,12 @@ fun SearchScreen(
                         fontWeight = FontWeight.SemiBold,
                     )
                     if (history.isNotEmpty()) {
-                        TextButton(onClick = { scope.launch { repository.clearSearchHistory() } }) {
-                            Text("清空历史")
-                        }
+                        MBIconAction(
+                            icon = MBIcon.Delete,
+                            contentDescription = "清空历史",
+                            onClick = { scope.launch { repository.clearSearchHistory() } },
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
             }
@@ -241,15 +258,14 @@ fun SearchScreen(
                                     .padding(horizontal = MorningBriefSpacing.lg),
                                 horizontalArrangement = Arrangement.Center,
                             ) {
-                                TextButton(
+                                MBIconAction(
+                                    icon = MBIcon.ArrowDown,
+                                    contentDescription = if (loadingMore) "加载中…" else "加载更多（每页 $SEARCH_PAGE_SIZE 条）",
                                     onClick = ::loadMore,
                                     enabled = !loadingMore,
-                                    modifier = Modifier
-                                        .minimumInteractiveComponentSize()
-                                        .testTag("search-load-more"),
-                                ) {
-                                    Text(if (loadingMore) "加载中…" else "加载更多（每页 $SEARCH_PAGE_SIZE 条）")
-                                }
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    testTagName = "search-load-more",
+                                )
                             }
                         }
                     }

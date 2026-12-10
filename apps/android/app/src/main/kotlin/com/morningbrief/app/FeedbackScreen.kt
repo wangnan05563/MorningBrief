@@ -34,6 +34,9 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.launch
+import com.morningbrief.core.designsystem.MBIconAction
+import com.morningbrief.core.designsystem.MBIconActionStyle
+import com.morningbrief.core.designsystem.MBIcon
 
 private val feedbackCategories = listOf("内容错误", "播放问题", "功能建议", "其他")
 
@@ -58,7 +61,11 @@ fun FeedbackScreen(container: AppDataContainer, onBack: () -> Unit) {
                 modifier = Modifier.fillMaxWidth().padding(horizontal = MorningBriefSpacing.lg, vertical = MorningBriefSpacing.md),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                TextButton(onClick = onBack) { Text("返回") }
+                MBIconAction(
+                    icon = MBIcon.Back,
+                    contentDescription = "返回",
+                    onClick = onBack,
+                )
                 Text("意见反馈", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             }
         }
@@ -92,7 +99,9 @@ fun FeedbackScreen(container: AppDataContainer, onBack: () -> Unit) {
                         placeholder = { Text("联系方式（可选，便于回访）") },
                         singleLine = true,
                     )
-                    Button(
+                    MBIconAction(
+                        icon = MBIcon.Send,
+                        contentDescription = "提交反馈",
                         onClick = {
                             val trimmed = text.trim()
                             if (trimmed.length < 10) {
@@ -135,8 +144,10 @@ fun FeedbackScreen(container: AppDataContainer, onBack: () -> Unit) {
                                 }
                             }
                         },
-                        modifier = Modifier.fillMaxWidth().testTag("feedback-submit"),
-                    ) { Text("提交反馈") }
+                        style = MBIconActionStyle.Pill,
+                        modifier = Modifier.fillMaxWidth(),
+                        testTagName = "feedback-submit",
+                    )
                     message?.let {
                         Text(it, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
                     }

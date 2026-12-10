@@ -63,6 +63,8 @@ import androidx.compose.ui.unit.dp
 import com.morningbrief.core.designsystem.LocalMorningBriefColors
 import com.morningbrief.core.designsystem.MBCoverArtwork
 import com.morningbrief.core.designsystem.MBIcon
+import com.morningbrief.core.designsystem.MBIconAction
+import com.morningbrief.core.designsystem.MBIconActionStyle
 import com.morningbrief.core.designsystem.MBIconButton
 import com.morningbrief.core.designsystem.MBIconVector
 import com.morningbrief.core.designsystem.MorningBriefDimensions
@@ -195,10 +197,13 @@ fun PlayerRoute(
                         .weight(1f)
                         .padding(start = MorningBriefSpacing.sm),
                 )
-                TextButton(
+                MBIconAction(
+                    icon = MBIcon.Car,
+                    contentDescription = "驾驶模式",
                     onClick = onDriveMode,
-                    modifier = Modifier.testTag("playerDriveButton"),
-                ) { Text("驾驶", color = colors.textSecondary) }
+                    testTagName = "playerDriveButton",
+                    tint = colors.textSecondary,
+                )
                 MBIconButton(
                     icon = MBIcon.Queue,
                     contentDescription = "打开收听计划，当前队列 ${state.queue.size} 条",
@@ -302,22 +307,16 @@ fun PlayerRoute(
                     onClick = controller::previous,
                     modifier = Modifier.testTag("playerPrevious"),
                 )
-                Button(
+                MBIconAction(
+                    icon = if (state.isPlaying) MBIcon.Pause else MBIcon.Play,
+                    contentDescription = if (state.isPlaying) "暂停" else "播放",
                     onClick = controller::toggle,
-                    modifier = Modifier
-                        .size(MorningBriefDimensions.playButton)
-                        .testTag("playerToggle"),
-                    shape = RoundedCornerShape(MorningBriefDimensions.cornerPill),
-                    contentPadding = PaddingValues(),
-                ) {
-                    Text(
-                        if (state.isPlaying) "暂停" else "播放",
-                        fontWeight = MorningBriefFontWeights.bold,
-                        style = MaterialTheme.typography.labelLarge,
-                        maxLines = 1,
-                        softWrap = false,
-                    )
-                }
+                    style = MBIconActionStyle.Pill,
+                    pillHeight = MorningBriefDimensions.playButton,
+                    pillMinWidth = MorningBriefDimensions.playButton,
+                    iconSize = MorningBriefDimensions.iconLg,
+                    testTagName = "playerToggle",
+                )
                 MBIconButton(
                     icon = MBIcon.Next,
                     contentDescription = "下一集",
@@ -396,14 +395,19 @@ fun PlayerRoute(
                             modifier = Modifier.testTag("playerErrorCode"),
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm)) {
-                            Button(
+                            MBIconAction(
+                                icon = MBIcon.Refresh,
+                                contentDescription = "重试",
                                 onClick = controller::retry,
-                                modifier = Modifier.testTag("playerRetry"),
-                            ) { Text("重试") }
-                            OutlinedButton(
+                                testTagName = "playerRetry",
+                            )
+                            MBIconAction(
+                                icon = MBIcon.Download,
+                                contentDescription = "查看下载",
                                 onClick = onOpenDownloads,
-                                modifier = Modifier.testTag("playerOpenDownloads"),
-                            ) { Text("查看下载") }
+                                style = MBIconActionStyle.Soft,
+                                testTagName = "playerOpenDownloads",
+                            )
                         }
                     }
                 }
@@ -501,10 +505,15 @@ fun PlayerRoute(
                         )
                     }
                 }
-                TextButton(onClick = {
-                    sleepMinutes = 0
-                    showSleep = false
-                }) { Text("关闭定时") }
+                MBIconAction(
+                    icon = MBIcon.Moon,
+                    contentDescription = "关闭定时",
+                    onClick = {
+                        sleepMinutes = 0
+                        showSleep = false
+                    },
+                    tint = colors.textSecondary,
+                )
             }
         }
     }
@@ -676,10 +685,13 @@ private fun ListeningPlanSheet(
                                     color = colors.textSecondary,
                                 )
                             }
-                            TextButton(
+                            MBIconAction(
+                                icon = MBIcon.Delete,
+                                contentDescription = "移除",
                                 onClick = { removeWithUndo(index) },
-                                modifier = Modifier.testTag("queueDelete-$index"),
-                            ) { Text("移除", color = colors.danger) }
+                                style = MBIconActionStyle.Danger,
+                                testTagName = "queueDelete-$index",
+                            )
                         }
                     }
                 }
@@ -705,7 +717,9 @@ private fun ListeningPlanSheet(
                             style = MaterialTheme.typography.bodySmall,
                             color = colors.textPrimary,
                         )
-                        TextButton(
+                        MBIconAction(
+                            icon = MBIcon.Undo,
+                            contentDescription = "撤销",
                             onClick = {
                                 controller.enqueue(undo.episode)
                                 val lastIndex = (controller.state.value.queue.size - 1).coerceAtLeast(0)
@@ -721,8 +735,9 @@ private fun ListeningPlanSheet(
                                     listState.animateScrollToItem(target)
                                 }
                             },
-                            modifier = Modifier.testTag("queueUndo"),
-                        ) { Text("撤销", color = colors.brand) }
+                            tint = colors.brand,
+                            testTagName = "queueUndo",
+                        )
                     }
                 }
             }
@@ -730,14 +745,22 @@ private fun ListeningPlanSheet(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
             ) {
-                OutlinedButton(
+                MBIconAction(
+                    icon = MBIcon.Delete,
+                    contentDescription = "清空计划",
                     onClick = { showClearConfirm = true },
-                    modifier = Modifier.weight(1f).testTag("queueClear"),
-                ) { Text("清空计划") }
-                Button(
-                    onClick = onDismiss,
+                    style = MBIconActionStyle.Soft,
+                    tint = colors.danger,
                     modifier = Modifier.weight(1f),
-                ) { Text("完成") }
+                    testTagName = "queueClear",
+                )
+                MBIconAction(
+                    icon = MBIcon.Check,
+                    contentDescription = "完成",
+                    onClick = onDismiss,
+                    style = MBIconActionStyle.Pill,
+                    modifier = Modifier.weight(1f),
+                )
             }
         }
     }

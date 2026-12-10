@@ -39,6 +39,9 @@ import com.morningbrief.core.model.Channel
 import com.morningbrief.core.model.ChannelType
 import com.morningbrief.core.model.Episode
 import kotlinx.coroutines.launch
+import com.morningbrief.core.designsystem.MBIconAction
+import com.morningbrief.core.designsystem.MBIconActionStyle
+import com.morningbrief.core.designsystem.MBIcon
 
 @Composable
 fun CourseScreen(
@@ -79,7 +82,11 @@ fun CourseScreen(
                     .padding(horizontal = MorningBriefSpacing.lg, vertical = MorningBriefSpacing.md),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                TextButton(onClick = onBack) { Text("返回") }
+                MBIconAction(
+                    icon = MBIcon.Back,
+                    contentDescription = "返回",
+                    onClick = onBack,
+                )
                 Text("课程与有声书", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             }
         }
@@ -160,9 +167,16 @@ fun CourseScreen(
                             )
                         }
                         Column(horizontalAlignment = Alignment.End) {
-                            TextButton(onClick = { onOpenEpisode(chapter.id) }) { Text("章节") }
+                            MBIconAction(
+                                icon = MBIcon.Reader,
+                                contentDescription = "打开章节",
+                                onClick = { onOpenEpisode(chapter.id) },
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
                             if (!offline) {
-                                TextButton(
+                                MBIconAction(
+                                    icon = if (downloadManager.isActive(chapter.id)) MBIcon.Pause else MBIcon.Download,
+                                    contentDescription = if (downloadManager.isActive(chapter.id)) "暂停下载" else "下载",
                                     onClick = {
                                         if (downloadManager.isActive(chapter.id)) {
                                             downloadManager.pause(chapter.id)
@@ -170,10 +184,8 @@ fun CourseScreen(
                                             downloadManager.enqueue(chapter.id)
                                         }
                                     },
-                                    modifier = Modifier.testTag("chapter-download-${chapter.id}"),
-                                ) {
-                                    Text(if (downloadManager.isActive(chapter.id)) "暂停" else "下载")
-                                }
+                                    testTagName = "chapter-download-${chapter.id}",
+                                )
                             }
                         }
                     }
@@ -221,12 +233,23 @@ private fun CourseHeader(
             LinearProgressIndicator(progress = { completion }, modifier = Modifier.fillMaxWidth())
             if (!offline) {
                 Row(horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm)) {
-                    Button(onClick = onDownloadAll, modifier = Modifier.weight(1f).testTag("course-download-all")) {
-                        Text("整课批量下载")
-                    }
-                    OutlinedButton(onClick = onPauseAll, modifier = Modifier.weight(1f).testTag("course-pause-all")) {
-                        Text("暂停全部")
-                    }
+                    MBIconAction(
+                        icon = MBIcon.Download,
+                        contentDescription = "整课批量下载",
+                        onClick = onDownloadAll,
+                        style = MBIconActionStyle.Pill,
+                        modifier = Modifier.weight(1f),
+                        testTagName = "course-download-all",
+                    )
+                    MBIconAction(
+                        icon = MBIcon.Pause,
+                        contentDescription = "暂停全部",
+                        onClick = onPauseAll,
+                        style = MBIconActionStyle.Soft,
+                        modifier = Modifier.weight(1f),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        testTagName = "course-pause-all",
+                    )
                 }
             } else {
                 Text(

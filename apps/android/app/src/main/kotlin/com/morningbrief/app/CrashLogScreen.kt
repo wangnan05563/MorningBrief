@@ -21,6 +21,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.morningbrief.core.designsystem.MorningBriefSpacing
+import com.morningbrief.core.designsystem.MBIconAction
+import com.morningbrief.core.designsystem.MBIconActionStyle
+import com.morningbrief.core.designsystem.MBIcon
 
 /** T06375：只读展示最近 3 份脱敏崩溃栈，可一键清除。 */
 @Composable
@@ -46,11 +49,19 @@ fun CrashLogScreen(onBack: () -> Unit) {
             }
         }
         item {
-            Button(
+            MBIconAction(
+                icon = MBIcon.Delete,
+                contentDescription = "清除全部崩溃记录",
                 onClick = { store.clear(); stacks = emptyList() },
+                style = MBIconActionStyle.Danger,
                 modifier = Modifier.fillMaxWidth(),
-            ) { Text("清除全部崩溃记录") }
-            TextButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text("返回") }
+            )
+            MBIconAction(
+                icon = MBIcon.Back,
+                contentDescription = "返回",
+                onClick = onBack,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }

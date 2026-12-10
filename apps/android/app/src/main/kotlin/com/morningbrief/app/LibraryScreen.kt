@@ -39,6 +39,9 @@ import com.morningbrief.core.designsystem.MorningBriefSpacing
 import com.morningbrief.core.model.DownloadedEpisode
 import com.morningbrief.core.model.Episode
 import kotlinx.coroutines.launch
+import com.morningbrief.core.designsystem.MBIconAction
+import com.morningbrief.core.designsystem.MBIconActionStyle
+import com.morningbrief.core.designsystem.MBIcon
 
 private const val DEFAULT_DOWNLOAD_QUOTA_BYTES = 2L * 1024 * 1024 * 1024
 private val DOWNLOAD_QUOTA_OPTIONS = listOf(
@@ -97,10 +100,11 @@ fun LibraryScreen(
                     .padding(horizontal = MorningBriefSpacing.lg, vertical = MorningBriefSpacing.md),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                TextButton(
+                MBIconAction(
+                    icon = MBIcon.Back,
+                    contentDescription = "返回",
                     onClick = onBack,
-                    modifier = Modifier.heightIn(min = 48.dp),
-                ) { Text("返回") }
+                )
                 Text(title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             }
         }
@@ -189,33 +193,36 @@ fun LibraryScreen(
                             }
                         }
                         if (kind == "downloads" && download != null) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm)) {
-                                TextButton(
+                            Row(horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.xs)) {
+                                MBIconAction(
+                                    icon = MBIcon.Reader,
+                                    contentDescription = "详情",
                                     onClick = { onOpenEpisode(episode.id) },
-                                    modifier = Modifier.heightIn(min = 48.dp),
-                                ) { Text("详情") }
+                                    tint = MaterialTheme.colorScheme.primary,
+                                )
                                 if (download.state == "FAILED" && !offline) {
-                                    TextButton(
+                                    MBIconAction(
+                                        icon = MBIcon.Refresh,
+                                        contentDescription = "重试下载",
                                         onClick = { scope.launch { downloadManager.enqueue(episode.id) } },
-                                        modifier = Modifier
-                                            .testTag("retry-download-${episode.id}")
-                                            .heightIn(min = 48.dp),
-                                    ) { Text("重试下载") }
+                                        testTagName = "retry-download-${episode.id}",
+                                    )
                                 }
                                 if (download.state == "PAUSED" && !offline) {
-                                    TextButton(
+                                    MBIconAction(
+                                        icon = MBIcon.Download,
+                                        contentDescription = "继续下载",
                                         onClick = { scope.launch { downloadManager.enqueue(episode.id) } },
-                                        modifier = Modifier
-                                            .testTag("resume-download-${episode.id}")
-                                            .heightIn(min = 48.dp),
-                                    ) { Text("继续下载") }
+                                        testTagName = "resume-download-${episode.id}",
+                                    )
                                 }
-                                TextButton(
+                                MBIconAction(
+                                    icon = MBIcon.Delete,
+                                    contentDescription = deleteDownloadLabel(download.state),
                                     onClick = { scope.launch { downloadManager.delete(episode.id) } },
-                                    modifier = Modifier
-                                        .testTag("delete-download-${episode.id}")
-                                        .heightIn(min = 48.dp),
-                                ) { Text(deleteDownloadLabel(download.state)) }
+                                    style = MBIconActionStyle.Danger,
+                                    testTagName = "delete-download-${episode.id}",
+                                )
                             }
                         }
                     }

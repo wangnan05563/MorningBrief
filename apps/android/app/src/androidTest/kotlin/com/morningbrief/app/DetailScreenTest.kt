@@ -18,6 +18,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.unit.Density
 import com.morningbrief.core.designsystem.MorningBriefTheme
 import com.morningbrief.core.model.Channel
@@ -242,7 +243,7 @@ class DetailScreenTest {
         rule.onNodeWithTag("detail-tab-script").performScrollTo().performClick()
         rule.onNodeWithTag("detail-script-toggle").performScrollTo().performClick()
         rule.onNodeWithText("第二段文稿：生成式内容标识要求发布，平台需要补齐审核与投诉通道。").assertExists()
-        rule.onNodeWithText("收起文稿").assertExists()
+        rule.onNodeWithContentDescription("收起文稿").assertExists()
     }
 
     @Test

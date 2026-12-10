@@ -41,6 +41,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.morningbrief.core.designsystem.MorningBriefColors
 import com.morningbrief.core.designsystem.MorningBriefSpacing
+import com.morningbrief.core.designsystem.MBIconAction
+import com.morningbrief.core.designsystem.MBIcon
 
 /**
  * T07172：首启只保留「隐私同意 → 产品价值走马灯」两步，完成或跳过都直达首页。
@@ -91,15 +93,16 @@ fun OnboardingScreen(
             ) {
                 BrandMark()
                 if (step == 1) {
-                    TextButton(
+                    MBIconAction(
+                        icon = MBIcon.Next,
+                        contentDescription = "跳过",
                         onClick = {
                             onEvent("onboarding_step", mapOf("step" to "1", "action" to "skip"))
                             finish()
                         },
-                        modifier = Modifier.testTag("onboardingSkip"),
-                    ) {
-                        Text("跳过")
-                    }
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        testTagName = "onboardingSkip",
+                    )
                 }
             }
 

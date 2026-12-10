@@ -107,7 +107,7 @@ class AcceptanceT06567Test {
         rule.onNodeWithTag("home-channels").performScrollToNode(hasText("科技前沿"))
         rule.onNodeWithText("科技前沿").assertExists()
         rule.onNodeWithText(hero.title).assertIsDisplayed()
-        rule.onNodeWithText("开始听这期").assertIsDisplayed()
+        rule.onNodeWithContentDescription("开始听这期").assertIsDisplayed()
         rule.onNodeWithTag("home-feed").performScrollToNode(hasText("继续收听"))
         rule.onNodeWithText("继续收听").assertIsDisplayed()
         rule.onNodeWithTag("home-feed").performScrollToNode(hasText("今日速览"))

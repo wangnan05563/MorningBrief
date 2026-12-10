@@ -41,6 +41,8 @@ import com.morningbrief.core.designsystem.MorningBriefSpacing
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.morningbrief.core.designsystem.MBIconAction
+import com.morningbrief.core.designsystem.MBIconActionStyle
 
 @Composable
 fun LegalScreen(
@@ -172,13 +174,16 @@ fun LegalScreen(
                         )
                     }
                     item {
-                        Button(
+                        MBIconAction(
+                            icon = MBIcon.Delete,
+                            contentDescription = "删除本地数据",
                             onClick = { confirmDelete = true },
+                            style = MBIconActionStyle.Danger,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = MorningBriefDimensions.pagePadding)
-                                .testTag("delete-local-data"),
-                        ) { Text("删除本地数据") }
+                                .padding(horizontal = MorningBriefDimensions.pagePadding),
+                            testTagName = "delete-local-data",
+                        )
                     }
                 }
                 "terms" -> {
@@ -217,13 +222,16 @@ fun LegalScreen(
                         )
                     }
                     item {
-                        Button(
+                        MBIconAction(
+                            icon = MBIcon.Delete,
+                            contentDescription = "删除我的本地数据",
                             onClick = { confirmDelete = true },
+                            style = MBIconActionStyle.Danger,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = MorningBriefDimensions.pagePadding)
-                                .testTag("delete-all-data"),
-                        ) { Text("删除我的本地数据") }
+                                .padding(horizontal = MorningBriefDimensions.pagePadding),
+                            testTagName = "delete-all-data",
+                        )
                     }
                 }
             }

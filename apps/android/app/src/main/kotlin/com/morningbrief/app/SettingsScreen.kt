@@ -73,6 +73,7 @@ import com.morningbrief.core.designsystem.MBShortArrow
 import com.morningbrief.core.designsystem.MorningBriefDimensions
 import com.morningbrief.core.designsystem.MorningBriefSpacing
 import kotlinx.coroutines.launch
+import com.morningbrief.core.designsystem.MBIconAction
 
 @Composable
 fun SettingsScreen(
@@ -513,7 +514,9 @@ fun SettingsScreen(
                                 modifier = Modifier.weight(1f),
                                 style = MaterialTheme.typography.bodyMedium,
                             )
-                            TextButton(
+                            MBIconAction(
+                                icon = MBIcon.ArrowUp,
+                                contentDescription = "上移",
                                 onClick = {
                                     saveLayout(
                                         draftOrder.toMutableList().apply { add(index - 1, removeAt(index)) },
@@ -521,12 +524,11 @@ fun SettingsScreen(
                                     )
                                 },
                                 enabled = !savingLayout && index > 0,
-                                contentPadding = PaddingValues(0.dp),
-                                modifier = Modifier
-                                    .size(48.dp)
-                                    .testTag("home-module-up-$id"),
-                            ) { Text("↑") }
-                            TextButton(
+                                testTagName = "home-module-up-$id",
+                            )
+                            MBIconAction(
+                                icon = MBIcon.ArrowDown,
+                                contentDescription = "下移",
                                 onClick = {
                                     saveLayout(
                                         draftOrder.toMutableList().apply { add(index + 1, removeAt(index)) },
@@ -534,11 +536,8 @@ fun SettingsScreen(
                                     )
                                 },
                                 enabled = !savingLayout && index < draftOrder.lastIndex,
-                                contentPadding = PaddingValues(0.dp),
-                                modifier = Modifier
-                                    .size(48.dp)
-                                    .testTag("home-module-down-$id"),
-                            ) { Text("↓") }
+                                testTagName = "home-module-down-$id",
+                            )
                             Switch(
                                 checked = id !in draftHidden,
                                 enabled = !savingLayout,

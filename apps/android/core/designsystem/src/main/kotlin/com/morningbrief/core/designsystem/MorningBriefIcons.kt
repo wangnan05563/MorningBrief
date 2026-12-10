@@ -31,6 +31,8 @@ enum class MBVector {
     Download, Heart, Comment, Queue, Chevron, ChevronDown, Reorder, Reader, Headphones,
     Clock, Book, Chart, Grid, Star,
     Check, Plus, Settings,
+    // T08732：按钮图标化补齐的动作图标（仍为 24dp/2dp 线性，保持同一视觉族）。
+    Delete, Send, Edit, Share, Home, Info, ArrowUp, ArrowDown, Key, Speaker, Moon, Car, Undo,
 }
 
 object MBIcon {
@@ -62,6 +64,19 @@ object MBIcon {
     val Check = MBVector.Check
     val Plus = MBVector.Plus
     val Settings = MBVector.Settings
+    val Delete = MBVector.Delete
+    val Send = MBVector.Send
+    val Edit = MBVector.Edit
+    val Share = MBVector.Share
+    val Home = MBVector.Home
+    val Info = MBVector.Info
+    val ArrowUp = MBVector.ArrowUp
+    val ArrowDown = MBVector.ArrowDown
+    val Key = MBVector.Key
+    val Speaker = MBVector.Speaker
+    val Moon = MBVector.Moon
+    val Car = MBVector.Car
+    val Undo = MBVector.Undo
 }
 
 @Composable
@@ -311,10 +326,117 @@ fun MBIconVector(
                     )
                 }
             }
+            MBVector.Delete -> {
+                line(0.2f, 0.3f, 0.8f, 0.3f, thin)
+                line(0.4f, 0.3f, 0.43f, 0.2f, thin)
+                line(0.43f, 0.2f, 0.57f, 0.2f, thin)
+                line(0.57f, 0.2f, 0.6f, 0.3f, thin)
+                line(0.3f, 0.3f, 0.34f, 0.82f, thin)
+                line(0.34f, 0.82f, 0.66f, 0.82f, thin)
+                line(0.66f, 0.82f, 0.7f, 0.3f, thin)
+                line(0.45f, 0.42f, 0.46f, 0.7f, thin)
+                line(0.55f, 0.42f, 0.54f, 0.7f, thin)
+            }
+            MBVector.Send -> {
+                val path = Path().apply {
+                    moveTo(w * 0.18f, h * 0.5f)
+                    lineTo(w * 0.84f, h * 0.2f)
+                    lineTo(w * 0.62f, h * 0.82f)
+                    lineTo(w * 0.5f, h * 0.58f)
+                    close()
+                }
+                drawPath(path, color, style = Stroke(stroke))
+                line(0.5f, 0.58f, 0.84f, 0.2f, thin)
+            }
+            MBVector.Edit -> {
+                line(0.24f, 0.76f, 0.3f, 0.58f, thin)
+                line(0.3f, 0.58f, 0.68f, 0.2f, thin)
+                line(0.68f, 0.2f, 0.8f, 0.32f, thin)
+                line(0.8f, 0.32f, 0.42f, 0.7f, thin)
+                line(0.42f, 0.7f, 0.24f, 0.76f, thin)
+            }
+            MBVector.Share -> {
+                drawCircle(color, w * 0.07f, Offset(w * 0.26f, h * 0.5f), style = Stroke(thin))
+                drawCircle(color, w * 0.07f, Offset(w * 0.7f, h * 0.26f), style = Stroke(thin))
+                drawCircle(color, w * 0.07f, Offset(w * 0.7f, h * 0.74f), style = Stroke(thin))
+                line(0.33f, 0.46f, 0.63f, 0.3f, thin)
+                line(0.33f, 0.54f, 0.63f, 0.7f, thin)
+            }
+            MBVector.Home -> {
+                line(0.2f, 0.5f, 0.5f, 0.22f)
+                line(0.5f, 0.22f, 0.8f, 0.5f)
+                line(0.28f, 0.46f, 0.28f, 0.8f, thin)
+                line(0.72f, 0.46f, 0.72f, 0.8f, thin)
+                line(0.28f, 0.8f, 0.72f, 0.8f, thin)
+                line(0.44f, 0.8f, 0.44f, 0.6f, thin)
+                line(0.56f, 0.8f, 0.56f, 0.6f, thin)
+            }
+            MBVector.Info -> {
+                drawCircle(color, w * 0.32f, Offset(w * 0.5f, h * 0.5f), style = Stroke(stroke))
+                line(0.5f, 0.44f, 0.5f, 0.68f, thin)
+                drawCircle(color, w * 0.028f, Offset(w * 0.5f, h * 0.33f))
+            }
+            MBVector.ArrowUp -> {
+                line(0.5f, 0.78f, 0.5f, 0.22f)
+                line(0.5f, 0.22f, 0.32f, 0.4f, thin)
+                line(0.5f, 0.22f, 0.68f, 0.4f, thin)
+            }
+            MBVector.ArrowDown -> {
+                line(0.5f, 0.22f, 0.5f, 0.78f)
+                line(0.5f, 0.78f, 0.32f, 0.6f, thin)
+                line(0.5f, 0.78f, 0.68f, 0.6f, thin)
+            }
+            MBVector.Key -> {
+                drawCircle(color, w * 0.14f, Offset(w * 0.34f, h * 0.42f), style = Stroke(stroke))
+                line(0.44f, 0.52f, 0.78f, 0.78f, thin)
+                line(0.64f, 0.68f, 0.72f, 0.6f, thin)
+                line(0.72f, 0.74f, 0.8f, 0.66f, thin)
+            }
+            MBVector.Speaker -> {
+                val path = Path().apply {
+                    moveTo(w * 0.2f, h * 0.4f)
+                    lineTo(w * 0.36f, h * 0.4f)
+                    lineTo(w * 0.54f, h * 0.24f)
+                    lineTo(w * 0.54f, h * 0.76f)
+                    lineTo(w * 0.36f, h * 0.6f)
+                    lineTo(w * 0.2f, h * 0.6f)
+                    close()
+                }
+                drawPath(path, color, style = Stroke(thin))
+                drawArc(color, -55f, 110f, false, Offset(w * 0.5f, h * 0.3f), Size(w * 0.3f, h * 0.4f), style = Stroke(thin))
+            }
+            MBVector.Moon -> {
+                val path = Path().apply {
+                    moveTo(w * 0.62f, h * 0.2f)
+                    cubicTo(w * 0.3f, h * 0.26f, w * 0.26f, h * 0.74f, w * 0.62f, h * 0.8f)
+                    cubicTo(w * 0.44f, h * 0.66f, w * 0.44f, h * 0.34f, w * 0.62f, h * 0.2f)
+                    close()
+                }
+                drawPath(path, color, style = Stroke(thin))
+            }
+            MBVector.Car -> {
+                line(0.22f, 0.66f, 0.22f, 0.48f, thin)
+                line(0.22f, 0.48f, 0.34f, 0.34f, thin)
+                line(0.34f, 0.34f, 0.66f, 0.34f, thin)
+                line(0.66f, 0.34f, 0.78f, 0.48f, thin)
+                line(0.78f, 0.48f, 0.78f, 0.66f, thin)
+                line(0.78f, 0.66f, 0.22f, 0.66f, thin)
+                drawCircle(color, w * 0.06f, Offset(w * 0.34f, h * 0.7f), style = Stroke(thin))
+                drawCircle(color, w * 0.06f, Offset(w * 0.66f, h * 0.7f), style = Stroke(thin))
+            }
+            MBVector.Undo -> {
+                drawArc(color, 150f, 240f, false, Offset(w * 0.2f, h * 0.26f), Size(w * 0.6f, h * 0.5f), style = Stroke(stroke))
+                line(0.2f, 0.42f, 0.2f, 0.62f, thin)
+                line(0.2f, 0.62f, 0.4f, 0.62f, thin)
+            }
         }
     }
 }
 
+/**
+ * T08732：历史图标按钮入口保留，内部统一走 [MBIconAction]，
+ * 使既有调用点自动获得按压缩放与 ripple，不再各页各写一套。
+ */
 @Composable
 fun MBIconButton(
     icon: MBVector,
@@ -323,12 +445,12 @@ fun MBIconButton(
     modifier: Modifier = Modifier,
     color: Color = LocalMorningBriefColors.current.textPrimary,
 ) {
-    Box(
-        modifier = modifier
-            .size(48.dp)
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        MBIconVector(icon = icon, color = color, contentDescription = contentDescription)
-    }
+    MBIconAction(
+        icon = icon,
+        contentDescription = contentDescription,
+        onClick = onClick,
+        modifier = modifier,
+        style = MBIconActionStyle.Plain,
+        tint = color,
+    )
 }

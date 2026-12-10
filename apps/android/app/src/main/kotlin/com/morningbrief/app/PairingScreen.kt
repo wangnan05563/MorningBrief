@@ -34,6 +34,9 @@ import com.morningbrief.core.data.SettingsRepository
 import com.morningbrief.core.designsystem.MorningBriefSpacing
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.morningbrief.core.designsystem.MBIconAction
+import com.morningbrief.core.designsystem.MBIconActionStyle
+import com.morningbrief.core.designsystem.MBIcon
 
 @Composable
 fun PairingScreen(
@@ -74,7 +77,11 @@ fun PairingScreen(
             .padding(MorningBriefSpacing.lg),
         verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.md),
     ) {
-        TextButton(onClick = onBack) { Text("返回") }
+        MBIconAction(
+            icon = MBIcon.Back,
+            contentDescription = "返回",
+            onClick = onBack,
+        )
         Text("配对码登录", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
         Text(
             "在小程序「设备绑定」中输入下方 6 位码。配对码 120 秒内有效。",
@@ -105,31 +112,31 @@ fun PairingScreen(
                 }
             }
         }
-        Button(
+        MBIconAction(
+            icon = if (session == null) MBIcon.Plus else MBIcon.Refresh,
+            contentDescription = if (session == null) "生成配对码" else "重新生成",
             onClick = {
                 outcome = null
                 error = null
                 session = store.createSession()
                 remainingMs = 120_000L
             },
-            modifier = Modifier
-                .fillMaxWidth()
-                .testTag("pairing-generate"),
-        ) {
-            Text(if (session == null) "生成配对码" else "重新生成")
-        }
+            style = MBIconActionStyle.Pill,
+            modifier = Modifier.fillMaxWidth(),
+            testTagName = "pairing-generate",
+        )
         if (BuildConfig.DEBUG) {
-            OutlinedButton(
+            MBIconAction(
+                icon = MBIcon.Check,
+                contentDescription = "调试：模拟小程序已确认",
                 onClick = {
-                    val current = session ?: return@OutlinedButton
+                    val current = session ?: return@MBIconAction
                     store.simulatePeerConfirm(current.code, engine.demoSnapshot())
                 },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("pairing-simulate"),
-            ) {
-                Text("调试：模拟小程序已确认")
-            }
+                style = MBIconActionStyle.Soft,
+                modifier = Modifier.fillMaxWidth(),
+                testTagName = "pairing-simulate",
+            )
         }
         outcome?.let { result ->
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {

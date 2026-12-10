@@ -73,6 +73,8 @@ import com.morningbrief.core.designsystem.MBCoverPlaceholder
 import com.morningbrief.core.designsystem.MBHeroCard
 import com.morningbrief.core.designsystem.mbSharedBounds
 import com.morningbrief.core.designsystem.MBIcon
+import com.morningbrief.core.designsystem.MBIconAction
+import com.morningbrief.core.designsystem.MBIconActionStyle
 import com.morningbrief.core.designsystem.MBIconButton
 import com.morningbrief.core.designsystem.MBIconVector
 import com.morningbrief.core.designsystem.MBOfflineBanner
@@ -371,18 +373,14 @@ fun HomeScreen(
                     }
                 }
                 item(key = "home-listening-plan") {
-                    TextButton(
+                    MBIconAction(
+                        icon = MBIcon.Queue,
+                        contentDescription = if (queueSize > 0) "查看收听计划，共 $queueSize 条" else "查看收听计划",
                         onClick = onOpenListeningPlan,
-                        modifier = Modifier
-                            .heightIn(min = MorningBriefDimensions.capsuleTouch)
-                            .padding(horizontal = MorningBriefDimensions.pagePadding)
-                            .testTag("home-listening-plan"),
-                    ) {
-                        Text(
-                            if (queueSize > 0) "查看收听计划 · $queueSize 条" else "查看收听计划",
-                            color = colors.brand,
-                        )
-                    }
+                        modifier = Modifier.padding(horizontal = MorningBriefDimensions.pagePadding),
+                        tint = colors.brand,
+                        testTagName = "home-listening-plan",
+                    )
                 }
             }
                     HomeModuleIds.Briefs -> if (state.briefs.isNotEmpty() && HomeModuleIds.Briefs !in state.homeHiddenModules) {
@@ -537,31 +535,25 @@ private fun PreferenceCard(
                     )
                 }
             }
-            Button(
+            MBIconAction(
+                icon = MBIcon.Check,
+                contentDescription = if (selected.isEmpty()) "先选一个频道" else "保存，让首页更懂我",
                 onClick = { onSave(selected) },
                 enabled = selected.isNotEmpty(),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(MorningBriefDimensions.capsuleTouch)
-                    .testTag("preference-save"),
-                colors = ButtonDefaults.buttonColors(containerColor = colors.brand),
-            ) {
-                Text(if (selected.isEmpty()) "先选一个频道" else "保存，让首页更懂我")
-            }
-            TextButton(
+                style = MBIconActionStyle.Pill,
+                pillHeight = MorningBriefDimensions.capsuleTouch,
+                pillMinWidth = 224.dp,
+                iconSize = MorningBriefDimensions.iconLg20,
+                testTagName = "preference-save",
+            )
+            MBIconAction(
+                icon = MBIcon.Close,
+                contentDescription = "先随便看看",
                 onClick = onSkip,
-                modifier = Modifier
-                    .align(Alignment.CenterHorizontally)
-                    .heightIn(min = MorningBriefDimensions.capsuleTouch)
-                    .testTag("preference-skip"),
-                contentPadding = PaddingValues(horizontal = MorningBriefSpacing.md),
-            ) {
-                Text(
-                    text = "先随便看看",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = colors.textSecondary,
-                )
-            }
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+                tint = colors.textSecondary,
+                testTagName = "preference-skip",
+            )
         }
     }
 }
@@ -872,24 +864,17 @@ private fun HeroCard(
                     modifier = Modifier.testTag("hero-reason"),
                 )
                 Spacer(Modifier.height(MorningBriefSpacing.xxs))
-                Row(
-                    modifier = Modifier
-                        .heightIn(min = MorningBriefDimensions.capsuleTouch)
-                        .clip(RoundedCornerShape(MorningBriefDimensions.cornerPill))
-                        .background(colors.heroInk)
-                        .clickable(onClick = onPlay)
-                        .padding(horizontal = MorningBriefSpacing.md, vertical = MorningBriefSpacing.xs)
-                        .testTag("hero-cta"),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.xs),
-                ) {
-                    MBIconVector(icon = MBIcon.Play, color = colors.heroStart, size = MorningBriefDimensions.iconMd)
-                    Text(
-                        text = "开始听这期",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = colors.heroStart,
-                    )
-                }
+                MBIconAction(
+                    icon = MBIcon.Play,
+                    contentDescription = "开始听这期",
+                    onClick = onPlay,
+                    style = MBIconActionStyle.Pill,
+                    pillHeight = MorningBriefDimensions.capsuleTouch,
+                    pillMinWidth = 56.dp,
+                    container = colors.heroInk,
+                    tint = colors.heroStart,
+                    testTagName = "hero-cta",
+                )
             }
             EpisodeArtwork(
                 episode = episode,
