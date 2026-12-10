@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- MorningBrief 二期品牌标识 · 生成脚本 apps/android/branding/v2/gen-logo-v2.py -->
+  <rect width="512" height="512" rx="112" fill="#3F6C8F"/>
+  <g fill="#F5C16C" stroke="#F5C16C" stroke-width="9" stroke-linecap="round">
+  <circle cx="256" cy="200" r="56" stroke="none"/>
+  <line x1="195.4" y1="165.0" x2="179.8" y2="156.0" />
+  <line x1="221.0" y1="139.4" x2="212.0" y2="123.8" />
+  <line x1="256.0" y1="130.0" x2="256.0" y2="112.0" />
+  <line x1="291.0" y1="139.4" x2="300.0" y2="123.8" />
+  <line x1="316.6" y1="165.0" x2="332.2" y2="156.0" />
+  </g>
+  <path d="M252,308 C208,292 144,288 104,282 L104,344 C158,358 212,378 252,396 Z" fill="#FFFFFF"/>
+  <path d="M260,308 C304,292 368,288 408,282 L408,344 C354,358 300,378 260,396 Z" fill="#FFFFFF"/>
+  <g stroke="#3F6C8F" stroke-width="7" stroke-linecap="round">
+    <line x1="124" y1="324" x2="212" y2="322"/>
+    <line x1="124" y1="344" x2="184" y2="342"/>
+    <line x1="388" y1="324" x2="300" y2="322"/>
+    <line x1="388" y1="344" x2="328" y2="342"/>
+  </g>
+</svg>

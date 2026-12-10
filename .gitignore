@@ -377,3 +377,14 @@ apps/admin-web/playwright.sonar.config.mjs
 # 本机 OTA 分发产物（大文件，不入库）
 backend/data/ota/
 
+# ---------- Android 品牌标识 v2 过程/可重建产物 2026-12-11 ----------
+# gen-logo-v2.py 重跑会重写 preview/；_ 前缀是调试探针，不入库
+apps/android/branding/v2/preview/_*.png
+# 3072 版由 1536 原生渲染经 Lanczos 插值 + 轻锐化得到，可重建；
+# 只保留 1536 原生渲染与 1024 参考图，避免仓库多背 5.6MB
+apps/android/branding/v2/3d/fur-render-primary-3072.png
+
+
+# 设计过程临时稿（_ 前缀对比图/测试图，不入库）
+apps/android/branding/v2/preview/_*
+

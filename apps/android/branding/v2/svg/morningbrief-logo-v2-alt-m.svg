@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- MorningBrief 二期品牌标识 · 生成脚本 apps/android/branding/v2/gen-logo-v2.py -->
+  <rect width="512" height="512" rx="112" fill="#3F6C8F"/>
+  <path d="M140,380 L140,206 L256,330 L372,206 L372,380" fill="none" stroke="#FFFFFF" stroke-width="60" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#F5C16C" stroke="#F5C16C" stroke-width="9" stroke-linecap="round">
+  <circle cx="256" cy="182" r="38" stroke="none"/>
+  <line x1="220.6" y1="146.6" x2="209.3" y2="135.3" />
+  <line x1="256.0" y1="132.0" x2="256.0" y2="116.0" />
+  <line x1="291.4" y1="146.6" x2="302.7" y2="135.3" />
+  </g>
+</svg>
