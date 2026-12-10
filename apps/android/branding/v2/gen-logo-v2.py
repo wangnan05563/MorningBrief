@@ -365,6 +365,15 @@ def main():
 
     board().save(os.path.join(PREVIEW_DIR, "logo-v2-board.png"))
     grid_sheet().save(os.path.join(PREVIEW_DIR, "primary-grid.png"))
+
+    # 3D 大幅面稿：由原生 1536 渲染重采样，可重复执行（不入库，见 .gitignore）
+    native = os.path.join(RENDER_DIR, "fur-render-primary-1536.png")
+    if os.path.exists(native):
+        src = Image.open(native).convert("RGB")
+        big = src.resize((src.width * 2, src.height * 2), Image.LANCZOS)
+        big = big.filter(ImageFilter.UnsharpMask(radius=2.2, percent=55, threshold=2))
+        big.save(os.path.join(RENDER_DIR, "fur-render-primary-3072.png"))
+        print("3d upscale:", big.size)
     print("done:", HERE)
 
 

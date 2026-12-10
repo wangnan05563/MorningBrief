@@ -384,7 +384,3 @@ apps/android/branding/v2/preview/_*.png
 # 只保留 1536 原生渲染与 1024 参考图，避免仓库多背 5.6MB
 apps/android/branding/v2/3d/fur-render-primary-3072.png
 
-
-# 设计过程临时稿（_ 前缀对比图/测试图，不入库）
-apps/android/branding/v2/preview/_*
-
