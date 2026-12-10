@@ -1,4 +1,4 @@
-#requires -Version 5.1
+﻿#requires -Version 5.1
 <#
 .SYNOPSIS
     MorningBrief Android 发布脚本：构建、校验、GitHub/COS 双通道发布、失败回滚。
@@ -156,7 +156,15 @@ function Resolve-Jdk17 {
         $jdkRoot = $candidate.Trim('"').TrimEnd('\')
         $java = Join-Path $jdkRoot 'bin\java.exe'
         if (-not (Test-Path -LiteralPath $java)) { continue }
-        $version = (& $java -version 2>&1 | Out-String)
+        # Windows PowerShell 5.1 在 $ErrorActionPreference='Stop' 下会把 java -version 的
+        # stderr 当成 NativeCommandError 直接终止脚本；此处临时放宽该作用域设置。
+        $prevEap = $ErrorActionPreference
+        $ErrorActionPreference = 'Continue'
+        try {
+            $version = (& $java -version 2>&1 | Out-String)
+        } finally {
+            $ErrorActionPreference = $prevEap
+        }
         if ($version -match 'version "17\.') { return $jdkRoot }
     }
     return ''
