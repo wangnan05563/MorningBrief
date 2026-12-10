@@ -18,13 +18,13 @@ class ServerDiscoveryEnvironmentTest {
             val discovery = ServerDiscovery(
                 store = MemoryStore(),
                 isDebugBuild = true,
-                prodBaseUrls = listOf(prodServer.url("/api/v1/").toString()),
+                prodBaseUrls = listOf("http://localhost:${prodServer.port}/api/v1/"),
                 allowProdFallbackInDebug = false,
-                testBaseUrl = testServer.url("/api/v1/").toString(),
+                testBaseUrl = "http://localhost:${testServer.port}/api/v1/",
             )
 
             val winner = discovery.discover()
-            assertEquals(testServer.url("/api/v1/").toString(), winner)
+            assertEquals("http://localhost:${testServer.port}/api/v1/", winner)
             assertEquals(1, testServer.requestCount)
             assertEquals(0, prodServer.requestCount)
         } finally {
@@ -43,14 +43,15 @@ class ServerDiscoveryEnvironmentTest {
             val discovery = ServerDiscovery(
                 store = MemoryStore(),
                 isDebugBuild = true,
-                prodBaseUrls = listOf(prodServer.url("/api/v1/").toString()),
+                prodBaseUrls = listOf("http://localhost:${prodServer.port}/api/v1/"),
                 allowProdFallbackInDebug = true,
-                testBaseUrl = testServer.url("/api/v1/").toString(),
+                testBaseUrl = "http://localhost:${testServer.port}/api/v1/",
             )
 
             val winner = discovery.discover()
-            assertEquals(prodServer.url("/api/v1/").toString(), winner)
-            assertEquals(1, prodServer.requestCount)
+            assertEquals("http://localhost:${prodServer.port}/api/v1/", winner)
+            // 引导地址探测 1 次 + 生产候选 /episodes/today 探测 1 次
+            assertEquals(2, prodServer.requestCount)
         } finally {
             testServer.shutdown()
             prodServer.shutdown()

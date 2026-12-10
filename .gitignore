@@ -373,3 +373,7 @@ apps/admin-web/playwright.sonar.config.mjs
 # 任务清单缓存、回传草稿与设备 dump 均为一次性过程文件，不入库
 .mtask-cache/
 .mtask-helper.py
+
+# 本机 OTA 分发产物（大文件，不入库）
+backend/data/ota/
+

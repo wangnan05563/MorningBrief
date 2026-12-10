@@ -70,6 +70,7 @@ class ServerDiscoveryCandidateFallbackTest {
                 store = FakeStore(),
                 isDebugBuild = true,
                 prodBaseUrls = listOf(deadBase, aliveBase),
+                allowProdFallbackInDebug = true,
             )
 
             val result = discovery.discover()
