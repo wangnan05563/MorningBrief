@@ -300,21 +300,19 @@ private fun DetailTopBar(
         },
         trailing = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = "分享",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = LocalMorningBriefColors.current.brand,
-                    modifier = Modifier
-                        .heightIn(min = MorningBriefDimensions.capsuleTouch)
-                        .clickable(enabled = shareTitle != null) {
-                            val send = Intent(Intent.ACTION_SEND).apply {
-                                type = "text/plain"
-                                putExtra(Intent.EXTRA_SUBJECT, shareTitle.orEmpty())
-                                putExtra(Intent.EXTRA_TEXT, shareText.orEmpty())
-                            }
-                            context.startActivity(Intent.createChooser(send, "分享节目"))
+                MBIconAction(
+                    icon = MBIcon.Share,
+                    contentDescription = "分享",
+                    onClick = {
+                        val send = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_SUBJECT, shareTitle.orEmpty())
+                            putExtra(Intent.EXTRA_TEXT, shareText.orEmpty())
                         }
-                        .padding(horizontal = MorningBriefSpacing.md, vertical = MorningBriefSpacing.xs),
+                        context.startActivity(Intent.createChooser(send, "分享节目"))
+                    },
+                    style = MBIconActionStyle.Plain,
+                    enabled = shareTitle != null,
                 )
                 Box {
                     var moreExpanded by remember { mutableStateOf(false) }
