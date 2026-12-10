@@ -1592,6 +1592,16 @@ def create_app() -> FastAPI:  # NOSONAR
     avatar_dir.mkdir(parents=True, exist_ok=True)
     app.mount("/avatars", StaticFiles(directory=str(avatar_dir)), name="avatars")
 
+    # T06375：应用内更新清单与 APK 的发布目录（/ota/update-manifest.json）。
+    # 发布时把签名 APK 与远端清单写入 data/ota；目录为空时仅返回 404，不影响主站。
+    try:
+        from app.paths import resolve_data_dir
+        ota_dir = Path(resolve_data_dir()) / "ota"
+    except Exception:
+        ota_dir = Path("data/ota")
+    ota_dir.mkdir(parents=True, exist_ok=True)
+    app.mount("/ota", CORSStaticFiles(directory=str(ota_dir)), name="ota")
+
     # 挂载前端 SPA（B 端运营后台）
     # 路径区分模式（Tailscale Funnel /news/ 前缀）下需同时支持两种访问：
     # 1. Funnel 转发：前缀已剥离，后端收到 /assets/x.js、/review 等原路径

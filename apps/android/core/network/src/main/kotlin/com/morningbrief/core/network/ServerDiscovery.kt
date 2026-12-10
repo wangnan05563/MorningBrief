@@ -21,16 +21,17 @@ import java.util.concurrent.TimeUnit
  * 候选优先级（去重后并行竞速，第一个可达即采用）：
  * 1. 用户手动配置（设置项持久化，仅 debug）
  * 2. 上一次探测成功的地址（冷启动复用，省一次广播）
- * 3. 局域网推断：本机 IP 前三段 + 常见主机号后缀（[lanIpCandidates] 由宿主注入）
- * 4. 从公网候选的 `/api/health` 拉取 `lan_ips`，用这些 IP 构建局域网候选
- *    （真机调试模式下手机拿不到电脑 IP 是最常见根因，后端健康检查正好携带）
- * 5. 公网候选 [ApiEnvironment.PROD_BASE_URLS]（按配置顺序并行竞速）
+ * 3. 测试链路（仅 debug，默认 http://127.0.0.1:8000/api/v1/，可构建参数覆盖）
+ * 4. 局域网推断：本机 IP 前三段 + 常见主机号后缀（[lanIpCandidates] 由宿主注入）
+ * 5. 从公网候选的 `/api/health` 拉取 `lan_ips`，用这些 IP 构建局域网候选
+ *    （仅在显式允许 debug 生产兜底时执行，避免测试流量触达生产）
+ * 6. 公网候选 [ApiEnvironment.PROD_BASE_URLS]（release 必选；debug 需显式开启兜底）
  *
  * 探测复用 `GET /episodes/today`：200 视为可用，401/403 也算可达（服务在线、仅未授权，
  * 与小程序端口径一致）；内网 2s、公网 6s 单候选超时，总竞速 8s。
  *
- * debug 构建执行完整发现；release 构建不做局域网推断，只在上次成功地址与公网候选之间
- * 竞速，任一候选健康即采用，避免某个 Funnel 节点迁移后整包失联。
+ * debug 默认只做测试链路与局域网发现，不把生产候选当隐式兜底；release 仅在上次成功
+ * 地址与公网候选之间竞速，任一候选健康即采用，避免某个 Funnel 节点迁移后整包失联。
  */
 class ServerDiscovery(
     private val store: DiscoveryPreferenceStore,
@@ -38,11 +39,17 @@ class ServerDiscovery(
     private val lanIpCandidates: suspend () -> List<String> = { emptyList() },
     private val client: OkHttpClient = OkHttpClient(),
     private val prodBaseUrls: List<String> = ApiEnvironment.PROD_BASE_URLS,
+    private val allowProdFallbackInDebug: Boolean = ApiEnvironment.ALLOW_PROD_FALLBACK_IN_DEBUG,
+    private val testBaseUrl: String = ApiEnvironment.TEST_BASE_URL,
 ) {
-    /** 最近一次发现的结果。发现完成前为第一个公网候选，调用方据此构建 Retrofit。 */
+    /** 最近一次发现的结果。发现完成前 debug 用测试链路，不与生产端点混用。 */
     @Volatile
-    var currentBaseUrl: String = ApiEnvironment.PROD_BASE_URLS.first()
+    var currentBaseUrl: String = initialBaseUrl()
         private set
+
+    private fun initialBaseUrl(): String =
+        if (isDebugBuild && !allowProdFallbackInDebug) testBaseUrl
+        else ApiEnvironment.PROD_BASE_URLS.first()
 
     /**
      * 执行一轮发现并更新 [currentBaseUrl]。
@@ -89,13 +96,21 @@ class ServerDiscovery(
             candidates += normalized
         }
         add(store.lastSuccessBaseUrl())
+        // T07010：debug 默认只走测试链路与局域网，不再静默把生产候选放进竞速。
+        add(testBaseUrl)
         runCatching { lanIpCandidates() }.getOrDefault(emptyList()).forEach(::add)
-        val bootstrapIps = fetchLanIpsFromBootstrap(prodCandidates)
-        Log.i(TAG, "bootstrap lan_ips=$bootstrapIps")
+        val bootstrapIps = if (allowProdFallbackInDebug) {
+            fetchLanIpsFromBootstrap(prodCandidates)
+        } else {
+            emptyList()
+        }
+        Log.i(TAG, "bootstrap lan_ips=$bootstrapIps allowProdFallback=$allowProdFallbackInDebug")
         bootstrapIps.forEach { ip ->
             add("http://$ip:${ApiEnvironment.DEFAULT_PORT}${ApiEnvironment.API_PREFIX}/")
         }
-        prodCandidates.forEach(::add)
+        if (allowProdFallbackInDebug) {
+            prodCandidates.forEach(::add)
+        }
 
         Log.i(TAG, "candidates=${candidates.toList()}")
         val found = raceFirstSuccess(candidates.toList())
@@ -105,9 +120,10 @@ class ServerDiscovery(
             currentBaseUrl = found
             return found
         }
-        // 全部探测失败：回退「上次成功 → 第一个公网候选」，不再弹窗（移动端没有可挂起的对话框宿主，
-        // 手动配置入口在设置页，写回 store 后下一次 discover 自然生效）。
-        val fallback = store.lastSuccessBaseUrl() ?: firstProd
+        // 全部探测失败：debug 回退测试链路，避免把测试请求悄悄打向生产库；
+        // 显式允许生产兜底或 release 构建时才回退生产候选。
+        val fallback = store.lastSuccessBaseUrl()
+            ?: if (allowProdFallbackInDebug) firstProd else testBaseUrl
         currentBaseUrl = fallback
         return fallback
     }

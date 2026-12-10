@@ -43,6 +43,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -479,7 +481,11 @@ internal fun UpdatesScreen(
                             enabled = !refreshing,
                             modifier = Modifier.testTag("updates-refresh"),
                         ) {
-                            Text(if (refreshing) "刷新中…" else "刷新")
+                            // T06384：刷新中文字保持正文色，避免禁用态默认 38% 透明度导致对比度不足。
+                            Text(
+                                if (refreshing) "刷新中…" else "刷新",
+                                color = if (refreshing) colors.textPrimary else colors.brand,
+                            )
                         }
                     }
                 }
@@ -492,7 +498,8 @@ internal fun UpdatesScreen(
                     ) {
                         Surface(
                             modifier = Modifier
-                                .size(48.dp)
+                                // T06384：无障碍最小可点尺寸要求 ≥48dp；视觉 52dp 留出边界余量。
+                                .size(52.dp)
                                 .clickable(role = Role.Button, onClick = onSearch)
                                 .testTag("updates-search"),
                             shape = CircleShape,
@@ -744,6 +751,10 @@ private fun UpdateViewTabs(
                     label,
                     style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
                     color = if (isSelected) colors.brand else colors.textSecondary,
+                    // T06384：与页面标题区分读屏文本，避免「频道更新」标题与 Tab 重名。
+                    modifier = Modifier.clearAndSetSemantics {
+                        contentDescription = "视图：$label"
+                    },
                 )
                 Box(
                     modifier = Modifier
@@ -781,6 +792,10 @@ private fun UpdateCategoryTab(
             style = androidx.compose.material3.MaterialTheme.typography.labelLarge,
             color = if (selected) colors.brand else colors.textSecondary,
             maxLines = 1,
+            // T06384：分类「全部」与工具栏「全部」动作重名，读屏补充分类语境。
+            modifier = Modifier.clearAndSetSemantics {
+                contentDescription = "分类：$label"
+            },
         )
         Box(
             modifier = Modifier
@@ -864,6 +879,7 @@ private fun UpdatesToolbar(
             icon = MBIcon.Clock,
             onClick = onToggleSort,
             testTag = "updates-sort",
+            semanticsLabel = "排序：${if (sort == UpdateSort.Latest) "最新" else "最早"}",
         )
         ToolAction(
             label = "队列",
@@ -871,12 +887,15 @@ private fun UpdatesToolbar(
             onClick = onQueue,
             testTag = "updates-queue",
             badge = queueCount.takeIf { it > 0 }?.toString(),
+            semanticsLabel = "播放队列",
         )
         ToolAction(
             label = "全部",
             icon = MBIcon.Grid,
             onClick = onReset,
             testTag = "updates-reset",
+            // T06384：与分类「全部」区分，明确这是重置筛选动作。
+            semanticsLabel = "重置筛选：全部",
         )
     }
 }
@@ -888,6 +907,7 @@ private fun ToolAction(
     onClick: () -> Unit,
     testTag: String,
     badge: String? = null,
+    semanticsLabel: String = label,
 ) {
     val colors = LocalMorningBriefColors.current
     Row(
@@ -899,7 +919,14 @@ private fun ToolAction(
         horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.xs),
     ) {
         MBIconVector(icon = icon, color = colors.textSecondary, size = 18.dp)
-        Text(label, style = androidx.compose.material3.MaterialTheme.typography.labelLarge, color = colors.textSecondary)
+        Text(
+            label,
+            style = androidx.compose.material3.MaterialTheme.typography.labelLarge,
+            color = colors.textSecondary,
+            modifier = Modifier.clearAndSetSemantics {
+                contentDescription = semanticsLabel
+            },
+        )
         if (badge != null) {
             Text(
                 badge,

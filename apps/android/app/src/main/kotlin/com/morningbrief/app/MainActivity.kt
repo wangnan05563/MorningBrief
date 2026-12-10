@@ -10,7 +10,11 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.session.MediaController
@@ -46,9 +50,14 @@ class MainActivity : ComponentActivity() {
             )
         }
         setContent {
-            val updateManager = androidx.compose.runtime.remember { UpdateManager(this) }
-            if (updateManager.shouldBlock()) {
-                UpdateScreen(blocked = true)
+            val updateManager = remember { UpdateManager(this) }
+            var updateInfo by remember { mutableStateOf(updateManager.manifest()) }
+            // T06375：内置清单先保证快速阻断，再异步刷新远端清单；失败不影响已有门槛。
+            LaunchedEffect(Unit) {
+                updateInfo = updateManager.refreshManifest()
+            }
+            if (updateManager.shouldBlock(updateInfo)) {
+                UpdateScreen(blocked = true, manager = updateManager, info = updateInfo)
                 return@setContent
             }
             val settings by app.container.settingsRepository.settings.collectAsStateWithLifecycle(initialValue = null)

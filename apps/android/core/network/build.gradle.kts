@@ -10,6 +10,15 @@ val prodBaseUrlsConfig = providers.gradleProperty("morningbrief.prodBaseUrls")
     .getOrElse("https://desktop-g10o4nl.tailbca47.ts.net/news/api/v1/")
     .replace("\"", "\\\"")
 
+// T07010：debug 默认不再把生产候选当兜底，避免测试/生产数据串仓；需要连生产调试时
+// 显式传 -Pmorningbrief.allowProdFallbackInDebug=true。release 始终走生产候选。
+val allowProdFallbackInDebug = providers.gradleProperty("morningbrief.allowProdFallbackInDebug")
+    .map(String::toBoolean)
+    .getOrElse(false)
+val testBaseUrlConfig = providers.gradleProperty("morningbrief.testBaseUrl")
+    .getOrElse("http://127.0.0.1:8000/api/v1/")
+    .replace("\"", "\\\"")
+
 android {
     namespace = "com.morningbrief.core.network"
     compileSdk = 35
@@ -17,6 +26,8 @@ android {
     defaultConfig {
         minSdk = 26
         buildConfigField("String", "PROD_BASE_URLS", "\"$prodBaseUrlsConfig\"")
+        buildConfigField("String", "TEST_BASE_URL", "\"$testBaseUrlConfig\"")
+        buildConfigField("boolean", "ALLOW_PROD_FALLBACK_IN_DEBUG", allowProdFallbackInDebug.toString())
     }
 
     buildFeatures {

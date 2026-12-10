@@ -14,6 +14,8 @@ ALLOWED_PERMISSIONS = {
     "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
     "android.permission.POST_NOTIFICATIONS",
     "android.permission.WAKE_LOCK",
+    # T06375：应用内下载 APK 后交给系统安装器，Android 8+ 需要该权限（用户仍可在系统设置拒绝）。
+    "android.permission.REQUEST_INSTALL_PACKAGES",
 }
 
 FORBIDDEN_MODULES = [

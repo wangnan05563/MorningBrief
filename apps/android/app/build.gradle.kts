@@ -32,6 +32,11 @@ val keystoreFile = providers.gradleProperty("keystoreFile").orNull?.takeIf { it.
 val keystorePassword = providers.gradleProperty("keystorePassword").orNull?.takeIf { it.isNotBlank() }
 val keyAliasName = providers.gradleProperty("keyAlias").orNull?.takeIf { it.isNotBlank() }
 val keyPasswordValue = providers.gradleProperty("keyPassword").orNull?.takeIf { it.isNotBlank() }
+// T06375：OTA 清单地址随构建注入，默认当前生产 Funnel；测试可用
+// -Pmorningbrief.updateManifestUrl=https://.../news/ota/update-manifest.json 覆盖。
+val updateManifestUrl = providers.gradleProperty("morningbrief.updateManifestUrl").orNull
+    ?.takeIf { it.isNotBlank() }
+    ?: "https://desktop-g10o4nl.tailbca47.ts.net/news/ota/update-manifest.json"
 
 hilt {
     // 骨架阶段关闭跨模块聚合，避免本机 android.jar 在 AggregatedPackagesTransform
@@ -49,6 +54,7 @@ android {
         targetSdk = 35
         versionCode = resolvedVersionCode
         versionName = "1.0.0" + (versionPatch?.let { "-$it" } ?: "")
+        buildConfigField("String", "UPDATE_MANIFEST_URL", "\"$updateManifestUrl\"")
         resourceConfigurations += listOf("zh")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"    }
 

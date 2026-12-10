@@ -42,6 +42,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -671,7 +673,12 @@ private fun ProfileStat(
 ) {
     val colors = LocalMorningBriefColors.current
     Column(
-        modifier = modifier.testTag(tag),
+        modifier = modifier
+            .testTag(tag)
+            // T06384：三个统计值为「0」时读屏会重复同一文本；合并为一个带标签的语义节点。
+            .clearAndSetSemantics {
+                contentDescription = "$label：$value"
+            },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(

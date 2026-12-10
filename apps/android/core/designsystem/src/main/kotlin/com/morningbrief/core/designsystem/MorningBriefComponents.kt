@@ -50,6 +50,7 @@ import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -154,6 +155,10 @@ fun MBBottomTabBar(
                     text = item.label,
                     style = MaterialTheme.typography.labelMedium,
                     color = if (item.selected) colors.brand else colors.textSecondary,
+                    // T06384：底部 Tab 读屏补充「标签页」，避免与页面标题同名造成重复项。
+                    modifier = Modifier.clearAndSetSemantics {
+                        contentDescription = "${item.label} 标签页"
+                    },
                 )
             }
         }

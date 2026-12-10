@@ -17,6 +17,12 @@ object ApiEnvironment {
     private const val DEFAULT_PROD_BASE_URL =
         "https://desktop-g10o4nl.tailbca47.ts.net/news/api/v1/"
 
+    /** debug 测试链路；默认指向本机后端，可通过构建参数覆盖。 */
+    const val TEST_BASE_URL = BuildConfig.TEST_BASE_URL
+
+    /** debug 默认禁止生产候选兜底，避免测试流量写入生产库。 */
+    const val ALLOW_PROD_FALLBACK_IN_DEBUG = BuildConfig.ALLOW_PROD_FALLBACK_IN_DEBUG
+
     /** 公网候选（Tailscale Funnel 暴露的后台），按优先级排列。 */
     val PROD_BASE_URLS: List<String> = BuildConfig.PROD_BASE_URLS
         .split(',')
