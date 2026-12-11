@@ -1,5 +1,7 @@
 # MorningBrief 品牌资源
 
+> **2026-12-11 起**：Android 启动图标（含自适应）与应用内左上角品牌标已改用 `v2/3d/fur-render-primary-1536.png` 的毛发 3D 渲染，由 `v2/gen-fur-icons.py` 生成。本文件描述的 v1 矢量图标仅作历史资产与设计源；重跑 `gen-branding.py` 会把启动图标覆盖回旧版，慎用。
+
 ## 文件
 
 | 文件 | 用途 |

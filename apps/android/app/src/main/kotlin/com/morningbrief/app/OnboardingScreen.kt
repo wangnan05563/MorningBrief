@@ -1,6 +1,7 @@
 package com.morningbrief.app
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,7 +36,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -43,6 +47,7 @@ import com.morningbrief.core.designsystem.MorningBriefColors
 import com.morningbrief.core.designsystem.MorningBriefSpacing
 import com.morningbrief.core.designsystem.MBIconAction
 import com.morningbrief.core.designsystem.MBIcon
+import com.morningbrief.core.designsystem.R as DesignSystemR
 
 /**
  * T07172：首启只保留「隐私同意 → 产品价值走马灯」两步，完成或跳过都直达首页。
@@ -139,14 +144,14 @@ fun OnboardingScreen(
 @Composable
 private fun BrandMark() {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(
+        Image(
+            painter = painterResource(DesignSystemR.drawable.brand_mark_fur),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
             modifier = Modifier
                 .size(40.dp)
-                .background(MorningBriefColors.BrandBlue, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text("M", color = MorningBriefColors.Surface, style = MaterialTheme.typography.titleLarge)
-        }
+                .clip(CircleShape),
+        )
         Spacer(modifier = Modifier.width(MorningBriefSpacing.sm))
         Text(
             text = "MorningBrief",

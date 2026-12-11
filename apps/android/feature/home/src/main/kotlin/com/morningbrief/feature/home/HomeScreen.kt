@@ -1,6 +1,7 @@
 package com.morningbrief.feature.home
 
 import android.widget.Toast
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -19,7 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -49,6 +49,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -84,6 +85,7 @@ import com.morningbrief.core.designsystem.MBStoryRow
 import com.morningbrief.core.designsystem.MorningBriefDimensions
 import com.morningbrief.core.designsystem.MorningBriefFontWeights
 import com.morningbrief.core.designsystem.MorningBriefSpacing
+import com.morningbrief.core.designsystem.R as DesignSystemR
 import com.morningbrief.core.model.Episode
 
 @Composable
@@ -692,26 +694,16 @@ private fun BriefRow(
 
 @Composable
 private fun MBBrandMark() {
-    val colors = LocalMorningBriefColors.current
-    Box(
+    Image(
+        painter = painterResource(DesignSystemR.drawable.brand_mark_fur),
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
         modifier = Modifier
-            .defaultMinSize(minWidth = MorningBriefDimensions.iconButtonMin, minHeight = MorningBriefDimensions.iconButtonMin)
+            .size(40.dp)
             .clip(RoundedCornerShape(MorningBriefDimensions.cornerSmall))
-            .background(colors.brand)
-            .padding(horizontal = MorningBriefSpacing.xs, vertical = MorningBriefSpacing.xxs)
             .testTag("brand-mark")
             .clearAndSetSemantics { contentDescription = "MorningBrief" },
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = "MB",
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = MorningBriefFontWeights.bold,
-            color = colors.onBrand,
-            maxLines = 1,
-            softWrap = false,
-        )
-    }
+    )
 }
 
 @Composable

@@ -2,7 +2,7 @@
 
 > 关联任务：T08746（重设 MorningBrief 二期 Logo 及毛发 3D 渲染）
 > 生成脚本：`gen-logo-v2.py`。同一套几何参数同时输出 SVG 与 PNG，改参数后重跑即可，避免两种格式走样。
-> 说明：本目录为**新增方案**，`apps/android/branding/` 下 v1 资源与应用内图标资源均未改动。
+> 说明：本目录为**新增方案**；`apps/android/branding/` 下 v1 矢量资产未改动，Android 应用图标与应用内品牌标已改用本目录的 3D 毛发渲染（见「九、Android 图标接入」）。
 
 ## 一、设计定位
 
@@ -67,7 +67,7 @@
 | 512×512 | Google Play 商店图标 / 文档与 README | `png/primary-store-512.png`、`png/primary-512.png` |
 | 任意 | 矢量排版、印刷、二次编辑 | `svg/*.svg` |
 
-Android 自适应图标（API 26+）：前景画布 108dp，主体需落在中间 66dp 安全区；背景色保持 `#3F6C8F`。本轮只交付设计资产，**未改动** `app/src/main/res`；确认采用后按 v1 的 adaptive 结构替换前景与各密度图即可。
+Android 自适应图标（API 26+）：前景画布 108dp，主体需落在中间 66dp 安全区。实际的 Android 接入以毛发渲染为准，见「九、Android 图标接入」；上表 `png/android/` 为矢量方案的尺寸参考稿。
 
 ## 六、毛发 3D 渲染
 
@@ -97,7 +97,26 @@ python apps/android/branding/v2/gen-logo-v2.py
 
 依赖 Pillow（仅设计机依赖，不进 APK）。脚本会重写 `svg/`、`png/`、`png/android/`、`preview/`，并重新导出 `3d/primary-mark-reference-1024.png`；`3d/fur-render-*` 为模型产物，不会被脚本覆盖。
 
-## 九、验收对照
+## 九、Android 图标接入
+
+2026-12-11 起，Android 端所有 logo 位已改用 `3d/fur-render-primary-1536.png`，由 `gen-fur-icons.py` 统一导出：
+
+| 位置 | 文件 | 说明 |
+| --- | --- | --- |
+| 传统方形启动图标 | `app/src/main/res/mipmap-{mdpi…xxxhdpi}/ic_launcher.png` | 48/72/96/144/192，主体约占画面 86% |
+| 传统圆形启动图标 | 同目录 `ic_launcher_round.png` | 圆形裁切；minSdk 26，实际由自适应图标接管 |
+| 自适应图标底层 | 同目录 `ic_launcher_fur.png` | 108/162/216/324/432；主体缩到画布 63%，完整落在 72dp 可视区 |
+| 自适应图标配置 | `mipmap-anydpi-v26/ic_launcher{,_round}.xml` | background 指向 `@mipmap/ic_launcher_fur`，foreground 透明 |
+| 应用内左上角 | `core/designsystem/src/main/res/drawable-nodpi/brand_mark_fur.png` | 256px；首页 40dp 圆角方块、引导页 40dp 圆形 |
+| Play 商店 | `docs/store/android/assets/icon-512.png` | 512×512 不透明 |
+
+- 为什么整图做背景层：3D 渲染是照片质感，带浅灰无缝背景与接触阴影，直接作为自适应背景可保留完整光影；`foreground` 用透明层，避免系统对前景再做一次安全区缩放。
+- Android 13 主题图标：照片无法压成单色剪影，故移除 `monochrome` 层；主题图标模式下显示原彩色图标。
+- 重新生成：`python apps/android/branding/v2/gen-fur-icons.py`，会覆盖上述全部位图。自适应 XML 与 Compose 引用为一次性改动，不由脚本写入。
+
+![Android 图标预览](preview/launcher-fur-preview.png)
+
+## 十、验收对照
 
 | 要求 | 结果 |
 | --- | --- |
@@ -106,3 +125,4 @@ python apps/android/branding/v2/gen-logo-v2.py
 | 标注 Android 常用尺寸（48/192/512 等） | 见「五、尺寸与使用场景」与 `preview/logo-v2-board.png` |
 | 3D：毛发全覆盖、原配色、浅灰背景、悬浮、摄影棚布光、高分辨率 | 见 `3d/fur-render-primary-1536.png` / `3072` |
 | 简体中文描述与标注 | 本文件与预览图均为简体中文 |
+| Android 全量替换 | 启动图标 10 张、自适应底层 5 张、自适应 XML 2 份、应用内品牌图、商店 512 图标均已替换，`assembleDebug` 通过 |

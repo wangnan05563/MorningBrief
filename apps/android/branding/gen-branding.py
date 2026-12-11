@@ -1,5 +1,10 @@
 """Generate MorningBrief brand assets and Android launcher resources.
 
+WARNING: since 2026-12-11 the Android launcher icons and the in-app brand mark
+are generated from the 3D fur render by branding/v2/gen-fur-icons.py. Running
+this script writes the v1 vector icons back into app/src/main/res, so only do
+that if you intentionally want to revert the launcher artwork.
+
 Source of truth: branding/logo.svg (512x512 mark) and this deterministic script.
 Design: warm sunrise over an open book, on MorningBrief business blue #3F6C8F.
 Requires Pillow on the build machine only; it is not an app dependency.

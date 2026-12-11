@@ -75,7 +75,7 @@
 - 隐私政策公网托管清单：`privacy-hosting.md`
 - 后台登记字段模板：`registration-template.md`
 
-素材生成脚本：`apps/android/scripts/build_store_assets.py`（Pillow；图标按 launcher 矢量源绘制，特色图为品牌版式）。
+素材生成脚本：`apps/android/scripts/build_store_assets.py`（Pillow；图标按 launcher 矢量源绘制，特色图为品牌版式）。应用图标已于 2026-12-11 改用毛发 3D 渲染，`assets/icon-512.png` 由 `apps/android/branding/v2/gen-fur-icons.py` 生成；如再跑 `build_store_assets.py`，其图标会回到旧版矢量稿。
 
 截图取自 debug 包的实测界面（release 包同一套 Compose UI）；分辨率为 720×1280。正式商店若要求 1080×1920，需要在可正常启动的机型上重拍，不能拉伸旧图冒充。
 
