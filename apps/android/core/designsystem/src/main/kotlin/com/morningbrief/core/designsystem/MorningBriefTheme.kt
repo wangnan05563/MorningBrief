@@ -128,6 +128,9 @@ object MorningBriefDimensions {
     val continueArtwork = 52.dp
     val listTextIndent = 56.dp
     val iconButtonMin = 34.dp
+    val brandMark = 40.dp
+    val savePillMinWidth = 224.dp
+    val heroCtaMinWidth = 56.dp
     val rowMinHeight = 64.dp
     val detailSwipeDismiss = 64.dp
     val detailSwipeBack = 82.dp

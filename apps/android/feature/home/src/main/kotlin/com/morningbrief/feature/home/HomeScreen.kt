@@ -544,7 +544,7 @@ private fun PreferenceCard(
                 enabled = selected.isNotEmpty(),
                 style = MBIconActionStyle.Pill,
                 pillHeight = MorningBriefDimensions.capsuleTouch,
-                pillMinWidth = 224.dp,
+                pillMinWidth = MorningBriefDimensions.savePillMinWidth,
                 iconSize = MorningBriefDimensions.iconLg20,
                 testTagName = "preference-save",
             )
@@ -699,7 +699,7 @@ private fun MBBrandMark() {
         contentDescription = null,
         contentScale = ContentScale.Crop,
         modifier = Modifier
-            .size(40.dp)
+            .size(MorningBriefDimensions.brandMark)
             .clip(RoundedCornerShape(MorningBriefDimensions.cornerSmall))
             .testTag("brand-mark")
             .clearAndSetSemantics { contentDescription = "MorningBrief" },
@@ -862,7 +862,7 @@ private fun HeroCard(
                     onClick = onPlay,
                     style = MBIconActionStyle.Pill,
                     pillHeight = MorningBriefDimensions.capsuleTouch,
-                    pillMinWidth = 56.dp,
+                    pillMinWidth = MorningBriefDimensions.heroCtaMinWidth,
                     container = colors.heroInk,
                     tint = colors.heroStart,
                     testTagName = "hero-cta",
