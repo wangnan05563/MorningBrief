@@ -384,3 +384,5 @@ apps/android/branding/v2/preview/_*.png
 # 只保留 1536 原生渲染与 1024 参考图，避免仓库多背 5.6MB
 apps/android/branding/v2/3d/fur-render-primary-3072.png
 
+# ---------- OTA 校验输出（check_ota.py --json 重定向产生的本机报告） ----------
+ota-check-*.json
