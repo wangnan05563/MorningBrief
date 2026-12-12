@@ -552,18 +552,24 @@ if ($existingApk) {
 if ($SkipBuild -and -not $existingApk -and -not $DryRun) { Fail "-SkipBuild 但未找到 $versionName 的 release APK。" }
 
 # 发布 URL / latest.json 预览
+# 2026-12-13：COS 默认域名对 APK/IPA 返回 DownloadForbidden（HEAD 仍是 200，容易误判），
+# 因此只有配置了自定义 CDN 域名时才优先用 COS，否则优先 GitHub Release 资产。
 $apkUrl = ''
-if ($Channel -in @('cos', 'both')) {
-    if ($cosCdnDomain) {
-        $domain = $cosCdnDomain.TrimEnd('/') -replace '^https?://', ''
-        $apkUrl = "https://$domain/android/$tagName/$apkExpectedName"
-    } elseif ($cosBucket) {
+if ($Channel -in @('cos', 'both') -and $cosCdnDomain) {
+    $domain = $cosCdnDomain.TrimEnd('/') -replace '^https?://', ''
+    $apkUrl = "https://$domain/android/$tagName/$apkExpectedName"
+}
+if (-not $apkUrl -and $Channel -in @('github', 'both')) {
+    $apkUrl = "https://github.com/$($script:Repo)/releases/download/$tagName/$apkExpectedName"
+}
+if (-not $apkUrl -and $Channel -in @('cos', 'both')) {
+    if ($cosBucket) {
+        Write-Warn 'COS_CDN_DOMAIN 未配置，回退 COS 默认域名；该域名禁止公网分发 APK/IPA，下载链接可能 403。'
         $apkUrl = "https://$cosBucket.cos.$cosRegion.myqcloud.com/android/$tagName/$apkExpectedName"
     } elseif ($Channel -eq 'cos') {
         $apkUrl = "https://<COS_BUCKET>.cos.$cosRegion.myqcloud.com/android/$tagName/$apkExpectedName"
     }
 }
-if (-not $apkUrl) { $apkUrl = "https://github.com/$($script:Repo)/releases/download/$tagName/$apkExpectedName" }
 
 # ---------------------------------------------------------------------------
 # DryRun
