@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MorningBrief Android 隐私政策</title>
+<meta name="description" content="MorningBrief Android 隐私政策（生效日期 2026-11-26）">
+<style>
+:root { color-scheme: light dark; }
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 32px 20px 64px;
+  font: 16px/1.75 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: #1f2328; background: #f6f7f9;
+}
+main {
+  max-width: 760px; margin: 0 auto; padding: 40px 44px;
+  background: #fff; border-radius: 16px; box-shadow: 0 2px 16px rgba(0,0,0,.06);
+}
+h1 { font-size: 28px; line-height: 1.35; margin: 0 0 8px; }
+h2 { font-size: 20px; margin: 32px 0 12px; padding-top: 8px; border-top: 1px solid #eaecef; }
+p, li { color: #2f353c; }
+ol, ul { padding-left: 1.4em; }
+li { margin: 6px 0; }
+code { padding: 2px 6px; border-radius: 6px; background: #f1f3f5; font-size: .92em; }
+footer { max-width: 760px; margin: 16px auto 0; color: #6b7280; font-size: 13px; text-align: center; }
+@media (max-width: 640px) {
+  body { padding: 16px 10px 40px; }
+  main { padding: 26px 20px; border-radius: 12px; }
+  h1 { font-size: 23px; }
+}
+</style>
+</head>
+<body>
+<main>
+<h1>MorningBrief Android 隐私政策</h1>
+<p>生效日期：2026-11-26</p>
+<h2>一、我们收集什么</h2>
+<p>MorningBrief Android 仅收集提供收听服务所必需的信息：</p>
+<ol>
+<li>设备标识与配对凭证：用于游客身份识别、账号绑定与多端同步；</li>
+<li>频道订阅、收藏、播放进度、搜索历史与下载索引：用于断点续播、跨设备续听与本机离线播放；</li>
+<li>你主动提交的反馈内容与联系方式：仅用于处理反馈；</li>
+<li>崩溃诊断信息：默认关闭，开启后仅保存在本机，不上传。</li>
+</ol>
+<p>我们不收集通讯录、精确位置、相册、麦克风、通话记录或广告标识。</p>
+<h2>二、信息如何使用</h2>
+<p>上述信息仅用于：提供节目列表与播放、同步收藏与进度、管理离线下载、处理反馈、保障服务安全。我们不会将其用于广告画像，也不会出售或出租给第三方。</p>
+<h2>三、信息存储与保护</h2>
+<ol>
+<li>登录令牌、刷新令牌与 openid 仅存储在 Android Keystore 保护的 EncryptedSharedPreferences 中，不写明文文件、不写日志；</li>
+<li>设置、下载索引与播放进度存储在应用私有目录；下载音频仅保存在应用私有目录，不写入公共存储；</li>
+<li>网络传输仅允许 HTTPS（TLS 1.2+），正式包禁止明文 HTTP；</li>
+<li>崩溃日志默认关闭；开启后仅本机保留 7 天，并对 token、openid、URL、文件名做脱敏；</li>
+<li>每日数据库备份保留 7 天，云端备份最多保留 5 份，过期自动清除。</li>
+</ol>
+<h2>四、信息共享</h2>
+<p>我们不会向第三方出售、出租你的个人信息。仅在以下情形共享：获得你的明确同意；法律法规要求；为完成你请求的服务所必需（如音频 CDN 分发）。接入的第三方 SDK 仅限系统组件与网络、媒体播放库，不包含广告或计费 SDK。</p>
+<h2>五、你的权利</h2>
+<ol>
+<li>查询：收藏、播放历史、下载与收听统计可在应用内查看；</li>
+<li>更正：可在设置中修改频道偏好、播放速度、下载策略等；</li>
+<li>删除：可在「我的 → 隐私 → 删除我的数据」清除本机数据库、下载文件、搜索历史、评论与配对信息；已绑定账号可通过服务端 <code>DELETE /api/v1/account/data</code> 删除服务器侧收藏、进度与订阅。删除立即作用于当前数据库，备份按上条约定期限清除；</li>
+<li>撤回同意：可在系统设置中关闭通知权限，或在应用内关闭自动下载、使用统计等可选能力；拒绝隐私同意后不发起网络请求，仅保留本地已下载内容；</li>
+<li>注销：退出登录会清除本机令牌；如需删除账号数据，请使用上述删除入口或通过反馈入口提交申请。</li>
+</ol>
+<h2>六、权限说明</h2>
+<ul>
+<li>INTERNET / ACCESS_NETWORK_STATE：获取节目、同步进度、判断网络状态；安装即授予。</li>
+<li>FOREGROUND_SERVICE / FOREGROUND_SERVICE_MEDIA_PLAYBACK：后台音频播放与通知控制；首次播放时说明。</li>
+<li>POST_NOTIFICATIONS：播放控制通知与新节目提醒；Android 13+ 首次开启提醒时申请。</li>
+<li>WAKE_LOCK：后台播放时保持音频不中断；安装即授予。</li>
+</ul>
+<p>应用不申请通讯录、定位、相机、麦克风、READ_PHONE_STATE、QUERY_ALL_PACKAGES 或广泛存储权限。</p>
+<h2>七、未成年人保护</h2>
+<p>本应用主要面向成年用户。若发现未成年人在未经监护人同意的情况下使用，我们将删除相关信息。未成年人请在监护人陪同下使用。</p>
+<h2>八、AI 内容标识</h2>
+<p>AI 生成的文稿、摘要与节目简介均带「AI 生成」标识和免责声明；来源链接保留原发布者。AI 内容可能存在误差，重要信息请以来源原文为准。</p>
+<h2>九、政策变更</h2>
+<p>本政策变更将在应用内显著位置通知；继续使用即视为同意变更后的政策。重大问题可通过应用内「意见反馈」联系我们。</p>
+</main>
+<footer>
+  <p>生效日期：2026-11-26 · 本页与 App 内置隐私政策正文一致</p>
+  <p>源文件：docs/legal/android-privacy.md</p>
+</footer>
+</body>
+</html>

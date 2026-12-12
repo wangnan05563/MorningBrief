@@ -27,7 +27,7 @@
 | 数据安全表单说明 | ✅ | `docs/store/android/data-safety.md` |
 | 审核备注 | ✅ | `docs/store/android/review-notes.md` |
 | 上架/回滚检查单 | ✅ | `docs/store/android/release-checklist-261208001.md` |
-| **公网隐私政策 URL** | ❌ 阻塞 | `privacy-hosting.md` 里仍是 `https://<owner>.github.io/...` / `https://privacy.morningbrief.app/...` 占位符，未落地真实域名 |
+| **公网隐私政策 URL** | ✅ | <https://morningbrief-audio-1311027859.cos.ap-beijing.myqcloud.com/legal/android-privacy.html>（2026-12-13 GET 200，5,584 B） |
 | **真人审核视频** | ❌ 阻塞 | 仓库内无 mp4；README 明确「不得用静态图或分段拼接冒充」 |
 | 商店后台证书登记一致 | ⏳ 外部 | 需在 Play/厂商后台核对新证书 SHA-256，并处理上传密钥重置（T08633） |
 | Keystore 离线备份 | ⏳ 外部 | 密码管理器 + 离线介质各存一份（T08634） |

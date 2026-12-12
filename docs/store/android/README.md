@@ -92,7 +92,7 @@
 | 16 KB 页对齐 | ✅ | zipalign `-P 16` 退出码 0 |
 | 包名/版本/权限清单 | ✅ | `com.morningbrief.app` / 261126001 / 7 项权限，见下 |
 | 隐私政策正文 | ✅ | `docs/legal/android-privacy.md`，应用内 `assets/legal/privacy_policy.md` |
-| 公网隐私 URL | ❌ 阻塞 | 需公网 HTTPS 托管并登记到商店；见 `privacy-hosting.md` |
+| 公网隐私 URL | ✅ | <https://morningbrief-audio-1311027859.cos.ap-beijing.myqcloud.com/legal/android-privacy.html>（2026-12-13 上线，HTTP 200） |
 | 商店上架文案 | ✅ | `store-listing-zh-CN.md` |
 | 图标/特色图/截图 | ✅ | 512 图标、1024×500 特色图、6 张 720×1280 截图 |
 | 真人审核视频 | ❌ 阻塞 | Samsung 真机已可启动，但尚未按审核脚本录制连续操作；不得用静态图合成冒充 |

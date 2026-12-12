@@ -1,7 +1,9 @@
 # 公网隐私政策 URL 托管清单
 
-状态：**未完成（阻塞）**
-原因：本机没有可用的公网托管账号/域名，且仓库远端尚未包含 Android 隐私政策文件。不得用本地路径、内网地址或 `file://` 冒充商店隐私 URL。
+状态：**已完成（2026-12-13）**
+公网 URL：<https://morningbrief-audio-1311027859.cos.ap-beijing.myqcloud.com/legal/android-privacy.html>
+
+落地方式：对象存储（COS）公开读 + `text/html; charset=utf-8`，由 `apps/android/scripts/android/render_privacy.py` 从唯一源 `docs/legal/android-privacy.md` 渲染，输出 `docs/legal/android-privacy.html` 后上传到 COS key `legal/android-privacy.html`。无鉴权、无跳转、HTTP 200。
 
 ## 一、唯一内容源
 
@@ -54,7 +56,14 @@ curl -s https://<最终 URL> | sha256sum
 
 ## 五、完成后回填
 
-- [ ] 公网 URL：`________________`
-- [ ] 无痕访问截图：`________________`
-- [ ] 商店后台登记截图：`________________`
-- [ ] 登记日期/操作人：`________________`
+- [x] 公网 URL：`https://morningbrief-audio-1311027859.cos.ap-beijing.myqcloud.com/legal/android-privacy.html`
+- [ ] 无痕访问截图：待商店提交时补
+- [ ] 商店后台登记截图：待商店后台登记（T08633 一并处理）
+- [x] 登记日期/操作人：2026-12-13，Agent（发布材料整理）
+
+## 六、本次验收记录（2026-12-13）
+
+- Markdown 源 SHA-256：`e14b881984b8b768453989a814494095c9f98d479416205ac8f9da26c2eef877`（与第 13 行历史值一致，正文未漂移）。
+- 渲染 HTML SHA-256：`42eaae4b9d8ce98801a03b0234b1796284b9d3672b2dcf06a4a3c16deae5ad13`。
+- 公网 `GET`：HTTP 200，`Content-Type: text/html; charset=utf-8`，5,584 字节，标题「MorningBrief Android 隐私政策」，正文关键段落存在。
+- 复现：`python apps/android/scripts/android/render_privacy.py`，再用 `cos_publish.py` 或 COS SDK 上传同 key。
