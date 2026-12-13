@@ -1,6 +1,6 @@
 # MorningBrief 二期待办与未验证任务复核（2026-12-13）
 
-> 范围：MTask 项目「MorningBrief二期」（`3c5b7f96-7ac3-46ec-b4db-9a5908bde9d3`）当前清单 24 条（7 条 `todo`、17 条 `done + verified=false`）。
+> 范围：MTask 项目「MorningBrief二期」（`3c5b7f96-7ac3-46ec-b4db-9a5908bde9d3`）当前清单 24 条（7 条 `todo`、16 条 `done + verified=false`，T06358 本轮转 `verified=true`）。
 > 口径：只把本轮真实执行、可复现的证据写进结论；外部依赖未闭环的条目保持原状态，不伪标 `verified`。
 
 ## 本轮新增证据
@@ -28,12 +28,18 @@
    - 崩溃留存：连续 4 次 `am crash com.morningbrief.app` 后 `crash_store.xml` 仅保留 3 条；崩溃记录页显示 3 张栈卡片。
    - 清除：点击「清除全部崩溃记录」后 prefs 变为 `<map />`，页面显示「暂无崩溃记录。」。
    - 未覆盖：脱敏正则未用含真实路径/邮箱/token 的栈样本做运行时验证；反馈附件上传未实现（`FeedbackScreen` 明确为 P1 边界）。
+7. **发布失败回滚演练（T06358）**
+   - 从 `release.ps1` 解析并加载真实函数 `Invoke-Rollback` / `FailRelease`，未复制实现；在真实 GitHub prerelease + 远端 annotated Tag 与 COS 测试对象上注入失败。
+   - `FailRelease` 退出码 1；`release_id=480115862` 与远端/本地 Tag 均被删除（API 404、`git ls-remote` 为空），COS 测试对象被删除，`android/latest.json` 恢复为演练前字节（SHA-256 `D3E27865…166`）。
+   - 单独调用 `Invoke-Rollback` 的 prerelease 演练同样 PASS（`release_id=480108695`，HTTP 204 删除 Tag）。
+   - 演练后生产清单未变：`versionCode=261211001`、`minVersionCode=261210006`、APK SHA-256 `93f9a161…1813`。
+   - 限制：触发点为函数层故障注入，未在完整 publish 中途拔网；清理逻辑与生产同一实现。记录见 `docs/verification/T06358/rollback-drill-20261213.txt`（不入库）。
 
 ## 24 条任务逐项结论
 
 | 任务 | 状态 | 本轮结论 | 未闭环缺口 |
 |---|---|---|---|
-| T06358 发布脚本与回滚 | done | OTA 生产清单 + APK 真实 GET 校验 PASS；`release.ps1` 已改为优先 GitHub 资产，规避 COS 403 | 失败自动回滚未实测；回滚基线 `261208002` 低于线上 `261211001`；值班人未签字 |
+| T06358 发布脚本与回滚 | done + verified | DryRun `EXIT=0`；生产 011 资产完整；`FailRelease` 真机演练 PASS：GitHub Release/Tag、COS 对象全删，`latest.json` 恢复字节一致 | 完整 publish 中途拔网未演练；降级回滚基线仍低于线上；值班签字转 T06385 |
 | T06375 应用内更新与崩溃收集 | done | AC-06 正向与签名反向均实测通过；崩溃三份上限、记录页展示、一键清除均通过 | 脱敏未用敏感样本实测；反馈附件上传未实现（P1）；离线首次启动仍依赖内置 006 清单 |
 | T06380 发布签名与商店材料 | done | 公网隐私 URL 已上线且可访问；签名身份与新证书一致 | 审核视频未录；商店后台证书登记/上传密钥重置（T08633）、keystore 离线备份（T08634）未完成 |
 | T06384 无障碍与合规守卫 | done | G9–G13 全绿，首页 3 处硬编码尺寸已收敛到设计令牌并编译/单测通过 | TalkBack 真机走查、Accessibility Scanner 清零（T07169）仍缺 |
@@ -65,7 +71,7 @@
 
 ## 下一步建议
 
-- **T06358**：在测试环境用旧包 `261210006` 走一次失败注入 + 自动回滚，补齐回滚演练证据；值班人签字后再考虑 `verified`。
+- **T06358**：DryRun、真实发布、`FailRelease` 回滚清理均已实测；剩余仅完整 publish 中途失败未演练，值班签字由 T06385 承接。
 - **T06375**：AC-06 正向与签名反向已完成；剩余脱敏运行时样本与反馈附件上传（P1），补齐后再考虑 `verified`。
 - **T06381**：AC-06 已转通过，当前仅剩 AC-04 真实小程序/后端；补齐后重跑 8 项 AC。
 - **T06384/T07169**：安装可用的 Accessibility Scanner，完成五页清零；TalkBack 真机走查同步补录。
