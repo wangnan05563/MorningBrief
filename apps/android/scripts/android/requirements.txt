@@ -1,0 +1,2 @@
+# 文档/发布脚本的 Python 依赖（check_ota.py 仅用标准库，无需安装）
+Markdown>=3.5,<4

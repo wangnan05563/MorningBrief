@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [switch]$Release,
     [string]$Flavor = 'prod',
@@ -124,6 +124,9 @@ elseif ($Patch) {
 $baseVersion = '1.0.0'
 $expectedVersionName = if ($patchId) { "$baseVersion-$patchId" } else { $baseVersion }
 if (-not $Release) { $expectedVersionName = "$expectedVersionName-debug" }
+if ($Release -and -not $patchId -and -not $statePatch) {
+    Fail $ExitPrecheck 'Release 构建必须显式指定 -Patch 或 -VersionPatch；禁止回退到 yyMMdd999（会跳号，且无法被后续补丁覆盖）。'
+}
 $expectedVersionCode = if ($patchId) { Convert-PatchToCode $patchId }
 elseif ($statePatch) { Convert-PatchToCode $statePatch }
 else { [int]((Get-Date).ToString('yyMMdd')) * 1000 + 999 }

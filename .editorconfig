@@ -1,0 +1,13 @@
+root = true
+
+[*]
+charset = utf-8
+
+# Windows PowerShell 5.1 只有在 UTF-8 with BOM 下才能正确解析中文；
+# 所有仓内 .ps1 统一用 BOM，避免再次出现单文件补 BOM 的特例。
+[*.ps1]
+charset = utf-8-bom
+
+[*.{kt,kts}]
+indent_style = space
+indent_size = 4

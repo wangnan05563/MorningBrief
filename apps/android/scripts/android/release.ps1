@@ -8,6 +8,7 @@
     真实发布会依次执行：工作区/分支/Tag/凭据预检 -> build.ps1 -Release ->
     aapt/apksigner 校验 -> 生成 latest.json / SHA-256 / Release Notes ->
     打 annotated Tag -> GitHub Release / COS 上传 -> 远端资产复核。
+    发布 COS 后会调用 check_ota.py 真实 GET 清单与 APK；-SkipOtaVerify 可显式跳过（不作为放行证据）。
     任一步失败会删除本次创建的远端 Release/Tag、已上传 COS 对象和本地 Tag。
 
     正式发布必须使用签名后的 release APK；当前本机没有正式 keystore 时，
@@ -37,7 +38,8 @@ param(
     [string]$KeyAlias = '',
     [string]$KeyPassword = '',
     [string]$JavaHome = '',
-    [switch]$Online
+    [switch]$Online,
+    [switch]$SkipOtaVerify
 )
 
 $ErrorActionPreference = 'Stop'
@@ -144,9 +146,15 @@ function Resolve-RepoSlug {
 function Resolve-Jdk17 {
     $candidates = @()
     if ($JavaHome) { $candidates += $JavaHome }
+    if ($env:MB_JDK17_HOME) { $candidates += $env:MB_JDK17_HOME }
     if ($env:JAVA_HOME) { $candidates += $env:JAVA_HOME }
-    if (Test-Path -LiteralPath 'D:\Tools\Android\jdk17') {
-        $candidates += (Get-ChildItem -LiteralPath 'D:\Tools\Android\jdk17' -Directory |
+    # 工具链目录可用 MB_ANDROID_TOOLCHAIN 覆盖，避免换机后再次改脚本里的绝对路径。
+    $jdkRoots = @()
+    if ($env:MB_ANDROID_TOOLCHAIN) { $jdkRoots += (Join-Path $env:MB_ANDROID_TOOLCHAIN 'jdk17') }
+    $jdkRoots += 'D:\Tools\Android\jdk17'
+    foreach ($root in $jdkRoots) {
+        if (-not (Test-Path -LiteralPath $root)) { continue }
+        $candidates += (Get-ChildItem -LiteralPath $root -Directory |
             Where-Object { $_.Name -match '^jdk-17' } |
             Sort-Object Name -Descending |
             Select-Object -ExpandProperty FullName)
@@ -564,10 +572,19 @@ if (-not $apkUrl -and $Channel -in @('github', 'both')) {
 }
 if (-not $apkUrl -and $Channel -in @('cos', 'both')) {
     if ($cosBucket) {
-        Write-Warn 'COS_CDN_DOMAIN 未配置，回退 COS 默认域名；该域名禁止公网分发 APK/IPA，下载链接可能 403。'
-        $apkUrl = "https://$cosBucket.cos.$cosRegion.myqcloud.com/android/$tagName/$apkExpectedName"
+        if ($DryRun) {
+            Write-Warn 'COS_CDN_DOMAIN 未配置：COS 默认域名对 APK 返回 403，真实发布会拒绝该通道。'
+            $apkUrl = "https://$cosBucket.cos.$cosRegion.myqcloud.com/android/$tagName/$apkExpectedName"
+        } else {
+            Fail 'COS_CDN_DOMAIN 未配置：COS 默认域名禁止公网分发 APK（GET 403）。请配置 COS_CDN_DOMAIN，或改用 -Channel github/both。'
+        }
     } elseif ($Channel -eq 'cos') {
-        $apkUrl = "https://<COS_BUCKET>.cos.$cosRegion.myqcloud.com/android/$tagName/$apkExpectedName"
+        if ($DryRun) {
+            Write-Warn 'DryRun：COS_BUCKET 未配置，APK URL 为占位值，不可用于真实发布。'
+            $apkUrl = "https://<COS_BUCKET>.cos.$cosRegion.myqcloud.com/android/$tagName/$apkExpectedName"
+        } else {
+            Fail 'COS_BUCKET 未配置，无法生成 APK 下载地址。'
+        }
     }
 }
 
@@ -716,6 +733,18 @@ try {
     if ($Channel -in @('cos', 'both')) {
         Write-Step '发布 COS'
         Invoke-CosPublish -ApkPath $apk.FullName -ShaPath $shaPath -LatestPath $latestPath -NotesPath $notesPath
+
+        # 发布后必须真实 GET 一次清单与 APK：COS 默认域名存在 HEAD 200 / GET 403 的坑，
+        # 只校验本地文件无法证明线上可下载。失败按发布失败回滚。
+        Write-Step 'OTA 清单真实下载校验'
+        $otaManifestUrl = "https://$cosBucket.cos.$cosRegion.myqcloud.com/android/latest.json"
+        if ($SkipOtaVerify) {
+            Write-Warn "-SkipOtaVerify 已指定，跳过真实 GET：$otaManifestUrl（本次发布不作为 OTA 放行证据）。"
+        } else {
+            & $script:CosPython (Join-Path $PSScriptRoot 'check_ota.py') --manifest $otaManifestUrl --expect-sha256 $apkHash
+            if ($LASTEXITCODE -ne 0) { throw "check_ota.py 未通过（退出码 $LASTEXITCODE）：$otaManifestUrl" }
+            Write-Info 'OTA 清单与 APK 真实下载校验通过。'
+        }
     }
 } catch {
     FailRelease $_.Exception.Message

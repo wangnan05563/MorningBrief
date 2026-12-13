@@ -5,10 +5,14 @@ import android.content.ContextWrapper
 import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
@@ -301,15 +305,20 @@ class AccessibilityT06568Test {
             MorningBriefTheme {
                 MBBottomTabBar(
                     items = listOf(
-                        MBBottomTabItem("今日", true, {}, { Text("●") }),
-                        MBBottomTabItem("更新", false, {}, { Text("○") }),
+                        // 图标刻意保持无语义：生产实现是 Canvas，不会向读屏暴露文本。
+                        MBBottomTabItem("今日", true, {}, {}),
+                        MBBottomTabItem("更新", false, {}, {}),
                     ),
                 )
             }
         }
 
-        rule.onNode(hasText("今日") and hasClickAction()).assertIsSelected()
-        rule.onNodeWithText("更新").assertIsDisplayed()
+        rule.onNodeWithTag("bottom-tab-今日")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab))
+            .assertIsSelected()
+        rule.onNodeWithTag("bottom-tab-更新")
+            .assertIsDisplayed()
+            .assertIsNotSelected()
     }
 
     @Test

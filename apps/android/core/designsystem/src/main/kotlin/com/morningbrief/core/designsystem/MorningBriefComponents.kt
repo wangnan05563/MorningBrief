@@ -8,6 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -127,10 +128,14 @@ fun MBBottomTabBar(
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalMorningBriefColors.current
+    // 语义约定：Tab 的「标签页」角色由 Role.Tab 提供（TalkBack 读作「标签页」）。
+    // 不要给标签 Text 加 clearAndSetSemantics/contentDescription——那会清空可读文本，
+    // 导致 bottomTabsExposeSelectedState 回归；如需强化选中态，用 stateDescription。
     Row(
         modifier = modifier
             .fillMaxWidth()
             .height(MorningBriefDimensions.navHeight)
+            .selectableGroup()
             .background(colors.card)
             .padding(horizontal = MorningBriefSpacing.md),
         verticalAlignment = Alignment.CenterVertically,
@@ -140,6 +145,7 @@ fun MBBottomTabBar(
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(min = 48.dp)
+                    .testTag("bottom-tab-${item.label}")
                     .selectable(
                         selected = item.selected,
                         role = Role.Tab,
