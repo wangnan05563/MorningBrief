@@ -36,6 +36,11 @@
    - 单独调用 `Invoke-Rollback` 的 prerelease 演练同样 PASS（`release_id=480108695`，HTTP 204 删除 Tag）。
    - 演练后生产清单未变：`versionCode=261211001`、`minVersionCode=261210006`、APK SHA-256 `93f9a161…1813`。
    - 限制：触发点为函数层故障注入，未在完整 publish 中途拔网；清理逻辑与生产同一实现。记录见 `docs/verification/T06358/rollback-drill-20261213.txt`（不入库）。
+8. **011 发布检查单复核（T06385）**
+   - 新增 `docs/store/android/release-checklist-261211001.md`，按 011 实测重写 15 项门禁。
+   - 011 APK：`10,690,308` B、SHA-256 `93f9a161…1813`、证书 `ef50fb32…e221d`、16 KB 对齐通过、非 debuggable；生产 OTA 清单 `261211001 / min 261210006 / rollout 100`，URL 指向 GitHub。
+   - 发现三项实质缺口：011 实际 9 项权限（新增 `REQUEST_INSTALL_PACKAGES`），但 APK 内置隐私正文与公网 HTML 仍是旧版 8 项口径；011 专用回滚包在 G10 缺失，`261208002` 低于 011 不能作为正常回滚；`check_ota.py` 本轮 GitHub APK GET 连接重置，未复现 PASS。
+   - 已在仓库补齐 `data-safety.md`、两份隐私正文与公网 HTML；本地 HTML `5,839` B / `445138b1…75fa`，但本机无 COS 凭据，尚未上传。T06385 保持 `todo + verified=false`。
 
 ## 24 条任务逐项结论
 
@@ -64,12 +69,13 @@
 | T07169 Accessibility Scanner 清零 | todo | 仍无可用 Scanner APK，Play 环境不可用 | 可安装 Scanner 或可访问 Play 的设备；保持 todo |
 | T08633 商店上传密钥重置 | todo | 需商店开发者后台权限 | 后台登录态与重置审批；保持 todo |
 | T08634 keystore 离线备份 | todo | 本机 keystore 可读、证书指纹一致 | 密码管理器与离线介质由人工执行；保持 todo |
-| T06385 发布检查单与回滚方案 | todo | 检查单仍基于旧候选，缺值班签字 | 新候选检查单、回滚演练、值班人签字；保持 todo |
+| T06385 发布检查单与回滚方案 | todo | 已新增 011 检查单并核验 APK/签名/对齐/生产 OTA 清单；补齐仓库内 9 项权限披露与公网 HTML | 011 内置正文/公网页仍旧版（公网页未上传）；011 专用回滚包缺失；商店后台、值班签字未完成 |
 
 ## Git 与忽略规则
 
 - 本轮新增 `apps/android/scripts/android/check_ota.py` 与本报文；`.gitignore` 补充 OTA 校验 JSON 输出的本机忽略规则。
 - 无障碍修复提交 `863d609`（`fix(designsystem): 恢复底部 Tab 文本语义并闭合无障碍回归 (T06384)`），已推 `origin/main`（`6c8bf77..863d609`）。
+- 发布检查单提交 `9f3dcad`（`docs(release): 生成 011 发布检查单并补齐安装权限披露 (T06385)`），已推 `origin/main`（`567e174..9f3dcad`）。
 - 代码与文档提交后推送 `origin/main`；提交号见 MTask 各任务「本次回写」。
 
 ## 下一步建议
@@ -78,4 +84,5 @@
 - **T06375**：AC-06 正向与签名反向已完成；剩余脱敏运行时样本与反馈附件上传（P1），补齐后再考虑 `verified`。
 - **T06381**：AC-06 已转通过，当前仅剩 AC-04 真实小程序/后端；补齐后重跑 8 项 AC。
 - **T06384/T07169**：T06384 已完成自动化 9/9 与 TalkBack 焦点顺序 spot check；仍需在可联网设备补完播放/暂停/切集三条人工路径，并安装 Accessibility Scanner 完成五页清零后再转 `verified`。
+- **T06385**：011 检查单已生成；下一步用 `261211002` 重打包内置隐私正文、上传公网 HTML、重建同证书回滚包并做覆盖安装演练，最后补商店后台与值班签字。
 - **T07184/T07185/T08732**：在低端真机补录过渡与按压动效，附 jank 指标；再更新验收结论。
