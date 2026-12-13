@@ -15,6 +15,8 @@
 3. **无障碍与设计守卫（T06384）**
    - G9 合规 PASS（230 文件）、G10 设计令牌 PASS（22 文件）、G11 日志卫生 PASS（106 文件）、G12 文档 PASS（4 文件）、G13 供应链 PASS（45 文件），均 `EXIT=0`。
    - `:feature:home:compileDebugKotlin` 与 `:feature:home:testDebugUnitTest` 均 BUILD SUCCESSFUL。
+   - 发现并修复底部 Tab 语义回归：`MBBottomTabBar` 的 Text 被 `clearAndSetSemantics` 清空文本，导致 `bottomTabsExposeSelectedState` 失败；删除该修饰符后 `AccessibilityT06568Test` 9/9 通过（`failures=0 errors=0 skipped=0`，134.286s）。
+   - TalkBack 在 `emulator-5554` 开启成功，首页「今日」Tab 与详情页返回键可见绿色焦点高亮，Tab 文本恢复可读；截图存 `docs/verification/T06384/`（按 `.gitignore` 不入库）。播放/暂停/切集完整人工路径与 Scanner 清零仍未完成，T06384 保持 `verified=false`。
 4. **模拟器 UI 取证（T08732 / T08746）**
    - Android 14 AVD（1080×1920，density 420）完成首启隐私页、引导页、主页离线态、重试态截图，存放于本地 `docs/verification/T08732/`（按 `.gitignore` 不入库）。
    - 主页可见底栏「今日 / 更新 / 我的」均为纯图标 + 文案结构；品牌毛发 3D 主视觉与四种启动图标形态已人工目检。
@@ -42,7 +44,7 @@
 | T06358 发布脚本与回滚 | done + verified | DryRun `EXIT=0`；生产 011 资产完整；`FailRelease` 真机演练 PASS：GitHub Release/Tag、COS 对象全删，`latest.json` 恢复字节一致 | 完整 publish 中途拔网未演练；降级回滚基线仍低于线上；值班签字转 T06385 |
 | T06375 应用内更新与崩溃收集 | done | AC-06 正向与签名反向均实测通过；崩溃三份上限、记录页展示、一键清除均通过 | 脱敏未用敏感样本实测；反馈附件上传未实现（P1）；离线首次启动仍依赖内置 006 清单 |
 | T06380 发布签名与商店材料 | done | 公网隐私 URL 已上线且可访问；签名身份与新证书一致 | 审核视频未录；商店后台证书登记/上传密钥重置（T08633）、keystore 离线备份（T08634）未完成 |
-| T06384 无障碍与合规守卫 | done | G9–G13 全绿，首页 3 处硬编码尺寸已收敛到设计令牌并编译/单测通过 | TalkBack 真机走查、Accessibility Scanner 清零（T07169）仍缺 |
+| T06384 无障碍与合规守卫 | done | G9–G13 全绿；首页 3 处硬编码尺寸已收敛；修复底部 Tab 语义回归，`AccessibilityT06568Test` 9/9 通过；TalkBack 焦点高亮与顺序 spot check 完成 | 播放/暂停/切集完整 TalkBack 路径、Accessibility Scanner 清零（T07169）仍缺 |
 | T06381 全量 AC 验收 | done | 8 项 AC 通过 7 项；AC-06 本轮完成 release 实装闭环 | AC-04 缺真实小程序/后端；仍不能标 verified |
 | T06568 全量 AC 验收（续1） | done | 真机冷启动中位 216ms、缓存首帧 158–174ms 已达标 | NFR-01 掉帧 4.20%/2.22% > 1% 门槛，未达标 |
 | T06566 Android Auto 回归 | done | `AndroidAutoRegressionTest` 2/2 通过 | 无真实 DHU/车机投影、焦点与断连重连 |
@@ -67,6 +69,7 @@
 ## Git 与忽略规则
 
 - 本轮新增 `apps/android/scripts/android/check_ota.py` 与本报文；`.gitignore` 补充 OTA 校验 JSON 输出的本机忽略规则。
+- 无障碍修复提交 `863d609`（`fix(designsystem): 恢复底部 Tab 文本语义并闭合无障碍回归 (T06384)`），已推 `origin/main`（`6c8bf77..863d609`）。
 - 代码与文档提交后推送 `origin/main`；提交号见 MTask 各任务「本次回写」。
 
 ## 下一步建议
@@ -74,5 +77,5 @@
 - **T06358**：DryRun、真实发布、`FailRelease` 回滚清理均已实测；剩余仅完整 publish 中途失败未演练，值班签字由 T06385 承接。
 - **T06375**：AC-06 正向与签名反向已完成；剩余脱敏运行时样本与反馈附件上传（P1），补齐后再考虑 `verified`。
 - **T06381**：AC-06 已转通过，当前仅剩 AC-04 真实小程序/后端；补齐后重跑 8 项 AC。
-- **T06384/T07169**：安装可用的 Accessibility Scanner，完成五页清零；TalkBack 真机走查同步补录。
+- **T06384/T07169**：T06384 已完成自动化 9/9 与 TalkBack 焦点顺序 spot check；仍需在可联网设备补完播放/暂停/切集三条人工路径，并安装 Accessibility Scanner 完成五页清零后再转 `verified`。
 - **T07184/T07185/T08732**：在低端真机补录过渡与按压动效，附 jank 指标；再更新验收结论。
