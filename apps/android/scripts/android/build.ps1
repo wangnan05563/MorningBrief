@@ -28,6 +28,20 @@ function Fail([int]$Code, [string]$Message) {
 function Info([string]$Message) {
     Write-Host "[build] $Message"
 }
+# Windows PowerShell 5.1 在 ErrorActionPreference=Stop 时会把原生命令的 stderr
+# 当成终止错误；java -version、gradlew、aapt 都会正常写 stderr，这里临时放宽，
+# 退出码仍由调用方显式检查。
+function Invoke-Native {
+    param([scriptblock]$Block)
+    $previous = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        & $Block
+    }
+    finally {
+        $ErrorActionPreference = $previous
+    }
+}
 function Read-PatchState {
     param([string]$Path)
     if (Test-Path -LiteralPath $Path) {
@@ -57,7 +71,7 @@ $javaExe = Join-Path $javaHome 'bin\java.exe'
 if (-not (Test-Path -LiteralPath $javaExe)) {
     Fail $ExitPrecheck "JAVA_HOME 下找不到 java.exe：$javaExe"
 }
-$javaVersion = (& $javaExe -version 2>&1 | Out-String)
+$javaVersion = Invoke-Native { & $javaExe -version 2>&1 | Out-String }
 if ($javaVersion -notmatch 'version "17\.') {
     Fail $ExitPrecheck "需要 JDK 17，当前为：$($javaVersion.Trim())"
 }
@@ -171,12 +185,12 @@ if ($Release) {
     }
 }
 
-Info "构建：variant=$variant, flavor=$Flavor, patch=$($patchId ?? '-'), versionCode=$expectedVersionCode"
+Info "构建：variant=$variant, flavor=$Flavor, patch=$(if ($patchId) { $patchId } else { '-' }), versionCode=$expectedVersionCode"
 $maskedArgs = $gradleArgs | ForEach-Object {
     if ($_ -match '^(-P(keystorePassword|keyPassword)=).+$') { "$($Matches[1])******" } else { $_ }
 }
 Info "执行：gradlew $($maskedArgs -join ' ')"
-& (Join-Path $AndroidRoot 'gradlew.bat') @gradleArgs
+Invoke-Native { & (Join-Path $AndroidRoot 'gradlew.bat') @gradleArgs }
 $buildExit = $LASTEXITCODE
 if ($buildExit -ne 0) {
     Fail $ExitBuild "Gradle 构建失败，退出码 $buildExit。"
@@ -190,7 +204,7 @@ if (-not $apk) {
     Fail $ExitVerify "未找到 APK：$apkDir"
 }
 
-$aaptOutput = (& $aapt dump badging $apk.FullName 2>&1 | Out-String)
+$aaptOutput = Invoke-Native { & $aapt dump badging $apk.FullName 2>&1 | Out-String }
 if ($LASTEXITCODE -ne 0) {
     Fail $ExitVerify "aapt dump badging 失败：$($aaptOutput.Trim())"
 }
@@ -234,7 +248,7 @@ $verifyArgs = @{
     ExpectedPackageName = $actualPackage
     AllowUnsigned = $releaseUnsigned
 }
-& $verifyScript @verifyArgs
+Invoke-Native { & $verifyScript @verifyArgs }
 $verifyExit = $LASTEXITCODE
 if ($verifyExit -ne 0) {
     Remove-Item -LiteralPath $destination -Force -ErrorAction SilentlyContinue
