@@ -180,6 +180,7 @@ def main(argv=None):
             result["apk_head_status"] = status
             result["apk_head_length"] = length
             result["evidence"] = "head-only"
+            result["release_evidence"] = False
             if status != 200:
                 errors.append("APK HEAD 失败（网络或 HTTP 异常）：%s" % status)
         else:
@@ -187,6 +188,7 @@ def main(argv=None):
             result["apk_download_bytes"] = size
             result["apk_actual_sha256"] = actual
             result["evidence"] = "download"
+            result["release_evidence"] = True
             if size <= 0:
                 errors.append("APK 下载为空")
             if actual != result["sha256"]:
@@ -228,6 +230,8 @@ def main(argv=None):
             print("FAIL:")
             for item in errors:
                 print(" - %s" % item)
+        elif args.no_download:
+            print("HEAD-ONLY: 清单字段与 APK 地址可达；NOT EVIDENCE，不作为放行证据。")
         else:
             print("PASS: OTA 清单与 APK 下载校验通过")
     return 0 if result["ok"] else 1
