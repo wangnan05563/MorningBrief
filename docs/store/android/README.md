@@ -1,26 +1,28 @@
 # MorningBrief Android 发布材料包
 
-更新日期：2026-12-08
-当前候选：`1.0.0-20261208-001`（versionCode `261208001`），包名 `com.morningbrief.app`
+更新日期：2026-12-13
+当前候选：`1.0.0-20261211-001`（versionCode `261211001`），包名 `com.morningbrief.app`
 
-> 2026-12-08 换签名重建：原 release 签名材料（`E:\Android\keys\morningbrief-release.jks` 与 `.properties`）确认无法找回，已按用户授权**更换签名身份**并重建签名 APK/AAB，完整检查单见 `release-checklist-261208001.md`，签名身份变更记录见 `signing-identity-change-20261208.md`。
+> 2026-12-13 复核：011 的版本、签名、16 KB 对齐、体积与生产 OTA 清单主体通过；权限披露、公网隐私页、011 专用回滚包、商店后台与值班签字未闭环，完整检查单见 `release-checklist-261211001.md`。
+>
+> 2026-12-08 换签名重建：原 release 签名材料（`E:\Android\keys\morningbrief-release.jks` 与 `.properties`）确认无法找回，已按用户授权**更换签名身份**并重建签名 APK/AAB，签名身份变更记录见 `signing-identity-change-20261208.md`。
 >
 > 影响：新证书与历史候选不同，旧签名的已安装包不能覆盖升级（需先卸载），商店侧若已存在旧证书上传记录，必须走上传密钥重置流程。
 >
-> 下文第一节的产物表对应**历史候选 `261126001`**，保留作对比；第二节为当前签名身份。当前候选的哈希与核验结果以 `release-checklist-261208001.md` 为准。
+> 下文第一节的产物表对应**历史候选 `261126001`**，保留作对比；第二节为当前签名身份。当前候选的哈希与核验结果以 `release-checklist-261211001.md` 为准。
 
-## 〇、当前候选（2026-12-08 换签名重建）
+## 〇、当前候选（2026-12-11 发布 / 2026-12-13 复核）
 
 | 产物 | 路径 | 大小 | SHA-256 |
 |---|---|---|---|
-| 签名 APK | `release/MorningBrief-Android-v1.0.20261208.001.apk` | 3,840,107 B（3.66 MiB） | `384733801836d75444d9f3dde4b7b2098d53e9447d9243f31f633771492658d2` |
-| 签名 AAB | `release/MorningBrief-Android-v1.0.20261208.001.aab` | 8,056,012 B（7.68 MiB） | `852a8629e6480f8cdf1d55946eb080b2c974a4122d9188db12bc28cc6c77d463` |
-| 回滚 APK/AAB | **缺失** | — | 换签名后需用新证书重建旧版本作为回滚包，见检查单 4.3 |
+| 签名 APK | `release/MorningBrief-1.0.0-20261211-001-universal-release.apk` | 10,690,308 B（10.19 MiB） | `93f9a161d72e7b1c893026fe91a60ff53233ded917beea3e507bc2e4d2891813` |
+| 签名 AAB | `app/build/outputs/bundle/release/app-release.aab`（未归档 `release/`） | 11,693,196 B（11.15 MiB） | `ef69b6cb126bc033e569e77551abebbc8ce911145912092c43b8deab5a307861` |
+| 回滚 APK/AAB | **011 专用缺失** | — | `261208002` 低于 011，不能作为正常回滚；需重建 `261211002+` |
 
-- 签名证书：新身份 `EF:50:FB:…:1D`（SHA-256），与历史候选 `D2:CE:0D:…:B2:71` **不同**。
-- 真机：Samsung SM-G9980（Android 15），旧签名包已 `adb uninstall`，新包 `adb install` 成功，冷启动 1085ms（首次安装后含 dexopt），进入首启隐私页。
-- 权限 8 项与 `261204002` 一致，含依赖引入的 `RECEIVE_BOOT_COMPLETED`，`data-safety.md` 已披露。
-- `lintVital` 因 lint 31.x 与 Kotlin 2.0 分析 API 不兼容而崩溃，本次构建用 `-SkipLintVital` 绕过，需在 CI 补齐 lint 门禁（见检查单第五节）。
+- 签名证书：`EF:50:FB:…:1D`（SHA-256），与 011 APK/AAB 一致。
+- 权限 9 项，新增 `REQUEST_INSTALL_PACKAGES`（应用内更新）；仓库内 `data-safety.md` 与隐私正文已补披露，但 011 APK 内置正文与公网 HTML 仍是旧版，需下一候选重建并重新上传。
+- 生产 OTA 清单指向 GitHub Release，`versionCode=261211001`、`minVersionCode=261210006`、SHA-256 与 APK 一致；`check_ota.py` 本轮在 GitHub APK GET 处遇到连接重置，未复现完整 PASS。
+- `lintVital` 是否在 011 构建中执行未在本轮核对，不能作为已通过证据。
 
 ## 一、发布产物（历史候选 `261126001`）
 

@@ -43,6 +43,8 @@ MorningBrief Android 仅收集提供收听服务所必需的信息：
 - FOREGROUND_SERVICE / FOREGROUND_SERVICE_MEDIA_PLAYBACK：后台音频播放与通知控制；首次播放时说明。
 - POST_NOTIFICATIONS：播放控制通知与新节目提醒；Android 13+ 首次开启提醒时申请。
 - WAKE_LOCK：后台播放时保持音频不中断；安装即授予。
+- REQUEST_INSTALL_PACKAGES：应用内更新下载完成后拉起系统安装器；仅在你点击更新并确认安装时使用。
+- RECEIVE_BOOT_COMPLETED：设备重启后恢复你已排期的下载任务；应用不做开机自启动。
 
 应用不申请通讯录、定位、相机、麦克风、READ_PHONE_STATE、QUERY_ALL_PACKAGES 或广泛存储权限。
 

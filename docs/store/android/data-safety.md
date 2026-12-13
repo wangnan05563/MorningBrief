@@ -28,7 +28,7 @@
 
 ## 三、权限清单与用途
 
-按候选 `261204002` 的 `aapt dump permissions` 实测，共 8 项（含系统自动生成项）：
+按候选 `261211001` 的 `aapt dump permissions` 实测，共 9 项（含系统自动生成项）：
 
 | 权限 | 是否自研声明 | 用途 | 是否可拒绝 |
 |---|---|---|---|
@@ -38,12 +38,14 @@
 | `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | 是 | 声明前台服务类型为媒体播放（Android 14+ 必需） | 同上 |
 | `POST_NOTIFICATIONS` | 是 | 播放通知与下载完成提示 | 可拒绝；拒绝后无通知，播放不受影响 |
 | `WAKE_LOCK` | 是 | 后台播放期间保持 CPU 唤醒，避免串流中断 | 属普通权限，随安装授予 |
+| `REQUEST_INSTALL_PACKAGES` | 是 | 应用内更新下载完成后拉起系统安装器；仅用户点击更新并确认安装时使用 | 可拒绝；拒绝后只能手动侧载安装 |
 | `RECEIVE_BOOT_COMPLETED` | **否**（`androidx.work` 合并清单引入） | WorkManager 在设备重启后恢复已排期的下载任务；应用不监听开机广播做自启动 | 属普通权限，随安装授予 |
 | `com.morningbrief.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | 系统生成 | Android 13+ 应用内动态广播的最小权限保护 | 系统自动 |
 
 补充说明：
 
 - `RECEIVE_BOOT_COMPLETED` 由 WorkManager 传递引入，用途限于恢复**用户已排期**的下载任务，不用于常驻自启动；如商店问卷要求逐项说明，按本行口径回答。
+- `REQUEST_INSTALL_PACKAGES` 为 `261211001` 应用内更新链路新增，用于下载完成后拉起系统安装器；仅在用户点击「下载并安装」后触发，不用于静默安装。2026-12-13 复核 `aapt dump permissions` 时补入本表。
 - 不申请定位、相机、麦克风、通讯录、`READ_PHONE_STATE`、`QUERY_ALL_PACKAGES` 与广泛存储权限。
 
 ## 四、共享与第三方
