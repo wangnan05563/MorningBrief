@@ -3,7 +3,7 @@
 更新日期：2026-12-13
 当前候选：`1.0.0-20261211-001`（versionCode `261211001`），包名 `com.morningbrief.app`
 
-> 2026-12-13 复核：011 的版本、签名、16 KB 对齐、体积与生产 OTA 清单主体通过；权限披露、公网隐私页、011 专用回滚包、商店后台与值班签字未闭环，完整检查单见 `release-checklist-261211001.md`。
+> 2026-12-13 复核：011 的版本、签名、16 KB 对齐、体积、生产 OTA 下载链路、AAB 归档与 011 专用回滚包均通过；权限披露、公网隐私页、商店后台与值班签字未闭环，完整检查单见 `release-checklist-261211001.md`。
 >
 > 2026-12-08 换签名重建：原 release 签名材料（`E:\Android\keys\morningbrief-release.jks` 与 `.properties`）确认无法找回，已按用户授权**更换签名身份**并重建签名 APK/AAB，签名身份变更记录见 `signing-identity-change-20261208.md`。
 >
@@ -16,12 +16,13 @@
 | 产物 | 路径 | 大小 | SHA-256 |
 |---|---|---|---|
 | 签名 APK | `release/MorningBrief-1.0.0-20261211-001-universal-release.apk` | 10,690,308 B（10.19 MiB） | `93f9a161d72e7b1c893026fe91a60ff53233ded917beea3e507bc2e4d2891813` |
-| 签名 AAB | `app/build/outputs/bundle/release/app-release.aab`（未归档 `release/`） | 11,693,196 B（11.15 MiB） | `ef69b6cb126bc033e569e77551abebbc8ce911145912092c43b8deab5a307861` |
-| 回滚 APK/AAB | **011 专用缺失** | — | `261208002` 低于 011，不能作为正常回滚；需重建 `261211002+` |
+| 签名 AAB | `release/MorningBrief-1.0.0-20261211-001-universal-release.aab`（已归档） | 11,693,196 B（11.15 MiB） | `ef69b6cb126bc033e569e77551abebbc8ce911145912092c43b8deab5a307861` |
+| 回滚 APK/AAB | `E:\morningbrief-rollback\MorningBrief-Android-v1.0.20261211.002-rollback.apk/.aab` | APK 3,606,917 B / AAB 7,416,952 B | APK `d03bf5bc…a19f` / AAB `de89dc7d…1841`；versionCode `261211002` |
 
 - 签名证书：`EF:50:FB:…:1D`（SHA-256），与 011 APK/AAB 一致。
 - 权限 9 项，新增 `REQUEST_INSTALL_PACKAGES`（应用内更新）；仓库内 `data-safety.md` 与隐私正文已补披露，但 011 APK 内置正文与公网 HTML 仍是旧版，需下一候选重建并重新上传。
-- 生产 OTA 清单指向 GitHub Release，`versionCode=261211001`、`minVersionCode=261210006`、SHA-256 与 APK 一致；`check_ota.py` 本轮在 GitHub APK GET 处遇到连接重置，未复现完整 PASS。
+- 生产 OTA 清单指向 GitHub Release，`versionCode=261211001`、`minVersionCode=261210006`、SHA-256 与 APK 一致；`check_ota.py --json` 2026-12-13 复跑 `ok=true`，实际下载 `10,690,308` B 且哈希一致。
+- 011 专用回滚包已从稳定基线 `6c6fd7d` 重建并在 `emulator-5554` 覆盖 011 安装、启动通过；安装后已恢复 011。
 - `lintVital` 是否在 011 构建中执行未在本轮核对，不能作为已通过证据。
 
 ## 一、发布产物（历史候选 `261126001`）

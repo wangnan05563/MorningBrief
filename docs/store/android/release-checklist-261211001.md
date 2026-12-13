@@ -7,7 +7,7 @@
 - APK：`apps/android/release/release/MorningBrief-1.0.0-20261211-001-universal-release.apk`，`10,690,308` B
 - APK SHA-256：`93f9a161d72e7b1c893026fe91a60ff53233ded917beea3e507bc2e4d2891813`
 - 签名证书 SHA-256：`ef50fb32e66958f5576fbbefed2893157b94a620f1e946e5504b66e36c3e221d`
-- 结论：**产物、签名与 OTA 清单主体可核；权限披露、公网隐私页、011 回滚包、商店后台与值班签字未闭环，检查单不全绿，保持 `todo + verified=false`。**
+- 结论：**产物、签名、OTA 下载链路、AAB 归档与 011 专用回滚包均已实测可核；权限披露、公网隐私页、商店后台与值班签字未闭环，检查单不全绿，保持 `todo + verified=false`。**
 
 ## 一、候选产物核验
 
@@ -21,9 +21,9 @@
 | APK 签名 | ✅ v2 有效；证书 DN `CN=MorningBrief, OU=Mobile, O=MorningBrief, L=Zhengzhou, ST=Henan, C=CN` | `apksigner verify --print-certs` |
 | 证书 SHA-256 | ✅ `ef50fb32e66958f5576fbbefed2893157b94a620f1e946e5504b66e36c3e221d` | 同上，与 keystore 记录一致 |
 | 16 KB 页对齐 | ✅ `Verification succesful`，退出码 0 | `zipalign -c -P 16 -v 4` |
-| AAB 存在性 | ⚠ 仅在 `apps/android/app/build/outputs/bundle/release/app-release.aab`，**未归档到 `release/release/`** | 本机文件 |
-| AAB 体积 / SHA-256 | `11,693,196` B / `ef69b6cb126bc033e569e77551abebbc8ce911145912092c43b8deab5a307861` | `Get-FileHash` |
-| AAB 签名 | ⚠ `jarsigner -verify` 退出码 0，未逐项核对证书链 | 本机命令 |
+| AAB 存在性 | ✅ 已归档到 `apps/android/release/release/MorningBrief-1.0.0-20261211-001-universal-release.aab` | 本机文件 |
+| AAB 体积 / SHA-256 | `11,693,196` B / `ef69b6cb126bc033e569e77551abebbc8ce911145912092c43b8deab5a307861`，同名 `.sha256` 已生成 | `Get-FileHash` |
+| AAB 签名 | ✅ `jarsigner -verify` 退出码 0 | 本机命令 |
 | 构建元信息 | ✅ `build-info.json` 记录 `gitSha=b542d9ad`、`signed=true` | 本机文件 |
 
 ## 二、权限与隐私
@@ -61,7 +61,7 @@
 | 项 | 结果 | 说明 |
 |---|---|---|
 | 清单字段 / 版本 / 最低支持版本 | ✅ | 与 011 产物一致 |
-| APK 真实 GET + SHA-256 | ⚠ 本次复跑失败 | `check_ota.py` 2026-12-13 早先 `PASS`；本次在 GitHub APK GET 处 `RemoteDisconnected/Connection reset`，未拿到完整响应，属网络侧失败，未发现哈希不一致 |
+| APK 真实 GET + SHA-256 | ✅ 2026-12-13 复跑 `PASS` | `check_ota.py --json` 返回 `ok=true`，实际下载 `10,690,308` B，SHA-256 与本地 APK 一致；早先 `RemoteDisconnected` 为网络侧抖动，已复跑排除 |
 | 仓库内草稿清单 | ⚠ 与生产不一致 | `apps/android/release/release/latest.json` 的 URL 指向 COS `android/v1.0.0-20261211-001/…`，生产实际指向 GitHub；发布时应以生产清单为准并清理草稿 |
 | Release Notes / SHA-256 | ✅ | `release-notes.md` 与生产清单一致 |
 
@@ -83,10 +83,13 @@
 
 | 项 | 结果 | 说明 |
 |---|---|---|
-| 011 专用回滚包 | ❌ **未找到** | T06385 描述中的 `E:\morningbrief-rollback\MorningBrief-Android-v1.0.20261208.002-rollback.apk/.aab` 在 G10 上不存在；`E:\morningbrief-rollback` 目录缺失 |
-| 旧回滚基线 261208002 | ⚠ 不能直接用于 011 | versionCode `261208002` < `261211001`；只能 `-d` 侧载，不能作为正常升级回滚 |
-| 回滚包重建能力 | ⚠ 具备但未执行 | keystore 在 `D:\tools\keys\morningbrief-release.jks`；需从稳定提交重建 `261211002+` 并用同证书签名 |
-| 回滚演练 | ⚠ 仅函数级 | T06358 已实测 `Invoke-Rollback` / `FailRelease` 的 Release/Tag/COS 清理；未针对 011 回滚包做安装/启动演练 |
+| 011 专用回滚包 | ✅ 已重建 | `E:\morningbrief-rollback\MorningBrief-Android-v1.0.20261211.002-rollback.apk/.aab`；基线 `6c6fd7d`，versionName `1.0.0-20261211-002`，versionCode `261211002` > `261211001` |
+| 回滚包体积 / SHA-256 | ✅ | APK `3,606,917` B / `d03bf5bcbb06a11e64984c3a65ebbb3c8e182468cf53065b6d66af0d4b12a19f`；AAB `7,416,952` B / `de89dc7dca6748e4ce90bd82ab3e0a25d33ec7d6013b02a266a0388b51101841` |
+| 回滚包签名 | ✅ 同 011 证书 | `apksigner` 证书 SHA-256 `ef50fb32…e221d`；`zipalign -c -P 16 -v 4` 返回 `Verification succesful`；AAB `jarsigner -verify` 退出码 0 |
+| 回滚包覆盖安装 | ✅ 模拟器实测 | `adb install -r` 覆盖 011 返回 `Success`；`dumpsys` 显示 `261211002`；`MainActivity` 为 `topResumedActivity`，无 crash；截图 `E:\morningbrief-rollback\rollback-261211002-home.png` |
+| 覆盖安装后恢复 | ✅ | `adb install -r -d` 恢复 011 返回 `Success`，versionCode 回到 `261211001` |
+| 回滚包播放/队列恢复 | ⚠ 未测 | 本轮只验证安装与首屏启动；播放、下载队列与登录态恢复需在回滚演练时补充 |
+| 旧回滚基线 261208002 | ⚠ 不能直接用于 011 | versionCode `261208002` < `261211001`；仅可 `-d` 侧载，不能作为正常升级回滚，保留作历史基线 |
 | 商店后台回滚 | ❌ 未执行 | 无商店开发者后台账号 |
 
 ## 五、发布检查单
@@ -107,21 +110,23 @@
 | 12 | 配对码绑定 / 解绑 / 过期 / 重复使用 | ✅ | T06381 AC-12 通过（模拟器） |
 | 13 | 应用内更新从旧版本覆盖安装 | ⚠ 部分 | 006 → 011 已实测；011 → 下一版本未测 |
 | 14 | Release Notes / SHA-256 / `latest.json` | ⚠ | 生产清单正确；仓库草稿清单 URL 不一致 |
-| 15 | 回滚方案与值班人确认 | ❌ | 011 回滚包缺失；值班人未签字 |
+| 15 | 回滚方案与值班人确认 | ⚠ 部分 | 011 专用回滚包已重建并覆盖安装通过；值班人签字仍缺 |
 
-**门槛判定：未全绿。** 自动项（版本、签名、对齐、体积、生产清单主体）通过；权限披露、公网隐私页、011 回滚包、商店后台、多厂商真机、后台播放与值班签字仍阻断。
+**门槛判定：未全绿。** 自动项（版本、签名、对齐、体积、生产清单与 APK 真实下载）及 011 专用回滚包通过；权限披露、公网隐私页、商店后台、多厂商真机、后台播放与值班签字仍阻断。
 
 ## 六、结论与下一步
 
 1. **011 可继续灰度，但不能作为“检查单全绿”的发布候选**：权限披露与公网隐私页仍停留在 010/旧版，011 新增的安装权限未对用户披露。
-2. **下一候选至少要做三件事**：把本次隐私/权限正文重新打进 APK（建议 versionCode `261211002`）；上传新 HTML 到 COS `legal/android-privacy.html` 并复核 200/字节/哈希；统一公网与内置版的删除条款口径。
-3. **回滚包需要重建**：从稳定提交构建 `261211002+`，同证书签名，完成 `adb install -r -d` 与首屏验证；旧 `261208002` 不能作为 011 的正常回滚包。
+2. **下一候选至少要做三件事**：把本次隐私/权限正文重新打进 APK（建议 versionCode `261211003`，`261211002` 已被回滚包占用）；上传新 HTML 到 COS `legal/android-privacy.html` 并复核 200/字节/哈希；统一公网与内置版的删除条款口径。
+3. **回滚包已补齐**：`261211002` 回滚包已从稳定基线 `6c6fd7d` 重建，同证书签名，模拟器覆盖 011 安装、启动通过，并已恢复 011；后续补播放/队列恢复演练与值班人签字即可关闭该缺口。
 4. **人工门禁不变**：商店后台证书登记/上传密钥重置（T08633）、keystore 离线备份（T08634）、多厂商真机与后台播放、值班人签字（T06385）。
 
 ## 七、证据索引
 
 - APK：`apps/android/release/release/MorningBrief-1.0.0-20261211-001-universal-release.apk`
-- AAB：`apps/android/app/build/outputs/bundle/release/app-release.aab`（未归档 release）
+- AAB：`apps/android/release/release/MorningBrief-1.0.0-20261211-001-universal-release.aab`（SHA-256 `ef69b6cb…7861`）
+- 回滚包：`E:\morningbrief-rollback\MorningBrief-Android-v1.0.20261211.002-rollback.apk/.aab`（versionCode `261211002`，基线 `6c6fd7d`）
+- 回滚首屏截图：`E:\morningbrief-rollback\rollback-261211002-home.png`
 - 构建元信息：`apps/android/release/release/build-info.json`
 - 生产清单：`https://morningbrief-audio-1311027859.cos.ap-beijing.myqcloud.com/android/latest.json`
 - 本地隐私页：`docs/legal/android-privacy.html`（SHA-256 `445138b1…75fa`）
