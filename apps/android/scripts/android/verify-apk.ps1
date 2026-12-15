@@ -16,6 +16,26 @@ function Fail([string]$Message) {
     exit 1
 }
 
+# Windows PowerShell 5.1 会把原生命令写到 stderr 的内容升级成 ErrorRecord，
+# 在 $ErrorActionPreference='Stop' 下直接终止脚本（apksigner 的 JDK 警告即触发）。
+# 统一在局部放宽 EAP 并合并 stderr，调用方只看输出与退出码。
+function Invoke-Native {
+    param(
+        [Parameter(Mandatory = $true)][string]$FilePath,
+        [Parameter(Mandatory = $true)][string[]]$Arguments
+    )
+    $previousEap = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = 'Continue'
+        $output = (& $FilePath @Arguments 2>&1 | Out-String)
+        $code = $LASTEXITCODE
+    }
+    finally {
+        $ErrorActionPreference = $previousEap
+    }
+    return [pscustomobject]@{ Output = $output; ExitCode = $code }
+}
+
 function Get-AndroidSdk {
     $sdk = $env:ANDROID_HOME
     if (-not $sdk) { $sdk = $env:ANDROID_SDK_ROOT }
@@ -50,8 +70,9 @@ foreach ($tool in @($aapt, $apksigner, $zipalign, $jar)) {
     }
 }
 
-$aaptOutput = (& $aapt dump badging $Apk 2>&1 | Out-String)
-if ($LASTEXITCODE -ne 0) {
+$aaptResult = Invoke-Native -FilePath $aapt -Arguments @('dump','badging', $Apk)
+$aaptOutput = $aaptResult.Output
+if ($aaptResult.ExitCode -ne 0) {
     Fail "aapt dump badging 失败：$($aaptOutput.Trim())"
 }
 if ($aaptOutput -notmatch "package: name='([^']+)' versionCode='([^']+)' versionName='([^']+)'") {
@@ -89,8 +110,9 @@ if ($sizeBytes -gt 35MB) {
     Fail "APK 体积超过 35MiB：$sizeMiB MiB"
 }
 
-$signatureOutput = (& $apksigner verify --verbose $Apk 2>&1 | Out-String)
-$signatureExit = $LASTEXITCODE
+$signatureResult = Invoke-Native -FilePath $apksigner -Arguments @('verify','--verbose', $Apk)
+$signatureOutput = $signatureResult.Output
+$signatureExit = $signatureResult.ExitCode
 if ($signatureExit -ne 0) {
     if ($AllowUnsigned) {
         Write-Host '[verify] 警告：APK 未签名（-AllowUnsigned）。' -ForegroundColor Yellow
@@ -100,12 +122,13 @@ if ($signatureExit -ne 0) {
     }
 }
 
-$alignOutput = (& $zipalign -c -P 16 -v 4 $Apk 2>&1 | Out-String)
-if ($LASTEXITCODE -ne 0) {
+$alignResult = Invoke-Native -FilePath $zipalign -Arguments @('-c','-P','16','-v','4', $Apk)
+$alignOutput = $alignResult.Output
+if ($alignResult.ExitCode -ne 0) {
     Fail "APK 未通过 16KB 对齐校验：$($alignOutput.Trim())"
 }
 
-$entries = (& $jar tf $Apk 2>&1 | Out-String)
+$entries = (Invoke-Native -FilePath $jar -Arguments @('tf', $Apk)).Output
 if ($entries -match '(?im)\.(jks|keystore|pem|p12)$') {
     Fail 'APK 中发现明文密钥/证书文件条目。'
 }
@@ -113,3 +136,4 @@ if ($entries -match '(?im)\.(jks|keystore|pem|p12)$') {
 $signatureState = if ($signatureExit -eq 0) { 'verified' } else { 'unsigned' }
 Write-Host "[verify] OK package=$packageName versionName=$versionName versionCode=$versionCode size=$sizeMiB MiB align=16KB signature=$signatureState"
 exit 0
+

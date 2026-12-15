@@ -500,8 +500,16 @@ if ($signingReady) {
 $gh = Get-Command gh -ErrorAction SilentlyContinue
 $ghAuth = $false
 if ($gh) {
-    & gh auth status 2>$null | Out-Null
-    $ghAuth = ($LASTEXITCODE -eq 0)
+    # PS 5.1：原生命令写 stderr 会被升级成 ErrorRecord，在 $ErrorActionPreference='Stop' 下直接终止。
+    # `gh auth status` 的状态行固定走 stderr，这里临时放宽 EAP 并用 *> 吞掉全部流，只取退出码。
+    $prevEap = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = 'Continue'
+        & gh auth status *> $null
+        $ghAuth = ($LASTEXITCODE -eq 0)
+    } finally {
+        $ErrorActionPreference = $prevEap
+    }
 }
 $githubToken = Get-ConfigValue 'GH_TOKEN'
 if (-not $githubToken) { $githubToken = Get-ConfigValue 'GITHUB_TOKEN' }
