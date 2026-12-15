@@ -548,7 +548,7 @@ val storyItems = state.sections
 
 ---
 
-审查依据：当前 `D:\code\otherProjects\MorningBrief\apps\android` 源码、`docs/design/android-ui-v2` 下保留的验收与追溯文档及 `evidence/`、`docs/product/android-ui-v2/MorningBrief-Android-UI-V2-PRD-v2.0-20261127.md`。报告主体记录审查时状态；第 7 节记录审查后的修复、验证与提交。所有行号为审查时工作树近似位置。
+审查依据：当前 `D:\Code\otherProjects\MorningBrief\apps\android` 源码、`docs/design/android-ui-v2` 下保留的验收与追溯文档及 `evidence/`、`docs/product/android-ui-v2/MorningBrief-Android-UI-V2-PRD-v2.0-20261127.md`。报告主体记录审查时状态；第 7 节记录审查后的修复、验证与提交。所有行号为审查时工作树近似位置。
 
 ## 7. 本轮修复状态（2026-11-29）
 

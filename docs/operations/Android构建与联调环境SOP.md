@@ -4,7 +4,7 @@
 
 ## 1. 构建：固定 JDK17 + 默认关闭 build cache
 
-- JDK17：`D:\code\Java\zulu17.52.17-ca-jdk17.0.12-win_x64`。不要用系统默认 JDK25。
+- JDK17：`D:\Code\Java\zulu17.52.17-ca-jdk17.0.12-win_x64`。不要用系统默认 JDK25。
 - 统一入口：`apps/android/scripts/verify-debug.ps1`。
   - 默认执行 `:core:data:testDebugUnitTest`、`:core:designsystem:testDebugUnitTest`、`:app:compileDebugAndroidTestKotlin`、`:app:assembleDebug`。
   - 默认带 `--no-build-cache`，规避陈旧 `bundleLibCompileToJar` 导致“符号不可见”。

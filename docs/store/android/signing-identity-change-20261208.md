@@ -18,8 +18,8 @@
 ## 二、丢失核查过程（2026-12-08）
 
 - `E:\Android\keys\` 目录为空，无 `.jks` / `.properties`；
-- `D:\code\backups` 无相关备份；
-- 仓库桌面快捷方式指向的 `D:\code\otherProjects\MorningBrief\release` 目录已不存在；
+- `D:\Code\backups` 无相关备份；
+- 仓库桌面快捷方式指向的 `D:\Code\otherProjects\MorningBrief\release` 目录已不存在；
 - 桌面无 keystore 文件；
 - 仓库 `.env` 无签名键。
 

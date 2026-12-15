@@ -137,5 +137,5 @@ G10 分类：69 处数字 dp/sp、8 处 `FontWeight.*`、6 处命名色 `Color.W
 - 待办更新：
   - `T08632` 已闭环（`done+verified`）：新证书回滚基线包 `1.0.0-20261208-002`（versionCode `261208002`）构建、`apksigner`/`zipalign` 通过，并在 `emulator-5554` 由候选 001 `adb install -r -d` 覆盖安装成功、启动无崩溃；检查单 §4.3 已更新（commit `68a860f`）。
   - `T08633`（商店上传密钥重置）、`T08634`（keystore 离线备份）在本机无后台账号/密码管理器与离线介质，已改 `【缺环境】` 并保留 `todo`；登记模板已更新为新证书指纹（commit `f9ab6fe`）。
-- 遗留系统问题：MTask 项目 `MorningBrief二期` 的 `workspace_path` 仍指向不存在的 `D:\code\otherProjects\MorningBrief`，导致 `mtask_link_git_commit` 无法关联提交（实际仓库 `D:\code\MorningBrief`），需在 MTask 项目设置中修正。
+- 遗留系统问题：MTask 项目 `MorningBrief二期` 的 `workspace_path` 仍指向不存在的 `D:\Code\otherProjects\MorningBrief`，导致 `mtask_link_git_commit` 无法关联提交（实际仓库 `D:\Code\MorningBrief`），需在 MTask 项目设置中修正。
 

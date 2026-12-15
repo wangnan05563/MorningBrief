@@ -26,8 +26,8 @@
 
 | 产物 | 路径 | 大小 | SHA-256 |
 |---|---|---|---|
-| 签名 APK（当前发布候选） | `D:\code\otherProjects\MorningBrief\apps\android\app\build\outputs\apk\release\app-release.apk` | 3,393,889 B（3.237 MiB） | `32DFEBAF4FC3C2C1A0BC815D61D3388821DAD74E8FCDBA23EA6B64E22CB38CE1` |
-| 签名 AAB（当前发布候选） | `D:\code\otherProjects\MorningBrief\apps\android\app\build\outputs\bundle\release\app-release.aab` | 6,887,897 B（6.569 MiB） | `79506979193F53075B5C51B28058266FF0AF336E0E2330B75A49C1FECB7EEF56` |
+| 签名 APK（当前发布候选） | `D:\Code\otherProjects\MorningBrief\apps\android\app\build\outputs\apk\release\app-release.apk` | 3,393,889 B（3.237 MiB） | `32DFEBAF4FC3C2C1A0BC815D61D3388821DAD74E8FCDBA23EA6B64E22CB38CE1` |
+| 签名 AAB（当前发布候选） | `D:\Code\otherProjects\MorningBrief\apps\android\app\build\outputs\bundle\release\app-release.aab` | 6,887,897 B（6.569 MiB） | `79506979193F53075B5C51B28058266FF0AF336E0E2330B75A49C1FECB7EEF56` |
 | 本地回滚 APK | `E:\morningbrief-rollback-1.0.0-261126001.apk` | 3,211,581 B（3.06 MiB） | `7301BD66B009F14B5B6544DE4221FAF267E822216E85E5C7EAB7CC1E6568E9D5` |
 | 本地回滚 AAB | `E:\morningbrief-rollback-1.0.0-261126001.aab` | 6,400,221 B（6.10 MiB） | `14C55D8788CD81B5BF08799D45A8DA7E43206DDED5FAD1684AB4122189120617` |
 

@@ -11,7 +11,7 @@
 | 关联任务 | T06335「安卓App PRD编写：竞品调研与构建流程复用」；V1.1 增补基于 AirMirror 334 / QuietSentry 186 / EmoReply 60 条 done 任务；V1.2 为评审修正稿 |
 | 上游文档 | 《需求规格说明书》V1.2、《概要设计说明书》V1.6、《需求规格说明书-小程序功能补充》、《需求规格说明书-小程序多频道适配》 |
 | 代码基线 | `apps/miniprogram`（18 个页面）、`backend/app/routers/api`（C 端 33 个路由装饰器） |
-| 工程参考 | `D:\code\otherProjects\AirMirror`（Apache-2.0，仅复用构建/发布工程资产）；`D:\code\otherProjects\QuietSentry`、`D:\code\otherProjects\EmoReply`（仅复用需求范式与验收方法，不复用业务代码） |
+| 工程参考 | `D:\Code\otherProjects\AirMirror`（Apache-2.0，仅复用构建/发布工程资产）；`D:\Code\otherProjects\QuietSentry`、`D:\Code\otherProjects\EmoReply`（仅复用需求范式与验收方法，不复用业务代码） |
 
 > **阅读说明**：本文中的「必须 / 建议 / 可选」分别对应 P0 / P1 / P2。P0 为 V1.0 上线门槛，P1 为目标版本内的增强项，P2 为后续版本储备。所有验收标准均以「可观察、可测试」为准，不使用「体验良好」这类不可验证表述。
 
@@ -1841,9 +1841,9 @@ release/
 
 | 项目 | 项目定位 | 工作区 | done 任务 | 标 verified | 有回写结论 | 主要可复用域 |
 | --- | --- | --- | ---: | ---: | ---: | --- |
-| AirMirror | 安卓投屏接收/发送，多端 | `D:\code\otherProjects\AirMirror` | 334 | 329 | 297 | 构建发布、后台服务、权限与日志、设计令牌、包体与单测 |
-| QuietSentry | 闲置安卓设备转居家监控 | `D:\code\otherProjects\QuietSentry` | 186 | 186 | 142 | 值守生命周期、存储配额、通知免打扰、TLS/配对、真机矩阵 |
-| EmoReply | 安卓读屏回复助手 + 桌面端 | `D:\code\otherProjects\EmoReply` | 60 | 56 | 51 | 首启引导、本地加密、常驻低开销、端侧模型成本评估 |
+| AirMirror | 安卓投屏接收/发送，多端 | `D:\Code\otherProjects\AirMirror` | 334 | 329 | 297 | 构建发布、后台服务、权限与日志、设计令牌、包体与单测 |
+| QuietSentry | 闲置安卓设备转居家监控 | `D:\Code\otherProjects\QuietSentry` | 186 | 186 | 142 | 值守生命周期、存储配额、通知免打扰、TLS/配对、真机矩阵 |
+| EmoReply | 安卓读屏回复助手 + 桌面端 | `D:\Code\otherProjects\EmoReply` | 60 | 56 | 51 | 首启引导、本地加密、常驻低开销、端侧模型成本评估 |
 | **合计** | — | — | **580** | **571** | **490** | — |
 
 **证据分级**（本章新增需求只引用 A/B 级；C 级只用于方法参考；D 级只进风险清单）：
@@ -2584,9 +2584,9 @@ release/
 - 《需求规格说明书-小程序多频道适配》
 - `apps/miniprogram/app.json`、`services/api.js`、`services/audio.js`、`services/download.js`
 - `backend/app/routers/api/*.py`、`backend/app/core/response.py`、`backend/app/core/auth.py`
-- `D:\code\otherProjects\AirMirror\scripts\build.ps1`、`release.ps1`、`app/build.gradle.kts`、`README.md`
-- `D:\code\otherProjects\QuietSentry\scripts\build.ps1`、`scripts\release.ps1`、`docs\06-发布与商店提交清单.md`、`docs\04-合规与商店审核材料.md`
-- `D:\code\otherProjects\EmoReply\scripts\Gen-PatchVersion.ps1`、`scripts\setup-and-build-android.ps1`、`docs`（端侧模型评估）
+- `D:\Code\otherProjects\AirMirror\scripts\build.ps1`、`release.ps1`、`app/build.gradle.kts`、`README.md`
+- `D:\Code\otherProjects\QuietSentry\scripts\build.ps1`、`scripts\release.ps1`、`docs\06-发布与商店提交清单.md`、`docs\04-合规与商店审核材料.md`
+- `D:\Code\otherProjects\EmoReply\scripts\Gen-PatchVersion.ps1`、`scripts\setup-and-build-android.ps1`、`docs`（端侧模型评估）
 - MTask：AirMirror `a33ea8e1-3c53-4302-95ce-2558457b5b61`、QuietSentry `fb60ed0c-4c16-4249-8183-20fb59754b2e`、EmoReply三期 `3689e7c0-f3a2-404a-bdbf-41262fd0fc89`
 
 **竞品**

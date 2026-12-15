@@ -1,8 +1,8 @@
 # MorningBrief Android 视觉矩阵差异报告
 
 - 生成时间：2026-12-06 01:53:48 +0800
-- 基线目录：`D:\code\otherProjects\MorningBrief\docs\design\android-ui-v2\baselines\matrix`
-- 实际目录：`D:\code\otherProjects\MorningBrief\docs\design\android-ui-v2\visual-matrix\actual`
+- 基线目录：`D:\Code\otherProjects\MorningBrief\docs\design\android-ui-v2\baselines\matrix`
+- 实际目录：`D:\Code\otherProjects\MorningBrief\docs\design\android-ui-v2\visual-matrix\actual`
 - 容差：单通道像素阈值 `10`，差异像素占比 ≤ `0.1500%`，MAE ≤ `1.0`
 - 矩阵期望：`90` 张，实际参与对比 `90` 张
 - 结论：**PASS**（PASS 90 / DIFF 0 / 总计 90）
