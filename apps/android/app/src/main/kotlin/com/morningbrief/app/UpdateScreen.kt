@@ -96,6 +96,8 @@ private fun UpdateScreenContent(
                         "演示模式：已开启强制更新阻断。"
                     blocked -> "当前版本 $currentLabel 低于最低支持版本 ${info.minSupportedVersionCode}，请更新后继续使用。"
                     hasUpdate -> "发现新版本 ${info.latestVersionCode}，当前版本 $currentLabel。"
+                    // T08889：开发包不参与线上更新，直接说明，避免「已是最新」造成误解。
+                    BuildConfig.DEBUG -> "当前为开发版 $currentLabel，不参与在线更新。"
                     else -> "当前已是最新版本 $currentLabel。"
                 },
                 modifier = Modifier.padding(vertical = MorningBriefSpacing.lg),
