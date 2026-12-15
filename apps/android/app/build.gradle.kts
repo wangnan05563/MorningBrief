@@ -24,9 +24,13 @@ val localPatch = rootProject.file(".build-state/patch.txt")
     ?.readText()
     ?.trim()
     ?.takeIf { it.isNotEmpty() }
+// T08889：无补丁构建不再用 +999 哨兵（它高于当天任何生产补丁包，会让更新链路永远"已是最新"）。
+// 同日补丁从 *1000+1 起编，本地无补丁包固定落在 *1000，天然低于当日发布包。
 val plainVersionCode = versionCodeOfPatch(localPatch)
-    ?: (LocalDate.now().format(DateTimeFormatter.ofPattern("yyMMdd")).toInt() * 1000 + 999)
+    ?: (LocalDate.now().format(DateTimeFormatter.ofPattern("yyMMdd")).toInt() * 1000)
 val resolvedVersionCode = versionCodeOfPatch(versionPatch) ?: plainVersionCode
+// T08889：versionName 与 versionCode 同源，避免出现 versionCode 带补丁、名字却是裸 1.0.0 的错位。
+val resolvedVersionLabel = versionPatch ?: localPatch ?: "local"
 
 val keystoreFile = providers.gradleProperty("keystoreFile").orNull?.takeIf { it.isNotBlank() }
 val keystorePassword = providers.gradleProperty("keystorePassword").orNull?.takeIf { it.isNotBlank() }
@@ -53,7 +57,7 @@ android {
         minSdk = 26
         targetSdk = 35
         versionCode = resolvedVersionCode
-        versionName = "1.0.0" + (versionPatch?.let { "-$it" } ?: "")
+        versionName = "1.0.0-$resolvedVersionLabel"
         buildConfigField("String", "UPDATE_MANIFEST_URL", "\"$updateManifestUrl\"")
         resourceConfigurations += listOf("zh")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"    }

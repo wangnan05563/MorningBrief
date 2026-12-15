@@ -89,6 +89,8 @@ fun MBCapsuleNav(
     title: String? = null,
     modifier: Modifier = Modifier,
     leading: (@Composable () -> Unit)? = null,
+    // T08888：允许页面关掉右侧胶囊底板（如「我的」页只要裸齿轮图标）。
+    trailingCapsule: Boolean = true,
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
     val colors = LocalMorningBriefColors.current
@@ -123,18 +125,20 @@ fun MBCapsuleNav(
             contentAlignment = Alignment.Center,
         ) {
             // 背景层只决定 32dp 视觉高度，不参与父容器测量，避免把标题挤成 0 宽。
-            Box(modifier = Modifier.matchParentSize()) {
-                val pillShape = RoundedCornerShape(MorningBriefDimensions.capsuleHeight / 2)
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(MorningBriefDimensions.capsuleHeight)
-                        .align(Alignment.Center)
-                        .clip(pillShape)
-                        .background(colors.card)
-                        .border(MorningBriefDimensions.divider, colors.dividerStrong, pillShape)
-                        .testTag("capsule-nav-pill"),
-                )
+            if (trailingCapsule) {
+                Box(modifier = Modifier.matchParentSize()) {
+                    val pillShape = RoundedCornerShape(MorningBriefDimensions.capsuleHeight / 2)
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(MorningBriefDimensions.capsuleHeight)
+                            .align(Alignment.Center)
+                            .clip(pillShape)
+                            .background(colors.card)
+                            .border(MorningBriefDimensions.divider, colors.dividerStrong, pillShape)
+                            .testTag("capsule-nav-pill"),
+                    )
+                }
             }
             Row(
                 modifier = Modifier.height(MorningBriefDimensions.capsuleTouch),

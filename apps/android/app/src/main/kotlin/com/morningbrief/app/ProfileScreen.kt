@@ -106,6 +106,8 @@ fun ProfileScreen(
         item {
             MBCapsuleNav(
                 leading = { MBBrandMark() },
+                // T08888：设置齿轮保持无边框，不再套白色胶囊底板。
+                trailingCapsule = false,
                 trailing = {
                     MBIconButton(
                         icon = MBIcon.Settings,
