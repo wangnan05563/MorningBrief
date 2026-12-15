@@ -31,6 +31,12 @@ val plainVersionCode = versionCodeOfPatch(localPatch)
 val resolvedVersionCode = versionCodeOfPatch(versionPatch) ?: plainVersionCode
 // T08889：versionName 与 versionCode 同源，避免出现 versionCode 带补丁、名字却是裸 1.0.0 的错位。
 val resolvedVersionLabel = versionPatch ?: localPatch ?: "local"
+if (versionPatch == null && localPatch == null) {
+    logger.warn(
+        "[version] 未找到 .build-state/patch.txt 或 -PversionPatch，本次为本地开发版本：" +
+            "versionCode=$resolvedVersionCode，versionName=1.0.0-local（不参与在线更新测试）。",
+    )
+}
 
 val keystoreFile = providers.gradleProperty("keystoreFile").orNull?.takeIf { it.isNotBlank() }
 val keystorePassword = providers.gradleProperty("keystorePassword").orNull?.takeIf { it.isNotBlank() }

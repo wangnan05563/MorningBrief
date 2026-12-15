@@ -68,6 +68,8 @@ private fun UpdateScreenContent(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val current = remember { manager.currentVersionCode() }
+    // T08889：同时展示 versionName 与 versionCode，避免只看到一个裸数字。
+    val currentLabel = "${BuildConfig.VERSION_NAME}（$current）"
     val hasUpdate = manager.hasUpdate(info)
     val downloadable = info.downloadUrl.isNotBlank() && (blocked || hasUpdate)
     var busy by remember { mutableStateOf(false) }
@@ -92,9 +94,9 @@ private fun UpdateScreenContent(
                 when {
                     blocked && manager.isDemoForceUpdate() && !hasUpdate ->
                         "演示模式：已开启强制更新阻断。"
-                    blocked -> "当前版本 $current 低于最低支持版本 ${info.minSupportedVersionCode}，请更新后继续使用。"
-                    hasUpdate -> "发现新版本 ${info.latestVersionCode}，当前版本 $current。"
-                    else -> "当前已是最新版本 $current。"
+                    blocked -> "当前版本 $currentLabel 低于最低支持版本 ${info.minSupportedVersionCode}，请更新后继续使用。"
+                    hasUpdate -> "发现新版本 ${info.latestVersionCode}，当前版本 $currentLabel。"
+                    else -> "当前已是最新版本 $currentLabel。"
                 },
                 modifier = Modifier.padding(vertical = MorningBriefSpacing.lg),
                 textAlign = TextAlign.Center,

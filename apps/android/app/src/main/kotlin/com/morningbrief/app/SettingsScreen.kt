@@ -431,7 +431,12 @@ fun SettingsScreen(
                 SettingsGroup(Modifier.testTag("settings-group-about")) {
                     MBSettingRow(
                         title = "检查更新",
-                        subtitle = if (offline) "离线不可用" else "当前版本 ${BuildConfig.VERSION_NAME}",
+                        subtitle = if (offline) {
+                            "离线不可用"
+                        } else {
+                            // T08889：同时给出可读版本名与构建号，便于反馈问题时定位具体包。
+                            "当前版本 ${BuildConfig.VERSION_NAME}（${BuildConfig.VERSION_CODE}）"
+                        },
                         modifier = Modifier.testTag("setting-update"),
                         onClick = if (offline) null else onUpdate,
                         trailing = { MBShortArrow() },
@@ -460,7 +465,7 @@ fun SettingsScreen(
             }
             item {
                 Text(
-                    "MorningBrief Android ${BuildConfig.VERSION_NAME}\nUI V2 Final · 示例数据",
+                    "MorningBrief Android ${BuildConfig.VERSION_NAME}（${BuildConfig.VERSION_CODE}）\nUI V2 Final · 示例数据",
                     modifier = Modifier.fillMaxWidth(),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.textSecondary,
