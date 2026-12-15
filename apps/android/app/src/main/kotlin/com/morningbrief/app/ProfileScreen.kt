@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.morningbrief.core.data.AppDataContainer
 import com.morningbrief.core.designsystem.LocalMorningBriefColors
+import com.morningbrief.core.designsystem.MBBrandMark
 import com.morningbrief.core.designsystem.MBCapsuleNav
 import com.morningbrief.core.designsystem.MBContentState
 import com.morningbrief.core.designsystem.MBIcon
@@ -104,7 +105,7 @@ fun ProfileScreen(
     ) {
         item {
             MBCapsuleNav(
-                title = "我的",
+                leading = { MBBrandMark() },
                 trailing = {
                     MBIconButton(
                         icon = MBIcon.Settings,

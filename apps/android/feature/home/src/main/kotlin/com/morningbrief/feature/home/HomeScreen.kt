@@ -1,7 +1,6 @@
 package com.morningbrief.feature.home
 
 import android.widget.Toast
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -49,8 +48,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -65,6 +62,7 @@ import com.morningbrief.core.data.ContentRepository
 import com.morningbrief.core.data.ContentSyncResult
 import com.morningbrief.core.data.SettingsRepository
 import com.morningbrief.core.designsystem.LocalMorningBriefColors
+import com.morningbrief.core.designsystem.MBBrandMark
 import com.morningbrief.core.designsystem.MBCapsuleNav
 import com.morningbrief.core.designsystem.MBChip
 import com.morningbrief.core.designsystem.MBContentState
@@ -85,7 +83,6 @@ import com.morningbrief.core.designsystem.MBStoryRow
 import com.morningbrief.core.designsystem.MorningBriefDimensions
 import com.morningbrief.core.designsystem.MorningBriefFontWeights
 import com.morningbrief.core.designsystem.MorningBriefSpacing
-import com.morningbrief.core.designsystem.R as DesignSystemR
 import com.morningbrief.core.model.Episode
 
 @Composable
@@ -223,7 +220,6 @@ fun HomeScreen(
     ) {
         item(key = "home-nav") {
             MBCapsuleNav(
-                title = "今日",
                 leading = { MBBrandMark() },
                 trailing = {
                     MBIconButton(
@@ -690,20 +686,6 @@ private fun BriefRow(
         }
         MBIconVector(icon = MBIcon.Chevron, color = colors.dividerStrong, size = MorningBriefDimensions.iconSm)
     }
-}
-
-@Composable
-private fun MBBrandMark() {
-    Image(
-        painter = painterResource(DesignSystemR.drawable.brand_mark_fur),
-        contentDescription = null,
-        contentScale = ContentScale.Crop,
-        modifier = Modifier
-            .size(MorningBriefDimensions.brandMarkSm)
-            .clip(RoundedCornerShape(MorningBriefDimensions.cornerSmall))
-            .testTag("brand-mark")
-            .clearAndSetSemantics { contentDescription = "MorningBrief" },
-    )
 }
 
 @Composable

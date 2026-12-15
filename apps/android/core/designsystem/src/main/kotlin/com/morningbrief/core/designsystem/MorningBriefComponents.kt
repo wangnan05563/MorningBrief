@@ -2,6 +2,7 @@ package com.morningbrief.core.designsystem
 
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -50,6 +51,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -65,9 +67,26 @@ import kotlin.math.abs
  * 页面通过 slot 注入内容，保证首页/频道更新/详情/设置/我的可以共用同一套密度与状态。
  */
 
+/**
+ * T08888：品牌标。首页/更新/我的三个菜单页统一放头部左侧，替代原来的文字标题。
+ * 单独抽到设计系统，避免各页面各画一份导致尺寸/圆角漂移。
+ */
+@Composable
+fun MBBrandMark(modifier: Modifier = Modifier) {
+    Image(
+        painter = painterResource(R.drawable.brand_mark_fur),
+        contentDescription = "MorningBrief",
+        contentScale = ContentScale.Crop,
+        modifier = modifier
+            .size(MorningBriefDimensions.brandMarkSm)
+            .clip(RoundedCornerShape(MorningBriefDimensions.cornerSmall))
+            .testTag("brand-mark"),
+    )
+}
+
 @Composable
 fun MBCapsuleNav(
-    title: String,
+    title: String? = null,
     modifier: Modifier = Modifier,
     leading: (@Composable () -> Unit)? = null,
     trailing: @Composable RowScope.() -> Unit = {},
@@ -84,14 +103,19 @@ fun MBCapsuleNav(
         Box(modifier = Modifier.width(72.dp), contentAlignment = Alignment.CenterStart) {
             leading?.invoke()
         }
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleLarge,
-            color = colors.textPrimary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
+        if (title.isNullOrBlank()) {
+            // T08888：菜单页去掉文字标题后由品牌标承担标识，这里留出弹性空间把右侧胶囊推到行尾。
+            Spacer(modifier = Modifier.weight(1f))
+        } else {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleLarge,
+                color = colors.textPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+        }
         Box(
             modifier = Modifier
                 .height(MorningBriefDimensions.capsuleTouch)

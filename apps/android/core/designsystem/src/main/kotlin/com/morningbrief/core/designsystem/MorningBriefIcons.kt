@@ -311,20 +311,31 @@ fun MBIconVector(
                 line(0.2f, 0.5f, 0.8f, 0.5f)
             }
             MBVector.Settings -> {
-                drawCircle(color, w * 0.18f, Offset(w * 0.5f, h * 0.5f), style = Stroke(stroke))
-                drawCircle(color, w * 0.36f, Offset(w * 0.5f, h * 0.5f), style = Stroke(thin))
-                for (i in 0 until 4) {
-                    val angle = (PI / 2) * i
-                    val r1 = w * 0.36f
-                    val r2 = w * 0.44f
-                    line(
-                        0.5f + (cos(angle) * r1 / w).toFloat(),
-                        0.5f + (sin(angle) * r1 / h).toFloat(),
-                        0.5f + (cos(angle) * r2 / w).toFloat(),
-                        0.5f + (sin(angle) * r2 / h).toFloat(),
-                        thin,
-                    )
+                // T08888：无边框齿轮（开源线性风格：8 齿外轮廓 + 中心孔，去掉旧版外圈圆环）。
+                // 齿形用闭合折线描边，线宽与其它图标统一，避免实心块感。
+                val cx = w * 0.5f
+                val cy = h * 0.5f
+                val outer = w * 0.40f
+                val root = w * 0.31f
+                val teeth = 8
+                val step = (2 * PI / teeth).toFloat()
+                val toothHalf = step * 0.20f
+                val rootHalf = step * 0.34f
+                val gear = Path()
+                for (i in 0 until teeth) {
+                    val a = i * step - PI.toFloat() / 2
+                    val p1 = Offset(cx + cos(a - rootHalf) * root, cy + sin(a - rootHalf) * root)
+                    val p2 = Offset(cx + cos(a - toothHalf) * outer, cy + sin(a - toothHalf) * outer)
+                    val p3 = Offset(cx + cos(a + toothHalf) * outer, cy + sin(a + toothHalf) * outer)
+                    val p4 = Offset(cx + cos(a + rootHalf) * root, cy + sin(a + rootHalf) * root)
+                    if (i == 0) gear.moveTo(p1.x, p1.y) else gear.lineTo(p1.x, p1.y)
+                    gear.lineTo(p2.x, p2.y)
+                    gear.lineTo(p3.x, p3.y)
+                    gear.lineTo(p4.x, p4.y)
                 }
+                gear.close()
+                drawPath(gear, color, style = Stroke(stroke))
+                drawCircle(color, w * 0.13f, Offset(cx, cy), style = Stroke(stroke))
             }
             MBVector.Delete -> {
                 line(0.2f, 0.3f, 0.8f, 0.3f, thin)

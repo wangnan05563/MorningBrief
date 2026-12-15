@@ -53,6 +53,7 @@ import com.morningbrief.core.data.ContentRepository
 import com.morningbrief.core.data.ContentSyncResult
 import com.morningbrief.core.data.SettingsRepository
 import com.morningbrief.core.designsystem.LocalMorningBriefColors
+import com.morningbrief.core.designsystem.MBBrandMark
 import com.morningbrief.core.designsystem.MBCapsuleNav
 import com.morningbrief.core.designsystem.MBCoverArtwork
 import com.morningbrief.core.designsystem.MBContentState
@@ -367,7 +368,7 @@ internal fun UpdatesScreen(
     Box(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
             MBCapsuleNav(
-                title = "频道更新",
+                leading = { MBBrandMark() },
                 trailing = {
                     Box {
                         Box(
