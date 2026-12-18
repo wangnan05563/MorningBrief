@@ -205,3 +205,22 @@
 - 入库（`docs/design/evidence/`）：`T07184/T07184-transition-keyframes.png`、`T07185/T07185-transition-keyframes.png`；`T08732/1080x1920-comments-light.png`、`1080x1920-full-player-playing-light.png`、`1080x1920-pairing-code-light.png`、`1080x1920-settings-light.png`、`1080x1920-home-mini-player-light.png`、`T08732-pages-overview.png`、`T08732-press-keyframes.png`。
 - 本机证据（`docs/verification/T07184-T07185-T08732/`，按 `.gitignore` 第 358 行不入库）：3 个原始 MP4、6 张流程截图及 contact sheet/keyframes 中间图；证据目录保留供后续复核。
 - 本轮未改业务源码；测试结束后将清理临时 AVD、影子后端、204 桩及其临时文件。
+
+## 九、2026-12-18 T09079：详情页评论数恒 0 修复
+
+### 1. 根因
+- 后端 `ContentService._episode_to_dict` / `_episode_list_item` 未返回 `comment_count`，`/api/v1/episodes/{id}`、`/today`、`/history`、`/search` 均缺少该字段。
+- Android `EpisodeDto` 没有 `comment_count` 字段，`RemoteContentSource.toEpisode` 未映射，`Episode.commentCount` 始终使用默认 0。
+- 详情页副标题与评论 Tab 直接读取 `episode.commentCount`，因此评论页显示 2 条时详情仍显示「评论 0」。
+
+### 2. 修复
+- 后端 `backend/app/services/content_service.py`：新增 `_attach_comment_counts`（按 episode_id 批量 `COUNT` 避免 N+1）；详情/今日/历史/搜索序列化统一附带 `comment_count`；详情/列表/搜索缓存命中时对返回副本重新统计实时评论数，避免缓存导致计数过期。
+- Android `apps/android/core/network/src/main/kotlin/com/morningbrief/core/network/ContentDtos.kt`：`EpisodeDto` 增加 `@SerialName("comment_count") val commentCount: Int = 0`。
+- Android `apps/android/core/data/src/main/kotlin/com/morningbrief/core/data/RemoteContentSource.kt`：`toEpisode` 映射 `commentCount`。
+- 新增回归测试：`backend/tests/test_t09079_episode_comment_count.py`（含评论新增/删除后命中缓存仍实时更新、今日/历史列表一致）；`RemoteContentSourceTest` 增加 DTO → 领域模型评论数映射断言。
+
+### 3. 验证结果
+- 后端：`pytest tests/test_t09079_episode_comment_count.py tests/test_content_service.py tests/test_play_count_e2e.py -q` → `15 passed`。
+- Android：`:core:data:testDebugUnitTest --tests com.morningbrief.core.data.RemoteContentSourceTest`（`app-debug.apk` 编译成功）。
+- 模拟器（Android 14 AVD，1080×1920）：首页在线态 → 详情页副标题显示「0:20 · 评论 2 · AI 生成」→「更多 → 查看评论」评论页显示「2 条 · 每页 5 条 · 服务端」，两条评论均与种子数据一致；截图入库 `docs/design/evidence/T09079/1080x1920-detail-comment-count-2.png`、`1080x1920-comments-2.png`。
+- 结论：**T09079 `done + verified=true`**（后端接口、Android 单测、模拟器 UI 实测均通过，评论数与评论列表一致）。

@@ -47,6 +47,8 @@ data class EpisodeDto(
     @SerialName("channel_cover") val channelCover: String? = null,
     @SerialName("channel_icon") val channelIcon: String? = null,
     @SerialName("play_count") val playCount: Int = 0,
+    /** T09079：后端节目接口返回的评论总数；历史缓存缺失时默认 0。 */
+    @SerialName("comment_count") val commentCount: Int = 0,
 )
 
 @Serializable

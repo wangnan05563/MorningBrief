@@ -58,11 +58,15 @@ class ContentService:
             cache_key = f"episode:today:ch:{channel_id}:v2"  # v2：+channel_icon 字段，旧缓存失效
             cached = await self.cache.get(cache_key)
             if cached:
-                return cached
+                data = dict(cached)
+                await self._attach_comment_counts([data])
+                return data
         else:
             cached = await self.cache.get(all_key)
             if cached:
-                return cached
+                data = [dict(e) for e in cached]
+                await self._attach_comment_counts(data)
+                return data
 
         today = date.today()
         stmt = select(Episode).where(
@@ -84,6 +88,8 @@ class ContentService:
             if not episodes:
                 return None
             data = self._episode_to_dict(episodes[0])
+            # T09079：附带评论数，避免 Android 详情页固定显示「评论 0」
+            await self._attach_comment_counts([data])
             # T00731：附带频道封面（AI 预制封面），供首页卡片渲染
             # T00730：附带频道图标（上传/AI 生成），供首页频道卡左上角小标
             data["channel_cover"] = await self._channel_cover_url(channel_id)
@@ -130,6 +136,7 @@ class ContentService:
             for e in unique:
                 e["play_count"] = count_map.get(e["id"], 0)
 
+        await self._attach_comment_counts(unique)
         await self.cache.set(all_key, unique, ttl=TTL_TODAY)
         return unique
 
@@ -138,7 +145,11 @@ class ContentService:
         cache_key = f"episode:detail:{episode_id}"
         cached = await self.cache.get(cache_key)
         if cached:
-            return cached
+            # T09079：缓存中的 comment_count 可能已过期；详情接口按副本补实时计数，
+            # 不修改缓存里的原 dict（避免评论删改后仍返回旧值）。
+            data = dict(cached)
+            await self._attach_comment_counts([data])
+            return data
 
         result = await self.db.execute(
             select(Episode).where(Episode.id == episode_id)
@@ -148,6 +159,7 @@ class ContentService:
             return None
 
         data = self._episode_to_dict(episode)
+        await self._attach_comment_counts([data])
         await self.cache.set(cache_key, data, ttl=TTL_DETAIL)
         return data
 
@@ -171,7 +183,9 @@ class ContentService:
         cache_key = f"episode:list:page:{page}:ch:{channel_id}:sort:{sort_key}:v2"
         cached = await self.cache.get(cache_key)
         if cached:
-            return cached
+            data = {**cached, "list": [dict(e) for e in cached.get("list", [])]}
+            await self._attach_comment_counts(data["list"])
+            return data
 
         # 总数独立查询，避免扫描全部数据
         count_stmt = select(func.count(Episode.id)).where(
@@ -201,6 +215,7 @@ class ContentService:
         list_data = [self._episode_list_item(ep) for ep in episodes]
         await self._attach_play_counts(list_data)
         await self._attach_channel_art(list_data)
+        await self._attach_comment_counts(list_data)
 
         data = {"total": total, "list": list_data}
         await self.cache.set(cache_key, data, ttl=TTL_LIST)
@@ -217,6 +232,7 @@ class ContentService:
             "cover_url": ep.cover_url,
             "categories": ep.categories or [],
             "channel_id": ep.channel_id,
+            "comment_count": 0,
         }
 
     async def _attach_play_counts(self, list_data: list[dict]) -> None:
@@ -254,6 +270,23 @@ class ContentService:
                 e["channel_cover"] = cover_map[e["channel_id"]]
             if e.get("channel_id") in icon_map:
                 e["channel_icon"] = icon_map[e["channel_id"]]
+
+    async def _attach_comment_counts(self, list_data: list[dict]) -> None:
+        """T09079：批量统计各 episode 的评论数，一次 IN 查询避免 N+1。"""
+        if not list_data:
+            return
+        from app.models import Comment
+        ep_ids = [e["id"] for e in list_data if e.get("id") is not None]
+        if not ep_ids:
+            return
+        count_result = await self.db.execute(
+            select(Comment.episode_id, func.count(Comment.id))
+            .where(Comment.episode_id.in_(ep_ids))
+            .group_by(Comment.episode_id)
+        )
+        count_map = {row[0]: row[1] for row in count_result.all()}
+        for e in list_data:
+            e["comment_count"] = count_map.get(e.get("id"), 0)
 
     # FR-MC-07 D1 修正(R1)：前端「课程」筛选含 audiobook（与首页分组一致），
     # 后端按聚合组过滤，避免有声书频道在「课程」筛选下被遗漏。
@@ -297,7 +330,9 @@ class ContentService:
         cache_key = f"episode:search:{keyword}:{page}:{size}:{channel_type or 'all'}"
         cached = await self.cache.get(cache_key)
         if cached:
-            return cached
+            data = {**cached, "list": [dict(e) for e in cached.get("list", [])]}
+            await self._attach_comment_counts(data["list"])
+            return data
 
         offset = (page - 1) * size
         data = None
@@ -426,6 +461,7 @@ class ContentService:
 
             data = {"total": total, "list": list_data}
 
+        await self._attach_comment_counts(data["list"])
         await self.cache.set(cache_key, data, ttl=TTL_SEARCH)
         return data
 
@@ -798,4 +834,5 @@ class ContentService:
             "categories": episode.categories or [],
             "status": episode.status if episode.status else None,
             "channel_id": episode.channel_id,
+            "comment_count": 0,
         }

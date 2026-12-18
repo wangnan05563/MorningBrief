@@ -134,6 +134,7 @@ class RetrofitRemoteContentSource(
         description = "",
         channelType = channelType,
         updatedAt = System.currentTimeMillis(),
+        commentCount = commentCount,
     )
 
     private fun ScriptDto.toPayload(): ScriptPayload {
