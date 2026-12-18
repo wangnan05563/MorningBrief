@@ -1,6 +1,5 @@
 package com.morningbrief.core.player
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.net.ConnectivityManager
 import android.os.SystemClock
@@ -38,7 +37,11 @@ class MediaPlaybackController(
     private val repository: ContentRepository? = null,
     private val settingsRepository: com.morningbrief.core.data.SettingsRepository? = null,
 ) : PlayerController {
-    private val player = ExoPlayer.Builder(context).build()
+    private val volumeBoostProcessor = VolumeBoostAudioProcessor()
+    private val player = ExoPlayer.Builder(
+        context,
+        VolumeBoostRenderersFactory(context, volumeBoostProcessor),
+    ).build()
     private val connectivity = context.getSystemService(ConnectivityManager::class.java)
     private val activePrefs = context.getSharedPreferences("playback_state", Context.MODE_PRIVATE)
     private val _state = MutableStateFlow(PlaybackState())
@@ -242,12 +245,13 @@ class MediaPlaybackController(
         persist()
     }
 
-    // Player.volume 的公开契约是 0..1；音量增强沿用历史 >1 值，实际增益受设备 AudioTrack 限制，
-    // 听感验收仍归 T06377。这里显式抑制 Range 警告，避免 lint 阻断 CI，同时保留行为不回退。
-    @SuppressLint("Range")
+    // T06377：音量增强改为解码后 PCM 线性增益（AudioProcessor），Player.volume 保持规范 0..1。
     @androidx.annotation.OptIn(UnstableApi::class)
     private fun applyEnhancements(settings: com.morningbrief.core.datastore.AppSettings) {
-        player.volume = if (settings.volumeBoost) 1.25f else 1f
+        volumeBoostProcessor.updateGain(
+            if (settings.volumeBoost) VolumeBoostAudioProcessor.BOOST_GAIN else 1f,
+        )
+        player.volume = 1f
         player.setSkipSilenceEnabled(settings.skipSilence)
     }
 

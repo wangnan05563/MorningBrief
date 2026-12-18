@@ -317,3 +317,28 @@
 ### 3. T06381 状态判定
 - 当前矩阵：8 项 AC 全部通过（原 7 项沿用 20261213 证据 + AC-04 由 T06370 补齐），满足完成定义「所有 P0/P1 AC 通过」。
 - 结论：**T06381 `done + verified=true`**；本轮仅回写复核报告，无业务代码改动。
+
+## 十三、2026-12-18 T06377：播放增强功能（真实 PCM 音量增强 + 跳过静音量化）
+
+### 1. 复核旧结论与真实缺陷
+- 旧结论（20261213）：暂停回退、3.0× 倍速、开关持久化已实测；缺口为「跳过静音 / 音量增强的实际听感增益无法用 20 秒合成音频与 adb 量化」。
+- 源码复核发现真实实现缺陷：`MediaPlaybackController.applyEnhancements` 此前写 `player.volume = 1.25f`，而 Media3 `Player.volume` 公开契约仅 0..1，>1 会受 AudioTrack 限制，实际不能产生 PCM 增益；代码还用 `@SuppressLint("Range")` 掩盖该越界赋值。
+
+### 2. 代码修复
+- 新增 `apps/android/core/player/src/main/kotlin/com/morningbrief/core/player/VolumeBoostAudioProcessor.kt`：继承 Media3 `BaseAudioProcessor`，在解码后 PCM 管线对 PCM_16BIT / PCM_FLOAT 采样乘线性增益；`BOOST_GAIN = 1.25f`（+25% 幅度），PCM16 逐采样四舍五入并钳位到 Short 范围、Float 钳位 [-1,1] 防削波；保留非整帧尾部字节；不支持 encoding 返回 `AudioFormat.NOT_SET` 停用处理器；增益支持播放中热更新（`@Volatile`），范围清洗 1.0–2.0，NaN 回退 1.0。
+- 新增 `apps/android/core/player/src/main/kotlin/com/morningbrief/core/player/VolumeBoostRenderersFactory.kt`：继承 `DefaultRenderersFactory`，override `buildAudioRenderers`，以 `DefaultAudioSink.Builder(context).setAudioProcessors(arrayOf(volumeBoostAudioProcessor)).build()` 构造带处理器的 AudioSink 后交给 `super`，把增益处理器挂入默认解码后 PCM 管线。
+- 修改 `apps/android/core/player/src/main/kotlin/com/morningbrief/core/player/MediaPlaybackController.kt`：移除 `@SuppressLint("Range")`；`ExoPlayer.Builder(context, VolumeBoostRenderersFactory(context, volumeBoostProcessor))`；`applyEnhancements` 改为 `volumeBoostProcessor.updateGain(if (settings.volumeBoost) 1.25f else 1f)`、`player.volume = 1f`、`player.setSkipSilenceEnabled(settings.skipSilence)`。
+- 新增 `apps/android/core/player/src/test/kotlin/com/morningbrief/core/player/VolumeBoostAudioProcessorTest.kt`：8 个用例覆盖 unity 透传、+25% PCM16 与削波钳位、RMS 精确提升 1.25 倍、运行中热更新增益、Float PCM 增益与钳位、非法 encoding 停用、格式保持、增益范围清洗。
+
+### 3. 验证结果
+- 自动化：`:core:player:testDebugUnitTest --offline` → **BUILD SUCCESSFUL**，共 20 个测试 0 失败（`VolumeBoostAudioProcessorTest` 8/8、`ListeningPlanTest` 6/6、`PlaybackErrorClassifierTest` 3/3、`PlaybackPersistenceTest` 3/3）；`:app:assembleDebug --offline` → **BUILD SUCCESSFUL**，APK 27,132,257 B（2026-12-18 16:50:11）。
+- 真机（Samsung SM-G9980 `R5CR716VVEM`，Android 15，debug 包 `com.morningbrief.app.debug` versionCode 261214999）：
+  - 设置页开启「跳过静音」「音量增强」两开关均 checked=true（截图 `1440x3200-settings-both-on.png`）；force-stop 冷启动后仍保持；再关闭「跳过静音」保持「音量增强」开启，force-stop 冷启动后 `skipSilence=false`、`volumeBoost=true` 原样保留（截图 `1440x3200-settings-after-restart-skip-off-volume-on.png`），证明两开关独立且重启保留。
+  - 注入 7 秒本地 WAV（1.5s 静音 + 2s 440Hz 幅度 8000 + 1.5s 静音 + 2s 440Hz）进入详情页实际播放，AudioSink 由 `VolumeBoostRenderersFactory` 构造并挂载 `VolumeBoostAudioProcessor`：
+    - 双开关开启：`dumpsys media_session` PLAYING → STOPPED（position=7006，buffered=7000），logcat 无 FATAL EXCEPTION / ExoPlaybackException / PlaybackException / IllegalStateException。
+    - 跳过静音开启（音量增强开）：PLAYING → STOPPED 耗时 **4780ms**（3s 静音被跳过，仅播约 4s 有声段）。
+    - 跳过静音关闭（音量增强开）：同样 7s 音频 PLAYING → STOPPED 耗时 **6940ms**（完整 7s 量级，较开启时长约 +2.16s / +45%），证明「跳过静音」独立生效。
+    - 播放中详情页显示「正在播放 0:01 / 0:07 暂停」（截图 `1440x3200-detail-playing.png`）。
+  - 音量增强的实际增益由 `VolumeBoostAudioProcessorTest` 对 PCM 采样/ RMS 量化验证（RMS 输出/输入 = 1.25 ±0.001，极端值削波钳位），真机验证处理器挂载后播放链路端到端无异常；暂停回退 / 3.0× 倍速 / 持久化沿用 20261213 实测，本轮改动不影响相关逻辑。
+- 证据入库（`docs/design/evidence/T06377/`）：`1440x3200-settings-both-on.png`、`1440x3200-settings-after-restart-skip-off-volume-on.png`、`1440x3200-detail-playing.png`、`verification.txt`。
+- 结论：**T06377 `done + verified=true`**（真实 PCM 音量增强实现 + 跳过静音耗时量化 + 两开关独立生效且冷启动保留均通过自动化与真机验证）。

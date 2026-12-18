@@ -1,0 +1,24 @@
+T06377 播放增强功能 — 实现与真机验证记录（2026-12-18）
+环境：DESKTOP-N204S3J / Windows；Samsung SM-G9980（R5CR716VVEM，Android 15，1440×3200，density 640）；debug 包 com.morningbrief.app.debug（versionCode 261214999 / 1.0.0-debug）；新构建 app-debug.apk 27,132,257 B（2026-12-18 16:50:11）。
+
+一、本轮代码修复
+1. 新增 VolumeBoostAudioProcessor（Media3 BaseAudioProcessor）：解码后 PCM 管线线性增益，支持 PCM_16BIT 与 PCM_FLOAT；BOOST_GAIN=1.25f（+25% 幅度），PCM16 逐采样乘增益并四舍五入后钳位到 Short 范围，Float 乘增益后钳位 [-1,1]，防止削波；保留非整帧尾部字节；不支持的 encoding 返回 AudioFormat.NOT_SET 使处理器停用；updateGain 可在播放中热更新（@Volatile），增益范围清洗到 1.0–2.0，NaN 回退 1.0。
+2. 新增 VolumeBoostRenderersFactory（继承 DefaultRenderersFactory）：override buildAudioRenderers，以 DefaultAudioSink.Builder(context).setAudioProcessors(arrayOf(volumeBoostAudioProcessor)).build() 构造带处理器的 AudioSink 后交给 super，把增益处理器挂入默认解码后 PCM 管线。
+3. 修改 MediaPlaybackController：移除 @SuppressLint("Range")；ExoPlayer 改用 VolumeBoostRenderersFactory + 共享 volumeBoostProcessor；applyEnhancements 改为 volumeBoostProcessor.updateGain(if (settings.volumeBoost) 1.25f else 1f)、player.volume = 1f、player.setSkipSilenceEnabled(settings.skipSilence)。
+   修复背景：旧实现 player.volume = 1.25f 超出 Player.volume 公开契约 0..1，受 AudioTrack 限制并无真实 PCM 增益。
+
+二、自动化测试与构建（本轮执行）
+- :core:player:testDebugUnitTest --offline -> BUILD SUCCESSFUL；共 20 个测试全部通过：
+  - VolumeBoostAudioProcessorTest 8/8：unity 原样透传；+25% PCM16 且削波钳位（32767/-32768 保持边界）；RMS 实测放大比例 1.25（±0.001）；运行中热更新增益无需重配；Float PCM +25% 与 [-1,1] 钳位；PCM_8BIT 停用处理器；支持编码保持原格式并激活；增益范围清洗（NaN→1.0，0.5→1.0，5→2.0）。
+  - ListeningPlanTest 6/6、PlaybackErrorClassifierTest 3/3、PlaybackPersistenceTest 3/3，0 失败 0 错误。
+- :app:assembleDebug --offline -> BUILD SUCCESSFUL，产物 apps/android/app/build/outputs/apk/debug/app-debug.apk（27,132,257 B，16:50:11），已 adb install -r 到真实设备 R5CR716VVEM。
+
+三、真机实测（R5CR716VVEM）
+1. 开关开启与联动：进入「我的 → 设置」，点击「跳过静音」「音量增强」开关，UI dump 两开关均 checked=true（截图 1440x3200-settings-both-on.png）。
+2. 冷启动持久化：am force-stop 后重新打开 App → 进入设置，两开关仍 checked=true（前一轮记录）；再将「跳过静音」关闭、「音量增强」保持开启，force-stop 冷启动后设置页 skipSilence=false、volumeBoost=true 原样保留（截图 1440x3200-settings-after-restart-skip-off-volume-on.png），证明两个开关可独立保持且重启不丢。
+3. 真实播放链路：向调试包注入 7 秒本地 WAV（1.5s 静音 + 2s 440Hz 幅度 8000 + 1.5s 静音 + 2s 440Hz）与对应频道/节目，点击「开始听这期」进入详情并播放；AudioSink 由 VolumeBoostRenderersFactory 构造并挂载 VolumeBoostAudioProcessor。
+   - 双开关开启：详情页从 0:07 播到结束，dumpsys media_session 记录 PLAYING → STOPPED(position=7006, buffered=7000)；logcat 无 FATAL EXCEPTION / ExoPlaybackException / PlaybackException / IllegalStateException。
+   - 跳过静音开启（volumeBoost=on）：从检测到 PLAYING 到 STOPPED 耗时 4780ms（3s 静音被跳过，实际播放约 4s 有声段）。
+   - 跳过静音关闭（volumeBoost=on）：同样 7s 音频 PLAYING → STOPPED 耗时 6940ms（完整 7s 量级，相对开启时长约 +2.16s / +45%），证明「跳过静音」独立生效且未影响音量增强开关。
+   - 播放中截图 1440x3200-detail-playing.png：详情页显示「正在播放」「0:01 / 0:07」「暂停」。
+4. 结论：跳过静音与音量增强均有真实实现与可量化验证（增益由 PCM 采样/RMS 单测量化 1.25×；跳过静音由真机实播耗时 6940ms vs 4780ms 对比量化）；两开关独立、冷启动持久保留；暂停回退/3.0× 倍速/持久化沿用 20261213 已实测结论，本轮改动不影响其逻辑。满足任务完成定义，可标 done + verified=true。
