@@ -15,6 +15,7 @@ import com.morningbrief.core.network.CommentLikeResult
 import com.morningbrief.core.network.CommentListDto
 import com.morningbrief.core.network.ContentApi
 import com.morningbrief.core.network.FeedbackApi
+import com.morningbrief.core.network.FeedbackAttachmentRequest
 import com.morningbrief.core.network.FeedbackCreateRequest
 import com.morningbrief.core.network.NetworkClient
 import com.morningbrief.core.network.NetworkConfig
@@ -293,14 +294,26 @@ class AppDataContainer(
         }.recoverCatching { throw IllegalArgumentException(it.userMessage()) }
     }
 
-    suspend fun submitFeedback(category: String, content: String, contact: String?): Result<String> {
+    suspend fun submitFeedback(
+        category: String,
+        content: String,
+        contact: String?,
+        attachments: List<FeedbackAttachmentRequest> = emptyList(),
+    ): Result<String> {
         if (!remoteSyncEnabled || !privacyConsentGranted) {
             return Result.failure(IllegalStateException("未连接服务端，请稍后重试"))
         }
         return runCatching {
             ensureUserToken()
             networkClient().create(FeedbackApi::class.java)
-                .submit(FeedbackCreateRequest(category = category, content = content, contact = contact))
+                .submit(
+                    FeedbackCreateRequest(
+                        category = category,
+                        content = content,
+                        contact = contact,
+                        attachments = attachments,
+                    ),
+                )
                 .requireData()
                 .feedbackId
         }.recoverCatching { throw IllegalArgumentException(it.userMessage()) }

@@ -78,6 +78,17 @@ def resolve_channel_asset_dir() -> Path:
     return asset_dir
 
 
+def resolve_feedback_attachment_dir() -> Path:
+    """C 端反馈附件目录（T06375 / REQ-026 P1：截图与崩溃日志）。
+
+    按 feedback_id 分子目录存放，仅由管理端鉴权接口读取，不做静态挂载；
+    与 avatars/channel_assets 同级持久化到 data/ 下。
+    """
+    attachment_dir = resolve_data_dir() / "feedback_attachments"
+    attachment_dir.mkdir(parents=True, exist_ok=True)
+    return attachment_dir
+
+
 def resolve_bundled_channel_assets_dir() -> Path:
     """随包发布的出厂频道资产目录（T00731 补全）。
 

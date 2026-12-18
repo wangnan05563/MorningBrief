@@ -1030,6 +1030,34 @@ async def _migrate_admin_inbox_dedup_column() -> None:  # NOSONAR
         conn.close()
 
 
+async def _migrate_feedback_attachments_column() -> None:  # NOSONAR
+    """feedback 表追加 attachments 列（T06375 / REQ-026 P1，幂等）。
+
+    create_all 不会给已存在的 feedback 表补列；老库升级后若缺该列，
+    C 端提交反馈时 INSERT 会因列不匹配失败。
+    """
+    import sqlite3
+    from app.paths import resolve_db_path
+
+    db_path = str(resolve_db_path())
+    conn = sqlite3.connect(db_path)
+    try:
+        cur = conn.cursor()
+        cur.execute("PRAGMA table_info(feedback)")
+        cols = {row[1] for row in cur.fetchall()}
+        if not cols:
+            return  # 表还不存在（create_all 未建），无从迁移
+        if "attachments" not in cols:
+            cur.execute("ALTER TABLE feedback ADD COLUMN attachments TEXT")
+            conn.commit()
+            logger.info("[startup] feedback 表迁移完成，新增 attachments 列")
+    except Exception as e:
+        conn.rollback()
+        log_key_failure(domain="startup", event="feedback attachments 列迁移失败", exc=e, level="warning")
+    finally:
+        conn.close()
+
+
 async def _seed_default_channels() -> None:  # NOSONAR
     """首次启动自动 seed 默认频道（幂等）。
 
@@ -1300,6 +1328,12 @@ async def lifespan(app: FastAPI):  # NOSONAR S3776: 生命周期初始化含多�
             await _migrate_admin_inbox_dedup_column()
         except Exception as e:
             log_key_failure(domain="startup", event="admin_inbox dedup_key 迁移失败", exc=e, level="error")
+
+        # T06375 / REQ-026 P1：feedback 追加 attachments 列（附件元数据 JSON，幂等）
+        try:
+            await _migrate_feedback_attachments_column()
+        except Exception as e:
+            log_key_failure(domain="startup", event="feedback attachments 列迁移失败", exc=e, level="warning")
 
         # 自动 seed 默认频道（幂等，确保工作流监控页频道选项非空）
         try:

@@ -1,8 +1,9 @@
 """B 端用户反馈管理路由。
 
 接口：
-- GET /admin/api/v1/feedbacks：分页查询反馈列表（支持按 status 筛选）
+- GET /admin/api/v1/feedbacks：分页查询反馈列表（支持按 status 筛选，含附件元数据）
 - PUT /admin/api/v1/feedbacks/{id}/status：更新反馈状态
+- GET /admin/api/v1/feedbacks/{id}/attachments/{index}：下载反馈附件（T06375 / REQ-026 P1）
 
 权限：仅 admin 角色可访问（require_admin）。
 反馈数据由 FeedbackSyncService 每小时从 COS 同步到 SQLite feedback 表。
@@ -10,6 +11,7 @@
 from typing import Optional
 
 from fastapi import APIRouter, Depends, Query
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, field_validator
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -18,6 +20,7 @@ from app.core.auth import AdminPayload, require_admin
 from app.core.response import error, success
 from app.database import get_db
 from app.models.feedback import Feedback
+from app.services import feedback_attachment_service as attachment_service
 
 router = APIRouter(prefix="/admin/api/v1/feedbacks", tags=["B端-用户反馈"])
 
@@ -101,6 +104,31 @@ async def update_feedback_status(
     return success(data=_to_dict(fb))
 
 
+@router.get("/{feedback_id}/attachments/{index}")
+async def download_feedback_attachment(
+    feedback_id: str,
+    index: int,
+    db: AsyncSession = Depends(get_db),
+    admin: AdminPayload = Depends(require_admin),
+):
+    """下载反馈附件（T06375 / REQ-026 P1）。
+
+    附件按 feedback.attachments 的 JSON 元数据定位，index 为对外序号；文件只从
+    data/feedback_attachments/<feedback_id>/ 读取，非鉴权或非法序号一律不返回内容。
+    """
+    fb = await db.get(Feedback, feedback_id)
+    if fb is None:
+        return error(code=404, message=f"反馈不存在: {feedback_id}")
+    attachments = attachment_service.parse_attachments(fb.attachments)
+    meta = next((it for it in attachments if it["index"] == index), None)
+    if meta is None:
+        return error(code=404, message=f"附件不存在: {feedback_id}#{index}")
+    path = attachment_service.attachment_path(fb.id, meta["stored_name"])
+    if path is None or not path.is_file():
+        return error(code=404, message=f"附件文件不存在: {feedback_id}#{index}")
+    return FileResponse(path=str(path), media_type=meta["mime"], filename=meta["name"])
+
+
 def _to_dict(fb: Feedback) -> dict:
     """序列化 Feedback ORM 对象为响应字典。"""
     return {
@@ -110,6 +138,7 @@ def _to_dict(fb: Feedback) -> dict:
         "content": fb.content,
         "contact": fb.contact,
         "status": fb.status,
+        "attachments": attachment_service.public_attachments(fb.attachments),
         "created_at": fb.created_at.isoformat() if fb.created_at else None,
         "synced_at": fb.synced_at.isoformat() if fb.synced_at else None,
     }

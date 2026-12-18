@@ -166,6 +166,8 @@ backend/ffmpeg/
 backend/data/audio_cache/*
 # 用户上传头像：运行时产生的数据，不应进版本库（T-空间治理 2026-11-30）
 backend/data/avatars/
+# 用户反馈附件（截图/崩溃日志）：运行时用户上传数据，不应进版本库（T06375 / REQ-026 P1）
+backend/data/feedback_attachments/
 # 找书工具的书源索引（T00612：可重建的缓存，体量 ~20MB）
 backend/data/ebook_index.json
 # 注：*.db / *.db-shm / *.db-wal / *.bak 上方已有全局规则，此处不再重复

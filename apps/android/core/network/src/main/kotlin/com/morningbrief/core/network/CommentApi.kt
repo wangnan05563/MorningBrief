@@ -78,12 +78,21 @@ interface CommentApi {
     suspend fun delete(@Path("id") id: Int): ApiEnvelope<CommentDeleteResult>
 }
 
+/** T06375 / REQ-026 P1：反馈附件（截图/崩溃日志），base64 内联随反馈 JSON 提交。 */
+@Serializable
+data class FeedbackAttachmentRequest(
+    val name: String,
+    val mime: String,
+    @SerialName("content_base64") val contentBase64: String,
+)
+
 /** T06374：反馈提交 DTO 与接口。 */
 @Serializable
 data class FeedbackCreateRequest(
     val category: String,
     val content: String,
     val contact: String? = null,
+    val attachments: List<FeedbackAttachmentRequest> = emptyList(),
 )
 
 @Serializable

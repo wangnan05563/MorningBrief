@@ -23,6 +23,17 @@
         </span>
       </div>
       <div class="m-fb__content">{{ f.content }}</div>
+      <div v-if="(f.attachments || []).length" class="m-fb__attachments">
+        <button
+          v-for="a in f.attachments"
+          :key="a.index"
+          type="button"
+          class="m-fb__att"
+          @click="downloadAttachment(f, a)"
+        >
+          {{ attachmentLabel(a) }}
+        </button>
+      </div>
       <div class="m-fb__meta">
         <span v-if="f.contact">联系方式：{{ f.contact }}</span>
         <span>{{ fmtDate(f.created_at) }}</span>
@@ -38,7 +49,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { listFeedbacks, updateFeedbackStatus } from '../../api/feedbacks'
+import { listFeedbacks, updateFeedbackStatus, downloadFeedbackAttachment } from '../../api/feedbacks'
 import { ElMessage } from '../../utils/message'
 import { FEEDBACK_STATUS, enumBadge, enumLabel, enumOptions } from '../../constants/enums'
 
@@ -59,6 +70,23 @@ const nextLabel = (s) => {
 }
 
 const fmtDate = (iso) => (iso ? iso.slice(0, 16).replace('T', ' ') : '-')
+
+const fmtSize = (bytes) => {
+  const n = Number(bytes) || 0
+  if (n >= 1024 * 1024) return `${(n / 1024 / 1024).toFixed(1)} MB`
+  if (n >= 1024) return `${(n / 1024).toFixed(1)} KB`
+  return `${n} B`
+}
+
+const attachmentLabel = (a) => `附件：${a.name}（${fmtSize(a.size)}）`
+
+async function downloadAttachment(f, a) {
+  try {
+    await downloadFeedbackAttachment(f.id, a.index, a.name)
+  } catch (e) {
+    ElMessage.error(e?.message || '附件下载失败')
+  }
+}
 
 async function reload() {
   loading.value = true
@@ -158,6 +186,24 @@ onMounted(reload)
   justify-content: space-between;
   font-size: 12px;
   color: var(--m-text-sub);
+}
+
+.m-fb__attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.m-fb__att {
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--m-border);
+  background: var(--m-surface);
+  color: var(--m-primary-strong);
+  font-size: 12px;
+  cursor: pointer;
 }
 
 .m-fb__actions {
