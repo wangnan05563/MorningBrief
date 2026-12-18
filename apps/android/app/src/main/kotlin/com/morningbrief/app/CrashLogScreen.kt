@@ -38,7 +38,7 @@ fun CrashLogScreen(onBack: () -> Unit) {
     ) {
         item {
             Text("崩溃记录（最多 3 份）", style = MaterialTheme.typography.headlineSmall)
-            Text("已脱敏本机路径、邮箱、Token 与长设备标识。", style = MaterialTheme.typography.bodySmall)
+            Text("已脱敏 URL、本机路径、文件名、邮箱、Token、openid 与长设备标识。", style = MaterialTheme.typography.bodySmall)
         }
         if (stacks.isEmpty()) {
             item { Text("暂无崩溃记录。") }
