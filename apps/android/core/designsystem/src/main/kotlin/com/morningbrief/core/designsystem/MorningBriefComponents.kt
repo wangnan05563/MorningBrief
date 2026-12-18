@@ -39,6 +39,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -472,12 +474,13 @@ fun MBUpdateCard(
     statusText: String? = null,
 ) {
     val colors = LocalMorningBriefColors.current
-    Card(
+    val shape = remember { RoundedCornerShape(MorningBriefDimensions.corner) }
+    Box(
         modifier = modifier
             .fillMaxWidth()
+            .clip(shape)
+            .background(colors.card)
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(MorningBriefDimensions.corner),
-        colors = CardDefaults.cardColors(containerColor = colors.card),
     ) {
         Row(
             modifier = Modifier.padding(MorningBriefSpacing.compact),
@@ -493,7 +496,13 @@ fun MBUpdateCard(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Text(meta, style = MaterialTheme.typography.bodySmall, color = colors.textSecondary, maxLines = 1)
+                Text(
+                    meta,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
                 if (!statusText.isNullOrBlank()) {
                     Text(statusText, style = MaterialTheme.typography.labelMedium, color = colors.brand)
                 }
@@ -511,34 +520,48 @@ fun MBProgressRing(
 ) {
     val colors = LocalMorningBriefColors.current
     val value = progress.coerceIn(0f, 1f)
-    Box(modifier = modifier.size(size), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.size(size)) {
-            val stroke = MorningBriefDimensions.progressRingStroke.toPx()
-            drawArc(
-                color = colors.divider,
-                startAngle = -90f,
-                sweepAngle = 360f,
-                useCenter = false,
-                topLeft = Offset(stroke / 2f, stroke / 2f),
-                size = Size(this.size.width - stroke, this.size.height - stroke),
-                style = Stroke(stroke),
-            )
-            drawArc(
-                color = colors.brand,
-                startAngle = -90f,
-                sweepAngle = 360f * value,
-                useCenter = false,
-                topLeft = Offset(stroke / 2f, stroke / 2f),
-                size = Size(this.size.width - stroke, this.size.height - stroke),
-                style = Stroke(stroke, cap = StrokeCap.Round),
-            )
-        }
-        Box(
-            modifier = Modifier
-                .size(7.dp)
-                .background(if (value > 0f) colors.brand else colors.dividerStrong, RoundedCornerShape(999.dp)),
-        )
-    }
+    Spacer(
+        modifier = modifier
+            .size(size)
+            .drawWithCache {
+                val strokeWidth = MorningBriefDimensions.progressRingStroke.toPx()
+                val trackStroke = Stroke(strokeWidth)
+                val progressStroke = Stroke(strokeWidth, cap = StrokeCap.Round)
+                val arcSize = Size(this.size.width - strokeWidth, this.size.height - strokeWidth)
+                val topLeft = Offset(strokeWidth / 2f, strokeWidth / 2f)
+                val dotRadius = 3.5.dp.toPx()
+                val activeColor = colors.brand
+                val inactiveDotColor = colors.dividerStrong
+                onDrawBehind {
+                    drawArc(
+                        color = colors.divider,
+                        startAngle = -90f,
+                        sweepAngle = 360f,
+                        useCenter = false,
+                        topLeft = topLeft,
+                        size = arcSize,
+                        style = trackStroke,
+                    )
+                    if (value > 0f) {
+                        drawArc(
+                            color = activeColor,
+                            startAngle = -90f,
+                            sweepAngle = 360f * value,
+                            useCenter = false,
+                            topLeft = topLeft,
+                            size = arcSize,
+                            style = progressStroke,
+                        )
+                    }
+                    // 中心圆点直接在同一张 Canvas 绘制，避免每行多一个 Box 布局/背景节点。
+                    drawCircle(
+                        color = if (value > 0f) activeColor else inactiveDotColor,
+                        radius = dotRadius,
+                        center = center,
+                    )
+                }
+            },
+    )
 }
 
 @Composable
@@ -851,45 +874,97 @@ fun MBCoverArtwork(
     corner: Dp = MorningBriefDimensions.corner,
     textSize: Int = 20,
 ) {
-    var coverFailed by remember(coverUrl) { mutableStateOf(false) }
-    var iconFailed by remember(iconUrl) { mutableStateOf(false) }
     val cover = coverUrl?.takeIf { it.isNotBlank() }
     val icon = iconUrl?.takeIf { it.isNotBlank() }
-    val shape = RoundedCornerShape(corner)
+    val shape = remember(corner) { RoundedCornerShape(corner) }
     when {
-        cover != null && !coverFailed -> Box(modifier = modifier.clip(shape)) {
-            // 网络封面加载期间先显示品牌占位，避免首屏出现空白闪烁。
-            MBCoverPlaceholder(
-                label = label,
-                seed = seed,
-                modifier = Modifier.matchParentSize(),
-                corner = corner,
-                textSize = textSize,
-            )
-            AsyncImage(
-                model = cover,
-                contentDescription = null,
-                modifier = Modifier.matchParentSize(),
-                contentScale = ContentScale.Crop,
-                onError = { coverFailed = true },
-            )
+        cover != null -> {
+            var coverFailed by remember(cover) { mutableStateOf(false) }
+            when {
+                !coverFailed -> Box(modifier = modifier.clip(shape)) {
+                    // 网络封面加载期间先显示品牌占位，避免首屏出现空白闪烁。
+                    MBCoverPlaceholder(
+                        label = label,
+                        seed = seed,
+                        modifier = Modifier.matchParentSize(),
+                        corner = corner,
+                        textSize = textSize,
+                    )
+                    AsyncImage(
+                        model = cover,
+                        contentDescription = null,
+                        modifier = Modifier.matchParentSize(),
+                        contentScale = ContentScale.Crop,
+                        onError = { coverFailed = true },
+                    )
+                }
+                icon != null -> {
+                    var iconFailed by remember(icon) { mutableStateOf(false) }
+                    if (!iconFailed) {
+                        Box(modifier = modifier.clip(shape)) {
+                            MBCoverPlaceholder(
+                                label = label,
+                                seed = seed,
+                                modifier = Modifier.matchParentSize(),
+                                corner = corner,
+                                textSize = textSize,
+                            )
+                            AsyncImage(
+                                model = icon,
+                                contentDescription = "${label.ifBlank { seed }}频道图标",
+                                modifier = Modifier.matchParentSize(),
+                                contentScale = ContentScale.Crop,
+                                onError = { iconFailed = true },
+                            )
+                        }
+                    } else {
+                        MBCoverPlaceholder(
+                            label = label,
+                            seed = seed,
+                            modifier = modifier,
+                            corner = corner,
+                            textSize = textSize,
+                        )
+                    }
+                }
+                else -> MBCoverPlaceholder(
+                    label = label,
+                    seed = seed,
+                    modifier = modifier,
+                    corner = corner,
+                    textSize = textSize,
+                )
+            }
         }
         // T07188：封面缺省/加载失败时先用频道图标兜底，最后才落到品牌渐变占位。
-        icon != null && !iconFailed -> Box(modifier = modifier.clip(shape)) {
-            MBCoverPlaceholder(
-                label = label,
-                seed = seed,
-                modifier = Modifier.matchParentSize(),
-                corner = corner,
-                textSize = textSize,
-            )
-            AsyncImage(
-                model = icon,
-                contentDescription = "${label.ifBlank { seed }}频道图标",
-                modifier = Modifier.matchParentSize(),
-                contentScale = ContentScale.Crop,
-                onError = { iconFailed = true },
-            )
+        icon != null -> {
+            var iconFailed by remember(icon) { mutableStateOf(false) }
+            if (!iconFailed) {
+                Box(modifier = modifier.clip(shape)) {
+                    MBCoverPlaceholder(
+                        label = label,
+                        seed = seed,
+                        modifier = Modifier.matchParentSize(),
+                        corner = corner,
+                        textSize = textSize,
+                    )
+                    AsyncImage(
+                        model = icon,
+                        contentDescription = "${label.ifBlank { seed }}频道图标",
+                        modifier = Modifier.matchParentSize(),
+                        contentScale = ContentScale.Crop,
+                        onError = { iconFailed = true },
+                    )
+                }
+            } else {
+                MBCoverPlaceholder(
+                    label = label,
+                    seed = seed,
+                    modifier = modifier,
+                    corner = corner,
+                    textSize = textSize,
+                )
+            }
         }
         else -> MBCoverPlaceholder(
             label = label,
@@ -910,31 +985,36 @@ fun MBCoverPlaceholder(
     textSize: Int = 20,
 ) {
     val colors = LocalMorningBriefColors.current
-    val palette = morningBriefCoverPalette(seed, colors)
+    val brush = remember(seed, colors) {
+        Brush.linearGradient(morningBriefCoverPalette(seed, colors))
+    }
+    val textStyle = MaterialTheme.typography.headlineMedium
+    val placeholderTextStyle = remember(textStyle, textSize) {
+        textStyle.copy(fontSize = textSize.sp)
+    }
+    val displayLabel = remember(label) { coverLabel(label) }
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(corner))
-            .background(Brush.linearGradient(palette)),
+            .drawWithCache {
+                val radius = size.minDimension * 0.32f
+                val center = Offset(size.width * 0.78f, size.height * 0.2f)
+                val stroke = Stroke(1.dp.toPx())
+                val ringStrong = colors.heroInk.copy(alpha = 0.16f)
+                val ringSoft = colors.heroInk.copy(alpha = 0.10f)
+                val cornerPx = corner.toPx()
+                val cornerRadius = CornerRadius(cornerPx, cornerPx)
+                onDrawBehind {
+                    // 直接绘制圆角矩形，避免每行一个 clip graphicsLayer。
+                    drawRoundRect(brush = brush, cornerRadius = cornerRadius)
+                    drawCircle(color = ringStrong, radius = radius, center = center, style = stroke)
+                    drawCircle(color = ringSoft, radius = radius * 1.55f, center = center, style = stroke)
+                }
+            },
         contentAlignment = Alignment.Center,
     ) {
-        Canvas(Modifier.matchParentSize()) {
-            val radius = size.minDimension * 0.32f
-            drawCircle(
-                color = colors.heroInk.copy(alpha = 0.16f),
-                radius = radius,
-                center = Offset(size.width * 0.78f, size.height * 0.2f),
-                style = Stroke(1.dp.toPx()),
-            )
-            drawCircle(
-                color = colors.heroInk.copy(alpha = 0.10f),
-                radius = radius * 1.55f,
-                center = Offset(size.width * 0.78f, size.height * 0.2f),
-                style = Stroke(1.dp.toPx()),
-            )
-        }
         Text(
-            text = coverLabel(label),
-            style = MaterialTheme.typography.headlineMedium.copy(fontSize = textSize.sp),
+            text = displayLabel,
+            style = placeholderTextStyle,
             color = colors.heroInk,
         )
     }

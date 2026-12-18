@@ -20,7 +20,9 @@ class FrameStatsMonitor(
     private val analytics: AnalyticsTracker,
     private val refreshRateHz: Float,
 ) : Window.OnFrameMetricsAvailableListener {
-    private val durationsMs = ArrayList<Long>(FRAME_BATCH)
+    // 用预分配基础类型数组收集，避免每帧装箱分配触发 GC 抖动。
+    private val durationsNs = LongArray(FRAME_BATCH)
+    private var sampleCount = 0
     private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override fun onFrameMetricsAvailable(
@@ -30,17 +32,19 @@ class FrameStatsMonitor(
     ) {
         val durationNs = frameMetrics.getMetric(FrameMetrics.TOTAL_DURATION)
         if (durationNs <= 0L) return
-        durationsMs += durationNs / 1_000_000L
-        if (durationsMs.size >= FRAME_BATCH) flush()
+        durationsNs[sampleCount++] = durationNs
+        if (sampleCount >= FRAME_BATCH) flush()
     }
 
     fun flush() {
-        if (durationsMs.isEmpty()) return
-        // 在主线程只做一次拷贝并立即清空，后续计算/写盘不阻塞帧回调。
-        val batch = durationsMs.toList()
-        durationsMs.clear()
+        val count = sampleCount
+        if (count == 0) return
+        // 在主线程只做定长数组拷贝并复位计数，换算/排序/写盘都放到 IO 协程。
+        val batchNs = durationsNs.copyOf(count)
+        sampleCount = 0
         ioScope.launch {
-            val payload = frameStatsPayload(batch, refreshRateHz) ?: return@launch
+            val batchMs = List(count) { batchNs[it] / 1_000_000L }
+            val payload = frameStatsPayload(batchMs, refreshRateHz) ?: return@launch
             analytics.track("perf_frames", payload)
         }
     }

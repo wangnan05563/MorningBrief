@@ -152,9 +152,20 @@ private data class UpdateCategory(
 private data class UpdatesUiState(
     val episodes: List<Episode>,
     val channels: List<Channel>,
+    val channelsById: Map<String, Channel>,
     val progress: Map<String, PlayProgress>,
     val preferredIds: Set<String>,
     val queueCount: Int,
+)
+
+/** 列表行展示数据在数据变化时一次算好，滚动首次组合新行不再重复解析日期/扫描频道/拼文案。 */
+private data class UpdateRowUi(
+    val episode: Episode,
+    val meta: String,
+    val baseStatus: String,
+    val baseProgress: Float,
+    val channelLabel: String,
+    val channelIconUrl: String?,
 )
 
 @Composable
@@ -239,6 +250,7 @@ internal fun UpdatesScreen(
         UpdatesUiState(
             episodes = episodes,
             channels = channels,
+            channelsById = channels.associateBy(Channel::id),
             progress = progressMap,
             preferredIds = preferredIds,
             queueCount = queueIds.size,
@@ -295,20 +307,31 @@ internal fun UpdatesScreen(
         }
     }
 
-    fun matchesCategory(episode: Episode): Boolean = when {
-        activeCategory.key == CATEGORY_ALL -> true
-        activeCategory.key == CATEGORY_PREFERRED -> episode.channelId in state.preferredIds
-        activeCategory.channelId != null -> episode.channelId == activeCategory.channelId
-        else -> true
+    val historyEpisodes = remember(state.episodes, state.progress) {
+        state.episodes.filter { episode ->
+            val progressRow = state.progress[episode.id]
+            progressRow != null && (progressRow.positionMs > 0L || progressRow.completed)
+        }
     }
-
-    val historyEpisodes = state.episodes.filter { episode ->
-        val progressRow = state.progress[episode.id]
-        progressRow != null && (progressRow.positionMs > 0L || progressRow.completed)
-    }
-    val visibleEpisodes = remember(view, sort, activeCategory, historyEpisodes, state) {
+    val visibleEpisodes = remember(
+        view,
+        sort,
+        activeCategory.key,
+        activeCategory.channelId,
+        state.episodes,
+        state.progress,
+        state.preferredIds,
+        historyEpisodes,
+    ) {
         val source = if (view == UpdateView.History) historyEpisodes else state.episodes
-        val categoryFiltered = source.filter(::matchesCategory)
+        val categoryFiltered = source.filter { episode ->
+            when {
+                activeCategory.key == CATEGORY_ALL -> true
+                activeCategory.key == CATEGORY_PREFERRED -> episode.channelId in state.preferredIds
+                activeCategory.channelId != null -> episode.channelId == activeCategory.channelId
+                else -> true
+            }
+        }
         when (view) {
             UpdateView.Feed -> if (sort == UpdateSort.Latest) {
                 categoryFiltered.sortedWith(
@@ -336,10 +359,44 @@ internal fun UpdatesScreen(
     }
     // T08611：列表每页 20 条；续航卡片仍从全量节目里选，不受分页影响。
     var visibleLimit by remember(view, sort, activeCategory) { mutableStateOf(UPDATE_PAGE_SIZE) }
-    val pagedEpisodes = remember(visibleEpisodes, visibleLimit) {
-        visibleEpisodes.take(visibleLimit)
+    val allRows = remember(visibleEpisodes, state.channelsById, state.progress, downloadedIds, offline) {
+        val today = LocalDate.now()
+        val yesterday = today.minusDays(1)
+        visibleEpisodes.map { episode ->
+            val progressRow = state.progress[episode.id]
+            val ratio = progressRatio(episode, progressRow)
+            val percent = (ratio * 100).roundToInt().coerceIn(1, 100)
+            val downloaded = episode.id in downloadedIds
+            val channel = state.channelsById[episode.channelId]
+            val channelLabel = channel?.name.orEmpty().ifBlank { episode.channelId }
+            val metaText = buildString {
+                append(formatUpdateDate(episode.date, today, yesterday))
+                append(" · ")
+                append(channelLabel)
+                if (offline && downloaded) append(" · 离线可听")
+            }
+            val baseStatus = when {
+                progressRow?.completed == true -> "已听完 · ${formatDuration(episode.durationMs)}"
+                progressRow != null && progressRow.positionMs > 0L ->
+                    "已听 $percent% · ${formatDuration(episode.durationMs)}"
+                offline && downloaded -> "已下载 · 离线可听"
+                offline -> "未下载 · 联网后可播放"
+                else -> "未播放 · ${formatDuration(episode.durationMs)}"
+            }
+            UpdateRowUi(
+                episode = episode,
+                meta = metaText,
+                baseStatus = baseStatus,
+                baseProgress = ratio,
+                channelLabel = channelLabel,
+                channelIconUrl = channel?.let { it.iconUrl ?: it.coverUrl },
+            )
+        }
     }
-    val hasMoreEpisodes = pagedEpisodes.size < visibleEpisodes.size
+    val pagedRows = remember(allRows, visibleLimit) {
+        allRows.take(visibleLimit)
+    }
+    val hasMoreEpisodes = pagedRows.size < visibleEpisodes.size
     LaunchedEffect(listState, visibleEpisodes.size) {
         snapshotFlow {
             listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1
@@ -624,38 +681,27 @@ internal fun UpdatesScreen(
                         )
                     }
                 } else {
-                    items(pagedEpisodes, key = Episode::id) { episode ->
-                        val progressRow = state.progress[episode.id]
+                    items(pagedRows, key = { it.episode.id }, contentType = { "update-row" }) { row ->
+                        val episode = row.episode
                         val isLive = currentEpisode?.id == episode.id
                         val ratio = if (isLive) {
                             liveProgressRatio(episode, currentPositionMs, currentDurationMs)
                         } else {
-                            progressRatio(episode, progressRow)
+                            row.baseProgress
                         }
-                        val percent = (ratio * 100).roundToInt().coerceIn(1, 100)
-                        val downloaded = episode.id in downloadedIds
-                        val metaText = buildString {
-                            append(formatUpdateDate(episode.date))
-                            append(" · ")
-                            append(channelName(state.channels, episode.channelId))
-                            if (offline && downloaded) append(" · 离线可听")
+                        val statusText = if (isLive) {
+                            val percent = (ratio * 100).roundToInt().coerceIn(1, 100)
+                            val stateLabel = if (currentIsPlaying) "正在播放" else "已暂停"
+                            val total = currentDurationMs.takeIf { it > 0L } ?: episode.durationMs
+                            "$stateLabel $percent% · ${formatDuration(total)}"
+                        } else {
+                            row.baseStatus
                         }
                         MBUpdateCard(
                             title = episode.title,
-                            meta = metaText,
+                            meta = row.meta,
                             progress = ratio,
-                            statusText = when {
-                                isLive -> {
-                                    val stateLabel = if (currentIsPlaying) "正在播放" else "已暂停"
-                                    val total = currentDurationMs.takeIf { it > 0L } ?: episode.durationMs
-                                    "$stateLabel $percent% · ${formatDuration(total)}"
-                                }
-                                progressRow?.completed == true -> "已听完 · ${formatDuration(episode.durationMs)}"
-                                progressRow != null && progressRow.positionMs > 0L -> "已听 $percent% · ${formatDuration(episode.durationMs)}"
-                                offline && downloaded -> "已下载 · 离线可听"
-                                offline -> "未下载 · 联网后可播放"
-                                else -> "未播放 · ${formatDuration(episode.durationMs)}"
-                            },
+                            statusText = statusText,
                             modifier = Modifier
                                 .padding(horizontal = MorningBriefDimensions.pagePadding)
                                 .testTag("updates-feed-${episode.id}"),
@@ -663,8 +709,8 @@ internal fun UpdatesScreen(
                             leading = {
                                 MBCoverArtwork(
                                     coverUrl = episode.coverUrl,
-                                    iconUrl = channelIconUrl(state.channels, episode.channelId),
-                                    label = channelName(state.channels, episode.channelId),
+                                    iconUrl = row.channelIconUrl,
+                                    label = row.channelLabel,
                                     seed = episode.channelId,
                                     modifier = Modifier.size(56.dp),
                                     corner = 12.dp,
@@ -698,7 +744,7 @@ internal fun UpdatesScreen(
                 item {
                     Text(
                         "本地节目库 · 按频道聚合 · 每页 $UPDATE_PAGE_SIZE 条，" +
-                            "已展示 ${pagedEpisodes.size}/${visibleEpisodes.size} 期 · " +
+                            "已展示 ${pagedRows.size}/${visibleEpisodes.size} 期 · " +
                             "队列 ${state.queueCount} 期",
                         modifier = Modifier.padding(horizontal = MorningBriefDimensions.pagePadding),
                         style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
@@ -955,16 +1001,20 @@ private fun progressRatio(episode: Episode, progress: PlayProgress?): Float {
 private fun channelName(channels: List<Channel>, channelId: String): String =
     channels.firstOrNull { it.id == channelId }?.name.orEmpty().ifBlank { channelId }
 
-private fun channelIconUrl(channels: List<Channel>, channelId: String): String? =
-    channels.firstOrNull { it.id == channelId }?.let { it.iconUrl ?: it.coverUrl }
+private val updateMonthDayFormatter: DateTimeFormatter =
+    DateTimeFormatter.ofPattern("M月d日", Locale.CHINA)
 
-private fun formatUpdateDate(raw: String): String {
+private fun formatUpdateDate(
+    raw: String,
+    today: LocalDate = LocalDate.now(),
+    yesterday: LocalDate = today.minusDays(1),
+): String {
     return runCatching {
         val date = LocalDate.parse(raw)
         when (date) {
-            LocalDate.now() -> "今天"
-            LocalDate.now().minusDays(1) -> "昨天"
-            else -> date.format(DateTimeFormatter.ofPattern("M月d日", Locale.CHINA))
+            today -> "今天"
+            yesterday -> "昨天"
+            else -> date.format(updateMonthDayFormatter)
         }
     }.getOrDefault(raw)
 }

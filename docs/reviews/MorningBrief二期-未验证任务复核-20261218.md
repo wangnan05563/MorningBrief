@@ -342,3 +342,18 @@
   - 音量增强的实际增益由 `VolumeBoostAudioProcessorTest` 对 PCM 采样/ RMS 量化验证（RMS 输出/输入 = 1.25 ±0.001，极端值削波钳位），真机验证处理器挂载后播放链路端到端无异常；暂停回退 / 3.0× 倍速 / 持久化沿用 20261213 实测，本轮改动不影响相关逻辑。
 - 证据入库（`docs/design/evidence/T06377/`）：`1440x3200-settings-both-on.png`、`1440x3200-settings-after-restart-skip-off-volume-on.png`、`1440x3200-detail-playing.png`、`verification.txt`。
 - 结论：**T06377 `done + verified=true`**（真实 PCM 音量增强实现 + 跳过静音耗时量化 + 两开关独立生效且冷启动保留均通过自动化与真机验证）。
+
+## 十四、2026-12-18 T06568：NFR-01 冷启动/缓存首帧/掉帧与 NFR-02 无障碍（阶段性）
+
+### 1. 代码优化（基线 `3e21a13b`）
+- `MorningBriefComponents.kt`：`MBUpdateCard` 由 Material3 `Card` 改为 `Box(clip + background + clickable)`；`MBProgressRing` 合并为单个 `Spacer + drawWithCache/onDrawBehind`，缓存 `Stroke/arcSize/topLeft/dotRadius`；`MBCoverArtwork` 条件创建失败状态并按 `corner` remember 圆角；`MBCoverPlaceholder` 去掉每行 `clip` graphicsLayer，改用 `drawWithCache` 内 `drawRoundRect(brush, cornerRadius)` 绘制圆角渐变，并 remember label/文本样式/画刷。
+- `UpdatesScreen.kt`：`UpdatesUiState` 增加 `channelsById`；新增 `UpdateRowUi` 预计算 meta/baseStatus/baseProgress/channelLabel/channelIconUrl；`historyEpisodes/visibleEpisodes` 显式 key remember；`LazyColumn` 使用 `pagedRows` + `contentType = "update-row"`；`formatUpdateDate` 接收 today/yesterday 并复用 `updateMonthDayFormatter`；删除未使用的 `channelIconUrl` helper。
+- `FrameStatsMonitor.kt`：帧回调采样由 `ArrayList<Long>` 改为预分配 `LongArray(FRAME_BATCH) + sampleCount`；主线程只 `copyOf` + 清零，毫秒换算/排序/埋点留在 IO 协程。
+
+### 2. 验证结果
+- N204（与提交一致源码）：`:core:designsystem:testDebugUnitTest :app:testDebugUnitTest :app:compileDebugAndroidTestKotlin --offline` → **BUILD SUCCESSFUL**（59s）；`:app:testDebugUnitTest :app:assembleRelease --offline -PversionPatch=20261218-001` → **BUILD SUCCESSFUL**（1m7s），签名包 `%TEMP%\mb_t06568-release.apk`，v2/v3 校验通过，versionName `1.0.0-20261218-001` / versionCode `261218001`，SHA-256 `F1616D7E69C23A176055C8236D342E54E7A966F237DBAFF793F42B3D56DA38B5`。
+- G10 重放同一批源码改动：单测与 androidTest 编译 **BUILD SUCCESSFUL**（23m56s，冷缓存），release 构建完成并 v2/v3 签名通过；AVD `mb_clean_34`（Android 14/API 34，1080×2340，440dpi，无头软件 GPU）安装 release 后冷启动/引导/首页/更新页均正常；`AccessibilityT06568Test` **OK (9 tests)**（54.574s），`AcceptanceT06567Test#updatesCategoryFiltersCardsAndKeepsSelectedTab` **OK (1 test)**（14.269s）。
+- N204 真机 Samsung SM-G9980 `R5CR716VVEM`（Android 15，120Hz，1440×3200，density override 640）中间对比：改前基线 2.14%/1.37%/1.41%；build4（placeholder 去 clip + drawRoundRect，on-device 循环）顶部 5-cycle 滑动 478/3（0.63%）、463/5（1.08%）、474/4（0.84%），合计 **12/1415 = 0.85%**；build2 混合场景 1263/20（1.58%，含 updates5 1.62%、profile3 0.28%、homepull 0）；禁用 overscroll（build3）与去 `MBUpdateCard` clip（build5）均无收益并回滚。测试期间设备 Thermalservice **Status 3（SEVERE）**、AP 温升最高 54.4°C 且被其他前台 App 使用，数据存在波动；种子库为临时注入 60 期节目，非真实后端缓存。
+
+### 3. 当前结论与阻塞
+- 代码优化、JVM 单测、androidTest 编译、release 构建签名与 NFR-02 仪器测试均通过；**T06568 暂不标记 `verified=true`，保持 `running`**：build7 在 N204 真机上的最终冷启动/缓存首帧/更新页掉帧复测尚未完成（N204 一度离线且 `adb devices` 无 Samsung 设备，重启 adb server 后仍为空），需真机恢复连接后补测并更新证据 `docs/design/evidence/T06568/verification.txt`。
