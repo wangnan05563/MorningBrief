@@ -151,3 +151,57 @@
 - 仍阻断（不变）：生产 OTA 清单仍指向 `261211001`（候选 `261214001`，COS 写权限 403 无法切换，属外部权限事项）。
 - 结论：**T06375 保持 `done + verified=false`**；本轮改动与证据追加回写 `handle_result`。
 - 本轮变更文件：`apps/android/app/src/main/kotlin/com/morningbrief/app/FeedbackScreen.kt`、本报文；`docs/verification/T06375/feedback-e2e/*.png` 为被忽略的本机证据。
+## 八、2026-12-18 第四轮：T07184 / T07185 / T08732 模拟器页面与过渡录屏取证
+
+### 1. 本轮环境与数据前置
+
+- 设备：G10 临时 AVD `mb_demo_34`（Android 14 / API 34，`google_apis` x86_64，1080×1920 @ 420dpi，2GB 数据分区，无窗口运行，GPU swiftshader）。被测包为基于 `0a81aa9` 构建的 `app-debug.apk`（27,716,937 B，包名 `com.morningbrief.app.debug`）。
+- 后端：隔离影子目录 `D:\Temp\mb_demo_backend`（复制 `backend/app`，独立 `data/news.db`，未触碰仓库 `backend/data`），`uvicorn` 监听 `127.0.0.1:8000`，模拟器通过 `adb reverse tcp:8000 tcp:8000` 访问；另起本机 `127.0.0.1:8001` 的 `204` 桩作为 captive portal 探针，执行 `adb reverse tcp:8001 tcp:8001` + `settings put global captive_portal_*` 后 Wi-Fi 为 `VALIDATED`（此前 `PARTIAL_CONNECTIVITY` 会导致设置页部分入口置灰）。
+- 影子数据：Channel 1「晨间资讯」、Episode 1「12月18日 · 晨间资讯」（`duration=20`、`audio_url=http://127.0.0.1:8000/audio/demo.wav`、`cover=/channel-assets/demo_cover.jpg`、status=published）、Script 1（3 段文稿）、Comment 2 条（早起的猫 3 赞 / 晨读听友 5 赞）；音频复用 App 演示资源 `demo_tone.wav`，封面复用 `cover_demo.jpg`。
+- 后端日志实测 200 的链路：`GET /api/v1/channels`、`/api/v1/episodes/today`、`/api/v1/episodes/history?page=1&size=50`、`/api/v1/episodes/1`、`/api/v1/episodes/1/script`、`/channel-assets/demo_cover.jpg`、`/audio/demo.wav`、`POST /api/v1/auth/app/register`、`POST /api/v1/playlogs/progress`、`GET /api/v1/comments?episode_id=1&page=1&size=50`。
+
+### 2. 实测主流程（按 UI 实际可见状态）
+
+| # | 操作 | 实际结果 |
+|---|---|---|
+| 1 | 卸载/重装后冷启动 → 隐私说明页 → 引导轮播第 2 页 → 跳过 → 首页 | 隐私页「同意并继续」可点；引导页「跳过」进入首页；首页在线态显示「12月18日 · 星期五 · 今天 1 条」「今日焦点 · 晨间资讯」「12月18日 · 晨间资讯」「12/18 · 0:20」与「开始听这期」按钮 |
+| 2 | 首页点击节目卡片 → 详情页 → 上滑至播放控制区 | 顶栏「返回/详情/分享/更多」均为纯图标；首屏显示「12月18日 · 晨间资讯」「0:20 · 评论 0 · AI 生成」与节目图片；上滑后可见「本期节目」、`1.0×`、`0:00 / 0:20`、中央播放按钮、底部图标化「收藏/下载/更多」 |
+| 3 | 点击中央播放 | 变为「正在播放」+「暂停」，进度到 `0:06 / 0:20`，后台 `GET /audio/demo.wav 200`、`POST /api/v1/playlogs/progress 200`，说明音频真实播放链路打通 |
+| 4 | 详情页底部「更多」→「查看评论」 | 评论页标题下方显示「2 条 · 每页 5 条 · 服务端」，列表显示「早起的猫」「晨读听友」两条评论及点赞按钮（3 赞 / 5 赞），底部迷你播放器显示「已暂停 · 0:19 / 0:20」；后台 `GET /api/v1/comments?episode_id=1&page=1&size=50 200` |
+| 5 | 迷你播放器打开全屏播放器 → 播放/暂停 → 收起 | 进入全屏播放器：顶栏「收起播放器/驾驶模式/打开收听计划，当前队列 1 条」，显示「正在播放/已暂停」、封面、`0:20`、上一集/播放暂停/下一集、`倍速 1.0x/定时/队列 1`、`已是收听计划的最后一期`；收起返回详情/首页，底部迷你播放器保持状态 |
+| 6 | 首页 → 我的 → 设置 → 账号卡片（配对码登录）→ 生成配对码 | 配对页显示 6 位码 `282 948`、剩余 `1:56`、`等待小程序确认…`；页面明确注明「生产后端尚未确定（PRD Q-09/O-01）。当前通过本地回环快照验证…真实小程序联调需后端提供配对接口」 |
+
+### 3. T07184 首页→详情过渡（补证）
+
+- 实拍截图：`step03-home.png`、`step04-detail.png`、`step05-detail-scroll.png`、`step06-detail-playing.png`（1080×1920，均保存在本机 `docs/verification/T07184-T07185-T08732/`）。
+- 过渡录屏：`T07184-home-to-detail-transition.mp4`（1080×1920 H.264，609,037 B，容器时长 4.94s，共 27 帧；设备端 `screenrecord --verbose --time-limit 10`，无窗口模拟器仅在画面变化时落帧，故 muxed 时长短于墙钟 10s）。
+- 关键帧证据：`T07184-transition-keyframes.png`（提交入库 `docs/design/evidence/T07184/`）；关键帧显示首页 → 详情加载占位「正」形变/放大 → 详情正文与播放控制区加载完成 → 返回首页的完整过程，确认共享过渡在详情数据异步加载前后均有渲染。
+- 仍阻断（不变）：低端真机连续 10 次进出无掉帧（此前 debug 基线 21.02% janky）无法在无窗口模拟器复现或替代；本轮 27 帧/10s 的录屏只证明过渡路径与视觉状态，不构成帧率性能结论。
+- 判定：**T07184 保持 `done + verified=false`**。
+
+### 4. T07185 迷你播放器→全屏播放器过渡（补证）
+
+- 过渡录屏：`T07185-miniplayer-to-fullplayer-transition.mp4`（1080×1920 H.264，505,653 B，容器时长 12.1s，共 29 帧；上滑/点击迷你播放器进入全屏、收起返回、再次进入再收起）。
+- 关键帧证据：`T07185-transition-keyframes.png`（提交入库 `docs/design/evidence/T07185/`）；关键帧显示首页迷你播放器（`已暂停 · 0:19 / 0:20`）→ 全屏播放器（`收起播放器/已暂停/0:20/0:20/倍速 1.0x/定时/队列 1`）与返回首页的最终状态。
+- 局限：无窗口模拟器的 SurfaceFlinger 在播放器页面切换的 300ms `slideInVertically` 窗口内未交付中间位移帧，MP4 只包含切换前/后的关键状态帧；因此录屏可证明路由与全屏态，不可作为低端机过渡帧率/掉帧验收。
+- 仍阻断（不变）：低端真机上的全屏过渡帧率与掉帧率；`PlayerScreen` 全屏页截图已补齐（见下）。
+- 判定：**T07185 保持 `done + verified=false`**。
+
+### 5. T08732 图标化视觉验收与按压动效（补证）
+
+- 新增 1080×1920 截图（已选入 `docs/design/evidence/T08732/`）：
+  - `1080x1920-full-player-playing-light.png`：全屏播放器播放态（收起/驾驶模式/队列纯图标，中央暂停，进度 `0:03 / 0:20`，底部 `倍速 1.0x/定时/队列 1`）。
+  - `1080x1920-comments-light.png`：评论页服务端态（`2 条 · 每页 5 条 · 服务端`），顶栏仅返回图标，底部迷你播放器纯图标按钮。
+  - `1080x1920-pairing-code-light.png`：配对码页（`282 948`、`剩余 1:56`、`等待小程序确认…`，返回箭头图标）。
+  - `1080x1920-settings-light.png`、`1080x1920-home-mini-player-light.png`、`T08732-pages-overview.png`（四页联合对照）。
+- 按压动效录屏：`T08732-button-press-animation.mp4`（1080×1920 H.264，445,384 B，容器时长 7.26s，共 39 帧）；使用设备端 `screenrecord` + `input motionevent DOWN/UP` 对「我的」页设置齿轮与设置页顶部「更多设置操作」图标各按住 550ms 后释放，设备端 `verbose` 日志记录 `recorded 39 frames in 12 seconds`，覆盖按下态、释放回弹与后续页面切换。`T08732-press-keyframes.png` 已入库 `docs/design/evidence/T08732/`。
+- 代码核对：`MBIconAction.kt` 仍为全应用统一图标动作按钮：按下 `tween(90ms)` 到 `scale 0.90`，松手 `spring(DampingRatioMediumBouncy, StiffnessMediumLow)` 回弹；所有按钮挂 `contentDescription`。本轮实测的详情顶栏/底栏、播放器、评论页、配对页、设置页均只显示线性图标且读屏描述可见。
+- 局限：无窗口模拟器录屏按画面变化落帧（39 帧/11s），无法量化 90ms 按压曲线在 120Hz 屏幕上的逐帧缩放幅度，也不能替代低端真机帧率验收。
+- 额外发现（本轮未改代码，建议后续单独立项）：详情页副标题显示「评论 0」，而评论页实际返回 2 条；经查 `EpisodeDto` 未定义/映射 `comment_count`（后端 Episode 接口亦未返回），详情页 `episode.commentCount` 恒为本地默认 0。此为存量数据一致性缺口，与本轮录屏数据无关。
+- 判定：**T08732 保持 `done + verified=false`**（本轮补齐页面截图与按压录屏，低端真机帧率仍待验证）。
+
+### 6. 本轮新增/更新证据
+
+- 入库（`docs/design/evidence/`）：`T07184/T07184-transition-keyframes.png`、`T07185/T07185-transition-keyframes.png`；`T08732/1080x1920-comments-light.png`、`1080x1920-full-player-playing-light.png`、`1080x1920-pairing-code-light.png`、`1080x1920-settings-light.png`、`1080x1920-home-mini-player-light.png`、`T08732-pages-overview.png`、`T08732-press-keyframes.png`。
+- 本机证据（`docs/verification/T07184-T07185-T08732/`，按 `.gitignore` 第 358 行不入库）：3 个原始 MP4、6 张流程截图及 contact sheet/keyframes 中间图；证据目录保留供后续复核。
+- 本轮未改业务源码；测试结束后将清理临时 AVD、影子后端、204 桩及其临时文件。
