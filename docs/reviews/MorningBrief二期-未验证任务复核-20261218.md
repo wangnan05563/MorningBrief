@@ -224,3 +224,37 @@
 - Android：`:core:data:testDebugUnitTest --tests com.morningbrief.core.data.RemoteContentSourceTest`（`app-debug.apk` 编译成功）。
 - 模拟器（Android 14 AVD，1080×1920）：首页在线态 → 详情页副标题显示「0:20 · 评论 2 · AI 生成」→「更多 → 查看评论」评论页显示「2 条 · 每页 5 条 · 服务端」，两条评论均与种子数据一致；截图入库 `docs/design/evidence/T09079/1080x1920-detail-comment-count-2.png`、`1080x1920-comments-2.png`。
 - 结论：**T09079 `done + verified=true`**（后端接口、Android 单测、模拟器 UI 实测均通过，评论数与评论列表一致）。
+
+## 十、2026-12-18 T06373：课程与有声书功能（订阅同步、学完判定、批量下载暂停续传）
+
+### 1. 复核旧结论与本轮发现
+- 旧结论（20261208）：完成定义为「章节列表、完成度计算、整课批量下载、订阅状态、学完判定；章节状态与后端一致且批量下载可暂停继续」；旧缺口为「章节状态/完成度与后端一致无后端；批量下载暂停中间态未捕获（640KB 秒级完成）」。
+- 源码核对发现两处真实缺口：
+  1. 后端已有 `GET /api/v1/courses/{channel_id}/progress` 与 `POST/DELETE /api/v1/subscriptions/channels/{channel_id}`，但 Android `ContentRepository.setChannelSubscribed` 此前只写本地 Room，频道订阅状态不会同步到后端。
+  2. `MediaPlaybackController` 依赖 `Player.STATE_ENDED` 写入完播进度；队列存在下一集时 ExoPlayer 会自动切集且不回调 `STATE_ENDED`，导致上一集只留下最后一次 5s 周期落盘的半程进度（实测 15/20s、`completed=0`），课程完成度少算一章。
+
+### 2. 代码修复
+- 订阅写穿后端：
+  - `apps/android/core/network/.../UserDataApi.kt`：新增 `POST/DELETE subscriptions/channels/{channelId}`。
+  - `apps/android/core/data/.../RemoteUserData.kt`：接口与 Retrofit 实现新增 `subscribeChannel/unsubscribeChannel`，统一 `ensureRegistered()` 与 `requireSuccess()`。
+  - `apps/android/core/data/.../UserDataSync.kt`：新增 `onChannelSubscribedChanged`，成功写后端；失败落 `sync_ops`（`subscribe:<id>` + `ADD/REMOVE`），`flushPending/replay` 补传。
+  - `apps/android/core/data/.../ContentRepository.kt`：`setChannelSubscribed` 本地落库后调用同步器。
+  - `apps/android/core/data/src/test/.../UserDataSyncTest.kt`：覆盖失败保留最新意图与补传、非数字频道 ID 忽略。
+- 学完判定：
+  - `apps/android/core/player/.../MediaPlaybackController.kt`：`onMediaItemTransition` 在 `MEDIA_ITEM_TRANSITION_REASON_AUTO` 切走前，对上一集调用 `persistCompleted` 按 `completed=true`、`position=duration` 落库并触发远端上报，再切换索引。
+- 后端契约回归：新增 `backend/tests/test_t06373_course_sync_backend.py`，覆盖订阅幂等、我的订阅列表、课程进度聚合（完播 + 半程 → total 2/learned 1/percent 50/last_chapter_id=102）、非课程频道 404、取消订阅幂等。
+
+### 3. 验证结果
+- 后端：`pytest tests/test_t06373_course_sync_backend.py -q` → `1 passed`。
+- Android：`:core:player:testDebugUnitTest :core:data:testDebugUnitTest --offline` → `BUILD SUCCESSFUL`；`:app:assembleDebug --offline` → `BUILD SUCCESSFUL`（27,716,937 B）。
+- 模拟器端到端（Android 14 API34 AVD 1080×1920 @420dpi，影子后端 `127.0.0.1:8000`，慢速 Range 下载源 `127.0.0.1:8002`）：
+  - 订阅开关：打开 → 后端 `channel_subscription` 新增 `(user_id=1, channel_id=1)` 且 `GET /api/v1/subscriptions/channels` 返回「晨间课程」；关闭 → 行删除；再打开 → 行恢复；后端日志 `POST/DELETE /api/v1/subscriptions/channels/1 200`。
+  - 学完判定：播放第 1 章 20s 至结束 → 本地 Room `play_progress`：`episodeId=1 positionMs=20003 durationMs=20000 completed=1`；后端 `play_progress`：`episode_id=1 position=20 duration=20 completed=1`；`GET /api/v1/courses/1/progress` 返回 `{"total":2,"learned":1,"percent":50,"last_chapter_id":1,"last_position":20}`；课程页显示「完成度 50% · 1/2 章」「✓ 已学完」，与后端一致。
+  - 批量下载暂停/续传：点击「整课批量下载」后第 1 章完成为「已下载 · 离线可听 625KB」，第 2 章下载中点击「暂停全部」捕获「已暂停 256KB」与「完成度 50% · 1/2 章 · 已下载 1 章」中间态；再次点击批量下载走 `Range: bytes=270336-` 返回 `206`（日志 `range=bytes=270336- start=270336 code=206`），等待服务端 `DONE` 后页面显示「已下载 2 章」「已下载 · 离线可听 3MB」；本地 `downloads` 两条记录均 `COMPLETED`（640044 B / 3145728 B）。
+- 证据入库（`docs/design/evidence/T06373/`）：
+  - `1080x1920-course-subscribed.png`（订阅开启）
+  - `1080x1920-course-progress-50.png`（第 1 章完播后 50% / 1/2 章）
+  - `1080x1920-course-batch-paused.png`（第 2 章已暂停 256KB、已下载 1 章）
+  - `1080x1920-course-progress-50-downloaded.png`（50% / 1/2 章 / 已下载 2 章）
+  - `download-range-resume.txt`（暂停后 Range 206 与 DONE 服务端日志节选）
+- 结论：**T06373 `done + verified=true`**（章节列表、完成度计算、整课批量下载、订阅状态、学完判定均已完成；章节状态与后端进度接口一致，批量下载暂停后可 Range 续传并完成）。

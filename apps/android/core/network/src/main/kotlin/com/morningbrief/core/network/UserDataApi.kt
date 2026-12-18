@@ -42,4 +42,15 @@ interface UserDataApi {
     suspend fun removeFavorite(
         @Path("episodeId") episodeId: Int,
     ): ApiEnvelope<JsonElement?>
+
+    /** T06373：频道订阅写穿后端（幂等）。 */
+    @POST("subscriptions/channels/{channelId}")
+    suspend fun subscribeChannel(
+        @Path("channelId") channelId: Int,
+    ): ApiEnvelope<JsonElement?>
+
+    @DELETE("subscriptions/channels/{channelId}")
+    suspend fun unsubscribeChannel(
+        @Path("channelId") channelId: Int,
+    ): ApiEnvelope<JsonElement?>
 }

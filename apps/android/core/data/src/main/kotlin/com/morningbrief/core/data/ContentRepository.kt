@@ -65,8 +65,10 @@ class ContentRepository(
 
     suspend fun clearSearchHistory() = local.clearSearches()
 
-    suspend fun setChannelSubscribed(channelId: String, subscribed: Boolean) =
+    suspend fun setChannelSubscribed(channelId: String, subscribed: Boolean) {
         local.setChannelSubscribed(channelId, subscribed)
+        userDataSync?.onChannelSubscribedChanged(channelId, subscribed)
+    }
 
     /**
      * T06370：把对端快照合并进本地。收藏/进度均以 updatedAt 大者为准；

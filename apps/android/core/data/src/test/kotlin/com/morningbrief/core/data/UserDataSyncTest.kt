@@ -104,6 +104,37 @@ class UserDataSyncTest {
     }
 
     @Test
+    fun failedChannelSubscriptionKeepsLatestIntentAndFlushes() = kotlinx.coroutines.runBlocking {
+        createLocal()
+        val remote = FakeRemoteUserData(fail = true)
+        val sync = UserDataSync(remote, local, now = { 1_000L })
+
+        sync.onChannelSubscribedChanged("7", true)
+        sync.onChannelSubscribedChanged("7", false)
+        val ops = local.pendingSyncOps().filter { it.type == "subscribe:7" }
+        assertEquals(1, ops.size)
+        assertEquals("REMOVE", ops.single().payload)
+
+        remote.fail = false
+        sync.flushPending()
+        assertTrue(local.pendingSyncOps().none { it.type == "subscribe:7" })
+        assertEquals(1, remote.subscribeCalls)
+        assertEquals(7, remote.lastChannelId)
+        assertEquals(false, remote.lastSubscribed)
+    }
+
+    @Test
+    fun ignoresNonNumericChannelIds() = kotlinx.coroutines.runBlocking {
+        createLocal()
+        val remote = FakeRemoteUserData()
+        val sync = UserDataSync(remote, local)
+
+        sync.onChannelSubscribedChanged("ch-books", true)
+        assertEquals(0, remote.subscribeCalls)
+        assertTrue(local.pendingSyncOps().isEmpty())
+    }
+
+    @Test
     fun ignoresNonNumericEpisodeIds() = kotlinx.coroutines.runBlocking {
         createLocal()
         val remote = FakeRemoteUserData()
@@ -119,8 +150,11 @@ class UserDataSyncTest {
     private class FakeRemoteUserData(var fail: Boolean = false) : RemoteUserData {
         var progressCalls = 0
         var favoriteCalls = 0
+        var subscribeCalls = 0
         var lastCompleted: Boolean? = null
         var lastFavorite: Boolean? = null
+        var lastChannelId: Int? = null
+        var lastSubscribed: Boolean? = null
 
         override suspend fun ensureRegistered() = Unit
 
@@ -146,6 +180,20 @@ class UserDataSyncTest {
             if (fail) error("offline")
             favoriteCalls += 1
             lastFavorite = false
+        }
+
+        override suspend fun subscribeChannel(channelId: Int) {
+            if (fail) error("offline")
+            subscribeCalls += 1
+            lastChannelId = channelId
+            lastSubscribed = true
+        }
+
+        override suspend fun unsubscribeChannel(channelId: Int) {
+            if (fail) error("offline")
+            subscribeCalls += 1
+            lastChannelId = channelId
+            lastSubscribed = false
         }
     }
 }

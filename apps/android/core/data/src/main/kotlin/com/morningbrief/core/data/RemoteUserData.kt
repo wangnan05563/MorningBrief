@@ -25,6 +25,10 @@ interface RemoteUserData {
     suspend fun addFavorite(episodeId: Int)
 
     suspend fun removeFavorite(episodeId: Int)
+
+    suspend fun subscribeChannel(channelId: Int)
+
+    suspend fun unsubscribeChannel(channelId: Int)
 }
 
 class RetrofitUserDataRemoteSource(
@@ -71,6 +75,16 @@ class RetrofitUserDataRemoteSource(
     override suspend fun removeFavorite(episodeId: Int) {
         ensureRegistered()
         apiProvider().removeFavorite(episodeId).requireSuccess()
+    }
+
+    override suspend fun subscribeChannel(channelId: Int) {
+        ensureRegistered()
+        apiProvider().subscribeChannel(channelId).requireSuccess()
+    }
+
+    override suspend fun unsubscribeChannel(channelId: Int) {
+        ensureRegistered()
+        apiProvider().unsubscribeChannel(channelId).requireSuccess()
     }
 
     private fun <T> com.morningbrief.core.network.ApiEnvelope<T>.requireSuccess() {

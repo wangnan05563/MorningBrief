@@ -103,11 +103,19 @@ class MediaPlaybackController(
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                 // ExoPlayer 自动连播时不会回调 next()，必须在这里同步队列索引。
                 val mediaId = mediaItem?.mediaId
+                if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO) {
+                    // T06373：队列中有下一集时进入下一集不会触发 STATE_ENDED，
+                    // 必须在索引切换前把上一集按完播落库/上报，否则课程完成度会少算一章。
+                    val previous = queue.getOrNull(index)
+                    if (previous != null && previous.id != mediaId) {
+                        persistCompleted(previous)
+                    }
+                    // 只有自动连播算新起播；playQueue/playAt 的 setMediaItems 也会触发过渡，
+                    // 但它们已经显式 markPlayRequested，不能在这里重复计数。
+                    markPlayRequested()
+                }
                 val matched = queue.indexOfFirst { it.id == mediaId }
                 if (matched >= 0) index = matched
-                // 只有自动连播算新起播；playQueue/playAt 的 setMediaItems 也会触发过渡，
-                // 但它们已经显式 markPlayRequested，不能在这里重复计数。
-                if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO) markPlayRequested()
                 publish()
                 persist()
             }
@@ -549,6 +557,23 @@ class MediaPlaybackController(
         scope.launch(Dispatchers.IO) {
             runCatching { repo.saveProgress(progress, ids) }
             if (settings != null) runCatching { settings.setListeningPlan(plan.encode()) }
+        }
+    }
+
+    /** T06373：队列内自动切到下一集时不会回调 STATE_ENDED，切走前按完播落库并上报。 */
+    private fun persistCompleted(episode: Episode) {
+        val repo = repository ?: return
+        val duration = episode.durationMs.coerceAtLeast(0L)
+        val progress = PlayProgress(
+            episodeId = episode.id,
+            positionMs = duration,
+            durationMs = duration,
+            completed = true,
+            updatedAt = System.currentTimeMillis(),
+        )
+        val ids = queue.map { it.id }
+        scope.launch(Dispatchers.IO) {
+            runCatching { repo.saveProgress(progress, ids) }
         }
     }
 

@@ -72,6 +72,24 @@ class UserDataSync(
         }
     }
 
+    /** T06373：频道订阅本地优先写穿后端；失败落 sync_ops，启动/恢复后补传。 */
+    suspend fun onChannelSubscribedChanged(channelId: String, subscribed: Boolean) {
+        val remote = remote ?: return
+        val numeric = channelId.toIntOrNull() ?: return
+        runCatching {
+            if (subscribed) remote.subscribeChannel(numeric) else remote.unsubscribeChannel(numeric)
+        }.onFailure {
+            Log.w(TAG, "订阅双写失败，转待补传 channel=$channelId subscribed=$subscribed", it)
+            runCatching {
+                local.replaceSyncOp(
+                    type = subscribedType(channelId),
+                    payload = if (subscribed) SUBSCRIBE_ADD else SUBSCRIBE_REMOVE,
+                    at = now(),
+                )
+            }
+        }
+    }
+
     /** 启动/网络恢复时调用；逐条重放，成功删除、失败保留并累加 retryCount。 */
     suspend fun flushPending() {
         val remote = remote ?: return
@@ -103,6 +121,15 @@ class UserDataSync(
                 if (op.payload == FAVORITE_ADD) remote.addFavorite(episodeId) else remote.removeFavorite(episodeId)
             }
 
+            op.type.startsWith(SUBSCRIBE_PREFIX) -> {
+                val channelId = op.type.removePrefix(SUBSCRIBE_PREFIX).toIntOrNull() ?: return
+                if (op.payload == SUBSCRIBE_ADD) {
+                    remote.subscribeChannel(channelId)
+                } else {
+                    remote.unsubscribeChannel(channelId)
+                }
+            }
+
             else -> Unit
         }
     }
@@ -114,13 +141,18 @@ class UserDataSync(
 
     private fun favoriteType(episodeId: String) = "$FAVORITE_PREFIX$episodeId"
 
+    private fun subscribedType(channelId: String) = "$SUBSCRIBE_PREFIX$channelId"
+
     private companion object {
         const val TAG = "MBUserSync"
         const val PROGRESS_INTERVAL_MS = 15_000L
         const val PROGRESS_PREFIX = "progress:"
         const val FAVORITE_PREFIX = "favorite:"
+        const val SUBSCRIBE_PREFIX = "subscribe:"
         const val FAVORITE_ADD = "ADD"
         const val FAVORITE_REMOVE = "REMOVE"
+        const val SUBSCRIBE_ADD = "ADD"
+        const val SUBSCRIBE_REMOVE = "REMOVE"
         const val PAYLOAD_SEPARATOR = "|"
     }
 }
