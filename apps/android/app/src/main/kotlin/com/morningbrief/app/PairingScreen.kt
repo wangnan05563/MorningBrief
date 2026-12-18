@@ -2,20 +2,17 @@ package com.morningbrief.app
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -28,18 +25,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import com.morningbrief.core.data.AppDataContainer
 import com.morningbrief.core.data.ContentRepository
 import com.morningbrief.core.data.SettingsRepository
-import com.morningbrief.core.designsystem.MorningBriefSpacing
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import com.morningbrief.core.designsystem.MBIconAction
-import com.morningbrief.core.designsystem.MBIconActionStyle
 import com.morningbrief.core.designsystem.MBIcon
+import com.morningbrief.core.designsystem.MBIconAction
+import com.morningbrief.core.designsystem.MorningBriefSpacing
+import kotlinx.coroutines.launch
 
 @Composable
 fun PairingScreen(
+    container: AppDataContainer,
     repository: ContentRepository,
     settingsRepository: SettingsRepository,
     onBack: () -> Unit,
@@ -47,27 +43,31 @@ fun PairingScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val store = remember { PairingStore(context) }
-    val engine = remember { PairingSyncEngine(repository, store) }
+    val engine = remember { PairingSyncEngine(container, repository, store) }
     var session by remember { mutableStateOf(store.currentSession()) }
-    var remainingMs by remember { mutableLongStateOf(0L) }
+    var remainingMs by remember {
+        mutableLongStateOf(session?.let { (it.expiresAt - System.currentTimeMillis()).coerceAtLeast(0L) } ?: 0L)
+    }
+    var generating by remember { mutableStateOf(false) }
     var waiting by remember { mutableStateOf(false) }
-    var outcome by remember { mutableStateOf<SyncOutcome?>(null) }
+    var synced by remember { mutableStateOf<PairingWaitResult.Synced?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
 
-    LaunchedEffect(session?.code) {
+    LaunchedEffect(session?.pairId) {
         val current = session ?: return@LaunchedEffect
         waiting = true
-        remainingMs = current.expiresAt - System.currentTimeMillis()
-        val snapshot = engine.awaitPeer(current.code) { left ->
+        remainingMs = (current.expiresAt - System.currentTimeMillis()).coerceAtLeast(0L)
+        when (val result = engine.awaitConfirmation(current) { left ->
             remainingMs = left
+        }) {
+            is PairingWaitResult.Synced -> {
+                synced = result
+                settingsRepository.setLastSyncAt(System.currentTimeMillis())
+            }
+            PairingWaitResult.Expired -> error = "配对码已过期，请重新生成"
+            is PairingWaitResult.Failed -> error = result.message
         }
         waiting = false
-        if (snapshot == null) {
-            error = "配对码已过期，请重新生成"
-        } else {
-            outcome = engine.merge(snapshot)
-            settingsRepository.setLastSyncAt(System.currentTimeMillis())
-        }
     }
 
     Column(
@@ -84,7 +84,7 @@ fun PairingScreen(
         )
         Text("配对码登录", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
         Text(
-            "在小程序「设备绑定」中输入下方 6 位码。配对码 120 秒内有效。",
+            "在小程序「我的 → 绑定安卓 App」中输入下方 6 位码。配对码 120 秒内有效。",
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
@@ -96,7 +96,7 @@ fun PairingScreen(
                 verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
             ) {
                 Text(
-                    text = session?.code?.chunked(3)?.joinToString(" ") ?: "— — —",
+                    text = engine.formatCode(session),
                     style = MaterialTheme.typography.displayMedium,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.testTag("pairing-code"),
@@ -108,46 +108,56 @@ fun PairingScreen(
                 )
                 if (waiting) {
                     CircularProgressIndicator()
-                    Text("等待小程序确认…", style = MaterialTheme.typography.bodySmall)
+                    Text("等待小程序确认…", style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("pairing-waiting"))
                 }
             }
         }
-        MBIconAction(
-            icon = if (session == null) MBIcon.Plus else MBIcon.Refresh,
-            contentDescription = if (session == null) "生成配对码" else "重新生成",
+        Button(
             onClick = {
-                outcome = null
+                if (generating) return@Button
+                generating = true
                 error = null
-                session = store.createSession()
-                remainingMs = 120_000L
+                synced = null
+                scope.launch {
+                    engine.createSession()
+                        .onSuccess { created ->
+                            session = created
+                            remainingMs = (created.expiresAt - System.currentTimeMillis()).coerceAtLeast(0L)
+                        }
+                        .onFailure { err ->
+                            error = err.message ?: "生成配对码失败，请检查网络后重试"
+                        }
+                    generating = false
+                }
             },
-            style = MBIconActionStyle.Pill,
-            modifier = Modifier.fillMaxWidth(),
-            testTagName = "pairing-generate",
-        )
-        if (BuildConfig.DEBUG) {
-            MBIconAction(
-                icon = MBIcon.Check,
-                contentDescription = "调试：模拟小程序已确认",
-                onClick = {
-                    val current = session ?: return@MBIconAction
-                    store.simulatePeerConfirm(current.code, engine.demoSnapshot())
-                },
-                style = MBIconActionStyle.Soft,
-                modifier = Modifier.fillMaxWidth(),
-                testTagName = "pairing-simulate",
-            )
+            enabled = !generating,
+            modifier = Modifier.fillMaxWidth().testTag("pairing-generate"),
+        ) {
+            Text(if (session == null) "生成配对码" else "重新生成配对码")
         }
-        outcome?.let { result ->
-            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
-                Column(modifier = Modifier.padding(MorningBriefSpacing.md)) {
-                    Text("同步完成", fontWeight = FontWeight.SemiBold)
+        if (generating) {
+            Text("正在生成配对码…", style = MaterialTheme.typography.bodySmall)
+        }
+        synced?.let { result ->
+            Card(
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+                modifier = Modifier.testTag("pairing-synced"),
+            ) {
+                Column(
+                    modifier = Modifier.padding(MorningBriefSpacing.md),
+                    verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.xs),
+                ) {
                     Text(
-                        "收藏合并 ${result.favorites} 条，进度合并 ${result.progress} 条；冲突已按更新时间取最新。",
+                        result.nickname?.let { "同步完成 · $it" } ?: "同步完成",
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Text(
+                        "收藏合并 ${result.outcome.favorites} 条（本地上传 ${result.outcome.favoritesPushed} 条），" +
+                            "进度合并 ${result.outcome.progress} 条（本地上传 ${result.outcome.progressPushed} 条）；冲突已按更新时间取最新。",
                         style = MaterialTheme.typography.bodyMedium,
                     )
                     Text(
-                        "本地待补传队列会保持 dirty，网络恢复后由同步任务补传。",
+                        "已绑定微信账号，离线待补传队列已重放。",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -155,10 +165,10 @@ fun PairingScreen(
             }
         }
         error?.let { message ->
-            Text(message, color = MaterialTheme.colorScheme.error)
+            Text(message, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("pairing-error"))
         }
         Text(
-            "生产后端尚未确定（PRD Q-09/O-01）。当前通过本地回环快照验证码生成、120 秒倒计时、轮询确认与合并算法；真实小程序联调需后端提供配对接口。",
+            "配对码由 MorningBrief 服务端生成并校验，确认后 App 会取得当前微信账号的登录令牌并同步收藏与播放进度。",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

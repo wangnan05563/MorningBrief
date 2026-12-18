@@ -1,0 +1,24 @@
+T06370 配对码登录与多端同步 — 模拟器端到端实测记录（2026-12-18）
+环境：DESKTOP-G10O4NL / Windows；Android 14 API34 AVD（1080×2400）；真实 FastAPI 后端 127.0.0.1:8000（临时 SQLite 库）；adb reverse tcp:8000；debug APK。
+
+一、远端 -> 本地合并（账号 A：T06370 / 听友小舟）
+1. 种子数据：服务端收藏 901、收藏墓碑 902（deleted_at 早于本地）、播放进度 901=30s/60s。
+2. App 设置 -> 账号卡进入配对码页，点击「生成配对码」：UI 显示 6 位码 581 674、剩余 1:55、等待小程序确认…（截图 1080x2400-pair-waiting.png）。
+3. 以登录用户 token 调用小程序同款接口 POST /api/v1/auth/app/pair/confirm：返回 {"bound":true,"pair_id":"a3bbc746-56dd-42dd-b0d5-e1509b5c597e","expires_in":89}。
+4. App 每秒轮询 POST /auth/app/pair/poll；后端记录该票据 status=used、consumed_at=16:03:32.061（确认时间 16:03:31.030，1.03s 内完成 token 下发），GET /auth/app/sync/snapshot 200。
+5. App 页面显示「同步完成 · 听友小舟」「收藏合并 2 条（本地上传 0 条），进度合并 1 条（本地上传 0 条）」。
+6. 拉取 App Room 库核对：favorites = (901 有效, dirty=0)、(902 deletedAt=1797580602943, dirty=0)；play_progress = (901, 30000ms/60000ms, dirty=0)；sync_ops 空。
+7. 后端 app_devices 新增 user_id=1 / device_id=2ed6422e-...，app_pair_tickets 仅保存 pair_code_hash / poll_token_hash，status=used（一次性消费）。
+
+二、本地 -> 远端上传（账号 B：T06370B / 听友小舟二号；App 清数据后重装）
+1. 全新 App 同意隐私后进入首页，打开节目 901 详情；断开 adb reverse 后点击收藏：UI 显示「已收藏」；Room favorites=(901, dirty=1)，证明本地离线脏数据待补传。
+2. 恢复 adb reverse，进入设置 -> 配对码登录 -> 生成配对码：UI 显示 949 074、等待小程序确认…。
+3. 以账号 B token 调用 POST /api/v1/auth/app/pair/confirm：返回 {"bound":true,"pair_id":"6b57e74e-3261-4da9-9e1e-61d7a720b1f9","expires_in":86}。
+4. 后端时间线：confirmed_at=16:13:24.134，consumed_at=16:13:25.109（poll 取 token 约 0.97s），随后 16:13:25.477 写入 favorite(user_id='wx_t06370b', episode_id=901)，距确认 1.34s，满足「绑定后 3 秒内完成首同步」。
+5. App 页面显示「同步完成 · 听友小舟二号」「收藏合并 0 条（本地上传 1 条），进度合并 0 条（本地上传 0 条）；冲突已按更新时间取最新。」（截图 1080x2400-pair-local-upload.png）。
+6. 后端核对：app_devices 新增 user_id=3、device_id=7b3dc511-...；app_pair_tickets 第三张仅存哈希且 status=used；favorite 表出现 wx_t06370b/901。
+
+三、自动化测试/构建（本轮已执行）
+- 后端：pytest tests/test_t06370_pairing_sync_backend.py -q -> 5 passed（覆盖创建->pending->确认->confirmed 下发 token/设备/一次性消费/重复确认 41002/错误 poll_token 4404/过期 41001/错码 3 次锁定 42901/快照收藏墓碑与进度/取消收藏写墓碑与重新收藏清墓碑）。
+- Android：:core:data:testDebugUnitTest --offline 通过（PairingSyncBootstrapTest 3 用例：冲突取最新+墓碑上传、远端较新覆盖本地旧墓碑、离线失败入队后重放；UserDataSyncTest 覆盖 reportProgressNow 绕过节流）；:app:assembleDebug --offline BUILD SUCCESSFUL。
+- 小程序：node tests/device-bind.test.js -> 5 passed（confirmAppPair API 路径/鉴权/错误处理、页面 6 位输入校验、成功失败提示、profile 入口/routeMap、app.json 注册）。

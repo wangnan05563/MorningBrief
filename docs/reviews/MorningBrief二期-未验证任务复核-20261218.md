@@ -258,3 +258,44 @@
   - `1080x1920-course-progress-50-downloaded.png`（50% / 1/2 章 / 已下载 2 章）
   - `download-range-resume.txt`（暂停后 Range 206 与 DONE 服务端日志节选）
 - 结论：**T06373 `done + verified=true`**（章节列表、完成度计算、整课批量下载、订阅状态、学完判定均已完成；章节状态与后端进度接口一致，批量下载暂停后可 Range 续传并完成）。
+
+## 十一、2026-12-18 T06370：配对码登录与多端同步
+
+### 1. 复核旧结论与实现缺口
+- 旧结论（20261208）：缺真实后端与真实小程序，仅本地回环模拟确认，真实轮询、双端 1 分钟一致未验证。
+- 源码核对确认旧原型为：`PairingStore.createSession()` 本地随机 6 位码、`simulatePeerConfirm()` 本地回环快照，无真实后端接口、无真实轮询/取 token/上传本地数据。
+- 本轮按 PRD 6.4.4 与 REQ-016/017、AC-04/AC-09 补齐完整链路：
+
+### 2. 代码修复
+- 后端（`backend/app/`）：
+  - 新增 `models/app_pairing.py`：`AppPairTicket`、`AppDevice`、`AppFavoriteTombstone`，并在 `models/__init__.py` 导出；`main.py` 注册新路由。
+  - 新增 `routers/api/app_pairing.py`：
+    - `POST /api/v1/auth/app/pair/create`：生成 6 位码 + 一次性 poll_token（120s 有效），只存 SHA-256 摘要；支持 device_id；同 device_id 10 分钟最多 5 次。
+    - `POST /api/v1/auth/app/pair/confirm`：已登录用户输入配对码确认绑定；过期 41001、已使用 41002、不存在 4404、输错 3 次/2 分钟窗口返回 42901；成功写 `app_devices`。
+    - `POST /api/v1/auth/app/pair/poll`：校验 pair_id+poll_token，返回 pending/confirmed/expired/used；confirmed 时原子消费并下发 user access_token + app_refresh token + 用户信息，二次轮询返回 used。
+    - `GET /api/v1/auth/app/sync/snapshot`：返回收藏（含 30 天内墓碑 deleted_at）与播放进度（ms/updated_at）。
+  - `routers/api/favorites.py`：添加收藏清除旧墓碑；取消收藏保留墓碑行供另一端删除同步。
+  - `services/account_service.py`：账号自助删除时清理收藏墓碑、配对票据与绑定设备。
+- Android（`apps/android/`）：
+  - `core/network/.../PairingApi.kt`：配对 create/confirm/poll/snapshot Retrofit DTO 与接口。
+  - `core/data/.../PairingModels.kt`：`PairSessionInfo`、`PairingPollResult`。
+  - `core/data/.../AppDataContainer.kt`：`createPairingSession`、`pollPairingSession`（confirmed 时写入加密 TokenStore）、`fetchPairingSnapshot`。
+  - `core/data/.../ContentRepository.kt`：修复 `mergeRemote` 本地收藏比较改用含墓碑的 `allFavoriteRows()`；新增 `syncBootstrap(snapshot)`：先远端合并到本地，再上传本地更新时间更晚/远端不存在的收藏和进度（含删除墓碑），最后重放离线队列 `flushPending()`。
+  - `core/database/.../Daos.kt`、`LocalContentRepository.kt`：新增 `FavoriteDao.allRows()` / `allFavoriteRows()`。
+  - `core/data/.../UserDataSync.kt`：新增 `reportProgressNow()` 绕过节流，保证绑定/进度修改后及时同步。
+  - `app/.../PairingSync.kt`：重写为真实链路，移除本地随机码与模拟确认；真实 create、每 ≤1s poll、确认后拉快照并 bootstrap 合并；`PairingWaitResult` sealed 状态。
+  - `app/.../PairingScreen.kt`、`MainScaffold.kt`：真实生成/轮询/同步完成卡（合并与上传条数、绑定账号昵称）；testTag `pairing-generate/code/countdown/waiting/synced/error`。
+- 小程序（`apps/miniprogram/`）：
+  - `services/api.js`：新增导出 `confirmAppPair(pairCode)` → `POST /auth/app/pair/confirm`（`_netRetry:false`）。
+  - 新增 `pages/device-bind/{device-bind.js,json,wxml,wxss}`：6 位数字输入、校验、提交成功/失败提示；`pages/profile/profile.wxml` 增加「绑定安卓 App」入口，`profile.js` routeMap 增加 `deviceBind`，`app.json` 注册页面。
+
+### 3. 验证结果
+- 后端：`pytest tests/test_t06370_pairing_sync_backend.py -q` → **5 passed**（创建→pending→确认→confirmed 下发 token/设备记录/一次性消费/重复确认 41002、无效 poll_token 4404、过期 41001/expired、错码 3 次锁定 42901、快照含收藏墓碑与进度、收藏删除写墓碑/重新收藏清墓碑）。
+- Android：`:core:data:testDebugUnitTest --offline` 通过（`PairingSyncBootstrapTest` 3 用例：冲突取最新+墓碑上传、远端较新覆盖本地旧墓碑、离线失败入队后重放；`UserDataSyncTest` 新增 `reportProgressNow` 绕过节流用例）；`:app:assembleDebug --offline` 构建成功。
+- 小程序：`node tests/device-bind.test.js` → **5 passed**。
+- 模拟器端到端（Android 14 API34 AVD 1080×2400，真实 FastAPI 后端 127.0.0.1:8000 临时 SQLite 库，adb reverse）：
+  - 远端→本地：种子收藏 901 + 墓碑 902 + 进度 901 30s；App 生成配对码 `581 674`（剩余 1:55），用账号 A token 调 confirm 返回 bound=true；后端票据 `confirmed_at=16:03:31.030` → `consumed_at=16:03:32.061`（约 1.03s 完成下发），App 页面显示「同步完成 · 听友小舟」「收藏合并 2 条，进度合并 1 条」；拉取 Room 库核对：favorites 901 有效、902 带 `deletedAt` 墓碑，play_progress 901=30000ms/60000ms，均 `dirty=0`，`sync_ops` 空；后端 `app_devices` 新增绑定设备，`app_pair_tickets` 仅存 `pair_code_hash/poll_token_hash` 且 `status=used`。
+  - 本地→远端：清 App 数据后打开节目 901 断开 adb reverse 点击收藏（UI「已收藏」，Room 901 `dirty=1`）；恢复 reverse 后生成配对码 `949 074`，用账号 B token 确认；后端 `confirmed_at=16:13:24.134` → `consumed_at=16:13:25.109`（约 0.97s），16:13:25.477 写入 `favorite(wx_t06370b, 901)`（确认后 1.34s，满足绑定后 3 秒内首同步）；App 显示「同步完成 · 听友小舟二号」「收藏合并 0 条（本地上传 1 条）」；后端新增 user_id=3 设备记录、第三张票据 `status=used`。
+- 证据入库（`docs/design/evidence/T06370/`）：`1080x2400-pair-waiting.png`、`1080x2400-pair-synced.png`、`1080x2400-pair-local-upload.png`、`e2e-verification.txt`。
+- 说明：真机微信开发者工具运行环境不可用，小程序交互/接口由 Node 测试覆盖，确认接口由真实后端端到端验证；双端 1 分钟一致由 confirm 后 1s 内首同步与 `reportProgressNow` 节流绕过单测覆盖。
+- 结论：**T06370 `done + verified=true`**（配对码真实生成/确认/轮询/Token 下发、收藏与进度双向合并、冲突取最新、离线补传与墓碑机制均已实现并通过后端契约、Android 单测/构建与模拟器真实后端实测）。

@@ -159,6 +159,8 @@ from app.routers.api.cos import router as c_cos_router
 from app.routers.api.courses import router as c_courses_router
 from app.routers.api.client_report import router as c_client_report_router
 from app.routers.api.account import router as c_account_router
+# T06370：安卓 App 配对码登录与多端同步
+from app.routers.api.app_pairing import router as c_app_pairing_router
 
 # B 端路由（运营后台）
 from app.routers.admin.auth import router as b_auth_router
@@ -1547,6 +1549,8 @@ def create_app() -> FastAPI:  # NOSONAR
     app.include_router(c_client_report_router)
     # C 端账号数据自助删除（T02788 / J98：把隐私政策第七条的承诺变成功能）
     app.include_router(c_account_router)
+    # T06370：安卓 App 配对码登录与多端同步
+    app.include_router(c_app_pairing_router)
 
     # B 端（运营后台）
     app.include_router(b_auth_router)

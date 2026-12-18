@@ -659,6 +659,7 @@ Page({
       queue: '/pages/queue/queue',
       feedback: '/pages/feedback/feedback',
       settings: '/pages/settings/settings',
+      deviceBind: '/pages/device-bind/device-bind',
       about: '/pages/about/about',
       agreement: '/pages/agreement/agreement',
       privacy: '/pages/privacy/privacy',

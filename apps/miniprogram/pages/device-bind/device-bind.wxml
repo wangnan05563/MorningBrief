@@ -1,0 +1,24 @@
+<!-- T06370：输入安卓 App 配对码确认绑定 -->
+<view class="page-device-bind">
+  <view class="card bind-card">
+    <view class="bind-title">绑定安卓 App</view>
+    <view class="bind-desc">在安卓 App 的「设备配对」页面查看 6 位配对码，在 2 分钟内输入并确认。</view>
+    <input
+      class="bind-input"
+      type="number"
+      maxlength="6"
+      placeholder="请输入 6 位配对码"
+      value="{{code}}"
+      bindinput="onInput"
+      aria-label="6 位配对码"
+    />
+    <button
+      class="bind-button"
+      disabled="{{submitting}}"
+      loading="{{submitting}}"
+      bindtap="onConfirm"
+    >{{submitting ? '正在绑定…' : '确认绑定'}}</button>
+    <view class="bind-error" wx:if="{{errorMessage}}">{{errorMessage}}</view>
+    <view class="bind-success" wx:if="{{successMessage}}">{{successMessage}}</view>
+  </view>
+</view>

@@ -13,6 +13,7 @@
     "pages/favorites/favorites",
     "pages/queue/queue",
     "pages/settings/settings",
+    "pages/device-bind/device-bind",
     "pages/feedback/feedback",
     "pages/about/about",
     "pages/agreement/agreement",

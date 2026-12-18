@@ -17,7 +17,11 @@ import com.morningbrief.core.network.ContentApi
 import com.morningbrief.core.network.FeedbackApi
 import com.morningbrief.core.network.FeedbackAttachmentRequest
 import com.morningbrief.core.network.FeedbackCreateRequest
+import com.morningbrief.core.network.PairCreateRequest
+import com.morningbrief.core.network.PairPollRequest
+import com.morningbrief.core.network.PairingApi
 import com.morningbrief.core.network.NetworkClient
+import com.morningbrief.core.network.TokenPair
 import com.morningbrief.core.network.NetworkConfig
 import com.morningbrief.core.network.ServerDiscovery
 import com.morningbrief.core.network.UserDataApi
@@ -239,6 +243,91 @@ class AppDataContainer(
         (this as? ApiException)?.serverMessage?.takeIf { it.isNotBlank() }
             ?: message?.takeIf { it.isNotBlank() }
             ?: "网络请求失败"
+
+    // ---- T06370：配对码登录与多端同步（真实后端 /api/v1/auth/app/pair/*） ----
+
+    suspend fun createPairingSession(
+        deviceName: String,
+        deviceModel: String,
+        appVersion: String,
+    ): Result<PairSessionInfo> {
+        if (!remoteSyncEnabled || !privacyConsentGranted) {
+            return Result.failure(IllegalStateException("未连接服务端，请稍后重试"))
+        }
+        return runCatching {
+            val response = networkClient().create(PairingApi::class.java)
+                .create(
+                    PairCreateRequest(
+                        deviceName = deviceName.ifBlank { "Android" },
+                        deviceModel = deviceModel.ifBlank { "Android" },
+                        appVersion = appVersion.ifBlank { "unknown" },
+                        deviceId = settingsDataStore.ensureDeviceId(),
+                    ),
+                )
+                .requireData()
+            PairSessionInfo(
+                pairId = response.pairId,
+                pairCode = response.pairCode,
+                pollToken = response.pollToken,
+                expiresInSeconds = response.expiresInSeconds,
+            )
+        }.recoverCatching { throw IllegalArgumentException(it.userMessage()) }
+    }
+
+    /** 轮询配对会话；确认后由服务端下发 token，这里同步写入 [tokenStore]。 */
+    suspend fun pollPairingSession(pairId: String, pollToken: String): Result<PairingPollResult> {
+        if (!remoteSyncEnabled || !privacyConsentGranted) {
+            return Result.failure(IllegalStateException("未连接服务端，请稍后重试"))
+        }
+        return runCatching {
+            val response = networkClient().create(PairingApi::class.java)
+                .poll(PairPollRequest(pairId = pairId, pollToken = pollToken))
+                .requireData()
+            if (response.status == "confirmed") {
+                val access = response.accessToken.orEmpty().trim()
+                val refresh = response.refreshToken.orEmpty().trim()
+                if (access.isEmpty() || refresh.isEmpty()) {
+                    throw IllegalStateException("配对响应缺少令牌")
+                }
+                tokenStore.save(TokenPair(access, refresh, response.expiresInSeconds))
+            }
+            PairingPollResult(
+                status = response.status,
+                nickname = response.user?.nickname,
+                avatar = response.user?.avatar,
+            )
+        }.recoverCatching { throw IllegalArgumentException(it.userMessage()) }
+    }
+
+    /** 拉取当前账号快照并转为本地合并模型，供 [ContentRepository.syncBootstrap] 使用。 */
+    suspend fun fetchPairingSnapshot(): Result<RemoteSnapshot> {
+        if (!remoteSyncEnabled || !privacyConsentGranted) {
+            return Result.failure(IllegalStateException("未连接服务端，请稍后重试"))
+        }
+        return runCatching {
+            val dto = networkClient().create(PairingApi::class.java).snapshot().requireData()
+            RemoteSnapshot(
+                favorites = dto.favorites.map { item ->
+                    RemoteFavorite(
+                        episodeId = item.episodeId.toString(),
+                        updatedAt = item.updatedAt,
+                        createdAt = item.createdAt.takeIf { it > 0L } ?: item.updatedAt,
+                        deletedAt = item.deletedAt,
+                    )
+                },
+                progress = dto.progress.map { item ->
+                    RemoteProgress(
+                        episodeId = item.episodeId.toString(),
+                        positionMs = item.positionMs,
+                        durationMs = item.durationMs,
+                        completed = item.completed,
+                        updatedAt = item.updatedAt,
+                        listenedSeconds = item.listenedSeconds,
+                    )
+                },
+            )
+        }.recoverCatching { throw IllegalArgumentException(it.userMessage()) }
+    }
 
     // ---- T06374：评论与反馈真实后端通道（离线/未同意隐私时由调用方走本地兜底） ----
 

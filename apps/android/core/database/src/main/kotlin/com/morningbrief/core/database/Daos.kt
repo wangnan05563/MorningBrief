@@ -129,6 +129,10 @@ abstract class FavoriteDao {
     @Query("SELECT * FROM favorites WHERE deletedAt IS NULL ORDER BY createdAt DESC")
     abstract fun observeActive(): Flow<List<FavoriteEntity>>
 
+    /** T06370：多端同步合并需要连墓碑一起读取，不能只看 active 列表。 */
+    @Query("SELECT * FROM favorites ORDER BY updatedAt DESC")
+    abstract suspend fun allRows(): List<FavoriteEntity>
+
     @Query("SELECT * FROM favorites WHERE episodeId = :episodeId")
     abstract suspend fun find(episodeId: String): FavoriteEntity?
 

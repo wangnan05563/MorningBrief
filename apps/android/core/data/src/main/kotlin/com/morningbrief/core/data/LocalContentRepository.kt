@@ -154,6 +154,10 @@ class LocalContentRepository(private val database: MorningBriefDatabase) {
     suspend fun favoriteRows(): List<com.morningbrief.core.database.FavoriteEntity> =
         database.favoriteDao().observeActive().first()
 
+    /** T06370：包含已删除收藏的 tombstone 行，用于配对后的双向合并。 */
+    suspend fun allFavoriteRows(): List<com.morningbrief.core.database.FavoriteEntity> =
+        database.favoriteDao().allRows()
+
     suspend fun progressRows(): List<PlayProgressEntity> =
         database.playbackDao().observeProgress().first()
 

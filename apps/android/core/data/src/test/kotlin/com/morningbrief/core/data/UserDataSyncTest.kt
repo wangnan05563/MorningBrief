@@ -72,6 +72,22 @@ class UserDataSyncTest {
     }
 
     @Test
+    fun reportProgressNowBypassesThrottleForPairingBootstrap() = kotlinx.coroutines.runBlocking {
+        createLocal()
+        val remote = FakeRemoteUserData()
+        val sync = UserDataSync(remote, local, now = { 1_700_000_000_000L })
+
+        sync.onProgressSaved(progress(positionMs = 10_000))
+        assertEquals(1, remote.progressCalls)
+        // 未到 15s 节流窗口，普通写入会被跳过
+        sync.onProgressSaved(progress(positionMs = 11_000))
+        assertEquals(1, remote.progressCalls)
+        // 配对后首轮同步必须立即上传本地较新的进度
+        sync.reportProgressNow(progress(positionMs = 12_000))
+        assertEquals(2, remote.progressCalls)
+    }
+
+    @Test
     fun failedProgressIsQueuedAndFlushedAfterRecovery() = kotlinx.coroutines.runBlocking {
         createLocal()
         val remote = FakeRemoteUserData(fail = true)

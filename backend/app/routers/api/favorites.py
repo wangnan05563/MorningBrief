@@ -20,7 +20,8 @@ from app.core.exceptions import BizError, NotFoundError
 from app.core.response import success
 from app.core.write_gate import write_lock
 from app.database import get_db
-from app.models import Favorite, Episode, EpisodeStatus, Channel
+from app.core.timeutil import localnow_naive
+from app.models import AppFavoriteTombstone, Favorite, Episode, EpisodeStatus, Channel
 from app.services.user_service import get_user_openid
 
 router = APIRouter(prefix="/api/v1/favorites", tags=["C端-收藏"])
@@ -142,6 +143,13 @@ async def add_favorite(
             .on_conflict_do_nothing(index_elements=["user_id", "episode_id"])
         )
         was_inserted = bool(inserted.rowcount)
+        # T06370：重新收藏要清掉旧墓碑，否则其他端同步时会误判为已取消收藏
+        await db.execute(
+            delete(AppFavoriteTombstone).where(
+                AppFavoriteTombstone.user_id == openid,
+                AppFavoriteTombstone.episode_id == req.episode_id,
+            )
+        )
         # id 必须在锁内、commit 前读取：DELETE 也要拿同一把锁，放到锁外会让
         # 「插入→读取」之间被并发取消收藏删掉该行，scalar_one() 抛 NoResultFound
         # → 500（压测实测 3/2580 次，是真实并发缺陷而非工具误报）。
@@ -177,6 +185,16 @@ async def remove_favorite(
             delete(Favorite).where(
                 Favorite.user_id == openid,
                 Favorite.episode_id == episode_id,
+            )
+        )
+        # T06370：收藏删除保留服务端墓碑，供另一端同步时执行删除而不是复活本地旧收藏
+        now = localnow_naive()
+        await db.execute(
+            sqlite_insert(AppFavoriteTombstone)
+            .values(user_id=openid, episode_id=episode_id, deleted_at=now)
+            .on_conflict_do_update(
+                index_elements=["user_id", "episode_id"],
+                set_={"deleted_at": now},
             )
         )
         await db.commit()

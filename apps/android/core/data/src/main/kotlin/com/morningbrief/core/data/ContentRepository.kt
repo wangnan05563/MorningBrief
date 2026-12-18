@@ -76,7 +76,8 @@ class ContentRepository(
      */
     suspend fun mergeRemote(snapshot: RemoteSnapshot): MergeSummary {
         var favoritesApplied = 0
-        val localFavorites = local.favoriteRows().associateBy { it.episodeId }
+        // T06370：必须连本地 collection tombstone 一起比较——只看 active 列表会让远端旧墓碑/旧收藏覆盖本地更新删除
+        val localFavorites = local.allFavoriteRows().associateBy { it.episodeId }
         snapshot.favorites.forEach { remote ->
             val current = localFavorites[remote.episodeId]
             if (current != null && current.updatedAt >= remote.updatedAt) return@forEach
@@ -110,6 +111,43 @@ class ContentRepository(
             progressApplied += 1
         }
         return MergeSummary(favoritesApplied, progressApplied)
+    }
+
+    /**
+     * T06370：配对确认后的首轮双向同步。
+     * 1) 先把对端快照按 updatedAt 取最新合并进本地；
+     * 2) 再把本地时间戳更晚（或对端不存在）的收藏/进度、以及本地删除墓碑上传到服务端；
+     * 3) 最后重放离线期间积压的 sync_ops（离线补传）。
+     */
+    suspend fun syncBootstrap(snapshot: RemoteSnapshot): BootstrapSummary {
+        val merged = mergeRemote(snapshot)
+        val remoteFavorites = snapshot.favorites.associateBy { it.episodeId }
+        val remoteProgress = snapshot.progress.associateBy { it.episodeId }
+
+        var favoritesPushed = 0
+        local.allFavoriteRows().forEach { row ->
+            if (row.episodeId.toIntOrNull() == null) return@forEach
+            val remote = remoteFavorites[row.episodeId]
+            if (remote != null && remote.updatedAt >= row.updatedAt) return@forEach
+            userDataSync?.onFavoriteChanged(row.episodeId, favorite = row.deletedAt == null)
+            favoritesPushed += 1
+        }
+
+        var progressPushed = 0
+        local.progressRows().forEach { row ->
+            if (row.episodeId.toIntOrNull() == null) return@forEach
+            val remote = remoteProgress[row.episodeId]
+            if (remote != null && remote.updatedAt >= row.updatedAt) return@forEach
+            userDataSync?.reportProgressNow(row)
+            progressPushed += 1
+        }
+        userDataSync?.flushPending()
+        return BootstrapSummary(
+            favoritesApplied = merged.favoritesApplied,
+            progressApplied = merged.progressApplied,
+            favoritesPushed = favoritesPushed,
+            progressPushed = progressPushed,
+        )
     }
 
     suspend fun episode(id: String): Episode? = local.episode(id)?.let(::toEpisode)
@@ -533,6 +571,14 @@ data class RemoteSnapshot(
 )
 
 data class MergeSummary(val favoritesApplied: Int, val progressApplied: Int)
+
+/** T06370：配对后首轮同步结果（对端合并到本地 + 本地较新/离线补传上传）。 */
+data class BootstrapSummary(
+    val favoritesApplied: Int,
+    val progressApplied: Int,
+    val favoritesPushed: Int,
+    val progressPushed: Int,
+)
 
 /** 搜索结果页；页面只关心当前条数和是否还有下一页。 */
 data class EpisodeSearchPage(val episodes: List<Episode>, val hasMore: Boolean)

@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "绑定安卓 App",
+  "usingComponents": {
+    "privacy-modal": "/components/privacy-modal/privacy-modal"
+  }
+}

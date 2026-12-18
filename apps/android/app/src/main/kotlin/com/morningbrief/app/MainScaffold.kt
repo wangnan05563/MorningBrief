@@ -483,6 +483,7 @@ fun MainScaffold(
             }
             composable("pairing") {
                 PairingScreen(
+                    container = container,
                     repository = container.contentRepository,
                     settingsRepository = container.settingsRepository,
                     onBack = navController::popBackStack,

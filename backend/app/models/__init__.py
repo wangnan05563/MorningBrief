@@ -79,6 +79,8 @@ from app.models.mobile import AdminDevice, AdminInbox
 from app.models.system_flag import SystemFlag
 # 系统清理长任务（T02799：提交 → 后台执行 → 轮询状态）
 from app.models.maintenance_task import MaintenanceTask
+# T06370：安卓 App 配对码登录与多端同步辅助表
+from app.models.app_pairing import AppPairTicket, AppDevice, AppFavoriteTombstone
 
 __all__ = [
     # 业务表
@@ -141,4 +143,8 @@ __all__ = [
     "SystemFlag",
     # 系统清理长任务
     "MaintenanceTask",
+    # T06370 配对码登录与多端同步
+    "AppPairTicket",
+    "AppDevice",
+    "AppFavoriteTombstone",
 ]

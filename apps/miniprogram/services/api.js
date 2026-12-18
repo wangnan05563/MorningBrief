@@ -11,6 +11,16 @@
  */
 
 const { PROD_API_BASE_URL, isRelease } = require('../utils/server-discovery');
+
+// === T06370：安卓 App 配对码登录 ===
+/** 小程序侧输入 6 位配对码确认绑定（当前登录用户与 App 绑定；App 轮询后取得同账号 token） */
+const confirmAppPair = (pairCode) =>
+  request({
+    url: '/auth/app/pair/confirm',
+    method: 'POST',
+    data: { pair_code: String(pairCode || '').trim() },
+    _netRetry: false,
+  });
 // 频道类型 → 皮肤/文案映射（FR-MC-08）：类型归一化与缺省值集中在此
 const skin = require('../utils/skin');
 
@@ -881,4 +891,6 @@ module.exports = {
   // 账号
   fetchMyDataSummary,
   purgeMyData,
+  // T06370 配对码登录
+  confirmAppPair,
 };

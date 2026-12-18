@@ -26,11 +26,20 @@ class UserDataSync(
     }
 
     suspend fun onProgressSaved(progress: PlayProgressEntity) {
+        reportProgress(progress, force = false)
+    }
+
+    /** T06370：配对后首次合并需要立即把本地更新的进度推给服务端，不受 15s 节流影响。 */
+    suspend fun reportProgressNow(progress: PlayProgressEntity) {
+        reportProgress(progress, force = true)
+    }
+
+    private suspend fun reportProgress(progress: PlayProgressEntity, force: Boolean) {
         val remote = remote ?: return
         val episodeId = progress.episodeId.toIntOrNull() ?: return
         val current = now()
         val last = lastReportAt[progress.episodeId] ?: 0L
-        if (!progress.completed && current - last < PROGRESS_INTERVAL_MS) return
+        if (!force && !progress.completed && current - last < PROGRESS_INTERVAL_MS) return
         lastReportAt[progress.episodeId] = current
 
         val payload = listOf(

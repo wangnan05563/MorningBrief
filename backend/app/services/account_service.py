@@ -25,6 +25,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.audit_reason import audit_detail
 from app.cos.client import is_cos_configured
 from app.models import (
+    AppDevice,
+    AppFavoriteTombstone,
+    AppPairTicket,
     AuditLog,
     ChannelSubscription,
     Comment,
@@ -166,6 +169,10 @@ class AccountPurgeService:
             Subscription,
             or_(Subscription.user_id == user_id, Subscription.openid == openid),
         )
+        # T06370：配对登录相关数据一并清除（收藏墓碑 / 配对票据 / 已绑定设备）
+        await self._delete(AppFavoriteTombstone, AppFavoriteTombstone.user_id == openid)
+        await self._delete(AppPairTicket, AppPairTicket.user_id == user_id)
+        await self._delete(AppDevice, AppDevice.user_id == user_id)
         await self._recount_like_counts(liked_comment_ids)
         counts["user"] = await self._delete(User, User.id == user_id)
         return counts
