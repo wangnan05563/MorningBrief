@@ -299,3 +299,21 @@
 - 证据入库（`docs/design/evidence/T06370/`）：`1080x2400-pair-waiting.png`、`1080x2400-pair-synced.png`、`1080x2400-pair-local-upload.png`、`e2e-verification.txt`。
 - 说明：真机微信开发者工具运行环境不可用，小程序交互/接口由 Node 测试覆盖，确认接口由真实后端端到端验证；双端 1 分钟一致由 confirm 后 1s 内首同步与 `reportProgressNow` 节流绕过单测覆盖。
 - 结论：**T06370 `done + verified=true`**（配对码真实生成/确认/轮询/Token 下发、收藏与进度双向合并、冲突取最新、离线补传与墓碑机制均已实现并通过后端契约、Android 单测/构建与模拟器真实后端实测）。
+
+## 十二、2026-12-18 T06381：全量 AC 验收收口（AC-04 补齐 8/8）
+
+### 1. 复核旧结论
+- 20261213 复核结论：8 项 AC 中 7 项已通过（AC-01/03/05/06/10 及 2 项关联需求验收项），唯一缺口为 AC-04「Given 小程序输入配对码 When App 轮询确认 Then 3 秒内完成同步，收藏进度合并」，缺真实小程序/后端链路证据。
+- 该缺口已由 T06370（`done + verified=true`，commit `e7531fd30b1e6ac6c9016cce016f28ddd0d79bef`）的真实实现与端到端实测补齐，无需在 T06381 重复改业务代码。
+
+### 2. AC-04 证据映射（来自 T06370 已验证结论）
+- 真实后端：FastAPI `127.0.0.1:8000` + 独立临时 SQLite；真实 Android 14 API34 AVD；`adb reverse tcp:8000`；debug APK。
+- 小程序配对确认：新增 `pages/device-bind` 页面与 `confirmAppPair(pairCode)` → `POST /api/v1/auth/app/pair/confirm`，Node 测试 `5 passed`；端到端确认使用真实用户 token 调同一真实接口返回 `bound=true`。
+- 3 秒内同步：配对码 `581 674` 确认后，后端票据 `confirmed_at=16:03:31.030` → `consumed_at=16:03:32.061`（约 1.03s 完成 token 下发并在 App 每秒轮询中取回），页面显示「同步完成 · 听友小舟」「收藏合并 2 条（本地上传 0 条），进度合并 1 条（本地上传 0 条）」。
+- 收藏进度合并：拉取 App Room 库核对 `favorites` 901 有效、902 带 `deletedAt` 墓碑、`play_progress` 901=30000ms/60000ms 且 `dirty=0`；第二组实测本地上传收藏 1 条：确认 `16:13:24.134` → 消费 `16:13:25.109`（0.97s）→ 写后端 `favorite(wx_t06370b, 901)` `16:13:25.477`（确认后 1.34s），页面显示「本地上传 1 条」。
+- 自动化覆盖：后端 `pytest tests/test_t06370_pairing_sync_backend.py -q` → 5 passed；Android `PairingSyncBootstrapTest` 3 用例 + `UserDataSyncTest` 通过，`:app:assembleDebug` 成功；证据 `docs/design/evidence/T06370/`（3 张截图 + `e2e-verification.txt`）。
+- 局限沿用 T06370 记录：本机无微信开发者工具，未做小程序界面实机操作；页面逻辑与接口由 Node 测试覆盖、确认接口经真实后端端到端验证。
+
+### 3. T06381 状态判定
+- 当前矩阵：8 项 AC 全部通过（原 7 项沿用 20261213 证据 + AC-04 由 T06370 补齐），满足完成定义「所有 P0/P1 AC 通过」。
+- 结论：**T06381 `done + verified=true`**；本轮仅回写复核报告，无业务代码改动。
