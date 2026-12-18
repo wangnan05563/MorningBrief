@@ -109,3 +109,45 @@
 - Android：`apps/android/core/network/src/main/kotlin/com/morningbrief/core/network/CommentApi.kt`、`apps/android/core/data/src/main/kotlin/com/morningbrief/core/data/AppDataContainer.kt`、`apps/android/app/src/main/kotlin/com/morningbrief/app/FeedbackScreen.kt`、`apps/android/app/src/test/kotlin/com/morningbrief/app/FeedbackAttachmentHelperTest.kt`（新增）。
 - 管理端：`apps/admin-web/src/api/feedbacks.js`、`apps/admin-web/src/views/mobile/ManageFeedback.vue`。
 - 文档：本复核报告追加第六节。
+
+## 七、2026-12-18 第三轮：T06375 反馈附件模拟器端到端实测与 UI 缺陷修复
+
+### 1. 实测环境
+
+- 设备：G10 临时 AVD `mb_fb_34`（Android 14 / API 34，`google_apis` x86_64，1080×1920 @ 420dpi，2GB 数据分区，无窗口运行）。G10 原 `E:` 盘剩余空间仅 0.82GB，`emulator` 因磁盘空间检查拒绝启动 `mb_clean_34`，故在 `D:\Temp\avd` 新建临时 AVD，测试后已整体删除。
+- 被测包：基于 `4769499f` 在本轮修复后构建的 debug APK（`com.morningbrief.app.debug`），`gradlew :app:assembleDebug :app:testDebugUnitTest --offline` → `BUILD SUCCESSFUL in 8m 37s`，退出码 0。
+- 后端：隔离影子目录 `%TEMP%\mb_feedback_backend`（仅复制 `backend/app` 与 seed 脚本，使用独立 `data/news.db`，未连接真实 `backend/data`），`uvicorn` 监听 `127.0.0.1:8000`，模拟器经 `adb reverse tcp:8000 tcp:8000` 访问；测试结束已停止并删除。
+- 网络前置：临时 AVD 初始为 `PARTIAL_CONNECTIVITY` 导致设置页「意见反馈」置灰；`adb root` 后执行 `cmd wifi connect-network AndroidWifi open`，并将 captive portal 探针指向本机 `204` 桩（`adb reverse tcp:8001` + `settings put global captive_portal_mode 0`），Wi-Fi 变为 `VALIDATED` 后反馈入口恢复可用。
+
+### 2. 端到端主流程（实测 PASS）
+
+| # | 操作 | 实际结果 |
+|---|---|---|
+| 1 | 冷启动 → 同意隐私说明 → 跳过引导 → 我的 → 设置 → 意见反馈 | 进入「意见反馈」页；页面提示「未添加附件；可附加本机最近 1 份已脱敏崩溃日志。」 |
+| 2 | 预置脱敏崩溃日志样例后点击「附加最近崩溃日志」 | 列表出现 `crash-log.txt`，`142 B · java.lang.RuntimeException: 反馈附件验证样例`；点移除后回到空态，可再次附加 |
+| 3 | 点击「添加截图」→ 系统选择器 More options → Browse… → Downloads → `feedback-shot.png`（原图 `docs/design/evidence/T08732/1080x1920-detail-light.png`，709,592 B） | 列表出现缩略图与 `feedback-shot.png` / `693.0 KB`；共 2 个附件 |
+| 4 | 输入 `feedback_e2e_test_20261218` → 点提交 | 弹出「确认上传附件」对话框，列明 `crash-log.txt（142 B）`、`feedback-shot.png（693.0 KB）` 与脱敏声明（NFR-SEC-04） |
+| 5 | 点「确认上传」 | 页面提示 `已提交反馈 be68621b382b4970addf6fac822ca3fc（含 2 个附件）`；历史反馈新增 `内容错误 · 已提交`；后端日志 `POST /api/v1/feedbacks 200` |
+| 6 | 核对隔离库与落盘文件 | `feedback` 行：`category=内容错误`、`content=feedback_e2e_test_20261218`、`attachments` 含 2 条元数据；磁盘 `0_crash-log.txt` 142 B（sha256 `de229d39e5d4076b5628f03b15320e2c896fc5d5cecbccd840b83c2f7e83e941`）、`1_feedback-shot.png` 709,592 B（sha256 `da2a8e95f03119c137be2130062f6e1774a4c3f94993c2caf48c20a7c880470e`），与原图 SHA-256 完全一致；崩溃日志正文为脱敏后的 `<url> token=<redacted> openid=<redacted>` |
+
+### 3. 实测发现并修复的 2 处 UI 缺陷
+
+1. **反馈分类标签竖排断字**：1080×1920 @420dpi（约 411dp 宽）下 `Row` 内 4 个 `FilterChip` 宽度不足，最后一个「其他」被压成「其 / 他」两行。
+   - 修复：`FeedbackScreen.kt` 分类容器改为 `FlowRow`（`horizontalArrangement.spacedBy(sm)`、`verticalArrangement.spacedBy(xs)`），`FilterChip` 标签 `Text(item, maxLines = 1)`；窄屏时整枚标签换到下一行。
+2. **字数提示与校验不一致**：输入框占位符写「至少 5 个字」，实际提交校验与服务端 `MIN_CONTENT_LENGTH` 均为 10。
+   - 修复：占位符改为「请描述问题或建议（至少 10 个字）」。
+
+### 4. 修复后回归与失败路径（实测 PASS）
+
+- 重新构建并覆盖安装后，反馈页「其他」已整枚换行显示（单行文本，bounds 高 52px），占位符显示「至少 10 个字」；截图 `fb-05-after-ui-fix.png`。
+- 修复后再次提交 `feedback_e2e_after_fix_20261218` + `crash-log.txt`：确认后提示 `已提交反馈 4f4272314a2648309e5f3a2b31461dd6（含 1 个附件）`，后端 `POST /api/v1/feedbacks 200`，落盘 `0_crash-log.txt` 142 B。
+- 失败路径：停止影子后端后提交 `offline_failure_case_20261218` + `crash-log.txt` 并确认：页面提示 `已保存到本机（附件未保存），服务端提交失败：unexpected end of stream on http://127.0.0.1:8000/...`，历史反馈新增 `FB-922794 · 内容错误 · 待上传`；核对服务端 `feedback` 仍为 2 条、附件目录仍为 2 个，无孤儿文件。
+
+证据截图（`docs/verification/T06375/feedback-e2e/`，按 `.gitignore` 不入库）：`fb-01-log-attached.png`、`fb-02-image-log-attached.png`、`fb-03-confirm-dialog.png`、`fb-04-submitted.png`、`fb-05-after-ui-fix.png`、`fb-06-after-fix-submitted.png`、`fb-07-offline-failure.png`。
+
+### 5. T06375 状态判定与提交
+
+- 本轮闭环：反馈附件上传在真实 Android 14 系统上的选择、预览、移除、确认弹窗、上传落库落盘、失败兜底全链路实测通过；并修复实测发现的分类标签断字与字数提示不一致。
+- 仍阻断（不变）：生产 OTA 清单仍指向 `261211001`（候选 `261214001`，COS 写权限 403 无法切换，属外部权限事项）。
+- 结论：**T06375 保持 `done + verified=false`**；本轮改动与证据追加回写 `handle_result`。
+- 本轮变更文件：`apps/android/app/src/main/kotlin/com/morningbrief/app/FeedbackScreen.kt`、本报文；`docs/verification/T06375/feedback-e2e/*.png` 为被忽略的本机证据。

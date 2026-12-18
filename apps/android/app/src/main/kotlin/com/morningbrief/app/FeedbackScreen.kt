@@ -9,6 +9,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -64,6 +66,7 @@ private val JPEG_MAGIC = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte()
 private val RIFF_MAGIC = byteArrayOf(0x52, 0x49, 0x46, 0x46)
 private val WEBP_MAGIC = byteArrayOf(0x57, 0x45, 0x42, 0x50)
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun FeedbackScreen(container: AppDataContainer, onBack: () -> Unit) {
     val context = LocalContext.current
@@ -213,12 +216,15 @@ fun FeedbackScreen(container: AppDataContainer, onBack: () -> Unit) {
             ) {
                 Column(modifier = Modifier.padding(MorningBriefSpacing.md), verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm)) {
                     Text("反馈分类", fontWeight = FontWeight.SemiBold)
-                    Row(horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm)) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(MorningBriefSpacing.sm),
+                        verticalArrangement = Arrangement.spacedBy(MorningBriefSpacing.xs),
+                    ) {
                         feedbackCategories.forEach { item ->
                             FilterChip(
                                 selected = category == item,
                                 onClick = { category = item },
-                                label = { Text(item) },
+                                label = { Text(item, maxLines = 1) },
                             )
                         }
                     }
@@ -226,7 +232,7 @@ fun FeedbackScreen(container: AppDataContainer, onBack: () -> Unit) {
                         value = text,
                         onValueChange = { text = it; message = null },
                         modifier = Modifier.fillMaxWidth().testTag("feedback-input"),
-                        placeholder = { Text("请描述问题或建议（至少 5 个字）") },
+                        placeholder = { Text("请描述问题或建议（至少 10 个字）") },
                         maxLines = 5,
                     )
                     OutlinedTextField(
