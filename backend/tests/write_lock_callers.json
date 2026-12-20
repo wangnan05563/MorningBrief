@@ -30,6 +30,13 @@
       "note": "DELETE 幂等；递减用条件 UPDATE like_count>0，避免 Python 端读-改-写。"
     },
     {
+      "caller": "backend/app/routers/api/comments.py::delete_comment",
+      "api": "write_lock",
+      "purpose": "删除自己的评论 + 清理点赞关系",
+      "atomicity_source": "database",
+      "note": "先校验评论归属；删除点赞关系与删除评论在同一事务内提交，锁只串行化进程内 SQLITE_BUSY，不承担归属校验正确性。"
+    },
+    {
       "caller": "backend/app/routers/api/favorites.py::add_favorite",
       "api": "write_lock",
       "purpose": "收藏去重",

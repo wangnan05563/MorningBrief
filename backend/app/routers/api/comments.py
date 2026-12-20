@@ -24,6 +24,7 @@ router = APIRouter(prefix="/api/v1/comments", tags=["C端-评论"])
 
 # 与 Android 本地原型共用的一组最小中文敏感词；服务端必须兜底，不能只靠客户端。
 SENSITIVE_WORDS = ("傻", "蠢", "垃圾", "广告", "加微信", "代购", "赌博", "违法")
+COMMENT_NOT_FOUND = "评论不存在"
 
 
 class CommentRequest(BaseModel):
@@ -196,7 +197,7 @@ async def like_comment(
         await db.execute(select(Comment).where(Comment.id == comment_id))
     ).scalar_one_or_none()
     if comment is None:
-        raise NotFoundError("评论不存在")
+        raise NotFoundError(COMMENT_NOT_FOUND)
 
     # 幂等裁决下沉到唯一键：并发重复点赞由 ON CONFLICT 吞掉，只有真正插入的那次才加计数。
     # 不再先查后插 —— 预检查在竞态下不成立，锁只在进程内单循环有效（T02910）。
@@ -232,7 +233,7 @@ async def unlike_comment(
         await db.execute(select(Comment).where(Comment.id == comment_id))
     ).scalar_one_or_none()
     if comment is None:
-        raise NotFoundError("评论不存在")
+        raise NotFoundError(COMMENT_NOT_FOUND)
 
     # 删除点赞记录（无论是否存在都执行，DELETE 幂等）— 串行化提交；
     # 计数递减用单条条件 UPDATE，避免 Python 端读-改-写（T02910）
@@ -269,7 +270,7 @@ async def delete_comment(
         await db.execute(select(Comment).where(Comment.id == comment_id))
     ).scalar_one_or_none()
     if comment is None:
-        raise NotFoundError("评论不存在")
+        raise NotFoundError(COMMENT_NOT_FOUND)
     if comment.user_id != openid:
         raise BizError(code=403, message="只能删除自己发布的评论", http_status=403)
 
