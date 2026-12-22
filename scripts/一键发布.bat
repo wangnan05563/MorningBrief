@@ -10,8 +10,8 @@ echo ========================================
 echo.
 echo Steps:
 echo   0. Preflight: token / git / PowerShell / Python / remote / worktree / Android
-echo   1. Build EXE + Inno Setup installer (skip with MB_SKIP_BUILD=1)
-echo   2. Locate release\MorningBrief-Setup-v*.exe
+echo   1. Build EXE + Inno Setup installer (strict version lock; skip with MB_SKIP_BUILD=1)
+echo   2. Verify/select release\MorningBrief-Setup-v<version>.exe
 echo   3. Build signed Android APK + AAB (skip with MB_SKIP_ANDROID=1)
 echo   4. Generate release notes (git log, if missing)
 echo   5. Create GitHub Release + upload installer / APK / AAB
@@ -115,38 +115,55 @@ if defined MB_SKIP_ANDROID goto :android_checked
 if not exist "%~dp0build-android-release.ps1" ( echo [FAIL] missing build-android-release.ps1 & goto :fail )
 if not exist "%ROOT%\apps\android\gradlew.bat" ( echo [FAIL] missing apps\android\gradlew.bat & goto :fail )
 echo   [OK]   Android build script + gradlew present
-if exist "D:\Tools\Android\jdk17" (
-    echo   [OK]   JDK 17 toolchain found under D:\Tools\Android\jdk17
+set "JDK17_FOUND="
+if exist "D:\Tools\Android\jdk17\bin\java.exe" set "JDK17_FOUND=D:\Tools\Android\jdk17"
+if not defined JDK17_FOUND for /d %%d in ("D:\tools\Java\*17*") do if not defined JDK17_FOUND if exist "%%~fd\bin\java.exe" set "JDK17_FOUND=%%~fd"
+if not defined JDK17_FOUND for /d %%d in ("D:\Tools\Java\*17*") do if not defined JDK17_FOUND if exist "%%~fd\bin\java.exe" set "JDK17_FOUND=%%~fd"
+if defined JDK17_FOUND (
+    echo   [OK]   JDK 17 toolchain found: !JDK17_FOUND!
 ) else (
-    echo   [WARN] D:\Tools\Android\jdk17 not found - build falls back to JAVA_HOME
+    echo   [WARN] JDK 17 not found under D:\Tools\Android\jdk17 or D:\tools\Java - build-android-release.ps1 will try JAVA_HOME
 )
 :android_checked
 echo.
 
 REM ---------- 1) build (optional, skipped when MB_SKIP_BUILD is set) ----------
-if not defined MB_SKIP_BUILD (
-    echo [1/5] Building EXE + installer...
-    powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0prebuild-version.ps1"
-    if errorlevel 1 ( echo [ERROR] version bump failed & goto :fail )
-    powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0build-exe.ps1" %*
-    if errorlevel 1 ( echo [ERROR] build failed & goto :fail )
-) else (
-    echo [1/5] MB_SKIP_BUILD set - reusing existing installer
-)
+if defined MB_SKIP_BUILD goto :skip_desktop_build
+echo [1/5] Building EXE + installer...
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0prebuild-version.ps1"
+if errorlevel 1 ( echo [ERROR] version bump failed & goto :fail )
+set "BUILD_VER="
+set /p "BUILD_VER="<"backend\VERSION"
+if not defined BUILD_VER ( echo [ERROR] cannot read version from backend\VERSION & goto :fail )
+echo   Build version : !BUILD_VER!
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0build-exe.ps1" %*
+if errorlevel 1 ( echo [ERROR] build failed & goto :fail )
+REM Never fall back to a stale installer when a build was requested.
+set "VER=!BUILD_VER!"
+set "SETUP_EXE=%RELEASE_DIR%\MorningBrief-Setup-v!VER!.exe"
+if not exist "!SETUP_EXE!" ( echo [ERROR] installer not produced for !VER!: !SETUP_EXE! & goto :fail )
+echo   Installer: !SETUP_EXE!
+echo   Version : !VER!
+goto :desktop_ready
 
-REM ---------- 2) locate newest installer ----------
+:skip_desktop_build
+echo [1/5] MB_SKIP_BUILD set - reusing newest existing installer
+REM ---------- 2) locate newest installer (skip-build path only) ----------
 echo [2/5] Locating installer...
 for /f "delims=" %%f in ('dir /b /o:-d "%RELEASE_DIR%\MorningBrief-Setup-v*.exe" 2^>nul') do (
     if not defined SETUP_EXE set "SETUP_EXE=%RELEASE_DIR%\%%f"
 )
 if not defined SETUP_EXE ( echo [ERROR] no MorningBrief-Setup-v*.exe found in release\ & goto :fail )
 echo   Installer: %SETUP_EXE%
+echo   [WARN] MB_SKIP_BUILD=1: publishing an existing installer without a freshness check
 
 REM ---------- extract version from installer filename ----------
 for %%f in ("%SETUP_EXE%") do set "SETUP_BASE=%%~nf"
 for /f "delims=" %%v in ('powershell -NoProfile -Command "$b='%SETUP_BASE%' -replace '^MorningBrief-Setup-v','' -replace '\.exe$',''; $b"') do set "VER=%%v"
 if not defined VER ( echo [ERROR] cannot parse version from %SETUP_BASE% & goto :fail )
 echo   Version : %VER%
+
+:desktop_ready
 
 REM ---------- 3) Android release build (optional) ----------
 echo [3/5] Building Android release...

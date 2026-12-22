@@ -678,8 +678,10 @@ Filename: "{app}\MorningBrief.exe"; Description: "启动 MorningBrief"; Flags: n
 
     # 6.4 编译安装包
     if (-not $iscc) {
-        Write-Warn "Inno Setup 不可用，跳过安装包制作"
-        Write-Host "  手动安装: https://jrsoftware.org/isdl.php" -ForegroundColor DarkGray
+        # 静默跳过会让一键发布继续挑到 release\ 下旧的 Setup exe，
+        # 最终把旧安装包当成本次版本发布。这里必须失败关闭；
+        # 只需构建目录的场景应显式传 -SkipInstaller。
+        throw "Inno Setup 不可用，无法生成安装包（如需仅构建目录请显式加 -SkipInstaller）"
     } else {
         # 版本号：优先读取 backend/VERSION（与关于页/检查更新同源），缺失时兜底 1.0.0
         $versionFile = "$backendDir\VERSION"
@@ -690,14 +692,25 @@ Filename: "{app}\MorningBrief.exe"; Description: "启动 MorningBrief"; Flags: n
         }
         Write-Host "  版本号: $version"
         Write-Host "  编译安装包..."
+        $setupExe = "release\MorningBrief-Setup-v$version.exe"
+        $setupExeFull = Join-Path $repoRoot $setupExe
+        $compileStartedAt = Get-Date
         # 2>&1：ISCC 的输出可能走 stderr，ErrorActionPreference=Stop 下不合并会被当终止错误
         & $iscc /DMyAppVersion=$version installer.iss 2>&1
         if ($LASTEXITCODE -ne 0) {
-            Write-Warn "安装包编译失败"
-        } else {
-            $setupExe = "release\MorningBrief-Setup-v$version.exe"
-            Write-OK "安装包已生成: $setupExe"
+            throw "安装包编译失败（ISCC exit $LASTEXITCODE）"
         }
+        if (-not (Test-Path -LiteralPath $setupExeFull)) {
+            throw "安装包编译成功但未找到产物: $setupExe"
+        }
+        $setupItem = Get-Item -LiteralPath $setupExeFull
+        if ($setupItem.Length -le 0) {
+            throw "安装包产物为空: $setupExe"
+        }
+        if ($setupItem.LastWriteTime -lt $compileStartedAt.AddSeconds(-5)) {
+            throw "安装包产物不是本次编译生成（可能沿用了旧文件）: $setupExe ($($setupItem.LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss')))"
+        }
+        Write-OK "安装包已生成: $setupExe ($($setupItem.Length) bytes)"
     }
 }
 

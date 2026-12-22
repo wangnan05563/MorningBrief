@@ -134,6 +134,15 @@ if (Test-Path -LiteralPath 'D:\Tools\Android\jdk17') {
         Select-Object -ExpandProperty FullName)
     if (Test-Path -LiteralPath 'D:\Tools\Android\jdk17\bin\java.exe') { $candidates += 'D:\Tools\Android\jdk17' }
 }
+# 兼容本机按发行版/版本号目录安装的 JDK 17（如 D:\tools\Java\zulu17.*），
+# 避免 JAVA_HOME 指向其他 JDK 时一键发布在 Android 步骤才失败。
+foreach ($jdkRoot in @('D:\tools\Java', 'D:\Tools\Java', 'C:\Program Files\Java', 'C:\Program Files\Eclipse Adoptium')) {
+    if (-not (Test-Path -LiteralPath $jdkRoot)) { continue }
+    $candidates += @(Get-ChildItem -LiteralPath $jdkRoot -Directory -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -match '17' } |
+        Sort-Object Name -Descending |
+        Select-Object -ExpandProperty FullName)
+}
 foreach ($candidate in $candidates) {
     if (Test-Jdk17 $candidate) { $resolvedJdk = $candidate.Trim('"').TrimEnd('\'); break }
 }

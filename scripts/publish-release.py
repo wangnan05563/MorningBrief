@@ -22,8 +22,10 @@ Environment variables (all optional, auto-detected when missing):
     GH_PRERELEASE  1 = pre-release. Default 0.
     GH_API_BASE    API domain, default https://api.github.com.
 
-Idempotent: existing Release is reused; existing asset is skipped. Network
-jitters auto-retry.
+Idempotent: existing Release is reused; an already-uploaded asset with the same
+name AND size is skipped, an incomplete/mismatched asset is deleted and
+re-uploaded, and every upload is verified by re-reading the Release from the
+API before the script exits 0. Network jitters auto-retry.
 
 Example (run from repo root):
     GH_TAG=1.2.3 GH_REPO=me/myapp python scripts/publish-release.py \
@@ -222,7 +224,8 @@ def upload_asset_via_curl(upload_url, asset, display_name):
         'header = "Content-Type: application/octet-stream"\n' % TOKEN
     )
     cmd = [
-        curl, "-sS", "-X", "POST", "-K", "-",
+        curl, "-sS", "--retry", "3", "--retry-delay", "5", "--connect-timeout", "30",
+        "-X", "POST", "-K", "-",
         "--data-binary", "@" + asset,
         "-o", tmp.name, "-w", "%{http_code}",
         upload_url,
@@ -260,9 +263,15 @@ def upload_asset(upload_url, asset, display_name):
     size = os.path.getsize(asset)
     print("uploading", display_name, f"{size} bytes ...")
 
-    if upload_asset_via_curl(upload_url, asset, display_name):
+    rc = upload_asset_via_curl(upload_url, asset, display_name)
+    if rc is True:
         return
+    if rc is False:
+        # A definitive curl failure (HTTP 4xx/5xx, timeout, proxy reset) must
+        # not silently fall through to a second full upload attempt.
+        sys.exit("asset upload failed via curl (see curl error above)")
 
+    print("  curl unavailable - falling back to urllib")
     data = open(asset, "rb").read()
     last = None
     for attempt in range(4):
@@ -285,6 +294,24 @@ def upload_asset(upload_url, asset, display_name):
             print(f"  upload attempt {attempt + 1} failed: {str(e)[:200]}")
             time.sleep(15)
     sys.exit(f"asset upload failed: {last}")
+
+
+def verify_release_asset(tag, display_name, expected_size, attempts=6):
+    """Re-read the Release and confirm the asset is uploaded with exact size."""
+    last = None
+    for _ in range(attempts):
+        release = get_existing_release_by_tag(tag)
+        if release:
+            for a in release.get("assets") or []:
+                if a.get("name") == display_name:
+                    last = a
+                    size = int(a.get("size") or 0)
+                    if a.get("state") == "uploaded" and size == expected_size:
+                        print("asset verified:", display_name, size, a.get("browser_download_url"))
+                        return
+        time.sleep(2)
+    detail = json.dumps(last, ensure_ascii=False)[:400] if last else "asset missing"
+    sys.exit(f"asset verification failed: {display_name} expected {expected_size} bytes ({detail})")
 
 
 def main():
@@ -358,15 +385,31 @@ def main():
             sys.exit(1)
     print("release id:", release.get("id"), "html:", release.get("html_url"))
 
-    # ---- 2) upload asset (skip if it already exists) ----
-    assets = release.get("assets") or []
-    already = {a.get("name") for a in assets}
-    if display_name in already:
-        print("asset already exists, skipping upload:", display_name)
-        return
+    # ---- 2) upload asset (verify existing, repair incomplete/mismatched, then verify new) ----
+    expected_size = os.path.getsize(asset)
+    existing = next(
+        (a for a in (release.get("assets") or []) if a.get("name") == display_name),
+        None,
+    )
+    if existing is not None:
+        existing_size = int(existing.get("size") or 0)
+        if existing.get("state") == "uploaded" and existing_size == expected_size:
+            print("asset already exists, skipping upload:", display_name)
+            verify_release_asset(TAG, display_name, expected_size)
+            return
+        asset_id = existing.get("id")
+        if not asset_id:
+            sys.exit(f"existing asset has no id, cannot repair: {display_name}")
+        print("existing asset incomplete/mismatched, deleting:",
+              display_name, existing.get("state"), existing_size, "expected", expected_size)
+        st, r = api(f"/repos/{REPO}/releases/assets/{asset_id}", method="DELETE")
+        if st not in (200, 204, 404):
+            print("delete stale asset failed:", st, json.dumps(r, ensure_ascii=False)[:400])
+            sys.exit(1)
 
     upload_url = release["upload_url"].split("{")[0] + "?name=" + urllib.parse.quote(display_name)
     upload_asset(upload_url, asset, display_name)
+    verify_release_asset(TAG, display_name, expected_size)
 
 
 if __name__ == "__main__":

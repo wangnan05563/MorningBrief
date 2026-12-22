@@ -7,21 +7,28 @@ scripts/_verify_bat.py, then exercises the publish logic without building or
 touching GitHub:
 
   1) 一键发布.bat byte contract: no UTF-8 BOM, CRLF only, ASCII-only,
-     starts with '@echo off CRLF chcp 936', contains 'pause >nul CRLF exit /b 0'.
+     starts with '@echo off CRLF chcp 936', contains 'pause >nul CRLF exit /b 0';
+     and byte-matches the _gen_publish_bat.py template so generator drift is caught.
   2) publish-release.py compiles (py_compile).
   3) publish-release.py DRY_RUN prints the intended plan without network.
+  3c) publish-release.py mock-API upload verifies the asset and repairs a
+     same-name asset whose size is stale/mismatched (no real GitHub traffic).
   4) cmd.exe smoke of 一键发布.bat with GH_DRY_RUN=1 + MB_SKIP_BUILD=1
      (uses the real existing installer, never uploads). Also asserts the
      preflight output: git / PowerShell / Python detection, token status
      (value never echoed), gh CLI fallback, GitHub remote and worktree check.
 """
 import glob
+import http.server
+import json
 import os
 import py_compile
 import re
 import subprocess
 import sys
 import tempfile
+import threading
+import urllib.parse
 
 SCRIPTS = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(SCRIPTS)
@@ -62,6 +69,30 @@ def main():
     text = data.decode("ascii")
     check("pause >nul\r\nexit /b 0" in text,
           "contains 'pause >nul CRLF exit /b 0' tail")
+
+    # Generator and checked-in bat must stay byte-identical (ASCII/CRLF/no-BOM).
+    sys.path.insert(0, SCRIPTS)
+    import _gen_publish_bat
+    expected = ("\r\n".join(_gen_publish_bat.PUBLISH) + "\r\n").encode("ascii")
+    check(data == expected, "一键发布.bat matches _gen_publish_bat.py template")
+
+    # ---- 1a) one-click publishes the exact freshly built installer ----
+    check("BUILD_VER" in text and 'set /p "BUILD_VER="<"backend\\VERSION"' in text,
+          "bat locks build version from backend\\VERSION after version bump")
+    check('MorningBrief-Setup-v!VER!.exe' in text,
+          "bat derives installer path from locked build version")
+    check("installer not produced for" in text,
+          "bat fails closed when the freshly built installer is missing")
+    check("[WARN] MB_SKIP_BUILD=1" in text,
+          "bat warns that MB_SKIP_BUILD=1 reuses an existing installer")
+
+    build_ps1 = open(os.path.join(SCRIPTS, "build-exe.ps1"), encoding="utf-8-sig").read()
+    check('throw "安装包编译失败' in build_ps1,
+          "build-exe.ps1 fails hard when ISCC compile fails")
+    check('throw "安装包编译成功但未找到产物' in build_ps1,
+          "build-exe.ps1 fails hard when installer output is missing")
+    check('throw "Inno Setup 不可用，无法生成安装包' in build_ps1,
+          "build-exe.ps1 fails closed when Inno Setup is unavailable")
 
     # ---- 1b) Android segment is wired into the same one-click flow ----
     check("build-android-release.ps1" in text,
@@ -108,6 +139,118 @@ def main():
         print("[SKIP] Android DRY_RUN needs JDK 17 on this host")
     else:
         check(False, "build-android-release.ps1 DRY_RUN exits 0 (rc=%d)" % r.returncode)
+
+    # ---- 3c) mock GitHub API: real upload path verifies asset, repairs size mismatch ----
+    def run_mock_publish_test():
+        state = {"releases": {}, "deleted": []}
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            protocol_version = "HTTP/1.1"
+
+            def log_message(self, *args):
+                pass
+
+            def _send(self, code, payload=None):
+                body = json.dumps(payload).encode("utf-8") if payload is not None else b""
+                self.send_response(code)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                if body:
+                    self.wfile.write(body)
+
+            def do_POST(self):
+                parsed = urllib.parse.urlparse(self.path)
+                if parsed.path == "/repos/test/repo/releases":
+                    raw = self.rfile.read(int(self.headers.get("Content-Length") or 0))
+                    req = json.loads(raw.decode("utf-8"))
+                    tag = req["tag_name"]
+                    if tag in state["releases"]:
+                        self._send(422, {"message": "Validation Failed"})
+                        return
+                    release = {"id": 42, "tag_name": tag, "name": req.get("name"),
+                               "upload_url": "http://127.0.0.1:%d/upload{?name,label}" % PORT,
+                               "assets": []}
+                    state["releases"][tag] = release
+                    self._send(201, release)
+                    return
+                if parsed.path == "/upload":
+                    name = urllib.parse.parse_qs(parsed.query).get("name", [""])[0]
+                    data = self.rfile.read(int(self.headers.get("Content-Length") or 0))
+                    asset = {"id": len(state["deleted"]) + 1 + len(state["releases"]),
+                             "name": name, "size": len(data), "state": "uploaded",
+                             "browser_download_url": "http://127.0.0.1:%d/dl/%s" % (PORT, name)}
+                    tag = next(iter(state["releases"]))
+                    state["releases"][tag]["assets"] = [
+                        a for a in state["releases"][tag]["assets"] if a["name"] != name
+                    ] + [asset]
+                    self._send(201, asset)
+                    return
+                self._send(404, {"message": "not found"})
+
+            def do_GET(self):
+                m = re.match(r"^/repos/test/repo/releases/tags/(.+)$", self.path)
+                if m:
+                    release = state["releases"].get(urllib.parse.unquote(m.group(1)))
+                    if release:
+                        self._send(200, release)
+                    else:
+                        self._send(404, {"message": "Not Found"})
+                    return
+                self._send(404, {"message": "not found"})
+
+            def do_DELETE(self):
+                m = re.match(r"^/repos/test/repo/releases/assets/(\d+)$", self.path)
+                if m:
+                    asset_id = int(m.group(1))
+                    state["deleted"].append(asset_id)
+                    for release in state["releases"].values():
+                        release["assets"] = [a for a in release["assets"] if a["id"] != asset_id]
+                    self._send(204)
+                    return
+                self._send(404, {"message": "not found"})
+
+        nonlocal PORT
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        PORT = server.server_address[1]
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            with tempfile.TemporaryDirectory() as td:
+                asset = os.path.join(td, "MorningBrief-Setup-v1.0.0.exe")
+                notes = os.path.join(td, "release-notes-1.0.0.md")
+                open(asset, "wb").write(b"v1-bytes" * 10)
+                open(notes, "w", encoding="utf-8").write("# notes\n")
+                env = dict(os.environ, GH_REPO="test/repo", GH_TAG="1.0.0",
+                           GH_TARGET="main", GH_TOKEN="x" * 30, GH_DRY_RUN="0",
+                           GH_API_BASE="http://127.0.0.1:%d" % PORT)
+                r = subprocess.run(
+                    [sys.executable, PY, asset, notes, "MorningBrief-Setup-v1.0.0.exe"],
+                    capture_output=True, text=True, env=env, timeout=120)
+                out = r.stdout + r.stderr
+                check(r.returncode == 0, "mock upload run #1 exits 0 (rc=%d)" % r.returncode)
+                check("asset verified: MorningBrief-Setup-v1.0.0.exe 80" in out,
+                      "mock upload #1 verifies uploaded asset size via release API")
+                check(state["releases"]["1.0.0"]["assets"][0]["size"] == 80,
+                      "mock release holds uploaded installer asset")
+
+                open(asset, "wb").write(b"v2-bytes-longer" * 10)
+                r = subprocess.run(
+                    [sys.executable, PY, asset, notes, "MorningBrief-Setup-v1.0.0.exe"],
+                    capture_output=True, text=True, env=env, timeout=120)
+                out = r.stdout + r.stderr
+                check(r.returncode == 0, "mock upload run #2 exits 0 (rc=%d)" % r.returncode)
+                check(len(state["deleted"]) == 1,
+                      "mismatched existing asset is deleted before re-upload")
+                check("asset verified: MorningBrief-Setup-v1.0.0.exe 150" in out,
+                      "mock upload #2 verifies repaired asset size")
+                check("deleting:" in out, "mismatched asset repair is logged")
+        finally:
+            server.shutdown()
+            server.server_close()
+
+    PORT = 0
+    run_mock_publish_test()
 
     # ---- 4) cmd.exe smoke of the full bat (build skipped, upload skipped) ----
     # The notes-generation branch only runs when no curated notes file exists for
