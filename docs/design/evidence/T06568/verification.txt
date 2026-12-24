@@ -60,3 +60,52 @@ T06568 NFR-01 / NFR-02 验证记录（2026-12-18，阶段性）
 - 代码优化、JVM 单测、androidTest 编译、release 构建与签名、NFR-02 仪器测试（9/9 + 更新页回归 1/1）均已通过。
 - 最终 build7 在 N204 真机（Samsung SM-G9980）上的冷启动、缓存首帧、更新页掉帧复测尚未完成：N204 环境一度离线且 adb 设备列表为空（重新 kill-server/start-server 后仍无设备），设备端处于高负载/发热状态且被用户前台使用。
 - 因此本任务暂不标记 verified=true，保持 running；待真机恢复连接后在 build7 上补测冷启动/缓存首帧/掉帧并更新本记录。
+
+五、2026-12-24 build7 真机最终复测（N204，Samsung SM-G9980 R5CR716VVEM，Android 15）
+------------------------------------------------------------
+- 安装包：com.morningbrief.app release 1.0.0-20261218-001 / versionCode 261218001（build7，lastUpdateTime 2026-12-18 18:09:21，本轮未重装），SHA-256 F1616D7E69C23A176055C8236D342E54E7A966F237DBAFF793F42B3D56DA38B5。
+- 设备状态：显示活跃模式 120Hz（mDisplayModeSpecs primary 48–120；framestats INTENDED_VSYNC 间隔 8.3 ms）。
+  - 本轮初态（场景 A）：wm size override 1080x2400 + wm density override 480（逻辑 360×800 dp）。
+  - 场景 B（复刻 12-18 配置）：wm size reset + wm density 640 → 1440×3200，density 640。
+- 场景准备：更新页默认「我的偏爱」筛选 → 点「重置筛选：全部」→ 连续 25 次上滑到底（页脚「已展示 60/60 期 · 队列 5 期」）→ 滑回顶部。种子库 6 频道 60 期（同 12-18）。
+- 冷启动（场景 A，120Hz）：每轮 am force-stop com.morningbrief.app → 等 600 ms → logcat -c → am start -W -n com.morningbrief.app/.MainActivity → 等 1.5 s → logcat -d -s MorningBriefStartup:I | grep home_content；5 轮均 LaunchState=COLD。
+  | 轮次 | TotalTime (ms) | WaitTime (ms) | activity_ms | process_ms |
+  |---|---|---|---|---|
+  | 1 | 243 | 246 | 127 | 210 |
+  | 2 | 200 | 204 | 155 | 222 |
+  | 3 | 203 | 207 | 138 | 195 |
+  | 4 | 200 | 203 | 114 | 176 |
+  | 5 | 211 | 216 | 141 | 201 |
+  中位：TotalTime 203 ms、WaitTime 207 ms、activity_ms 138 ms、process_ms 201 ms；最大 process_ms 222 ms。另单发 1 次预热（TotalTime 269 / WaitTime 271 / activity_ms 160 / process_ms 256）未计入。
+  → 冷启动 ≤1.5 s、缓存首帧 ≤0.5 s 均通过。
+- 掉帧（更新页顶部 5-cycle 循环滑动；dumpsys gfxinfo com.morningbrief.app 取「Profile data in ms」最后一组 Total/Janky frames）：
+  方法：回顶 3 次 input swipe 540 900 540 1750 120 → 预热 1 轮 5-cycle（每 cycle 为 input swipe 540 1700 540 1000 200 与 input swipe 540 1000 540 1700 200，连续 5 组）→ 回顶 → dumpsys gfxinfo com.morningbrief.app reset → 再跑同 5-cycle 一轮 → 等 900 ms → 采集。
+  - 场景 A（1080×2400，density 480，120Hz）5 轮：
+    | 轮次 | Total frames | Janky frames | Janky % | legacy janky | p50 / p90 / p99 (ms) | Slow UI | Slow draw |
+    |---|---|---|---|---|---|---|---|
+    | 1 | 317 | 5 | 1.58% | 3 | 6 / 7 / 8 | 2 | 1 |
+    | 2 | 317 | 10 | 3.15% | 4 | — / 7 / 9 | 4 | 1 |
+    | 3 | 313 | 6 | 1.92% | 4 | 6 / 7 / 8 | 1 | 1 |
+    | 4 | 312 | 7 | 2.24% | 6 | 6 / 7 / 9 | 5 | 2 |
+    | 5 | 319 | 8 | 2.51% | 1 | 6 / 7 / 8 | 4 | 1 |
+    合计 1578 帧 / 36 jank = 2.28%；中位 2.24%（区间 1.58%–3.15%）；legacy 18/1578 = 1.14%；Slow UI 共 16、Slow draw 共 6。第 2 轮 p50 未单独记录。
+    期间 thermalservice Thermal Status 2（LIGHT），AP 45.0–46.0°C；dumpsys cpuinfo（近 5 分钟窗口）显示后台 rimet 10%、bluetooth 10%、tencent.mm 4.2% → 设备非独占。
+  - framestats 抽样：2-cycle 120 帧 total p50 6.08 ms / p90 7.7 ms / max 10.23 ms，vsync 间隔 116×8.3 ms + 4×16.7 ms；另一 5-cycle 120 帧样本 2/120 超 FrameDeadline（8.59 / 8.61 ms），total 4.29–9.60 ms、均值 6.24 ms。
+  - 场景 B（1440×3200，density 640）3 轮：
+    | 轮次 | Total frames | Janky frames | Janky % | legacy janky | p50 / p90 / p99 (ms) | Slow UI | Slow draw |
+    |---|---|---|---|---|---|---|---|
+    | 1 | 316 | 9 | 2.85% | 7 | 6 / 8 / 10 | 6 | 1 |
+    | 2 | 326 | 9 | 2.76% | 10 | 6 / 7 / 10 | 9 | 1 |
+    | 3 | 320 | 9 | 2.81% | 11 | 6 / 8 / 11 | 5 | 2 |
+    合计 962 帧 / 27 jank = 2.81%（2.76%–2.85%）；legacy 28/962 = 2.91%，Slow UI 共 20、Slow draw 共 4；测后 Thermal Status 3（SEVERE）、AP 50.1°C。
+- 历史对比：
+  | 日期 | 安装包 | 配置 | 场景 | 结果 |
+  |---|---|---|---|---|
+  | 12-09 | 1.0.0-20261208-001（261208001） | 1080×2400 | 更新页连续滑动 1664 帧 | 37 jank，2.22% |
+  | 12-09 | 同上 | 同上 | 混合场景 1356 帧 | 57 jank，4.20% |
+  | 12-18 | build4 | 1440×3200@640 | 更新页顶部 5-cycle，合计 1415 帧 | 12 jank，0.85%（Thermal 3、54.4°C） |
+  | 12-24 | build7（1.0.0-20261218-001） | 1080×2400@480，120Hz | 更新页顶部 5-cycle ×5，1578 帧 | 36 jank，2.28%（中位 2.24%） |
+  | 12-24 | 同上 | 1440×3200@640 | 更新页顶部 5-cycle ×3，962 帧 | 27 jank，2.81% |
+  → 12-18 build4 的 0.85% 本轮未复现（同配置场景 B 为 2.81%），不作为达标依据，以 12-24 复测为准。
+- 结论：NFR-01 冷启动通过（TotalTime 中位 203 ms）、缓存首帧通过（process_ms 中位 201 ms、最大 222 ms）、掉帧未通过（场景 A 2.28%、场景 B 2.81%，场景 A 五轮全部 >1%）；NFR-02 沿用 12-18 AVD 仪器测试结论（AccessibilityT06568Test 9/9 + AcceptanceT06567Test 1/1）。T06568 维持 done + verified=false；掉帧二轮优化另建派生单 T09273。
+- 收尾：测后执行 wm density 480 + wm size 1080x2400 恢复场景 A 时 adb 报 device 'R5CR716VVEM' not found；adb kill-server / start-server 及轮询 adb devices 均为空，Get-PnpDevice -PresentOnly 无 VID_04E8 → 手机 USB 脱落（非仅 adb）。显示覆写停在 1440×3200（无 size override）+ density override 640，设备上 /sdcard/t06568_ui.xml 未删。回连后需执行：adb shell wm size 1080x2400、adb shell wm density 480、adb shell rm -f /sdcard/t06568_ui.xml。
