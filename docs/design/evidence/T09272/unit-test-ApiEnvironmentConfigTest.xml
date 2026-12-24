@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.morningbrief.core.network.ApiEnvironmentConfigTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-24T09:22:38" hostname="DESKTOP-N204S3J" time="0.308">
+  <properties/>
+  <testcase name="prodBaseUrlKeepsNewsPrefixAndApiVersion" classname="com.morningbrief.core.network.ApiEnvironmentConfigTest" time="0.294"/>
+  <testcase name="prodBaseUrlIsDesktopG10O4NlNewsDeployment" classname="com.morningbrief.core.network.ApiEnvironmentConfigTest" time="0.003"/>
+  <testcase name="normalizeKeepsNewsDeploymentPrefix" classname="com.morningbrief.core.network.ApiEnvironmentConfigTest" time="0.011"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

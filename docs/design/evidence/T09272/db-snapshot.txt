@@ -1,0 +1,23 @@
+== debug 包本地 Room 库（com.morningbrief.app.debug，/data/data/com.morningbrief.app.debug/databases/morningbrief.db，schema v6）快照 ==
+取证方式：adb exec-out run-as com.morningbrief.app.debug cat databases/morningbrief.db[-wal|-shm] → 本地 Python sqlite3 只读查询。
+
+一、首次冷启动并完成隐私同意/引导后（17:28，重建前）
+- channels: 9 条（('1','科技前沿','news'), ('2','财经观察','news'), ('3','体育速递','news'), ('4','娱乐焦点','news'),
+  ('5','国际视野','news'), ('6','社会民生','news'), ('7','健康养生','news'), ('8','教育资讯','news'), ('9','每日听书','audiobook')）
+  ← 来自新后端 GET /api/v1/channels 200（见 backend-requests.txt 17:28:02）
+- episodes: 0 条（生产今日未发布：episodes/today 200 返回 data: []，history total 0）
+
+二、本地注入 1 条「今日」验证节目后（17:29，仅写 debug 包本地缓存，未改生产库/公开接口）
+INSERT INTO episodes: id=t09272-verify-20261224, channelId=1, channelType=news, date=2026-12-24, durationMs=720000,
+  title=【T09272 验证】科技前沿早报 · 语音播放全链路,
+  audioUrl=https://morningbrief-audio-1311027859.cos.ap-beijing.myqcloud.com/episodes/20261224/科技前沿_wf-20261224-0001.mp3,
+  hlsUrl=NULL, aiGenerated=1
+  （该 mp3 为生产库 review id=1 待审核工作流 wf-20261224-0001 的真实产物，COS HEAD 200 / 5,766,957 B / audio/mpeg）
+- 首页随即出现「12月24日 · 星期四 · 今天 1 条」与今日焦点卡片（见 1080x2400-03-home-test-episode.png）
+
+三、播放中快照（17:36:02 左右，重新播放进行中）
+- episodes: [('t09272-verify-20261224', '【T09272 验证】科技前沿早报 · 语音播放全链路', '2026-12-24', 720000)]
+- play_progress: [('t09272-verify-20261224', positionMs=20714, durationMs=720828, completed=0, dirty=1, listenedSeconds=5, updatedAt=1798104967161)]
+  ← 播放进度 5 秒一落库；durationMs=720828 来自解码后的真实音频时长（与 12:00 设定一致）
+- queue_items: [(id=60, episodeId='t09272-verify-20261224', position=0, addedAt=1798104967161)]
+- channels: 9

@@ -1,0 +1,17 @@
+12-24 17:27:33.691 I/ServerDiscovery(31899): discover start manual=null lastSuccess=null
+12-24 17:27:33.706 I/ServerDiscovery(31899): bootstrap lan_ips=[] allowProdFallback=false
+12-24 17:27:33.706 I/ServerDiscovery(31899): candidates=[https://desktop-g10o4nl.tailbca47.ts.net/news/api/v1/, http://10.137.90.1:8000/api/v1/, http://10.137.90.2:8000/api/v1/, http://10.137.90.3:8000/api/v1/, http://10.137.90.10:8000/api/v1/, http://10.137.90.100:8000/api/v1/, http://10.137.90.101:8000/api/v1/, http://10.137.90.102:8000/api/v1/, http://10.137.90.103:8000/api/v1/, http://10.137.90.104:8000/api/v1/, http://10.137.90.105:8000/api/v1/, http://10.137.90.200:8000/api/v1/, http://127.0.0.1:8000/api/v1/]
+12-24 17:27:33.751 W/ServerDiscovery(31899): probe http://10.137.90.200:8000/api/v1/ failed: Failed to connect to /10.137.90.200:8000
+12-24 17:27:33.754 W/ServerDiscovery(31899): probe http://127.0.0.1:8000/api/v1/ failed: Failed to connect to /127.0.0.1:8000
+12-24 17:27:35.563 I/ServerDiscovery(31899): probe https://desktop-g10o4nl.tailbca47.ts.net/news/api/v1/ -> true
+12-24 17:27:35.725 W/ServerDiscovery(31899): probe http://10.137.90.103:8000/api/v1/ failed: timeout
+12-24 17:27:35.726 W/ServerDiscovery(31899): probe http://10.137.90.105:8000/api/v1/ failed: timeout
+12-24 17:27:35.727 W/ServerDiscovery(31899): probe http://10.137.90.101:8000/api/v1/ failed: timeout
+12-24 17:27:35.729 W/ServerDiscovery(31899): probe http://10.137.90.2:8000/api/v1/ failed: timeout
+12-24 17:27:35.729 W/ServerDiscovery(31899): probe http://10.137.90.102:8000/api/v1/ failed: timeout
+12-24 17:27:35.730 W/ServerDiscovery(31899): probe http://10.137.90.1:8000/api/v1/ failed: timeout
+12-24 17:27:35.731 W/ServerDiscovery(31899): probe http://10.137.90.10:8000/api/v1/ failed: timeout
+12-24 17:27:35.732 W/ServerDiscovery(31899): probe http://10.137.90.104:8000/api/v1/ failed: timeout
+12-24 17:27:35.734 W/ServerDiscovery(31899): probe http://10.137.90.100:8000/api/v1/ failed: timeout
+12-24 17:27:35.744 W/ServerDiscovery(31899): probe http://10.137.90.3:8000/api/v1/ failed: timeout
+12-24 17:27:35.745 I/ServerDiscovery(31899): winner=https://desktop-g10o4nl.tailbca47.ts.net/news/api/v1/

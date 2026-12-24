@@ -1,0 +1,22 @@
+== 生产后端（DESKTOP-G10O4NL，F:\Program Files\MorningBrief\logs\MorningBrief_2026-12-24.log）uvicorn.access 摘录 ==
+说明：手机 R5CR716VVEM 经 Tailscale Funnel https://desktop-g10o4nl.tailbca47.ts.net/news/ 访问，Funnel 剥掉 /news/ 前缀后转发到本机 127.0.0.1:8000；
+源地址 240e:43d:320:6610:d01a:26eb:b6ee:43f2:0 为手机蜂窝网络 IPv6（经 Funnel 进入），100.100.101.83 为 Tailscale 内网地址。
+以下为原文摘录（时间内为 CST）：
+
+2026-12-24 17:27:18.681 | INFO     | [req=req-20261224092718537-9bb0d9] | logging:handle:1028 | src=uvicorn.access - 240e:43d:320:6610:d01a:26eb:b6ee:43f2:0 - "GET /ota/update-manifest.json HTTP/1.1" 404
+2026-12-24 17:27:34.884 | INFO     | [req=req-20261224092734879-9cbbef] | logging:handle:1028 | src=uvicorn.access - 240e:43d:320:6610:d01a:26eb:b6ee:43f2:0 - "GET /api/v1/episodes/today HTTP/1.1" 200
+2026-12-24 17:28:02.991 | INFO     | [req=req-20261224092802984-a4917d] | logging:handle:1028 | src=uvicorn.access - 240e:43d:320:6610:d01a:26eb:b6ee:43f2:0 - "GET /api/v1/channels HTTP/1.1" 200
+2026-12-24 17:28:03.494 | INFO     | [req=req-20261224092803487-0c07da] | logging:handle:1028 | src=uvicorn.access - 240e:43d:320:6610:d01a:26eb:b6ee:43f2:0 - "GET /api/v1/episodes/today HTTP/1.1" 200
+2026-12-24 17:28:03.957 | INFO     | [req=req-20261224092803950-ba953d] | logging:handle:1028 | src=uvicorn.access - 240e:43d:320:6610:d01a:26eb:b6ee:43f2:0 - "GET /api/v1/episodes/history?page=1&size=50 HTTP/1.1" 200
+2026-12-24 17:29:20.546 | INFO     | [req=req-20261224092920541-f312dc] | logging:handle:1028 | src=uvicorn.access - 240e:43d:320:6610:d01a:26eb:b6ee:43f2:0 - "GET /api/v1/episodes/today HTTP/1.1" 200
+2026-12-24 17:29:21.157 | INFO     | [req=req-20261224092921153-a255ce] | logging:handle:1028 | src=uvicorn.access - 240e:43d:320:6610:d01a:26eb:b6ee:43f2:0 - "GET /ota/update-manifest.json HTTP/1.1" 404
+2026-12-24 17:29:22.751 | INFO     | [req=req-20261224092922745-1fede8] | logging:handle:1028 | src=uvicorn.access - 240e:43d:320:6610:d01a:26eb:b6ee:43f2:0 - "GET /api/v1/channels HTTP/1.1" 200
+2026-12-24 17:29:24.434 | INFO     | [req=req-20261224092924428-b8a082] | logging:handle:1028 | src=uvicorn.access - 240e:43d:320:6610:d01a:26eb:b6ee:43f2:0 - "GET /api/v1/episodes/today HTTP/1.1" 200
+2026-12-24 17:29:24.909 | INFO     | [req=req-20261224092924907-d60513] | logging:handle:1028 | src=uvicorn.access - 240e:43d:320:6610:d01a:26eb:b6ee:43f2:0 - "GET /api/v1/episodes/history?page=1&size=50 HTTP/1.1" 200
+2026-12-24 17:29:25.409 | INFO     | [req=req-20261224092925399-b11ffa] | logging:handle:1028 | src=uvicorn.access - 240e:43d:320:6610:d01a:26eb:b6ee:43f2:0 - "POST /api/v1/auth/app/register HTTP/1.1" 200
+
+说明：
+- 17:27:34 的 /api/v1/episodes/today 200 对应 logcat-01-discovery.txt 中 ServerDiscovery 探活（17:27:35.563 probe -> true），证明「发现 → 探活 → winner」真实命中新地址；
+- 17:29:40 打开详情页时没有 /api/v1/episodes/{id} 请求：RemoteContentSource.episode(id) 对非数字 id 直接 return null（本地注入的验证节目 id 为 t09272-verify-20261224），属预期行为；
+- /ota/update-manifest.json 404：生产 data/ota 目录为空（尚无 OTA 清单），与本轮后端地址无关，不阻塞启动与播放；
+- 播放阶段（17:30–17:36）无生产后端请求：音频直连公开 COS 地址（不经过 Funnel）。

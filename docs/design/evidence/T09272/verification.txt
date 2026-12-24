@@ -1,0 +1,113 @@
+T09272 更新安卓后端地址并验证语音播放 — 实现与真机验证记录（2026-12-24）
+环境：构建/真机宿主 DESKTOP-N204S3J（Windows，项目目录 D:\Code\MorningBrief，main @ 77450cdd）；真机 Samsung SM-G9980
+（serial R5CR716VVEM，Android 15，物理 1440×3200，本次 wm size override 1080×2400、density 480，截图尺寸 1080×2400）；
+debug 包 com.morningbrief.app.debug（versionName 1.0.0-local-debug，versionCode 与 BUILD TYPE=debug 一致）；
+后端 DESKTOP-G10O4NL（F:\Program Files\MorningBrief\MorningBrief.exe 监听 0.0.0.0:8000，Tailscale Funnel 映射 /news/ → 127.0.0.1:8000）。
+
+一、后端地址复核结论与代码变更
+1. 复核结果：安卓端生产地址此前已迁移到目标 Funnel 部署，无需再修改 URL（历史提交 1eb8e471 起 PROD_BASE_URL 即为 desktop-g10o4nl，原 win-20260220ins 已 502）。现状：
+   - apps/android/core/network/build.gradle.kts：providers.gradleProperty("morningbrief.prodBaseUrls") 默认
+     "https://desktop-g10o4nl.tailbca47.ts.net/news/api/v1/" → buildConfigField PROD_BASE_URLS；
+     另有 morningbrief.testBaseUrl 默认 "http://127.0.0.1:8000/api/v1/"、morningbrief.allowProdFallbackInDebug 默认 false。
+   - apps/android/core/network/.../ApiEnvironment.kt：DEFAULT_PROD_BASE_URL = "https://desktop-g10o4nl.tailbca47.ts.net/news/api/v1/"，
+     API_PREFIX = "/api/v1"，PROD_BASE_URLS = BuildConfig.PROD_BASE_URLS...。
+   - apps/android/app/build.gradle.kts：UPDATE_MANIFEST_URL 默认 "https://desktop-g10o4nl.tailbca47.ts.net/news/ota/update-manifest.json"。
+   - 全仓 apps/android 下无 "win-20260220ins" 残留（仅 apps/miniprogram/utils/server-discovery.js 及其测试仍写旧机，不属本任务）。
+2. 本轮代码变更（提交见 git log）：
+   - 新增 apps/android/core/network/src/test/kotlin/com/morningbrief/core/network/ApiEnvironmentConfigTest.kt（3 个用例）：
+     prodBaseUrlIsDesktopG10O4NlNewsDeployment（PROD_BASE_URLS == 期望 API base）；
+     prodBaseUrlKeepsNewsPrefixAndApiVersion（base 必须以 /news/ 根地址开头且等于 $expectedRoot + api/v1/）；
+     normalizeKeepsNewsDeploymentPrefix（根地址带/不带尾斜杠 normalize 后都保留 /news/ 且为 .../news/api/v1/；
+     bootstrapHealthUrl == .../news/api/health）。任何把 /news/ 部署前缀吞掉或换回旧节点的改动会先在这里失败。
+3. Debug 构建方式：debug 包默认 TEST_BASE_URL 指向 127.0.0.1（T07010 有意让 debug 不默认落生产），本轮不改源码默认值，
+   用构建参数把 debug 的测试基址指到目标地址：
+   gradlew --offline --console=plain "-Pmorningbrief.testBaseUrl=https://desktop-g10o4nl.tailbca47.ts.net/news/api/v1/" :app:assembleDebug
+   产物 build/generated/source/buildConfig/debug/.../core/network/BuildConfig.java 实测：
+   PROD_BASE_URLS = "https://desktop-g10o4nl.tailbca47.ts.net/news/api/v1/"，
+   TEST_BASE_URL  = "https://desktop-g10o4nl.tailbca47.ts.net/news/api/v1/"（app BuildConfig.UPDATE_MANIFEST_URL 同前）。
+
+二、自动化测试与构建（本轮在 N204S3J 执行）
+- :core:network:testDebugUnitTest --tests "com.morningbrief.core.network.ApiEnvironmentConfigTest" → BUILD SUCCESSFUL；
+  tests=3, skipped=0, failures=0, errors=0（见 unit-test-ApiEnvironmentConfigTest.xml，hostname=DESKTOP-N204S3J，
+  timestamp 2026-12-24T09:22:38Z，time 0.308s）。
+- :app:assembleDebug --offline（带上述 testBaseUrl 参数）→ BUILD SUCCESSFUL in 1m 50s，330 actionable tasks；
+  产物 apps/android/app/build/outputs/apk/debug/app-debug.apk：27,132,257 B，2026-12-24 17:25:09，
+  SHA-256 CAAFEC2F6D5CF63525F286CB93D30D9CF2D7BBBF58BDCA7E6EF8C8DAC9734759。
+- adb install -r → Success；adb shell dumpsys package com.morningbrief.app.debug：versionName=1.0.0-local-debug，
+  lastUpdateTime=2026-12-24 17:27:06；adb shell pm clear 后开始冷启动验收。
+
+三、真机全链路验证（R5CR716VVEM，debug 包全新安装）
+0. 前置事实（生产后端只读侦察，见 backend-requests.txt）：GET https://desktop-g10o4nl.tailbca47.ts.net/news/api/health → 200；
+   /news/api/v1/channels → 200（9 个频道）；/episodes/today → 200 data:[]；/episodes/history → total 0；
+   生产库 today 无已发布节目（2 条 review 仍为 pending，需人工审核发布）。
+   因此为在「debug 包指向新后端地址」前提下验证语音播放，参照 T06377 做法：向 debug 包本地 Room 库注入 1 条「今日」验证节目
+   （id=t09272-verify-20261224，channelId=1 科技前沿，date=2026-12-24，durationMs=720000，
+   audioUrl=生产 COS 上 wf-20261224-0001 的真实 mp3：https://morningbrief-audio-1311027859.cos.ap-beijing.myqcloud.com/episodes/20261224/科技前沿_wf-20261224-0001.mp3，
+   COS HEAD 200 / Content-Length 5,766,957 / audio/mpeg，hlsUrl=null）。未写生产库、未审批 review、未改公开接口数据（详见 db-snapshot.txt）。
+1. 地址发现 + 后端连通：冷启动 → 同意隐私政策 → 引导页 → 首页。logcat ServerDiscovery（logcat-01-discovery.txt）：
+   17:27:33.691 discover start manual=null lastSuccess=null；17:27:33.706 candidates=[https://desktop-g10o4nl.tailbca47.ts.net/news/api/v1/, ...lan IPs..., http://127.0.0.1:8000/api/v1/]；
+   17:27:35.563 probe https://desktop-g10o4nl.tailbca47.ts.net/news/api/v1/ -> true；17:27:35.745 winner=https://desktop-g10o4nl.tailbca47.ts.net/news/api/v1/。
+   生产后端同日访问日志同一时间窗出现手机蜂窝 IPv6 的 GET /api/v1/episodes/today 200（17:27:34.884），随后
+   GET /api/v1/channels 200、/api/v1/episodes/today 200、/api/v1/episodes/history?page=1&size=50 200、POST /api/v1/auth/app/register 200
+   （17:28:03、17:29:20–25，见 backend-requests.txt）；本地 DB channels 表落库 9 条远端频道。
+   首页显示「12月24日 · 星期四 · 静候更新 / 今天还没有更新的节目」（截图 1080x2400-01-home-production-empty.png）。
+2. 注入验证节目后的首页：显示「12月24日 · 星期四 · 今天 1 条」+ 今日焦点卡片「科技前沿 【T09272 验证】科技前沿早报 · 语音播放全链路 12/24 · 12:00」
+   （截图 1080x2400-02-home-test-episode.png）；点卡片进入详情。
+3. 详情页初始态（截图 1080x2400-03-detail-idle.png）：「本期节目」、进度 0:00 / 12:00、按钮「播放」。
+4. 发起播放（点击「播放」）：
+   - 点击后 0.4s 内 UI 已进入「正在播放 / 暂停」（无卡顿白屏），3s 后显示「正在播放 / 0:03 / 12:00 / 暂停」（截图 1080x2400-04-detail-playing.png）。
+   - 状态迁移（MediaSessionService 记录，logcat-02-play-excerpt.txt）：17:30:17.134 NONE(0) → 17:30:17.140 PAUSED(2) →
+     17:30:17.158 BUFFERING(6)（加载态，持续约 717ms）→ 17:30:17.875 PLAYING(3)，buffered=126900ms；随后每 3s 采样
+     position=2316 → 5319 → 8319 → 11328 → 14329 → 17338 → 20336ms（每 3 秒推进 3 秒，1.0×），buffered 131004ms。
+   - 真实取流/解码证据：17:30:17.146 MediaFocusControl requestAudioFocus(uid/pid 10092/2251, USAGE_MEDIA/CONTENT_TYPE_SPEECH)；
+     17:30:17.722 DMCodecAdapterFactory「Creating an asynchronous MediaCodec adapter for track type audio」；
+     17:30:17.746 CCodec allocate(c2.sec.mp3.decoder) → 17:30:17.805 Created component [c2.sec.mp3.decoder] →
+     CCodecConfig read media type: audio/mpeg，coded.bitrate=64000，raw.channel-count=2，raw.sample-rate=44100；
+     17:30:17.950 AudioTrack setVolume(1.0, 1.0)；随后 MediaSession 持续 PLAYING 且 position/buffered 递增。
+5. 暂停（详情页点「暂停」）：UI 变为「已暂停 / 1:49 / 12:00 / 播放」（截图 1080x2400-05-detail-paused.png）；
+   dumpsys media_session：state=PAUSED(2), position=109585, buffered=119340, speed=0.0；间隔 2s 以上再次读取 position 仍为 109585（冻结不前进）。
+6. 继续播放（点「播放」）：UI「正在播放 / 1:52 / 12:00 / 暂停」（截图 1080x2400-06-detail-resumed.png）；
+   media_session：state=PLAYING(3), position=112318, buffered=240624（续播且继续缓冲）。
+7. 迷你播放器 / 全屏播放器 / 队列：返回首页，底部迷你播放器「【T09272 验证】科技前沿早报… 正在播放 · 2:19 / 12:00」
+   （截图 1080x2400-07-home-miniplayer-playing.png）；点开全屏播放器「正在播放 / 2:37 / 12:00 / 倍速 1.0x / 队列 1」
+   （截图 1080x2400-08-full-player.png）；队列面板「收听计划 当前 1/1，正在播放 · 12:00」（截图 1080x2400-09-player-queue-sheet.png）。
+8. 停止：队列面板点「清空计划」→ 确认框「清空收听计划？队列和收听计划会一起清理，清空后无法撤销。」（截图 1080x2400-10-queue-clear-confirm.png）
+   → 点「清空」→ 播放器显示「还没有播放内容 / 0:00 / 0:00 / 队列 0 / 收听计划是空的」（截图 1080x2400-11-player-stopped.png）；
+   dumpsys media_session：该会话 state=NONE(0), position=0, buffered=0, speed=0.0（已停止）。
+9. 重新播放：返回首页→详情页显示回到「本期节目 / 0:00 / 12:00 / 播放」（截图 1080x2400-12-detail-after-stop.png）；点击「播放」：
+   状态 NONE(0) → 17:35:45.559 BUFFERING(6) → 17:35:45.897 PLAYING(3)（buffered=9036ms→131004ms）；重新 requestAudioFocus、
+   重新 allocate(c2.sec.mp3.decoder) / Created component / read media type: audio/mpeg（logcat-03-replay-excerpt.txt）；
+   3.5s 后 UI「正在播放 / 0:02 / 12:00」（截图 1080x2400-13-detail-replay.png），media_session position=2571 自 0 起播。
+10. 播放进度落库：播放中拉取 debug 包 Room 库快照：play_progress(episodeId=t09272-verify-20261224, positionMs=20714,
+    durationMs=720828（解码得到的真实时长，≈ 12:00）, completed=0, dirty=1, listenedSeconds=5)，queue_items 1 条（t09272-verify-20261224）
+    —— 5 秒 ticker 落库正常（db-snapshot.txt）。
+11. 收尾与系统媒体键暂停：验证完成后为避免打扰真机机主，用 `adb shell cmd media_session dispatch pause` 以媒体键暂停；
+    最终 dumpsys media_session：state=PAUSED(2), position=118115, buffered=262080, speed=0.0
+    （同时佐证通知/媒体键暂停路径可用；最终 dumpsys 摘录见 media-session-final.txt）。
+
+四、Logcat 异常审查
+- 应用进程（com.morningbrief.app.debug，pid 31899→2251）全程无 FATAL EXCEPTION / E/AndroidRuntime / PlaybackException /
+  ExoPlaybackException / ANR（logcat-02-play-excerpt.txt 统计 FATAL/... 命中数=0）。
+- 唯一 E 级条目：E/SQLiteLog( 2251): (1555) abort at 23 in [INSERT INTO `play_progress` (...) VALUES (?,?,?,?,?,?,?)]:
+  UNIQUE constraint failed: play_progress.episodeId —— 首次播放 25 秒内 7 条，之后约每 5 秒 1 条（与进度落库周期一致）。
+  根因定位：core/database PLAYBACK 的 PlaybackDao.upsertProgress 用 Room 2.6.1 的 @Upsert；SQLite 方言下生成
+  「先 INSERT，遇 SQLiteConstraintException 再回落 UPDATE」。行已存在后每次 upsert 都会让 SQLite 先 abort 一次并把
+  "(1555) abort ... UNIQUE constraint failed" 打到 SQLiteLog（E 级）；异常被 Room 捕获并改用 UPDATE 完成写入，
+  MediaPlaybackController.persist() 外层还有 runCatching。实证：DB 快照中 play_progress 行存在且 positionMs 持续更新，
+  播放/暂停/继续/重播均正常。属既有实现（与本次后端地址变更无关）的日志噪声，不造成功能异常；建议后续任务改为
+  「@Transaction 先 query/update 再 insert」或 @Insert(onConflict=REPLACE) 消除该 E 日志。
+- 其余 W 级均为三星平台常规探测日志（AudioCapabilities: Unsupported mime audio/x-ape 等、Codec2Client query skipped、
+  LoudnessCodecController 不支持 loudness annotation 等），非应用异常。
+
+五、结论（通过）
+- 后端地址：源码与 Debug 构建产物（BuildConfig）均指向 https://desktop-g10o4nl.tailbca47.ts.net/news/（保留 /news/ 前缀；
+  API 基址 https://desktop-g10o4nl.tailbca47.ts.net/news/api/v1/；OTA 清单 https://desktop-g10o4nl.tailbca47.ts.net/news/ota/update-manifest.json）。
+  新增配置守卫单测 3/3 通过。
+- Debug APK 构建成功并安装到真机 R5CR716VVEM（versionName 1.0.0-local-debug，2026-12-24 17:27:06）。
+- 语音播放全链路在新后端地址下通过：ServerDiscovery 探活/胜出命中新地址（后端访问日志可见手机请求）→ 触发取音频（ExoPlayer 缓冲、
+  mp3 解码器分配、AudioTrack 建立）→ 加载态 BUFFERING → 开始播放 PLAYING 且进度/缓冲推进 → 暂停（position 冻结）→ 继续 →
+  迷你播放器/全屏播放器/队列 → 停止（清空计划，state=NONE）→ 重新播放（从 0:00 起播，重新分配解码器）→ 进度落库。
+- 验证边界说明：生产后端今日没有已发布的正式节目（2 条 review 仍 pending），因此播放环节使用「debug 包本地注入的验证节目 +
+  生产 COS 真实 mp3」；未改生产数据、未做审核操作。待正式节目审核发布后，可用同一份 Debug APK 按相同步骤复验（无需改代码）。
+- 证据文件清单：unit-test-ApiEnvironmentConfigTest.xml、logcat-01-discovery.txt、logcat-02-play-excerpt.txt、
+  logcat-03-replay-excerpt.txt、media-session-final.txt、backend-requests.txt、db-snapshot.txt、1080x2400-01…13 截图。

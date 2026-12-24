@@ -1,0 +1,30 @@
+== T09272 首次播放（17:30:17 点击「播放」，pid 2251）logcat 摘录 ==
+-- MediaSessionService 记录的播放状态迁移（仅 com.morningbrief.app.debug）--
+12-24 17:30:17.134 state=NONE(0) pos=0ms buffered=0ms speed=0.0
+12-24 17:30:17.138 state=NONE(0) pos=0ms buffered=0ms speed=0.0
+12-24 17:30:17.140 state=PAUSED(2) pos=0ms buffered=0ms speed=0.0
+12-24 17:30:17.158 state=BUFFERING(6) pos=0ms buffered=0ms speed=0.0
+12-24 17:30:17.597 state=BUFFERING(6) pos=0ms buffered=0ms speed=0.0
+12-24 17:30:17.875 state=PLAYING(3) pos=0ms buffered=126900ms speed=1.0
+12-24 17:30:17.880 state=PLAYING(3) pos=0ms buffered=126900ms speed=1.0
+12-24 17:30:20.891 state=PLAYING(3) pos=2316ms buffered=131004ms speed=1.0
+12-24 17:30:23.894 state=PLAYING(3) pos=5319ms buffered=131004ms speed=1.0
+12-24 17:30:26.898 state=PLAYING(3) pos=8319ms buffered=131004ms speed=1.0
+12-24 17:30:29.902 state=PLAYING(3) pos=11328ms buffered=131004ms speed=1.0
+12-24 17:30:32.906 state=PLAYING(3) pos=14329ms buffered=131004ms speed=1.0
+12-24 17:30:35.909 state=PLAYING(3) pos=17338ms buffered=131004ms speed=1.0
+12-24 17:30:38.911 state=PLAYING(3) pos=20336ms buffered=131004ms speed=1.0
+-- 音频焦点 / 解码器分配（ExoPlayer → MediaCodec）--
+12-24 17:30:17.146 I/MediaFocusControl( 1531): requestAudioFocus() from uid/pid 10092/2251 AA=USAGE_MEDIA/CONTENT_TYPE_SPEECH clientId=android.media.AudioManager@1ec055bandroidx.media3.exoplayer.AudioFocusManager$AudioFocusListener@a8231f8 callingPack=com.morningbrief.app.debug req=1 flags=0x2 sdk=35
+12-24 17:30:17.722 I/DMCodecAdapterFactory( 2251): Creating an asynchronous MediaCodec adapter for track type audio
+12-24 17:30:17.746 I/CCodec  ( 2251): allocate(c2.sec.mp3.decoder)
+12-24 17:30:17.805 I/CCodec  ( 2251): Created component [c2.sec.mp3.decoder]
+12-24 17:30:17.807 D/CCodecConfig( 2251): read media type: audio/mpeg
+12-24 17:30:17.812 D/CCodecConfig( 2251):   c2::u32 coded.bitrate.value = 64000
+12-24 17:30:17.812 D/CCodecConfig( 2251):   c2::u32 raw.channel-count.value = 2
+12-24 17:30:17.812 D/CCodecConfig( 2251):   c2::u32 raw.sample-rate.value = 44100
+12-24 17:30:17.826 D/CCodecConfig( 2251): c2 config diff is   c2::u32 raw.channel-count.value = 1
+12-24 17:30:17.826 D/CCodecConfig( 2251):   c2::u32 raw.sample-rate.value = 32000
+12-24 17:30:17.950 D/AudioTrack( 2251): setVolume(1.000000, 1.000000) pid : 2251
+12-24 17:30:18.323 D/AudioTrack( 2251): getTimestamp_l(587): device stall time corrected using current time 134923250241133
+-- 错误日志统计：E/SQLiteLog(2251) 行数=7（均为 Room @Upsert 先 INSERT 命中已存在行的 UNIQUE 冲突回落日志，见 verification.txt 说明）；FATAL/AndroidRuntime/PlaybackException/ANR 命中数=0 --

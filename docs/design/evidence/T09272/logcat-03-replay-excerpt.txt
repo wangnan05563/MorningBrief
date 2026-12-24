@@ -1,0 +1,15 @@
+== T09272 停止后重新播放（17:35:45 点击「播放」，pid 2251）logcat 摘录 ==
+-- MediaSessionService 状态迁移（仅 com.morningbrief.app.debug）--
+12-24 17:35:45.551 state=NONE(0) pos=0ms buffered=0ms speed=0.0
+12-24 17:35:45.553 state=NONE(0) pos=0ms buffered=0ms speed=0.0
+12-24 17:35:45.559 state=BUFFERING(6) pos=0ms buffered=0ms speed=0.0
+12-24 17:35:45.860 state=BUFFERING(6) pos=0ms buffered=0ms speed=0.0
+12-24 17:35:45.897 state=PLAYING(3) pos=0ms buffered=9036ms speed=1.0
+12-24 17:35:45.900 state=PLAYING(3) pos=0ms buffered=9036ms speed=1.0
+12-24 17:35:49.018 state=PLAYING(3) pos=2571ms buffered=131004ms speed=1.0
+-- 重新请求音频并重新分配 mp3 解码器 --
+12-24 17:35:45.555 I/MediaFocusControl( 1531): requestAudioFocus() from uid/pid 10092/2251 AA=USAGE_MEDIA/CONTENT_TYPE_SPEECH clientId=android.media.AudioManager@1ec055bandroidx.media3.exoplayer.AudioFocusManager$AudioFocusListener@a8231f8 callingPack=com.morningbrief.app.debug req=1 flags=0x2 sdk=35
+12-24 17:35:45.860 I/DMCodecAdapterFactory( 2251): Creating an asynchronous MediaCodec adapter for track type audio
+12-24 17:35:45.862 I/CCodec  ( 2251): allocate(c2.sec.mp3.decoder)
+12-24 17:35:45.869 I/CCodec  ( 2251): Created component [c2.sec.mp3.decoder]
+12-24 17:35:45.869 D/CCodecConfig( 2251): read media type: audio/mpeg
