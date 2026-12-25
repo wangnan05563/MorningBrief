@@ -18,6 +18,7 @@ from typing import Any, Optional
 
 import httpx
 import yaml
+from sqlalchemy import select
 
 from app.core.timeutil import localnow_naive
 from app.paths import resolve_rss_sources_path, resolve_book_rss_sources_path
@@ -162,6 +163,19 @@ _CHECK_CONCURRENCY = 5
 _CHECK_TIMEOUT = 8.0
 # 连续失败告警阈值：达到时发 WARNING 日志，提醒运维检查源
 _ALERT_FAILURES_THRESHOLD = 3
+# 连续失败达到该阈值自动降级：持久化标记后 crawler 采集时跳过，源恢复后自动解除
+_DEGRADE_FAILURES_THRESHOLD = 3
+
+
+def _degraded_reason(consecutive_failures: int, last_error: Optional[str]) -> str:
+    """生成自动降级原因（供 API 展示与日志排查）。"""
+    if consecutive_failures < _DEGRADE_FAILURES_THRESHOLD:
+        return ""
+    err = (last_error or "").strip().splitlines()[0][:160]
+    return (
+        f"连续巡检失败 {consecutive_failures} 次（阈值 {_DEGRADE_FAILURES_THRESHOLD}）"
+        + (f"：{err}" if err else "")
+    )
 
 
 def _build_suggestion(url: str, status: str, consecutive_failures: int) -> Optional[str]:
@@ -260,14 +274,16 @@ async def _check_single_source(client: httpx.AsyncClient, source: dict) -> dict:
         }
 
 
-async def check_all_sources() -> dict:
+async def check_all_sources(persist: bool = False) -> dict:
     """并发巡检所有 RSS 源可达性，更新内存状态并返回汇总。
 
     巡检策略：
     - 并发上限 5（避免打爆源站）
     - 单源超时 8s（远小于 crawler 30s，巡检要快速完成）
     - HEAD 失败回退 GET（部分源不支持 HEAD）
-    - 连续失败 ≥3 次发 WARNING 日志
+    - 连续失败 ≥3 次发 WARNING 日志并标记 degraded=True
+    - persist=True 时把健康状态持久化到 rss_source_health（调度器/后台刷新用），
+      默认 False 便于离线单测不触碰数据库
 
     Returns:
         {"total": N, "ok": N, "fail": N, "sources": [{name, url, status, ...}]}
@@ -319,6 +335,7 @@ async def check_all_sources() -> dict:
                     result.get("error", ""),
                 )
 
+        degraded = consecutive_failures >= _DEGRADE_FAILURES_THRESHOLD
         _SOURCE_STATUS[name] = {
             "url": src_cfg.get("url", ""),
             "category_hint": src_cfg.get("category_hint"),
@@ -326,6 +343,10 @@ async def check_all_sources() -> dict:
             "status": status,
             "latency_ms": result.get("latency_ms", 0),
             "consecutive_failures": consecutive_failures,
+            "degraded": degraded,
+            "degraded_reason": _degraded_reason(
+                consecutive_failures, result.get("error")
+            ),
             "last_error": result.get("error"),
             "suggestion": _build_suggestion(src_cfg.get("url", ""), status, consecutive_failures),
         }
@@ -333,6 +354,10 @@ async def check_all_sources() -> dict:
             "name": name,
             **_SOURCE_STATUS[name],
         })
+
+    # 持久化健康状态：跨进程/重启后 crawler 仍能读取降级标记并跳过失效源
+    if persist:
+        await _persist_statuses(source_list)
 
     logger.info("RSS 巡检完成 total=%d ok=%d fail=%d", len(sources), ok_count, fail_count)
     return {
@@ -367,6 +392,8 @@ def get_source_status() -> dict:
                 "status": "unknown",
                 "last_check": None,
                 "consecutive_failures": 0,
+                "degraded": False,
+                "degraded_reason": "",
                 "latency_ms": 0,
                 "last_error": None,
                 "suggestion": None,
@@ -386,3 +413,65 @@ def get_source_status() -> dict:
         "unknown": unknown_count,
         "sources": source_list,
     }
+
+
+async def _persist_statuses(source_list: list[dict[str, Any]]) -> None:
+    """把巡检结果写入 rss_source_health（幂等 upsert）。
+
+    持久化失败不能影响巡检主流程或 API 返回，仅记录 warning。
+    """
+    try:
+        from app.database import AsyncSessionLocal
+        from app.models.rss_source_health import RssSourceHealth
+    except Exception as e:  # pragma: no cover - 极端导入失败
+        logger.debug("RSS 健康状态持久化模块不可用: %s", e)
+        return
+    try:
+        async with AsyncSessionLocal() as session:
+            rows = (await session.execute(select(RssSourceHealth))).scalars().all()
+            by_name = {row.name: row for row in rows}
+            for item in source_list:
+                name = item.get("name", "")
+                if not name:
+                    continue
+                row = by_name.get(name)
+                if row is None:
+                    row = RssSourceHealth(name=name, url=item.get("url", ""))
+                    session.add(row)
+                row.url = item.get("url", "")
+                row.category_hint = item.get("category_hint")
+                row.status = item.get("status", "unknown")
+                row.consecutive_failures = int(item.get("consecutive_failures", 0) or 0)
+                row.degraded = bool(item.get("degraded", False))
+                row.degraded_reason = item.get("degraded_reason", "") or ""
+                row.last_check = item.get("last_check")
+                row.latency_ms = int(item.get("latency_ms", 0) or 0)
+                row.last_error = item.get("last_error")
+            await session.commit()
+    except Exception as e:
+        logger.warning("RSS 健康状态持久化失败（不影响巡检结果）: %s", e)
+
+
+async def get_degraded_source_pairs() -> set[tuple[str, str]]:
+    """返回已自动降级的 (name, url) 集合（内存状态 ∪ 持久化状态）。
+
+    使用 url 一起匹配：如果运维修复了源地址（name 相同但 url 变化），
+    旧降级记录不会误伤新地址，新地址会先参与采集并重新评估健康度。
+    """
+    pairs: set[tuple[str, str]] = set()
+    for name, state in _SOURCE_STATUS.items():
+        if state.get("degraded"):
+            pairs.add((name, state.get("url", "")))
+    try:
+        from app.database import AsyncSessionLocal
+        from app.models.rss_source_health import RssSourceHealth
+
+        async with AsyncSessionLocal() as session:
+            rows = (await session.execute(
+                select(RssSourceHealth).where(RssSourceHealth.degraded.is_(True))
+            )).scalars().all()
+            for row in rows:
+                pairs.add((row.name, row.url or ""))
+    except Exception as e:
+        logger.debug("读取持久化 RSS 降级状态失败（仅使用内存状态）: %s", e)
+    return pairs

@@ -75,6 +75,11 @@ async def to_pcm(input_path: str, output_path: str) -> None:
 class StitchError(Exception):
     """音频拼接流程异常(FFmpeg 失败、时长越界等)。"""
 
+    def __init__(self, message: str, non_retryable: bool = False):
+        super().__init__(message)
+        # 时长严重不足等确定性失败：重试无意义，调度器直接判失败
+        self.non_retryable = non_retryable
+
 
 async def run_ffmpeg(cmd: list[str]) -> None:
     """执行 FFmpeg 命令,失败时抛 StitchError 含 stderr 末尾。

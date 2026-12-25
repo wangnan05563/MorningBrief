@@ -113,6 +113,8 @@ explicit_datas = [
     # TTS 音色配置
     (os.path.join(_backend_dir, 'app', 'workflow', 'tts', 'voices.yaml'),
      os.path.join('app', 'workflow', 'tts')),
+    # 默认背景音乐：补齐 assets/bgm.mp3，避免 stitch 全程降级静音
+    (os.path.join(_backend_dir, 'assets', 'bgm.mp3'), 'assets'),
 ]
 
 for src, dst in explicit_datas:

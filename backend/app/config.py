@@ -256,6 +256,17 @@ class Settings(BaseSettings):
     # >= 该级别的 issue 触发 workflow.quality_check.issues 实时告警事件；
     # 全量 issue 无论级别都落库 script.quality_report（P1 不做按级别回退）
     QUALITY_CHECK_ALERT_SEVERITY: str = "medium"
+    # 阻断阈值：>= 该级别的 issue 使 quality_check 步骤直接失败（阻止带病稿件进入 TTS）
+    # 默认 high：仅高风险事实/语义问题阻断，medium/low 继续只告警，避免偶发误报拖垮日更
+    QUALITY_CHECK_BLOCK_ENABLED: bool = True
+    QUALITY_CHECK_BLOCK_SEVERITY: str = "high"
+
+    # ---- 每日工作流失败聚合告警 ----
+    # 每日工作流触发后汇总当日失败工作流（失败数/频道/环节/首行错误），
+    # 经 NotifierHub 与 admin 收件箱触达；无失败时静默不打扰
+    DAILY_FAILURE_ALERT_ENABLED: bool = True
+    DAILY_FAILURE_ALERT_HOUR: int = 6
+    DAILY_FAILURE_ALERT_MINUTE: int = 20
 
     # ---- 阿里云 TTS API ----
     ALIYUN_TTS_API_KEY: str = ""

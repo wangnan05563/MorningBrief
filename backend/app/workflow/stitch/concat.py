@@ -22,6 +22,7 @@ import logging
 import os
 import re
 import shutil
+import sys
 import tempfile
 from datetime import date
 from pathlib import Path
@@ -179,7 +180,33 @@ async def _resolve_channel_bgm(channel_id: int | None) -> tuple[str, Path | None
             else:
                 logger.warning("BGM 文件不存在，降级为无 BGM 模式: %s", bgm_rel)
 
+    # 全局默认 BGM 缺失兜底：依次尝试 app 根目录相对路径、打包内置 assets、
+    # 预制 BGM（data/bgm/preset/knowledge_light.mp3），确保配置漏拷时仍有背景音乐
+    if bgm_path is None and not bgm_rel:
+        bgm_path = _resolve_fallback_bgm_path()
+    elif bgm_path is None and bgm_rel == (settings.BGM_PATH or "").strip():
+        bgm_path = _resolve_fallback_bgm_path()
+
     return slug, bgm_path, bgm_volume, gap_sec, channel_min_duration, gap_mode
+
+
+def _resolve_fallback_bgm_path() -> Path | None:
+    """按优先级查找内置默认 BGM，全部缺失时返回 None（降级静音）。"""
+    from app.paths import get_app_root, resolve_bgm_dir
+
+    candidates = [
+        get_app_root() / "assets" / "bgm.mp3",
+        Path(__file__).resolve().parents[2] / "assets" / "bgm.mp3",
+        resolve_bgm_dir() / "preset" / "knowledge_light.mp3",
+    ]
+    meipass = getattr(sys, "_MEIPASS", None)
+    if meipass:
+        candidates.insert(0, Path(meipass) / "assets" / "bgm.mp3")
+    for candidate in candidates:
+        if candidate.is_file():
+            logger.info("默认 BGM 使用兜底路径: %s", candidate)
+            return candidate
+    return None
 
 
 def _get_duration_range(min_duration_sec: int | None = None) -> tuple[int, int]:
@@ -482,7 +509,8 @@ async def concat(  # NOSONAR
                     f"最终音频时长 {duration}s 超出允许范围 "
                     f"[{min_allowed}, {max_allowed}]（目标时长 "
                     f"{getattr(settings, 'TARGET_DURATION_SEC', 600)}s ±20%），"
-                    f"超长 {tempo_needed:.2f}x 超过 atempo 安全上限 1.15x"
+                    f"超长 {tempo_needed:.2f}x 超过 atempo 安全上限 1.15x",
+                    non_retryable=True,
                 )
         elif duration < min_allowed:
             # 时长不足兜底：补到 min_allowed + 2s 缓冲（防 ffprobe 取整再次落入下限以下）
@@ -499,7 +527,8 @@ async def concat(  # NOSONAR
             if duration < min_allowed * 0.5:
                 raise StitchError(
                     f"节目时长 {duration}s 严重不足（< 下限 {min_allowed}s 的 50%），"
-                    f"疑似 rewriter 严重失效或素材极度稀缺，已停止拼接"
+                    f"疑似 rewriter 严重失效或素材极度稀缺，已停止拼接",
+                    non_retryable=True,
                 )
             supplement_sec = shortfall
 
@@ -530,7 +559,8 @@ async def concat(  # NOSONAR
             if duration < min_allowed:
                 raise StitchError(
                     f"BGM/静音补足后时长仍不足: 原时长={original_duration}s "
-                    f"补足 {supplement_sec}s 后={duration}s < 下限={min_allowed}s"
+                    f"补足 {supplement_sec}s 后={duration}s < 下限={min_allowed}s",
+                    non_retryable=True,
                 )
 
             logger.info(

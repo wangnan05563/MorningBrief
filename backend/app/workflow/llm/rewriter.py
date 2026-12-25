@@ -166,7 +166,8 @@ def _filter_course_materials_by_source_type(materials: list[dict]) -> list[dict]
         raise LLMError(
             "课程频道素材源不匹配：当前素材全部来自资讯 RSS，没有课程文档。"
             "课程稿需要体系化讲义/教材，请先上传课程文档（PDF/DOCX/EPUB）"
-            "或在频道素材中录入课程正文后重试，不要把新闻条目直接拼成课程。"
+            "或在频道素材中录入课程正文后重试，不要把新闻条目直接拼成课程。",
+            non_retryable=True,
         )
     dropped = len(materials) - len(docs)
     if dropped:
@@ -1065,11 +1066,18 @@ class LLMError(Exception):
     记录详细错误，便于前端详情页展示与运维定位）。
     """
 
-    def __init__(self, message: str, failure_details: list[dict] | None = None):
+    def __init__(
+        self,
+        message: str,
+        failure_details: list[dict] | None = None,
+        non_retryable: bool = False,
+    ):
         super().__init__(message)
         # failure_details 结构：[{material_id, title, stage, error_type, error_message}]
         # 仅在 rewrite() 中聚合并发失败时填充，单点失败场景为 None
         self.failure_details = failure_details
+        # 确定性失败（无素材/配置缺失等）：重试无意义，调度器直接判失败
+        self.non_retryable = non_retryable
 
 
 class LLMAccountError(LLMError):
@@ -2318,7 +2326,8 @@ async def rewrite(workflow_id: str, date_str: str, channel_id: int = None) -> di
         masked = settings.LLM_API_KEY[:8] + "***" if settings.LLM_API_KEY else "(空)"
         raise LLMError(
             f"LLM_API_KEY 未配置或仍为占位符（当前值: {masked}），"
-            f"请在 .env 文件或前端 AI 配置页填入真实 API Key"
+            f"请在 .env 文件或前端 AI 配置页填入真实 API Key",
+            non_retryable=True,
         )
 
     # 0.3 读取频道级提示词（channel_id 为空或字段为空时，回退默认值）
@@ -2451,7 +2460,8 @@ async def rewrite(workflow_id: str, date_str: str, channel_id: int = None) -> di
             f"当日 {date_str} 无 pending 素材（回溯 {actual_fallback_days} 天亦无），"
             f"无法改写。{channel_hint}material 表共 {total_count} 条，"
             f"状态分布: {status_dist or '空表'}。{stale_hint}"
-            f"请检查爬虫是否正常运行、RSS 源配置是否可达"
+            f"请检查爬虫是否正常运行、RSS 源配置是否可达",
+            non_retryable=True,
         )
 
     # 2. 选题：按策略分支（heat=品类热度 / outline=文档章节顺序 / manual=指定 ID）
@@ -2745,7 +2755,8 @@ async def rewrite(workflow_id: str, date_str: str, channel_id: int = None) -> di
             )
             raise LLMError(
                 f"课程章节改写缺失 {len(missing_after)}/{len(selected)}：{missing_desc}。"
-                "已重试一次仍失败，为避免缺章落库，本次工作流终止。"
+                "已重试一次仍失败，为避免缺章落库，本次工作流终止。",
+                non_retryable=True,
             )
 
     if len(segments) < effective_min_segments:

@@ -215,6 +215,7 @@ async def run_quality_check(workflow_id: str, script_id: int) -> dict:
         "quality_check": {
             "passed": True, "issue_count": 0, "alert_count": 0,
             "skipped": False, "skipped_reason": None,
+            "blocked": False, "block_count": 0,
         }
     }
     if not settings.QUALITY_CHECK_ENABLED:
@@ -268,6 +269,18 @@ async def run_quality_check(workflow_id: str, script_id: int) -> dict:
             1 for i in parsed["issues"]
             if _SEVERITY_ORDER[i["severity"]] >= alert_threshold
         )
+        block_threshold = _SEVERITY_ORDER.get(
+            settings.QUALITY_CHECK_BLOCK_SEVERITY, _SEVERITY_ORDER["high"]
+        )
+        block_count = sum(
+            1 for i in parsed["issues"]
+            if _SEVERITY_ORDER[i["severity"]] >= block_threshold
+        )
+        blocked = bool(settings.QUALITY_CHECK_BLOCK_ENABLED and block_count > 0)
+        blocking_issues = [
+            i for i in parsed["issues"]
+            if _SEVERITY_ORDER[i["severity"]] >= block_threshold
+        ] if settings.QUALITY_CHECK_BLOCK_ENABLED else []
 
         # 完整报告落库 script.quality_report（admin-web 从稿件接口读取展示）
         report = {
@@ -275,6 +288,8 @@ async def run_quality_check(workflow_id: str, script_id: int) -> dict:
             "passed": parsed["passed"],
             "issue_count": parsed["issue_count"],
             "alert_count": alert_count,
+            "blocked": blocked,
+            "block_count": block_count,
             "issues": parsed["issues"],
         }
         async with AsyncSessionLocal() as session:
@@ -288,6 +303,9 @@ async def run_quality_check(workflow_id: str, script_id: int) -> dict:
             passed=parsed["passed"],
             issue_count=parsed["issue_count"],
             alert_count=alert_count,
+            blocked=blocked,
+            block_count=block_count,
+            blocking_issues=blocking_issues,
         )
         if parsed["issues"]:
             # 告警日志按 severity 分级：达到阈值才 warning，low 只 info，

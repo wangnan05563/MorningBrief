@@ -12,6 +12,7 @@
 """
 import asyncio
 import logging
+from pathlib import Path
 from typing import Optional
 
 import httpx
@@ -22,6 +23,38 @@ from app.core.timeutil import localnow_naive
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
+
+# 本地敏感词词表：与 rewriter 共用同一份 AC 自动机词表；
+# 微信检测不可用（未配置/网络异常/40003 等）时作为本地兜底始终先扫一遍
+_SENSITIVE_WORDS_PATH = (
+    Path(__file__).resolve().parent.parent / "workflow" / "llm" / "sensitive_words.txt"
+)
+
+
+def _local_sensitive_hits(content: str) -> list[dict]:
+    """本地 AC 自动机敏感词扫描（不依赖外网，失败时返回空列表）。"""
+    try:
+        from app.workflow.llm import sensitive_filter
+        if not _SENSITIVE_WORDS_PATH.is_file():
+            logger.warning("本地敏感词词表不存在: %s", _SENSITIVE_WORDS_PATH)
+            return []
+        sensitive_filter.ensure_loaded(str(_SENSITIVE_WORDS_PATH))
+        hits = sensitive_filter.find_all(content)
+    except Exception as e:
+        logger.warning("本地敏感词扫描异常（忽略）: %s", e)
+        return []
+    # 去重并保持命中顺序，detail 与微信违规项结构对齐并标注来源
+    unique_hits = list(dict.fromkeys(hits))
+    return [
+        {
+            "suggest": "risky",
+            "label": 0,
+            "trace_id": "",
+            "source": "local_sensitive_words",
+            "word": word,
+        }
+        for word in unique_hits
+    ]
 
 # access_token 缓存：微信 access_token 有效期 7200 秒，提前 300 秒失效以留出安全余量
 # 用模块级单例缓存，多协程共享；TTLCache 自带线程安全（dict 操作原子），
@@ -38,14 +71,25 @@ _MSG_SEC_CHECK_URL = f"{settings.WX_API_BASE}/wxa/msg_sec_check"
 _HTTP_TIMEOUT = 10.0
 
 
-def _skipped_result(error: str) -> dict:
-    """构造「检测未执行」的统一返回（未配置/网络失败/API 错误等，均不阻断主流程）。"""
+def _skipped_result(
+    error: str,
+    local_hits: Optional[list[dict]] = None,
+    fallback_used: bool = False,
+) -> dict:
+    """构造「微信检测未执行」的统一返回。
+
+    本地敏感词兜底即使命中也不阻断主流程，但会把 safe 置为 False 并附带命中详情，
+    供自动审批门禁与运营后台看到真实风险；任何情况都不影响后续 tts/stitch。
+    """
+    hits = local_hits or []
     return {
-        "safe": True,
-        "detail": [],
+        "safe": not hits,
+        "detail": hits,
         "checked_at": localnow_naive().isoformat(),
         "skipped": True,
         "error": error,
+        "fallback_used": bool(fallback_used),
+        "source": "local_sensitive_words" if fallback_used else "wechat",
     }
 
 
@@ -163,10 +207,21 @@ class ContentSecurityService:
         if not content or not content.strip():
             return _skipped_result("内容为空，跳过检测")
 
+        # 本地敏感词兜底：无论微信接口是否可用都先扫一遍（外网故障也能命中已知风险词）
+        local_hits = _local_sensitive_hits(content)
+
         access_token = await ContentSecurityService._get_access_token()
-        # access_token 未配置或获取失败：跳过检测，不阻断工作流
+        # access_token 未配置或获取失败：微信检测跳过，返回本地敏感词兜底结果
         if not access_token:
-            return _skipped_result("微信 access_token 未配置或获取失败")
+            if local_hits:
+                logger.warning(
+                    "微信 access_token 不可用，本地敏感词兜底命中 %d 个词: %s",
+                    len(local_hits), [h["word"] for h in local_hits],
+                )
+            return _skipped_result(
+                "微信 access_token 未配置或获取失败",
+                local_hits=local_hits, fallback_used=True,
+            )
 
         # msgSecCheck v2 请求体
         # scene=1：资料场景（对应稿件审核）；version=2：使用新版检测策略
@@ -183,12 +238,16 @@ class ContentSecurityService:
                 resp = await client.post(_MSG_SEC_CHECK_URL, params=params, json=payload)
             data = resp.json()
         except httpx.HTTPError as e:
-            # 网络错误不阻断工作流：记录原因，标记 skipped
-            logger.warning("msgSecCheck 网络异常（跳过检测）: %s", e)
-            return _skipped_result(f"网络异常: {e}")
+            # 网络错误不阻断工作流：记录原因，标记 skipped，保留本地敏感词兜底结果
+            logger.warning("msgSecCheck 网络异常（跳过微信检测，使用本地兜底）: %s", e)
+            return _skipped_result(
+                f"网络异常: {e}", local_hits=local_hits, fallback_used=True,
+            )
         except Exception as e:
-            logger.warning("msgSecCheck 调用异常（跳过检测）: %s", e)
-            return _skipped_result(f"调用异常: {e}")
+            logger.warning("msgSecCheck 调用异常（跳过微信检测，使用本地兜底）: %s", e)
+            return _skipped_result(
+                f"调用异常: {e}", local_hits=local_hits, fallback_used=True,
+            )
 
         checked_at = localnow_naive().isoformat()
 
@@ -208,11 +267,14 @@ class ContentSecurityService:
                 errcode, data.get("errmsg"),
             )
             return _skipped_result(
-                f"微信 API 错误 errcode={errcode} errmsg={data.get('errmsg', '')}"
+                f"微信 API 错误 errcode={errcode} errmsg={data.get('errmsg', '')}",
+                local_hits=local_hits, fallback_used=True,
             )
 
-        # 解析检测结果
-        safe, detail = _parse_sec_check_result(data)
+        # 解析微信检测结果，并与本地敏感词命中合并（任一命中即视为不安全）
+        wx_safe, wx_detail = _parse_sec_check_result(data)
+        detail = list(wx_detail) + list(local_hits)
+        safe = wx_safe and not local_hits
 
         if detail:
             logger.warning(
@@ -228,4 +290,6 @@ class ContentSecurityService:
             "checked_at": checked_at,
             "skipped": False,
             "error": "",
+            "fallback_used": bool(local_hits),
+            "source": "wechat+local_sensitive_words" if local_hits else "wechat",
         }

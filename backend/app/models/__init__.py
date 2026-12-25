@@ -81,6 +81,8 @@ from app.models.system_flag import SystemFlag
 from app.models.maintenance_task import MaintenanceTask
 # T06370：安卓 App 配对码登录与多端同步辅助表
 from app.models.app_pairing import AppPairTicket, AppDevice, AppFavoriteTombstone
+# RSS 源健康巡检状态（连续失败自动降级）
+from app.models.rss_source_health import RssSourceHealth
 
 __all__ = [
     # 业务表
@@ -147,4 +149,5 @@ __all__ = [
     "AppPairTicket",
     "AppDevice",
     "AppFavoriteTombstone",
+    "RssSourceHealth",
 ]

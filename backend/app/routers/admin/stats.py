@@ -83,7 +83,7 @@ async def get_rss_health(
     """
     from app.services.rss_source_service import check_all_sources, get_source_status
     if refresh:
-        data = await check_all_sources()
+        data = await check_all_sources(persist=True)
     else:
         data = get_source_status()
     # INT-UX-03 / T02526：表格里带单位的列（延迟、连续失败）由这里下发单位，

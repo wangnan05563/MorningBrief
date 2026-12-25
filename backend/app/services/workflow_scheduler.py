@@ -87,6 +87,16 @@ class StepFailedError(Exception):
         super().__init__(f"步骤 {step_name} 失败: {original}")
 
 
+class QualityCheckBlockedError(Exception):
+    """质量审核命中阻断级问题：确定性失败，不重试，直接终止工作流。"""
+
+    non_retryable = True
+
+    def __init__(self, message: str, blocking_issues: list[dict] | None = None):
+        super().__init__(message)
+        self.failure_details = blocking_issues or None
+
+
 @dataclass(order=True)
 class QueueEntry:
     """PriorityQueue 条目。sort_priority 为负数实现 DESC（最小堆）。"""
@@ -521,6 +531,20 @@ class WorkflowScheduler:
             max_instances=1,
             replace_existing=True,
         )
+        # 每日失败聚合告警：汇总当日失败工作流（频道/环节/首行错误），
+        # 避免单频道失败只停留在步骤日志里；无失败静默、当日幂等
+        if settings.DAILY_FAILURE_ALERT_ENABLED:
+            self.scheduler.add_job(
+                self._daily_failure_digest_check,
+                trigger="cron",
+                hour=settings.DAILY_FAILURE_ALERT_HOUR,
+                minute=settings.DAILY_FAILURE_ALERT_MINUTE,
+                id="daily_failure_digest",
+                misfire_grace_time=1800,
+                coalesce=True,
+                max_instances=1,
+                replace_existing=True,
+            )
         # 加载队列配置（首次启动从 DB 读取，DB 无记录则用默认值）
         await self._load_queue_config()
         # 订阅频道启停事件：频道禁用时取消其 queued 工作流
@@ -1030,14 +1054,29 @@ class WorkflowScheduler:
                     ctx["workflow_id"], ctx["script_id"],
                 )
                 qc = qc_result.get("quality_check") or {}
-                # 只告警不回退：有 issue 即发事件（前端 SSE 实时提示），tts 照常执行
+                # 有 issue 即发事件（前端 SSE 实时提示）
                 if qc.get("issue_count"):
                     self._publish_event("workflow.quality_check.issues", {
                         "workflow_id": ctx["workflow_id"],
                         "passed": qc.get("passed"),
                         "issue_count": qc.get("issue_count"),
                         "alert_count": qc.get("alert_count"),
+                        "blocked": qc.get("blocked", False),
+                        "block_count": qc.get("block_count", 0),
                     })
+                # 高危质量问题阻断主流程，避免带病稿件消耗 TTS/拼接并进入发布
+                if qc.get("blocked"):
+                    blocking_issues = qc.get("blocking_issues") or []
+                    preview = "；".join(
+                        f"第{i.get('seq')}段 {i.get('issue_type')}: "
+                        f"{(i.get('suggestion') or i.get('evidence') or '')[:80]}"
+                        for i in blocking_issues[:3]
+                    )
+                    raise QualityCheckBlockedError(
+                        f"质量审核未通过：命中 {qc.get('block_count', len(blocking_issues))} "
+                        f"条阻断级问题（{preview or '详见稿件质量报告'}）",
+                        blocking_issues=blocking_issues,
+                    )
                 return qc_result
 
             await self._run_step(
@@ -1239,21 +1278,28 @@ class WorkflowScheduler:
                 raise
             except Exception as e:
                 last_error = e
-                # 账号级 LLM 错误（余额不足/鉴权失败，T00582）：重试无效，直接判失败。
-                # 如硅基流动 402 余额不足，3 次步骤重试只会把同一个 402 再打 N 遍素材。
-                if getattr(e, "account_level", False):
+                # 确定性错误 / 账号级 LLM 错误：重试无效，直接判失败。
+                # - account_level：余额不足/鉴权失败，如硅基流动 402；
+                # - non_retryable：素材不足/时长严重不足/质量审核阻断等确定性失败。
+                if getattr(e, "account_level", False) or getattr(e, "non_retryable", False):
                     failed_details = getattr(e, "failure_details", None)
                     await self._update_step_status(
                         step_record.id, WorkflowStepStatus.failed,
                         retry_count=attempt + 1, error=str(e),
                         result=({"failure_details": failed_details} if failed_details else None),
                     )
+                    kind = "AI 账号级错误" if getattr(e, "account_level", False) else "确定性错误"
                     logger.error(
-                        "AI 账号级错误（余额不足/鉴权失败），重试无效，步骤直接失败 "
-                        "workflow_id=%s step=%s attempt=%d: %s",
-                        workflow_id, step_name.value, attempt + 1, e,
+                        "%s，重试无效，步骤直接失败 workflow_id=%s step=%s attempt=%d: %s",
+                        kind, workflow_id, step_name.value, attempt + 1, e,
                     )
-                    return
+                    self._publish_event("workflow.step.failed", {
+                        "workflow_id": workflow_id,
+                        "step": step_name.value,
+                        "seq": seq,
+                        "error": str(e),
+                    })
+                    raise StepFailedError(step_name.value, e)
                 await self._update_step_status(
                     step_record.id, WorkflowStepStatus.retrying,
                     retry_count=attempt + 1, error=str(e),
@@ -1833,7 +1879,7 @@ class WorkflowScheduler:
         """
         try:
             from app.services.rss_source_service import check_all_sources
-            result = await check_all_sources()
+            result = await check_all_sources(persist=True)
             # 失败率超过 30% 时发告警，提示运维介入
             fail_rate = result["fail"] / result["total"] if result["total"] > 0 else 0
             if fail_rate > 0.30:
@@ -1855,6 +1901,14 @@ class WorkflowScheduler:
             await check_and_alert()
         except Exception as e:
             logger.exception("停摆告警检查失败: %s", e)
+
+    async def _daily_failure_digest_check(self) -> None:
+        """每日工作流失败聚合告警（委托 workflow_failure_digest.check_and_alert）。"""
+        try:
+            from app.services.workflow_failure_digest import check_and_alert
+            await check_and_alert()
+        except Exception as e:
+            logger.exception("每日工作流失败聚合告警检查失败: %s", e)
 
     # ===== 通知 =====
 

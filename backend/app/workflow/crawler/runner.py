@@ -576,6 +576,37 @@ async def run(workflow_id: str, date_str: str, channel_id: Optional[int] = None)
             )
     logger.info("加载数据源 %d 个（含书籍 RSS %d 个）", len(sources), len(book_source_names))
 
+    # 自动降级：跳过连续巡检失败达到阈值的源（健康状态由 rss_source_service 持久化）
+    degraded_skipped: list[dict] = []
+    try:
+        from app.services.rss_source_service import get_degraded_source_pairs
+        degraded_pairs = await get_degraded_source_pairs()
+        if degraded_pairs:
+            kept = [
+                src for src in sources
+                if (src.get("name", ""), src.get("url", "")) not in degraded_pairs
+            ]
+            skipped = [
+                src for src in sources
+                if (src.get("name", ""), src.get("url", "")) in degraded_pairs
+            ]
+            if skipped and kept:
+                sources = kept
+                degraded_skipped = skipped
+                logger.warning(
+                    "频道 %s 跳过 %d 个已降级 RSS 源: %s",
+                    channel_id, len(skipped),
+                    [s.get("name", "") for s in skipped],
+                )
+            elif skipped and not kept:
+                # 全部源都降级时仍回退全量尝试一次，避免因健康状态陈旧导致彻底无采集
+                logger.error(
+                    "频道 %s 所有 RSS 源均被标记降级（%d 个），临时回退全量尝试",
+                    channel_id, len(skipped),
+                )
+    except Exception as e:
+        logger.debug("读取 RSS 降级状态失败，按全量源采集: %s", e)
+
     # 并发爬取所有源：gather + return_exceptions 确保单源异常不影响其他
     # 同时收集每个源的爬取细节，供管理员定位"爬不到信息"问题
     # 分派：带 provider 的为全文源（fulltext_spider），其余为 feedparser RSS 源
@@ -602,6 +633,14 @@ async def run(workflow_id: str, date_str: str, channel_id: Optional[int] = None)
         source_details.append({
             "name": src_name, "url": src_url,
             "status": "ok", "entry_count": len(result), "error": None,
+        })
+    for src in degraded_skipped:
+        source_details.append({
+            "name": src.get("name", "unknown"),
+            "url": src.get("url", ""),
+            "status": "degraded",
+            "entry_count": 0,
+            "error": "连续巡检失败已自动降级，本次跳过采集",
         })
 
     # 频道级关键词过滤：keywords_filter 非空时，标题必须包含至少一个关键词
