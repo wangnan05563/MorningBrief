@@ -252,13 +252,14 @@ class Settings(BaseSettings):
     QUALITY_CHECK_ENABLED: bool = True
     # 单条素材原文注入 prompt 的截断长度：锚点只需支撑事实核对（人名/书名/年份），
     # 全文注入会撑爆上下文且稀释审核注意力
-    QUALITY_CHECK_ANCHOR_MAX_CHARS: int = 400
+    QUALITY_CHECK_ANCHOR_MAX_CHARS: int = 4000
     # >= 该级别的 issue 触发 workflow.quality_check.issues 实时告警事件；
     # 全量 issue 无论级别都落库 script.quality_report（P1 不做按级别回退）
     QUALITY_CHECK_ALERT_SEVERITY: str = "medium"
     # 阻断阈值：>= 该级别的 issue 使 quality_check 步骤直接失败（阻止带病稿件进入 TTS）
-    # 默认 high：仅高风险事实/语义问题阻断，medium/low 继续只告警，避免偶发误报拖垮日更
-    QUALITY_CHECK_BLOCK_ENABLED: bool = True
+    # 默认关闭：LLM 语义审核对口语化改写/日期星期等偶发误报较多，默认只告警不阻断；
+    # 运营确认审核稳定后可打开（或按需选择只阻断 high），内容安全由本地敏感词兜底保障
+    QUALITY_CHECK_BLOCK_ENABLED: bool = False
     QUALITY_CHECK_BLOCK_SEVERITY: str = "high"
 
     # ---- 每日工作流失败聚合告警 ----
@@ -549,7 +550,7 @@ class Settings(BaseSettings):
 
     # ---- AI 预算控制（对标 17_xianyu ai_usage.py） ----
     # 每日 LLM token 上限（input+output 合计），超限拒绝调用
-    AI_BUDGET_DAILY_TOKEN_LIMIT: int = 500000
+    AI_BUDGET_DAILY_TOKEN_LIMIT: int = 3000000
     # 每日费用上限（USD），超限拒绝调用
     AI_BUDGET_DAILY_COST_LIMIT_USD: float = 5.0
     # 每分钟最大调用次数（按 service_type 分桶，LLM/TTS 各自独立限流）

@@ -278,6 +278,26 @@ async def test_run_step_non_retryable_fails_immediately():
     assert any(s[0].value == "failed" for s in calls["status"])
 
 
+def test_quality_anchor_keeps_full_material_and_marks_truncation(monkeypatch):
+    """锚点默认保留 4000 字全文（避免 400 字截断误判 later 细节为编造），超长时标明截断。"""
+    from app.services import quality_check_service as qc_mod  # noqa: F811
+
+    monkeypatch.setattr(qc_mod.settings, "QUALITY_CHECK_ANCHOR_MAX_CHARS", 4000)
+    full_text = "前文" * 1000 + "能元澎湃团队在做逐时供电承诺"
+    short_material = SimpleNamespace(
+        source="钛媒体", title="算力离网", content=full_text,
+    )
+    anchors = qc_mod._build_material_anchors({580: short_material})
+    assert "能元澎湃团队在做逐时供电承诺" in anchors
+    assert "原文在此处截断" not in anchors
+
+    long_material = SimpleNamespace(
+        source="测试", title="超长", content="字" * 4500,
+    )
+    truncated = qc_mod._build_material_anchors({581: long_material})
+    assert "原文在此处截断" in truncated
+
+
 def test_quality_blocked_error_is_non_retryable():
     assert QualityCheckBlockedError.non_retryable is True
     err = QualityCheckBlockedError("x", [{"seq": 1}])

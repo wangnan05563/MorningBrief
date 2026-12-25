@@ -102,7 +102,14 @@ def _build_material_anchors(
     anchor_lines = []
     for mid in sorted(materials):
         m = materials[mid]
-        content = (m.content or "").strip()[:max_chars]
+        raw = (m.content or "").strip()
+        if len(raw) > max_chars:
+            content = (
+                raw[:max_chars]
+                + "\n…（原文在此处截断，未展示部分可能仍有对应信息，不得仅凭本段未出现就判定编造）"
+            )
+        else:
+            content = raw
         anchor_lines.append(
             f"[素材 {mid}] 来源：{m.source or '未知'} | 标题：{m.title or ''}\n原文：{content}"
         )
