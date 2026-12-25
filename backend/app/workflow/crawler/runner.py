@@ -213,6 +213,26 @@ async def _count_channel_pending_materials(channel_id: Optional[int]) -> int:
     return int(cnt or 0)
 
 
+async def _count_channel_pending_materials_any_strategy(channel_id: Optional[int]) -> int:
+    """统计频道当前所有 pending 素材数（不限选材策略、不限入库日期）。
+
+    2026-12-25 修复：去重命中判定为 reuse 前，必须确认本频道素材池确有
+    pending 素材可被 rewrite 消费。旧实现在跨频道全局去重时把"重复"误当
+    "本频道已有素材"，crawl 报成功（reused_materials=200）但 rewrite 无料可写；
+    即便有旧 pending，也可能是数天前残留（非当日采集），同样不应掩盖采集失败。
+    """
+    if channel_id is None:
+        return 0
+    async with AsyncSessionLocal() as session:
+        cnt = (await session.execute(
+            select(func.count(Material.id)).where(
+                Material.channel_id == channel_id,
+                Material.status == MaterialStatus.pending.value,
+            )
+        )).scalar()
+    return int(cnt or 0)
+
+
 async def _insert_material(prepared: dict, workflow_id: str, session, channel_id=None, source_type: str = "rss") -> bool:
     """事务内快速入库：去重检查 → INSERT → 加入去重表。
 
@@ -226,7 +246,9 @@ async def _insert_material(prepared: dict, workflow_id: str, session, channel_id
     title = prepared["title"]
     simhash = prepared["simhash"]
 
-    if await is_duplicate(url, title, simhash, session, source_type=source_type):
+    if await is_duplicate(
+        url, title, simhash, session, source_type=source_type, channel_id=channel_id,
+    ):
         logger.debug("跳过重复素材: %s", url)
         return False
 
@@ -254,7 +276,7 @@ async def _insert_material(prepared: dict, workflow_id: str, session, channel_id
     )
     session.add(material)
     await session.flush()
-    await add_to_dedup(url, simhash, session)
+    await add_to_dedup(url, simhash, session, channel_id=channel_id)
     return True
 
 
@@ -815,20 +837,31 @@ async def run(workflow_id: str, date_str: str, channel_id: Optional[int] = None)
     # channel_id + status=pending 正常取到；旧实现把这种情况与"真无素材"一并判失败，
     # 用户重跑时必然报「入库 0 条」，与预期（复用已上传的书）相悖。
     if decide_crawl_outcome(material_count, duplicates_skipped) == "reuse":
-        logger.info(
-            "本次未新增素材，但 %d 条已在素材池中被去重跳过，视为成功复用"
-            "（workflow_id=%s channel_id=%s）",
-            duplicates_skipped, workflow_id, channel_id,
+        # 2026-12-25 修复：去重命中只在本频道内生效（dedup 已按 channel_id 隔离），
+        # 但仍需确认本频道素材池有 pending 可复用；否则（历史去重/素材均已被消费）
+        # 不能报成功，否则 rewrite 必然无料可写。
+        reuse_pending = await _count_channel_pending_materials_any_strategy(channel_id)
+        if channel_id is None or reuse_pending > 0:
+            logger.info(
+                "本次未新增素材，但 %d 条已在本频道素材池中被去重跳过（pending %d 条），"
+                "视为成功复用（workflow_id=%s channel_id=%s）",
+                duplicates_skipped, reuse_pending, workflow_id, channel_id,
+            )
+            return {
+                "material_count": 0,
+                "reused_materials": duplicates_skipped,
+                "pool_pending": reuse_pending,
+                "workflow_id": workflow_id,
+                "source_details": source_details,
+                "total_entries": len(all_entries),
+                "extracted_entries": len(prepared_list),
+                "web_search": web_search_stats,
+            }
+        logger.warning(
+            "去重命中 %d 条，但频道 %s 素材池无 pending 素材（可能均已被历史工作流消费），"
+            "不视为成功复用（workflow_id=%s）",
+            duplicates_skipped, channel_id, workflow_id,
         )
-        return {
-            "material_count": 0,
-            "reused_materials": duplicates_skipped,
-            "workflow_id": workflow_id,
-            "source_details": source_details,
-            "total_entries": len(all_entries),
-            "extracted_entries": len(prepared_list),
-            "web_search": web_search_stats,
-        }
 
     # T00649：上传驱动频道（outline/manual）的素材池兜底——书稿经「素材录入」入库、
     # crawl 无书源或书源无新增时，池中 pending 素材即"可用素材"，不应阻断工作流。
@@ -870,6 +903,7 @@ async def run(workflow_id: str, date_str: str, channel_id: Optional[int] = None)
             "reason": "zero_material",
             "total_entries": len(all_entries),
             "extracted_entries": len(prepared_list),
+            "duplicates_skipped": duplicates_skipped,
             "insert_failures": insert_failures,
             "source_details": source_details,
             "web_search": web_search_stats,

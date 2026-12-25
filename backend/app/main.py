@@ -559,6 +559,154 @@ async def _migrate_material_source_type_constraint() -> None:  # NOSONAR
         conn.close()
 
 
+async def _migrate_channel_scoped_dedup() -> None:  # NOSONAR
+    """去重按频道隔离的 schema 迁移（幂等，表重建法，兼容所有 SQLite 版本）。
+
+    背景（2026-12-25 工作流批量失败）：此前 material.url 与 crawler_dedup.url_hash
+    均为全局唯一，多个新闻频道共享全量 RSS 源时，先抓取的频道把新鲜条目全部
+    占走，后续频道全部命中去重，crawl 报 0 新增/reuse，rewrite 无素材或只剩旧素材。
+    修复为频道级唯一后，需同步迁移存量库：
+    - material：UNIQUE(url) → CONSTRAINT uq_material_url_channel UNIQUE(url, channel_id)
+    - crawler_dedup：新增 channel_id 列，移除 UNIQUE(url_hash)，建 (url_hash, channel_id) 索引
+    迁移前请先备份数据库；两处均先检查现状，已迁移则直接跳过。
+    """
+    import re
+    import sqlite3
+    from app.paths import resolve_db_path
+
+    db_path = str(resolve_db_path())
+    conn = sqlite3.connect(db_path)
+    try:
+        cur = conn.cursor()
+
+        # ---- material: UNIQUE(url) → UNIQUE(url, channel_id) ----
+        cur.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name='material'")
+        row = cur.fetchone()
+        material_sql = (row[0] or "") if row else ""
+        if material_sql and re.search(r"UNIQUE\s*\(\s*url\s*\)", material_sql, re.I):
+            cur.execute(
+                "SELECT name, sql FROM sqlite_master WHERE type='index' "
+                "AND tbl_name='material' AND sql IS NOT NULL"
+            )
+            indexes = cur.fetchall()
+            cur.execute("PRAGMA table_info(material)")
+            cols = [r[1] for r in cur.fetchall()]
+            cols_str = ",".join(cols)
+            new_sql = re.sub(
+                r"UNIQUE\s*\(\s*url\s*\)",
+                "CONSTRAINT uq_material_url_channel UNIQUE (url, channel_id)",
+                material_sql, count=1, flags=re.I,
+            )
+            new_sql = re.sub(
+                r"CREATE\s+TABLE\s+\"?material\"?",
+                "CREATE TABLE material_new", new_sql, count=1, flags=re.I,
+            )
+            cur.execute("ALTER TABLE material RENAME TO material_old_scdedup")
+            cur.execute(new_sql)
+            cur.execute(
+                f"INSERT INTO material_new ({cols_str}) SELECT {cols_str} FROM material_old_scdedup"
+            )
+            cur.execute("DROP TABLE material_old_scdedup")
+            cur.execute("ALTER TABLE material_new RENAME TO material")
+            for _name, idx_sql in indexes:
+                cur.execute(idx_sql)
+            logger.info("[startup] material 表迁移完成：URL 唯一约束改为 (url, channel_id) 频道级")
+
+        # ---- crawler_dedup: 追加 channel_id，移除全局 UNIQUE(url_hash) ----
+        cur.execute("PRAGMA table_info(crawler_dedup)")
+        dedup_cols = [r[1] for r in cur.fetchall()]
+        if dedup_cols and "channel_id" not in dedup_cols:
+            cur.execute("ALTER TABLE crawler_dedup ADD COLUMN channel_id INTEGER")
+            logger.info("[startup] crawler_dedup 表迁移完成：新增 channel_id 列")
+
+        cur.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name='crawler_dedup'")
+        row = cur.fetchone()
+        dedup_sql = (row[0] or "") if row else ""
+        if dedup_sql and re.search(r"UNIQUE\s*\(\s*url_hash\s*\)", dedup_sql, re.I):
+            cur.execute(
+                "SELECT name, sql FROM sqlite_master WHERE type='index' "
+                "AND tbl_name='crawler_dedup' AND sql IS NOT NULL"
+            )
+            indexes = cur.fetchall()
+            cur.execute("PRAGMA table_info(crawler_dedup)")
+            cols = [r[1] for r in cur.fetchall()]
+            cols_str = ",".join(cols)
+            new_sql = re.sub(
+                r",\s*UNIQUE\s*\(\s*url_hash\s*\)", "", dedup_sql, count=1, flags=re.I,
+            )
+            new_sql = re.sub(
+                r"CREATE\s+TABLE\s+\"?crawler_dedup\"?",
+                "CREATE TABLE crawler_dedup_new", new_sql, count=1, flags=re.I,
+            )
+            cur.execute("ALTER TABLE crawler_dedup RENAME TO crawler_dedup_old_scdedup")
+            cur.execute(new_sql)
+            cur.execute(
+                f"INSERT INTO crawler_dedup_new ({cols_str}) "
+                f"SELECT {cols_str} FROM crawler_dedup_old_scdedup"
+            )
+            cur.execute("DROP TABLE crawler_dedup_old_scdedup")
+            cur.execute("ALTER TABLE crawler_dedup_new RENAME TO crawler_dedup")
+            for _name, idx_sql in indexes:
+                cur.execute(idx_sql)
+            logger.info("[startup] crawler_dedup 表迁移完成：移除全局 UNIQUE(url_hash)")
+
+        cur.execute(
+            "CREATE INDEX IF NOT EXISTS idx_crawler_dedup_url_hash_channel "
+            "ON crawler_dedup (url_hash, channel_id)"
+        )
+        conn.commit()
+    except Exception as e:
+        conn.rollback()
+        log_key_failure(
+            domain="startup", event="频道级去重 schema 迁移失败", exc=e, level="error"
+        )
+    finally:
+        conn.close()
+
+
+async def _migrate_default_channel_filters() -> None:  # NOSONAR
+    """为存量库中未配置任何采集过滤的默认新闻频道回填 RSS 源白名单（幂等）。
+
+    仅当频道 rss_sources 与 keywords 都为空时才回填，绝不覆盖运营已配置的频道。
+    """
+    import json
+    import sqlite3
+    from app.paths import resolve_db_path
+    from seed_channels import DEFAULT_CHANNEL_RSS_SOURCES
+
+    db_path = str(resolve_db_path())
+    conn = sqlite3.connect(db_path)
+    try:
+        cur = conn.cursor()
+        cur.execute("PRAGMA table_info(channel)")
+        ch_cols = {r[1] for r in cur.fetchall()}
+        if not {"rss_sources", "keywords"} <= ch_cols:
+            return
+        updated = 0
+        for name, sources in DEFAULT_CHANNEL_RSS_SOURCES.items():
+            cur.execute(
+                "SELECT id, rss_sources, keywords FROM channel WHERE name = ?", (name,)
+            )
+            for ch_id, rss_sources, keywords in cur.fetchall():
+                rss_empty = not (rss_sources or "").strip() or (rss_sources or "").strip() == "[]"
+                kw_empty = not (keywords or "").strip()
+                if rss_empty and kw_empty:
+                    cur.execute(
+                        "UPDATE channel SET rss_sources = ? WHERE id = ?",
+                        (json.dumps(sources, ensure_ascii=False), ch_id),
+                    )
+                    updated += 1
+        if updated:
+            conn.commit()
+            logger.info("[startup] 默认频道 RSS 源白名单回填完成：{} 个频道", updated)
+    except Exception as e:
+        conn.rollback()
+        log_key_failure(
+            domain="startup", event="默认频道 RSS 源白名单回填失败", exc=e, level="warning"
+        )
+    finally:
+        conn.close()
+
 
 async def _migrate_hls_url_columns() -> None:  # NOSONAR
     """为 episode / review 表追加 hls_url 列（幂等）。
@@ -1067,7 +1215,7 @@ async def _seed_default_channels() -> None:  # NOSONAR
     """
     import sqlite3
     from app.paths import resolve_db_path
-    from seed_channels import DEFAULT_CHANNELS
+    from seed_channels import DEFAULT_CHANNELS, default_rss_sources_json
 
     db_path = str(resolve_db_path())
     conn = sqlite3.connect(db_path)
@@ -1079,8 +1227,8 @@ async def _seed_default_channels() -> None:  # NOSONAR
             if cur.fetchone()[0] > 0:
                 continue
             cur.execute(
-                'INSERT INTO channel (name, description, is_active) VALUES (?, ?, 1)',
-                (name, description),
+                'INSERT INTO channel (name, description, is_active, rss_sources) VALUES (?, ?, 1, ?)',
+                (name, description, default_rss_sources_json(name)),
             )
             inserted += 1
         if inserted > 0:
@@ -1255,6 +1403,8 @@ async def lifespan(app: FastAPI):  # NOSONAR S3776: 生命周期初始化含多�
             await _migrate_material_images_column()
             await _migrate_material_source_type_constraint()
             await _migrate_material_media_column()
+            # 2026-12-25：去重按频道隔离（material.url/crawler_dedup.url_hash 复合唯一）
+            await _migrate_channel_scoped_dedup()
         except Exception as e:
             log_key_failure(domain="startup", event="material cover_url migration failed", exc=e, level="warning")
 
@@ -1342,6 +1492,12 @@ async def lifespan(app: FastAPI):  # NOSONAR S3776: 生命周期初始化含多�
             await _seed_default_channels()
         except Exception as e:
             log_key_failure(domain="startup", event="自动 seed 默认频道失败", exc=e, level="warning")
+
+        # 存量默认新闻频道未配置采集过滤时，回填主题 RSS 源白名单（幂等、不覆盖人工配置）
+        try:
+            await _migrate_default_channel_filters()
+        except Exception as e:
+            log_key_failure(domain="startup", event="默认频道 RSS 源白名单回填失败", exc=e, level="warning")
 
         # 频道预制封面/图标补齐（T00731，幂等，仅补缺失不覆盖）
         await _seed_default_channel_assets()

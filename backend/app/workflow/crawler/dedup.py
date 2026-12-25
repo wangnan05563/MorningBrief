@@ -39,6 +39,7 @@ async def is_duplicate(
     simhash: str,
     db: AsyncSession,
     source_type: str | None = None,
+    channel_id: int | None = None,
 ) -> bool:
     """判断素材是否重复。
 
@@ -57,29 +58,40 @@ async def is_duplicate(
     （material.url UNIQUE 兜底），不同 URL 的同类书评视为不同内容，允许入库。
     通用 RSS 仍走完整 SimHash 近似去重，避免重复新闻。
 
+    2026-12-25 修复（频道级去重隔离）：
+    - channel_id 非空时，URL 精确去重与 SimHash 近似去重都只在本频道范围查重：
+      material 查 channel_id 相同的记录；crawler_dedup 查 channel_id 相同的记录。
+      多频道共享同一批 RSS 源时，先抓到的频道不会再让后续频道全部命中"重复"
+      而饿死（曾导致 4-8 号新闻频道 crawl 0 新增、rewrite 无素材或仅 1 条旧素材）。
+    - channel_id 为空时保持历史全局语义（不限定频道，兼容旧调用与全局工作流）。
+    - 历史 crawler_dedup 记录 channel_id 为 NULL，仅全局模式可见，不再阻塞各频道采集。
+
     Args:
         url: 素材 URL
         title: 素材标题（预留扩展）
         simhash: 标题 SimHash 指纹
         db: 异步会话
         source_type: 素材来源类型（rss/book_rss/...），book_rss 豁免 SimHash
+        channel_id: 频道 ID；非空时按频道隔离去重，为空时全局去重
     """
     url_hash = hashlib.md5(url.encode()).hexdigest()
 
-    # URL 精确去重源 1：crawler_dedup.url_hash（有唯一索引，O(log n) 查询）
-    url_result = await db.execute(
-        select(CrawlerDedup.id).where(CrawlerDedup.url_hash == url_hash)
-    )
+    # URL 精确去重源 1：crawler_dedup.url_hash（频道级/全局）
+    dedup_stmt = select(CrawlerDedup.id).where(CrawlerDedup.url_hash == url_hash)
+    if channel_id is not None:
+        dedup_stmt = dedup_stmt.where(CrawlerDedup.channel_id == channel_id)
+    url_result = await db.execute(dedup_stmt)
     if url_result.scalar_one_or_none() is not None:
         return True
 
     # URL 精确去重源 2：material.url（兜底真相源，dedup 被清理后仍能命中）
     # 背景：凌晨 03:00 _cleanup_crawler_dedup 清理 TTL 过期 dedup，
-    # 但 material 表 url 仍保留（UNIQUE 约束）。若不检查 material.url，
+    # 但 material 表 url 仍保留。若不检查 material.url，
     # 05:00 cron crawl 会触发 UNIQUE constraint failed（wf-20260730-0005/0006/0008）
-    material_result = await db.execute(
-        select(Material.id).where(Material.url == url)
-    )
+    material_stmt = select(Material.id).where(Material.url == url)
+    if channel_id is not None:
+        material_stmt = material_stmt.where(Material.channel_id == channel_id)
+    material_result = await db.execute(material_stmt)
     if material_result.scalar_one_or_none() is not None:
         logger.debug("material.url 命中（dedup 已被 TTL 清理）: %s", url)
         return True
@@ -89,11 +101,12 @@ async def is_duplicate(
     if source_type == "book_rss":
         return False
 
-    # SimHash 近似去重：遍历已存指纹，任一相似即判重
+    # SimHash 近似去重：遍历已存指纹（同频道范围），任一相似即判重
     # 规模小（百级），全表遍历可接受
-    simhash_result = await db.execute(
-        select(CrawlerDedup.simhash).where(CrawlerDedup.simhash.isnot(None))
-    )
+    simhash_stmt = select(CrawlerDedup.simhash).where(CrawlerDedup.simhash.isnot(None))
+    if channel_id is not None:
+        simhash_stmt = simhash_stmt.where(CrawlerDedup.channel_id == channel_id)
+    simhash_result = await db.execute(simhash_stmt)
     for (existing,) in simhash_result.all():
         if is_similar(simhash, existing, threshold=3):
             logger.debug("SimHash 命中近似重复: %s vs %s", simhash, existing)
@@ -102,16 +115,19 @@ async def is_duplicate(
     return False
 
 
-async def add_to_dedup(url: str, simhash: str, db: AsyncSession) -> None:
+async def add_to_dedup(
+    url: str, simhash: str, db: AsyncSession, channel_id: int | None = None,
+) -> None:
     """将素材加入去重表。
 
     Args:
         url: 素材 URL
         simhash: 标题 SimHash 指纹
         db: 异步会话（由调用方控制 commit 事务边界）
+        channel_id: 归属频道 ID；非空表示频道级去重记录，为空表示全局去重
     """
     url_hash = hashlib.md5(url.encode()).hexdigest()
-    entry = CrawlerDedup(url=url, url_hash=url_hash, simhash=simhash)
+    entry = CrawlerDedup(url=url, url_hash=url_hash, simhash=simhash, channel_id=channel_id)
     db.add(entry)
     # flush 让记录立即可见但不提交，事务边界交由调用方控制
     # （爬虫流程内通常一个 source 处理完后统一 commit）

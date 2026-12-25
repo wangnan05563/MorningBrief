@@ -6,7 +6,10 @@
     "cross_process_mutual_exclusion": false,
     "cross_event_loop_after_contention": "RuntimeError: ... is bound to a different event loop"
   },
-  "allowed_atomicity_sources": ["database", "none"],
+  "allowed_atomicity_sources": [
+    "database",
+    "none"
+  ],
   "entries": [
     {
       "caller": "backend/app/routers/api/comments.py::create_comment",
@@ -98,6 +101,20 @@
       "purpose": "播放进度批量 upsert",
       "atomicity_source": "database",
       "note": "_persist 用 INSERT ... ON CONFLICT DO UPDATE，累加语义在 SQL 里完成。"
+    },
+    {
+      "caller": "backend/app/routers/api/app_pairing.py::confirm_pair_session",
+      "api": "write_lock",
+      "purpose": "App 配对确认（校验配对码并落库 confirmed/绑定设备）",
+      "atomicity_source": "database",
+      "note": "配对码查重、尝试次数累加与票券/设备状态更新在同一 DB 事务提交；write_lock 仅降低并发写 SQLITE_BUSY。"
+    },
+    {
+      "caller": "backend/app/routers/api/app_pairing.py::poll_pair_session",
+      "api": "write_lock",
+      "purpose": "App 配对轮询消费（confirmed → used 条件更新）",
+      "atomicity_source": "database",
+      "note": "UPDATE ... WHERE status='confirmed' 以 rowcount==1 保证只消费一次，原子性来自 DB 条件更新。"
     }
   ]
 }

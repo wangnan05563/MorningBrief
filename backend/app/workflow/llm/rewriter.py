@@ -2422,6 +2422,16 @@ async def rewrite(workflow_id: str, date_str: str, channel_id: int = None) -> di
             total_count = await session.scalar(total_stmt)
             status_rows = (await session.execute(status_stmt)).all()
             status_dist = dict(status_rows) if status_rows else {}
+            # 2026-12-25：pending 存在但全部早于回溯窗口时，明确点出"有积压但过期"
+            # 的真实原因（旧文案让人误以为素材表完全为空，掩盖了采集长期失败）
+            latest_pending_at = None
+            if int(status_dist.get("pending", 0) or 0) > 0:
+                lp_stmt = select(func.max(Material.crawled_at)).where(
+                    Material.status == MaterialStatus.pending.value
+                )
+                if channel_id is not None:
+                    lp_stmt = lp_stmt.where(Material.channel_id == channel_id)
+                latest_pending_at = await session.scalar(lp_stmt)
         channel_hint = f"频道 channel_id={channel_id} " if channel_id is not None else "全局"
         # 实际回溯天数优先取频道显式配置，否则复用动态计算（3/7/14 天三档）
         # 错误消息需与实际选材行为一致，避免误导运维
@@ -2430,10 +2440,17 @@ async def rewrite(workflow_id: str, date_str: str, channel_id: int = None) -> di
             if (material_lookback_days is not None and material_lookback_days > 0)
             else await _calc_dynamic_fallback_days(channel_id)
         )
+        stale_hint = ""
+        if latest_pending_at is not None:
+            stale_hint = (
+                f"注意：本频道有 {status_dist.get('pending', 0)} 条 pending 素材，"
+                f"但均早于回溯窗口（最近入库 {latest_pending_at}），疑似爬虫长期未采集到"
+                f"本频道的新素材，请优先检查该频道 RSS 源白名单/关键词与爬虫步骤结果。"
+            )
         raise LLMError(
             f"当日 {date_str} 无 pending 素材（回溯 {actual_fallback_days} 天亦无），"
             f"无法改写。{channel_hint}material 表共 {total_count} 条，"
-            f"状态分布: {status_dist or '空表'}。"
+            f"状态分布: {status_dist or '空表'}。{stale_hint}"
             f"请检查爬虫是否正常运行、RSS 源配置是否可达"
         )
 

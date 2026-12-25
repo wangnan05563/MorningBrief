@@ -10,6 +10,7 @@
 不指定 db_path 时，使用 app.paths.resolve_db_path() 统一解析路径，
 确保 dev/exe 模式下路径一致。
 """
+import json
 import sqlite3
 import sys
 from pathlib import Path
@@ -26,6 +27,67 @@ DEFAULT_CHANNELS = [
     ("健康养生", "医疗健康、疾病预防与生活方式科普"),
     ("教育资讯", "教育政策、学习方法与升学留学指南"),
 ]
+
+# 默认频道 RSS 源白名单（对应 rss.yaml 中的 source name）。
+# 2026-12-25 修复：此前 8 个默认频道都没有配置 rss_sources/keywords，
+# 所有频道都抓取全量全局源，第一个抓的频道把新鲜条目全部占走（全局 URL 去重），
+# 后续频道 crawl 0 新增、rewrite 无素材或只剩 1 条旧素材，导致工作流批量失败，
+# 且体育/科技等内容还会错配到财经/娱乐/教育等频道。按 rss.yaml 的 category_hint
+# 为每个默认频道给出主题源白名单，既保证内容相关性，也避免跨频道抢占。
+DEFAULT_CHANNEL_RSS_SOURCES = {
+    "科技前沿": [
+        "雷锋网", "量子位", "爱范儿", "钛媒体", "奇客Solidot", "IT之家",
+        "小众软件", "异次元软件世界", "V2EX", "酷壳CoolShell", "美团技术团队",
+        "有赞技术团队", "HelloGitHub", "36氪", "雷峰网", "极客公园-快讯",
+        "月光博客", "Mac玩儿法", "云风的BLOG", "离别歌", "风雪之隅",
+        "机器之心", "DeepTech", "PingWest品玩", "TheVerge-科技",
+        "ArsTechnica", "少数派", "开源中国社区", "InfoQ中文站",
+        "阮一峰的网络日志", "cnBeta业界资讯", "DZone技术聚合",
+        "宝玉的博客-AI", "MacTalk池建强", "量子位-AI",
+        "MachineLearningMastery", "AI前线", "中科院国家天文台", "中国航天科技集团",
+    ],
+    "财经观察": [
+        "人民网-财经", "中新网-财经", "雪球今日话题", "财新网", "Bloomberg-中文",
+        "东方财富网", "经济观察报", "界面新闻", "Investing财经", "MarketWatch财经",
+        "FT金融时报中文", "亿邦动力网", "地产情报站", "东方财富网-楼市",
+    ],
+    "体育速递": [
+        "人民网-体育", "中新网-体育", "虎扑体育", "ESPN-体育",
+        "The Guardian足球", "The Guardian体育", "天空体育", "Yahoo体育", "RealGM篮球",
+    ],
+    "娱乐焦点": [
+        "人民网-文化", "人民网-娱乐", "豆瓣影评", "豆瓣音乐", "Variety娱乐产业",
+        "The Hollywood Reporter", "BangShowbiz娱乐新闻", "机核-资讯", "触乐-资讯",
+        "17173-资讯", "游研社", "GameLook-游戏产业", "Gamersky游民星空",
+        "GameSpot", "IGN-游戏", "PC Gamer",
+    ],
+    "国际视野": [
+        "人民网-国际", "人民网-国际军事", "凤凰卫视", "BBC中文网", "中新网-国际",
+        "国防部发布", "观察者网-军事", "人民网-国内", "澎湃新闻-时政",
+    ],
+    "社会民生": [
+        "人民网-社会", "人民网-理论", "中国新闻网", "澎湃新闻", "有书", "读库小报",
+        "理想生活实验室", "虎喧", "端传媒", "南方周末", "中国善莄联合会",
+        "社会学视野网", "环球时报-社会", "中新网-社会", "人民网-国内", "澎湃新闻-时政",
+        "中国安全生产协会", "绿色和平",
+    ],
+    "健康养生": [
+        "人民网-健康", "环球科学", "医学界", "中新网-健康", "农视网",
+        "中国农业信息网",
+    ],
+    "教育资讯": [
+        "人民网-教育", "中新网-教育", "新浪教育", "芥末堆", "中国教育新闻网",
+        "少年商学院", "汉语桥",
+    ],
+}
+
+
+def default_rss_sources_json(name: str) -> str | None:
+    """返回默认频道对应的 rss_sources JSON 字符串；非默认频道返回 None。"""
+    sources = DEFAULT_CHANNEL_RSS_SOURCES.get(name)
+    if not sources:
+        return None
+    return json.dumps(sources, ensure_ascii=False)
 
 
 def seed(db_path: str, channels=None) -> int:
@@ -63,8 +125,8 @@ def seed(db_path: str, channels=None) -> int:
             skipped += 1
             continue
         cur.execute(
-            "INSERT INTO channel (name, description, is_active) VALUES (?, ?, 1)",
-            (name, description),
+            "INSERT INTO channel (name, description, is_active, rss_sources) VALUES (?, ?, 1, ?)",
+            (name, description, default_rss_sources_json(name)),
         )
         inserted += 1
         print(f"  [seed] 新增频道: {name}")

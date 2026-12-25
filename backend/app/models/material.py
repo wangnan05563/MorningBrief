@@ -3,7 +3,7 @@ from datetime import datetime
 from enum import Enum
 from typing import Optional
 
-from sqlalchemy import String, Integer, Text, DateTime, Index, CheckConstraint
+from sqlalchemy import String, Integer, Text, DateTime, Index, CheckConstraint, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.sql import func
 
@@ -53,6 +53,9 @@ class Material(Base):
         Index("idx_category", "category"),
         Index("idx_simhash", "simhash"),
         Index("idx_material_channel", "channel_id"),
+        # 2026-12-25 修复：URL 唯一性按频道隔离（同一 URL 可被不同频道各自入库，
+        # 同频道内仍唯一）；历史全局模式 channel_id 为 NULL 时由应用层 dedup 兜底。
+        UniqueConstraint("url", "channel_id", name="uq_material_url_channel"),
         # 注意：source_type 不再加 CHECK 约束。
         # 早期仅 rss/list 两值并加了 ck_material_source_type 约束，扩展 book_rss/cos/api/qrcode
         # 后约束会拒绝新值。启动期迁移 _migrate_material_source_type_constraint 会删除旧约束，
@@ -69,7 +72,7 @@ class Material(Base):
     title: Mapped[str] = mapped_column(String(256), nullable=False)
     content: Mapped[str] = mapped_column(Text, nullable=False, comment="正文全文")
     summary: Mapped[Optional[str]] = mapped_column(String(512), comment="摘要（前200字）")
-    url: Mapped[str] = mapped_column(String(512), nullable=False, unique=True, comment="原始 URL（去重）")
+    url: Mapped[str] = mapped_column(String(512), nullable=False, comment="原始 URL（频道内去重）")
     published_at: Mapped[Optional[datetime]] = mapped_column(DateTime)
     crawled_at: Mapped[Optional[datetime]] = mapped_column(DateTime, server_default=func.now())
     category: Mapped[Optional[str]] = mapped_column(String(32), comment="品类")
