@@ -88,6 +88,7 @@
 
 - [课程讲义、文稿与质量报告](content/courses/)
 - [产品介绍 Word 与配图](product/introduction/)
+- [微信朋友圈宣传文案与九宫格配图](marketing/wechat-moments/朋友圈文案.md)
 - [社交预览图源稿](assets-src/)
 
 ## 视觉基线
@@ -119,6 +120,7 @@
 | `operations/` | 部署、运维与环境 SOP |
 | `product/` | 产品介绍、PRD 与交互 DEMO |
 | `content/` | 课程讲义、文稿和质量报告 |
+| `marketing/` | 对外宣传文案与配图（微信朋友圈等） |
 | `design/` | UI V2 设计规范、视觉基线与现行验收证据 |
 | `reviews/` | 尚未闭环的评审报告 |
 | `legal/` | 小程序与 Android 法务正文 |
